@@ -203,7 +203,7 @@ const online = (() => {
           <span class="pts">${r.points}<small>punten</small></span></li>`).join("");
         if (!rows.length) html = `<p class="rankempty">${rankMode === "week" ? "Deze week" : rankMode === "month" ? "Deze maand" : "Tot nu toe"} zijn er nog geen dagcasussen gespeeld.</p>`;
       }
-      list.innerHTML = html; list.classList.remove("met-av");
+      list.innerHTML = html; list.classList.remove("met-av", "met-vl");
       podium(list);
       if (list.querySelector(".pos.gedeeld")) $("rankRule").textContent += " " + GELIJK_REGEL;
       Profiel.versier(list);

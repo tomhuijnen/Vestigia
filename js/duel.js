@@ -110,7 +110,9 @@ const Duel = (() => {
     if (naam === null) return `<span class="duav leeg" aria-hidden="true">?</span>`;
     const pr = naam === true ? Object.assign({}, Profiel.mijn(), { name: (p() || {}).name }) : (profielen.get(String(naam).toLowerCase()) || { name: naam });
     const svg = avatarSVG(pr, "avatar " + (cls || "klein"));
-    return `<span class="duav">${naam === true ? Levels.mijnRing(svg, cls || "klein") : Levels.ring(svg, pr.level, pr.pct || 0, cls || "klein")}</span>`;
+    const ring = naam === true ? Levels.mijnRing(svg, cls || "klein") : Levels.ring(svg, pr.level, pr.pct || 0, cls || "klein");
+    /* update 49: vleugels (stil, klein) */
+    return `<span class="duav">${pr.vleugels && typeof Vleugels !== "undefined" ? Vleugels.om(ring, pr.vleugels, "klein") : ring}</span>`;
   }
 
   /* ---------- tijd ---------- */

@@ -2887,3 +2887,39 @@ html.wr-open{overflow:hidden}
   .wr-kaart, .wr-kaart *, .wr-stralen{animation:none !important; transition:none !important}
   .wr-confetti{display:none}
 }
+
+/* ---------- update 49: vleugels achter het avatar-rondje (js/vleugels.js) ----------
+   Rangorde: avatar → levelring → vleugels (achter het rondje) → lauriertakken (achter de vleugels door).
+   De laag is 290% breed en 150% hoog (viewBox −95..195 × −25..125); per plek kleiner gezet.
+   De slag zelf (per soort) maakt js/vleugels.js als <style id="vleugelBeweging">. Klein (ranglijst, league, duel)
+   en bij ‘minder beweging’: stil. */
+.vleugels{position:relative; display:inline-grid; place-items:center; isolation:isolate; flex:0 0 auto}
+.vleugels > .vleugel-laag{position:absolute; left:-95%; top:-25%; width:290%; height:150%; z-index:-1; overflow:visible; pointer-events:none;
+  filter:drop-shadow(0 1px 1.2px rgba(40,30,20,.28))}
+html.donker .vleugels > .vleugel-laag{filter:drop-shadow(0 0 .7px rgba(237,251,226,.45)) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.vleugels :is(.vl-schouder, .vl-pols){transform-origin:0 0; animation:10s linear infinite; animation-delay:var(--d, 0s)}
+.vleugels.klein :is(.vl-schouder, .vl-pols){animation:none}
+@media (prefers-reduced-motion:reduce){ .vleugels :is(.vl-schouder, .vl-pols){animation:none} }
+/* groot (profielkaart, shopvoorbeeld): 72% */
+.vleugels.groot > .vleugel-laag{left:-54.4%; top:-4%; width:208.8%; height:108%}
+.vleugels.groot{margin:0 56px}
+.spav .vleugels.groot{margin:0}
+/* klein (ranglijst, league, duel): 70%; de avatarkolom wordt 72 px zodra iemand in de lijst vleugels heeft */
+.vleugels.klein > .vleugel-laag{left:-51.5%; top:-2.5%; width:203%; height:105%}
+.ranklist .rav .vleugels{display:grid}
+.ranklist.met-av.met-vl li{grid-template-columns:2.4rem 72px 1fr auto}
+.ranklist.met-vl .rav{justify-self:center}
+.duav .vleugels{display:grid}
+/* Mijn profiel: 58%, met ruimte links en rechts (de naam staat vlak naast de avatar) */
+.pfkaart .vleugels.groot{margin:0 40px 0 34px}
+.pfkaart .vleugels > .vleugel-laag{left:-34.1%; top:6.5%; width:168.2%; height:87%}
+.pfkaart > div{min-width:0}
+@media (max-width:400px){ .pfkaart:has(.vleugels){gap:8px} .pfkaart:has(.vleugels) .btn.klein{white-space:normal; text-align:left} }
+/* keuzekaartjes in Mijn profiel en de shop (tabblad Vleugels) */
+.pfopt .vleugels.mid > .vleugel-laag{left:-25.4%; top:11%; width:150.8%; height:78%}
+.pfopties.vltab .pfopt{padding-top:14px}
+.pfopties.vltab .pfopt svg.avatar.mid{width:46px; height:46px}
+.pfopties.vltab .pfopt .vleugels.mid > .vleugel-laag{left:-50%; top:0; width:200%; height:103.4%}
+/* lauriertakken lopen achter de vleugels door */
+.laurier:has(> .vleugels){isolation:isolate}
+.laurier:has(> .vleugels) > .laurier-tak{z-index:-1}

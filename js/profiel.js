@@ -95,7 +95,9 @@ const LAURIER = { groot: laurierTak(158, 248, 6, 5.6) + laurierTak(22, -68, 6, 5
 let laurNr = 0;
 const isMedaille = p => !!(p && p.avatar && AVATARS[p.avatar] && MEDALS.some(t => t.id === p.avatar));
 /* html = de avatar (eventueel met levelring); maat = "groot" of "klein" */
-function metLaurier(html, p, maat){
+function metLaurier(html, p, maat, vlMaat){
+  /* update 49: vleugels achter het rondje (en achter de takken langs, zie css) */
+  if (p && p.vleugels && typeof Vleugels !== "undefined") html = Vleugels.om(html, p.vleugels, vlMaat || (maat === "klein" ? "klein" : "groot"));
   if (!isMedaille(p)) return html;
   const m = maat === "klein" ? "klein" : "groot";
   return `<span class="laurier ${m}">${html}${laurierTakken(m)}</span>`;
@@ -183,13 +185,15 @@ const Profiel = (() => {
         online.rpc("player_profiles", { p_names: [p().name] }), winkel ? Promise.resolve(winkel) : online.rpc("shop")
       ]);
       zet(K.items, items || []); winkel = (shop || []).slice().sort((a, b) => (a.for_sale === b.for_sale ? 0 : a.for_sale ? -1 : 1) || a.price - b.price || a.sort - b.sort);
+      /* update 49: onthouden of de vleugels te koop zijn, voor de melding ‘Nieuw in de shop: vleugels’ (js/nieuw.js) */
+      try { localStorage.setItem("vestigia:vleugels:tekoop", winkel.some(i => i.kind === "vleugels" && i.for_sale) ? "1" : ""); } catch(e){}
       /* eikels per niveau van elke prestatie; bestaat pas na supabase-003 en is dus niet verplicht */
       /* categorie en eikels per niveau (prestatie_meta, sinds supabase-011; anders prestatie_eikels uit 003) */
       online.rpc("prestatie_meta").catch(() => online.rpc("prestatie_eikels"))
         .then(r => { zet(K.beloning, r || []); inVestiarium(); if (VIEW === "profiel") teken(); }).catch(() => {});
       mijlBelofte = haalMijlpalen(true);
       Levels.haal().catch(() => {});
-      const me = (prof || [])[0]; if (me) { zet(K.mij, { avatar: me.avatar, subtitle: me.subtitle, frame: me.frame, color: me.color }); anderen.set(me.name.toLowerCase(), Object.assign(me, { t: Date.now() })); }
+      const me = (prof || [])[0]; if (me) { zet(K.mij, { avatar: me.avatar, subtitle: me.subtitle, frame: me.frame, color: me.color, vleugels: me.vleugels || null }); anderen.set(me.name.toLowerCase(), Object.assign(me, { t: Date.now() })); }
       saldoInKop(); renderMenu();
       return true;
     } catch(e){
@@ -388,6 +392,8 @@ const Profiel = (() => {
     }
     const ik = ((online.player() || {}).name || "").toLowerCase();
     list.classList.add("met-av");
+    /* update 49: bredere avatarkolom alleen als iemand in deze lijst vleugels draagt */
+    list.classList.toggle("met-vl", typeof Vleugels !== "undefined" && [...lis].some(li => (anderen.get(li.dataset.n.toLowerCase()) || {}).vleugels));
     for (const li of lis){
       if (li.querySelector(".rav")) continue;
       const pr = anderen.get(li.dataset.n.toLowerCase()) || { name: li.dataset.n };
@@ -418,7 +424,10 @@ const Profiel = (() => {
   /* ---------- scherm Mijn profiel: kiezen uit wat je hebt ---------- */
   let tab = "avatar", shopTab = "avatar";
   const TABS = [["avatar", "Avatar"], ["titel", "Ondertitel"], ["lijst", "Lijst"], ["kleur", "Kleur"]];
-  const VELD = { avatar: "avatar", titel: "subtitle", lijst: "frame", kleur: "color" };
+  const VELD = { avatar: "avatar", titel: "subtitle", lijst: "frame", kleur: "color", vleugels: "vleugels" };
+  /* update 49: het tabblad Vleugels verschijnt pas als er vleugels te koop zijn (lanceerdatum) of als je ze al hebt */
+  const vleugelsZichtbaar = () => typeof Vleugels !== "undefined" && (winkel || []).some(i => i.kind === "vleugels" && (i.for_sale || bezit().has(i.item)));
+  const tabs = () => vleugelsZichtbaar() ? [...TABS, ["vleugels", "Vleugels"]] : TABS;
   const OPBOUW = [["dagcasus", "Dagcasussen"], ["reeksen", "Reeksen van 7 dagen"], ["veldweken", "Veldweken"], ["platen", `Platen in het ${NAAM.vestiarium}`],
                   ["trofeeen", "Titels en medailles"], ["uitnodigingen", "Uitgenodigde spelers"], ["prestaties", "Prestaties"], ["mijlpalen", "Mijlpalen"], ["minispellen", "Minigames"], ["spelersduels", "Spelersduels"], ["advent", "Adventkalender"], ["dwaalgasten", "Dwaalgasten"], ["levels", "Levels"], ["weekprijzen", "Weekprijzen"], ["maandprijzen", "Maandprijzen"]];
   const zonderNaam = (body, wat) => {
@@ -446,8 +455,9 @@ const Profiel = (() => {
   const heeft = (own, i) => own.has(i.item) || (i.price === 0 && i.for_sale);
   const waardeVan = i => i.item.slice(i.item.indexOf(":") + 1);
   /* medaille-avatars ook hier met lauriertakken in plaats van het medaille-embleem */
-  const metKrans = (q, cls, maat) => metLaurier(avatarSVG(q, cls, isMedaille(q)), q, maat);
-  const voorbeeld = (soort, v) => { const me = mijn(); return soort === "titel" ? "" : metKrans(Object.assign({}, me, { [VELD[soort]]: v }), "avatar mid", "klein"); };
+  const metKrans = (q, cls, maat, vlMaat) => metLaurier(avatarSVG(q, cls, isMedaille(q)), q, maat, vlMaat);
+  /* vleugels alleen in de voorbeeldjes van het tabblad Vleugels; op de andere kaartjes is er te weinig ruimte */
+  const voorbeeld = (soort, v) => { const me = mijn(); return soort === "titel" ? "" : metKrans(Object.assign({}, me, soort === "vleugels" ? {} : { vleugels: null }, { [VELD[soort]]: v }), "avatar mid", "klein", "mid"); };
   function teken(){
     const body = $("profielBody"), me = mijn(), w = wallet();
     $("pfSaldo").innerHTML = saldoHtml(w);
@@ -459,8 +469,8 @@ const Profiel = (() => {
       ${geenDb ? `<p class="rankempty">Eikels, de shop en prestaties komen beschikbaar zodra de database van Vestigia is bijgewerkt.</p>` : `
       ${Levels.kaartHtml()}
       <section class="pfsec" aria-labelledby="pfUitH"><h3 id="pfUitH">Uiterlijk</h3>
-        <div class="dexfilters" id="pfTabs">${TABS.map(([k, l]) => `<button class="chipbtn" data-t="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>
-        <div id="pfOpties" class="pfopties${tab === "titel" ? " pftitels" : ""}">${w ? opties() : `<p class="fine">Laden…</p>`}</div>
+        <div class="dexfilters" id="pfTabs">${tabs().map(([k, l]) => `<button class="chipbtn" data-t="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>
+        <div id="pfOpties" class="pfopties${tab === "titel" ? " pftitels" : ""}${tab === "vleugels" ? " vltab" : ""}">${w ? opties() : `<p class="fine">Laden…</p>`}</div>
         <span class="msg" id="pfMsg"></span>
       </section>
       <section class="pfsec" aria-labelledby="pfEikH"><h3 id="pfEikH">Eikels</h3>
@@ -530,15 +540,17 @@ const Profiel = (() => {
       const heb = [...own].filter(x => x.startsWith("titel:")).map(x => x.slice(6));
       return knop("", "", "Geen ondertitel", me.subtitle ? "" : "aan") + heb.map(t => knop(t, "", t, me.subtitle === t ? "aan" : "")).join("") + naarShop;
     }
-    const geen = tab === "avatar" ? "" : knop("", voorbeeld(tab, null), tab === "lijst" ? "Geen lijst" : "Groen", me[VELD[tab]] ? "" : "aan");
+    const geen = tab === "avatar" ? "" : knop("", voorbeeld(tab, null), tab === "lijst" ? "Geen lijst" : tab === "vleugels" ? "Geen vleugels" : "Groen", me[VELD[tab]] ? "" : "aan");
     return geen + items.map(i => { const v = waardeVan(i);
       return knop(v, voorbeeld(tab, v), i.label, me[VELD[tab]] === v ? "aan" : ""); }).join("") + naarShop;
   }
   async function kies(soort, waarde, msg){
     const me = mijn(), nieuw = Object.assign({}, me, { [VELD[soort]]: waarde });
     try {
-      await online.rpc("set_profile", args({ p_avatar: nieuw.avatar || null, p_subtitle: nieuw.subtitle || null, p_frame: nieuw.frame || null, p_color: nieuw.color || null }));
-      zet(K.mij, { avatar: nieuw.avatar || null, subtitle: nieuw.subtitle || null, frame: nieuw.frame || null, color: nieuw.color || null });
+      /* update 49: vleugels via een eigen functie, zodat set_profile (ook van oudere versies) ze nooit uitzet */
+      if (soort === "vleugels") await online.rpc("set_vleugels", args({ p_vleugels: nieuw.vleugels || null }));
+      else await online.rpc("set_profile", args({ p_avatar: nieuw.avatar || null, p_subtitle: nieuw.subtitle || null, p_frame: nieuw.frame || null, p_color: nieuw.color || null }));
+      zet(K.mij, { avatar: nieuw.avatar || null, subtitle: nieuw.subtitle || null, frame: nieuw.frame || null, color: nieuw.color || null, vleugels: nieuw.vleugels || null });
       anderen.delete(me.name.toLowerCase());
       if (VIEW === "profiel") teken(); else tekenShop();
       renderMenu();
@@ -598,8 +610,8 @@ const Profiel = (() => {
     $("shopSaldo").innerHTML = saldoHtml(w);
     if (beschikbaar === false){ body.innerHTML = `<p class="rankempty">De shop komt beschikbaar zodra de database van Vestigia is bijgewerkt.</p>`; return; }
     body.innerHTML = `
-      <div class="dexfilters" id="shopTabs">${TABS.map(([k, l]) => `<button class="chipbtn" data-t="${k}" aria-pressed="${shopTab === k}">${l === "Avatar" ? "Avatars" : l === "Ondertitel" ? "Ondertitels" : l === "Lijst" ? "Lijsten" : "Kleuren"}</button>`).join("")}</div>
-      <div id="shopOpties" class="pfopties${shopTab === "titel" ? " pftitels" : ""}">${w && winkel ? shopOpties() : `<p class="fine">Laden…</p>`}</div>
+      <div class="dexfilters" id="shopTabs">${tabs().map(([k, l]) => `<button class="chipbtn" data-t="${k}" aria-pressed="${shopTab === k}">${l === "Avatar" ? "Avatars" : l === "Ondertitel" ? "Ondertitels" : l === "Lijst" ? "Lijsten" : l === "Vleugels" ? "Vleugels" : "Kleuren"}</button>`).join("")}</div>
+      <div id="shopOpties" class="pfopties${shopTab === "titel" ? " pftitels" : ""}${shopTab === "vleugels" ? " vltab" : ""}">${w && winkel ? shopOpties() : `<p class="fine">Laden…</p>`}</div>
       <span class="msg" id="shopMsg" aria-live="polite"></span>`;
     $("shopTabs").querySelectorAll(".chipbtn").forEach(b => b.onclick = () => { shopTab = b.dataset.t; tekenShop(); });
     $("shopOpties").querySelectorAll("button.pfopt:not(.dicht)").forEach(b => b.onclick = () => koop(b));
@@ -618,7 +630,7 @@ const Profiel = (() => {
     const koopbaar = items.filter(i => i.for_sale && !own.has(i.item)), gekocht = items.filter(i => own.has(i.item));
     /* update 54: de standaardkeuze (groen, geen lijst, geen ondertitel) staat ook in de shop, zodat je na een aankoop
        terug kunt; hij bestaat niet als product, dus zonder data-item (koop() zet hem dan meteen in gebruik) */
-    const standaard = shopTab === "avatar" ? "" : knop("", voorbeeld(shopTab, null), shopTab === "kleur" ? "Groen" : shopTab === "lijst" ? "Geen lijst" : "Geen ondertitel", me[VELD[shopTab]] ? "gratis" : "aan");
+    const standaard = shopTab === "avatar" ? "" : knop("", voorbeeld(shopTab, null), shopTab === "kleur" ? "Groen" : shopTab === "lijst" ? "Geen lijst" : shopTab === "vleugels" ? "Geen vleugels" : "Geen ondertitel", me[VELD[shopTab]] ? "gratis" : "aan");
     let html = standaard + gratis.map(i => knop(waardeVan(i), voorbeeld(shopTab, waardeVan(i)), i.label, me[VELD[shopTab]] === waardeVan(i) ? "aan" : "gratis", i)).join("")
              + koopGroepen(koopbaar)
              /* update 76 (16 november): wat je al hebt onder een eigen kop, zodat het niet onder ‘Prestige’ lijkt te vallen */
@@ -664,9 +676,13 @@ const Profiel = (() => {
     "kleur:diamant": "IJzig helder, met een vleugje regenboog in de facetten. Af en toe glanst er licht over de steen.",
     "avatar:wolf": "Met gouden ogen en gouden randen langs de oren.",
     "avatar:zeearend": "Recht van voren, met een gouden snavel en gouden ogen.",
-    "avatar:edelhert": "Met een gouden gewei met kroon en manen in zijn nek."
+    "avatar:edelhert": "Met een gouden gewei met kroon en manen in zijn nek.",
+    /* update 49 */
+    "vleugels:kerkuil": "Zacht goudbruin met fijne stippen. Een kerkuil vliegt geluidloos: twee trage slagen, lang zweven, en soms dwarrelt er een donsveertje weg.",
+    "vleugels:ijsvogel": "Zwartbruine slagpennen en felblauwe veren die tijdens de slag van turquoise naar kobalt verkleuren. Snelle slagen, en soms vallen er waterdruppels af.",
+    "vleugels:zeearend": "De grootste vleugels van ons land, met vingers die bij elke slag los bewegen. Twee diepe, trage slagen en dan zweven."
   };
-  const SOORTNAAM = { avatar: "avatar", titel: "ondertitel", lijst: "lijst", kleur: "kleur" };
+  const SOORTNAAM = { avatar: "avatar", titel: "ondertitel", lijst: "lijst", kleur: "kleur", vleugels: "vleugels" };
   let popItem = null, popTerug = null;
   async function koop(b){
     const item = b.dataset.item, prijs = +b.dataset.prijs || 0;
@@ -686,6 +702,7 @@ const Profiel = (() => {
     $("shopPopTekst").textContent = OMSCHRIJVING[i.item] ? OMSCHRIJVING[i.item] + (soort === "avatar" ? ` Zo ziet hij eruit met jouw achtergrondkleur (${kleurNaam}).` : "")
       : soort === "avatar" ? `Zo ziet hij eruit met jouw achtergrondkleur (${kleurNaam}).`
       : soort === "kleur" ? "Zo ziet je avatar eruit met deze achtergrondkleur." : soort === "lijst" ? "Zo ziet je avatar eruit met deze lijst."
+      : soort === "vleugels" ? "Zo ziet je avatar eruit met deze vleugels."
       : "Zo staat hij onder je naam in de ranglijst, je league en je profielkaart:";
     $("shopPopBeeld").innerHTML = soort === "titel"
       ? `<div class="shoppop-rij">${avatarSVG(me, "avatar")}<div><b>${esc(me.name || "")}</b><span>${esc(i.label)}</span></div></div>`

@@ -50,9 +50,10 @@ const Nieuw = (() => {
     soorten68: "2026-11-25",           // update 68: dwergspitsmuis en aal (dag van de livegang; aanpassen als die later is)
     weetjes: "2026-11-17",             // update 37: ‘Wist je dat?’ (live 17 november 10:38)
     expert45: "2026-11-19",            // update 45: expert levert meer op; de dag van de livegang (zie EXPERT_VANAF)
-    uitslagtabs: "2026-11-24", dexweergave: "2026-11-24"   // update 64: uitslag in tabbladen, compact Vestiarium (dag van de livegang)
+    uitslagtabs: "2026-11-24", dexweergave: "2026-11-24",   // update 64: uitslag in tabbladen, compact Vestiarium (dag van de livegang)
+    vleugels: "2026-12-03"             // update 49: vleugels in de shop; de lanceerdatum (gelijk houden met for_sale in shop_items)
   };
-  const WIJZIGING = new Set(["zoekgroepen", "bronnen", "statistiek-na-casus", "verward-statistiek", "soorten14", "grotebosmuis", "patrijs", "scholekster", "soorten68", "weetjes", "expert45", "uitslagtabs", "dexweergave"]);
+  const WIJZIGING = new Set(["vleugels", "zoekgroepen", "bronnen", "statistiek-na-casus", "verward-statistiek", "soorten14", "grotebosmuis", "patrijs", "scholekster", "soorten68", "weetjes", "expert45", "uitslagtabs", "dexweergave"]);
   /* speelde je al een dagcasus vóór die dag? (het logboek gaat via Supabase mee naar je andere apparaten) */
   function veteraan(id){
     const d = VANAF[id]; if (!d) return true;
@@ -144,6 +145,11 @@ const Nieuw = (() => {
     { id: "scholekster", titel: "Scholekster", actie: nieuwOefenen(["scholekster"]),
       stappen: [
         { ic: "veer", kop: "Nieuwe soort: de scholekster", tekst: `De scholekster staat nu in je ${NAAM.vestiarium}, als plaat nº 560. Hij heeft vier casussen, van het wad tot een plat dak in de stad. ${wanneer("scholekster")}` }
+      ] },
+    /* update 49: vleugels in de shop (via de wachtrij, onderaan) */
+    { id: "vleugels", titel: "Vleugels", actie: { label: "Bekijk de vleugels", run: () => showShop("vleugels") },
+      stappen: [
+        { ic: "veer", kop: "Nieuw in de shop: vleugels", tekst: "Kerkuil, ijsvogel of zeearend: zet vleugels achter je avatar. Elke soort slaat op zijn eigen manier, en je ziet ze in Mijn profiel, de ranglijst, je league, het duel en op je profielkaart. Het zijn prestige-items van 1.650 tot 2.200 eikels, dus begin maar vast te sparen." }
       ] },
     /* update 68: de dwergspitsmuis en de aal, samen in één melding (via de wachtrij, hieronder) */
     { id: "soorten68", titel: "Nieuwe soorten", actie: nieuwOefenen(["dwergspitsmuis", "aal"]),
@@ -352,4 +358,17 @@ Wachtrij.voeg({ id: "dubbeluitnodigen", prio: 1.65, combi: true, naam: "Dubbel u
           : { ic: "cadeau", kop: "Mis de adventkalender niet",
               tekst: "Vanaf dinsdag 1 december gaat er elke dag één vakje open, tot en met 24 december. Er zitten eikels, sporen om te raden en beloningen in die je nergens anders krijgt. Een gemist vakje is weg, dus kom elke dag even langs. Nodig nu iemand uit, dan speelt die vanaf het eerste vakje mee." }
       ] });
+  } });
+
+/* update 49: één keer ‘Nieuw in de shop: vleugels’, in de combi-pop-up. Alleen als de vleugels echt te koop zijn
+   (de shop zei dat bij het laatste ophalen, js/profiel.js), voor wie al een dagcasus speelde vóór VANAF.vleugels, en
+   hooguit 4 weken (Nieuw.vers). */
+Wachtrij.voeg({ id: "vleugels", prio: 2.63, combi: true, naam: "Vleugels",
+  kan(){
+    try { if (localStorage.getItem("vestigia:nieuw:vleugels") || localStorage.getItem("vestigia:vleugels:tekoop") !== "1") return false; } catch(e){ return false; }
+    return Nieuw.vers("vleugels") && Nieuw.veteraan("vleugels");
+  },
+  toon(){
+    try { localStorage.setItem("vestigia:nieuw:vleugels", "1"); } catch(e){}
+    return Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "vleugels"));
   } });
