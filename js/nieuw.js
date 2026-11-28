@@ -147,7 +147,7 @@ const Nieuw = (() => {
         { ic: "veer", kop: "Nieuwe soort: de scholekster", tekst: `De scholekster staat nu in je ${NAAM.vestiarium}, als plaat nº 560. Hij heeft vier casussen, van het wad tot een plat dak in de stad. ${wanneer("scholekster")}` }
       ] },
     /* update 49: vleugels in de shop (via de wachtrij, onderaan) */
-    { id: "vleugels", titel: "Vleugels", actie: { label: "Bekijk de vleugels", run: () => showShop("vleugels") },
+    { id: "vleugels", titel: "Vleugels", actie: { label: "Naar de shop", run: () => showShop("vleugels") },
       stappen: [
         { ic: "veer", kop: "Nieuw in de shop: vleugels", tekst: "Kerkuil, ijsvogel of zeearend: zet vleugels achter je avatar. Elke soort slaat op zijn eigen manier, en je ziet ze in Mijn profiel, de ranglijst, je league, het duel en op je profielkaart. Het zijn prestige-items van 1.650 tot 2.200 eikels, dus begin maar vast te sparen." }
       ] },
