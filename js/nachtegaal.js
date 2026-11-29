@@ -58,11 +58,13 @@ const Nachtegaal = (() => {
       const s = stand(), r = s.ronde;
       zet(K.gezien + r.van, 1);
       if (!demo && !s.aan){ const a = acc(); if (a) online.rpc("nachtegaal_kans", { p_id: a.id, p_key: a.key }).catch(() => {}); }
+      /* Tom (29 november 20:45): ‘verdien’ in plaats van ‘krijg’, en niet aftellen: we willen dat meldingen aan blijven,
+         niet dat spelers ze na een week weer uitzetten. Daarom geen aantal dagen dat nog moet, wel ‘laat ze aanstaan’. */
       const stap = s.aan
-        ? { kop: "Je nachtegaal komt eraan",
-            tekst: `Je hebt pushmeldingen aan. Laat ze nog ${s.nog === 1 ? "1 dag" : s.nog + " dagen"} aanstaan, dan is de nachtegaal-avatar van jou. Hij is niet te koop en je krijgt hem maar één keer.` }
-        : { kop: r.eerste ? "Nieuw: krijg de nachtegaal" : "Krijg de nachtegaal",
-            tekst: `Zet tot en met ${datum(r.tot)} pushmeldingen aan en laat ze 7 dagen aanstaan. Dan krijg je de nachtegaal-avatar, die niet te koop is. Je krijgt dan om 19:00 een seintje als je de dagcasus nog niet speelde, en een seintje als iemand je uitdaagt voor een duel.` };
+        ? { kop: "Je verdient de nachtegaal",
+            tekst: "Je hebt pushmeldingen aan. Laat ze gewoon aanstaan: na een week met meldingen aan is de nachtegaal-avatar vanzelf van jou. Hij is niet te koop." }
+        : { kop: r.eerste ? "Nieuw: verdien de nachtegaal" : "Verdien de nachtegaal",
+            tekst: `Zet uiterlijk ${datum(r.tot)} pushmeldingen aan en laat ze aanstaan. Na een week met meldingen aan verdien je de nachtegaal-avatar, die niet te koop is. Je krijgt dan om 19:00 een seintje als je de dagcasus nog niet speelde, en een seintje als iemand je uitdaagt voor een duel.` };
       return Nieuw.toon({ id: "nachtegaal", titel: "De nachtegaal",
         actie: s.aan ? null : { label: "Meldingen aan", run: () => Push.aan() },
         stappen: [Object.assign({ icoon: icoon() }, stap)] });
@@ -81,8 +83,8 @@ const Nachtegaal = (() => {
       const s = demo ? stand() : (await haal() || stand());
       const pop = $("wachtPop");
       const tekst = s.bedankt
-        ? "Bedankt dat je pushmeldingen al aan had staan! Daarom krijg je de nachtegaal-avatar. Hij is niet te koop en je krijgt hem nergens anders."
-        : "Je had 7 dagen pushmeldingen aan. Daarom is de nachtegaal-avatar nu van jou. Hij is niet te koop en je krijgt hem nergens anders.";
+        ? "Bedankt dat je pushmeldingen aan hebt staan! Daarom heb je de nachtegaal-avatar verdiend. Hij is niet te koop en je krijgt hem nergens anders."
+        : "Je hebt al een week pushmeldingen aan. Daarmee heb je de nachtegaal-avatar verdiend. Hij is niet te koop en je krijgt hem nergens anders.";
       $("wachtBody").innerHTML = `
         <div class="nw-stap">${icoon()}<h2 id="wachtH">De nachtegaal is van jou</h2><p>${esc(tekst)}</p></div>
         <div class="nw-knoppen"><button class="linklike" id="ngLater">Later</button><button class="btn" id="ngKies">Zet hem op</button></div>
