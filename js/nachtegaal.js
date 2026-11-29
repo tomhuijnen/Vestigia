@@ -1,12 +1,13 @@
-/* Vestigia – de nachtegaal als beloning voor pushmeldingen (update 124, Tom 28 november 2026)
-   Wie pushmeldingen aanzet en ze 7 dagen aan laat staan, krijgt één keer de nachtegaal-avatar (niet te koop).
-   - Eerste ronde: ma 14 t/m zo 27 december 2026 (pas ná de dubbele uitnodigbeloning, update 85).
-   - Daarna elke maand een ronde van twee weken vanaf de eerste maandag. De melding ziet dan alleen wie push niet aan
-     heeft en de kans nog nooit kreeg; wie push al aan heeft, krijgt hem gewoon zodra de 7 dagen vol zijn.
-   - Wie push al 7 dagen aan heeft bij de start, krijgt hem meteen (met een eigen bedanktekst).
-   - Eén keer per speler, niet per apparaat. Het uitdelen doet de server (Vestigia-database 068, cron-taak elk uur);
-     deze app laat alleen zien hoe het ervoor staat en meldt dat je hem hebt.
-   Voorbeeld: ?nachtegaal=demo&stap=kans | bijna | vanjou | bedankt | maand */
+/* Vestigia – de nachtegaal als beloning voor pushmeldingen (update 124, Tom 28 en 29 november 2026)
+   Wie pushmeldingen een week aan heeft, verdient één keer de nachtegaal-avatar (niet te koop, één keer per speler).
+   Dat geldt altijd vanaf ma 14 december 2026, ook buiten de rondes (Tom 29 november 20:51). De rondes zijn alleen het
+   moment van de melding:
+   - eerste ronde ma 14 t/m zo 27 december 2026 (pas ná de dubbele uitnodigbeloning, update 85);
+   - daarna elke maand twee weken vanaf de eerste maandag, alleen voor wie push niet aan heeft en de kans nog nooit kreeg;
+   - wie push al aan heeft maar nog geen week, krijgt in een ronde één keer ‘Je verdient de nachtegaal’.
+   Teksten (Tom 29 november 20:45): ‘verdien’, en nooit aftellen; we willen dat meldingen aan blijven staan.
+   Het uitdelen doet de server (Vestigia-database 068, cron-taak elk uur); deze app laat alleen de meldingen zien.
+   Voorbeeld: ?nachtegaal=demo&stap=kans | bijna | maand | vanjou | bedankt */
 "use strict";
 
 const Nachtegaal = (() => {
