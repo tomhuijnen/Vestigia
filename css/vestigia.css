@@ -32,6 +32,8 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
+/* update 117 (b): geen dubbeltik-zoom op de iPhone (bijv. twee keer op ‘Determineer’ na een foute gok, als de knop al uit staat); knijpen om te zoomen blijft werken */
+html{touch-action:manipulation}
 body{background:var(--paper); color:var(--ink); font-family:var(--body); font-size:17px; line-height:1.5;
   }
 button,input{font:inherit; color:inherit}
@@ -726,6 +728,10 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .spgroepen .chipbtn small{color:inherit; font-size:inherit; opacity:.85; margin-left:3px; font-weight:500}
 .spnieuw{display:flex; gap:10px; align-items:flex-start; font-size:.95rem; cursor:pointer; line-height:1.35}
 .spnieuw input{width:20px; height:20px; margin:0; flex:0 0 20px; accent-color:#8a5e26}
+/* update 117 (d) en (h) */
+.spklein{margin:10px 0 0; padding:9px 12px; border-radius:8px; background:rgba(138,94,38,.1); border-left:3px solid #8a5e26; font-size:.88rem; line-height:1.45}
+html.donker .spklein{background:rgba(214,170,110,.12); border-left-color:#d6aa6e}
+.boostnee{margin:6px 0 0 !important; font-size:.85rem; color:var(--ink); opacity:.75; line-height:1.45}
 
 /* schermwissel: het nieuwe scherm schuift zacht in beeld */
 .viewin{animation:viewIn .28s cubic-bezier(.2,.7,.3,1)}

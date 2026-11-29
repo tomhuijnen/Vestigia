@@ -249,6 +249,66 @@ const TESTS = [
       await t.beeld("oefenen");
   } },
 
+  /* update 117 (c): de oefenkeuze blijft staan na een casus, na wegklikken en via Spelen › Oefenen (speler, 27 november) */
+  { naam: "oefenen-keuze-blijft-staan", op: ["telefoon"], stappen: async t => {
+      await t.gok(await t.doel()); await t.sluitPopups();
+      await t.speelkring("oefen"); await t.wacht(400); await t.sluitPopups();
+      await t.app(() => geefOp()); await t.wacht(200);      // een lopende casus moet eerst af (82 b)
+      await t.app(() => { $("oefenKader").open = true; $("oefenKader").querySelector(`[data-g="B"]`).click(); });
+      await t.wacht(300); await t.sluitPopups();
+      let k = await t.app(() => S.groep);
+      t.klopt(k === "B", `kiezen voor vogels gaf groep ${k}`);
+      await t.app(() => geefOp()); await t.wacht(300); await t.sluitPopups();
+      await t.tab("dex"); await t.sluitPopups();
+      await t.speelkring("oefen"); await t.wacht(400); await t.sluitPopups();
+      k = await t.app(() => ({ g: S.groep, m: S.mode, s: BY_ID.get(S.target).g }));
+      t.klopt(k.m === "free" && k.g === "B", `na wegklikken weer ${k.g || "alle soorten"} in plaats van vogels`);
+      await t.page.reload(); await t.wacht(800); await t.sluitPopups();
+      await t.app(() => geefOp()); await t.wacht(200);
+      await t.app(() => { S = Object.assign({}, S, { mode: "daily" }); });
+      await t.app(() => goFree()); await t.wacht(300); await t.sluitPopups();
+      k = await t.app(() => S.groep);
+      t.klopt(k === "B", `na herladen weer ${k || "alle soorten"} in plaats van vogels`);
+  } },
+
+  /* update 117 (d): mis je in je keuze minder dan 5 soorten, dan zegt het oefenkader waarom je ook bekende soorten krijgt */
+  { naam: "oefenen-weinig-open-uitleg", thema: ["licht", "donker"], stappen: async t => {
+      await t.gok(await t.doel()); await t.sluitPopups();
+      await t.app(() => {
+        const st = store.get(); st.dex = st.dex || {};
+        const vogels = TARGETS.filter(x => x.g === "B" && oefenbaar(x.id));
+        vogels.slice(3).forEach(x => { st.dex[x.id] = Object.assign({ seen: 1, ks: [0] }, st.dex[x.id] || {}, { w: 1 }); });
+        vogels.slice(0, 3).forEach(x => { delete st.dex[x.id]; });
+        store.set(st); localStorage.setItem("vestigia:oefenen", JSON.stringify({ g: "B", nieuw: true }));
+      });
+      await t.speelkring("oefen"); await t.wacht(400); await t.sluitPopups();
+      await t.app(() => { $("oefenKader").open = true; window.scrollTo(0, 0); }); await t.wacht(300);
+      await t.beeld("oefenkader-weinig-open");
+      await t.zie(".spklein", "de uitleg bij minder dan 5 open soorten");
+  } },
+
+  /* update 117 (h): de uitslag zegt waarom een oefencasus in één keer goed niet meetelt voor de XP-boost */
+  { naam: "oefenen-boost-telt-niet-uitleg", datum: "2026-11-26T10:00:00", thema: ["licht", "donker"], stappen: async t => {
+      await t.gok(await t.doel()); await t.sluitPopups();
+      await t.speelkring("oefen"); await t.wacht(400); await t.sluitPopups();
+      await t.app(() => { const st = store.get(); st.log = (st.log || []).concat({ t: S.t - 2 * 864e5, m: "free", s: S.target, k: 0, x: false, w: true, p: 1, c: 1, tw: 0, f: [] }); store.set(st); });
+      await t.gok(await t.doel()); await t.wacht(600); await t.sluitPopups();
+      await t.app(() => { const b = document.querySelector(".boostnee"); if (b) b.scrollIntoView({ block: "center" }); }); await t.wacht(2500);
+      await t.beeld("uitslag-boost-telt-niet");
+      await t.zie(".boostnee", "de uitleg waarom de XP-boost niet telt");
+  } },
+
+  /* update 117 (a): afgelopen duels op volgorde van afloop */
+  { naam: "duel-afgelopen-op-volgorde", url: "?duel=demo", op: ["telefoon"], stappen: async t => {
+      await t.sluitPopups();
+      const volg = await t.app(() => {
+        const g = (Duel._groepen || null);
+        return g ? g([{ id: "a", status: "klaar", gezien: true, gemaakt: 1, klaar: 300 }, { id: "b", status: "klaar", gezien: true, gemaakt: 2, klaar: 100 },
+          { id: "c", status: "verlopen", gemaakt: 3, klaar: 200 }]).klaar.map(d => d.id).join("") : "geen";
+      });
+      t.klopt(volg === "acb", `afgelopen duels in volgorde ${volg}, verwacht acb`);
+  } },
+
   { naam: "vestiarium", thema: ["licht", "donker"], stappen: async t => {
       await t.gok(await t.doel()); await t.sluitPopups();
       await t.tab("dex"); await t.sluitPopups();

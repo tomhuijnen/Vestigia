@@ -273,22 +273,36 @@ const Vleugels = (() => {
       const p = b - Math.floor(b), q = p < .45 ? p / .45 * .5 : .5 + (p - .45) / .55 * .5;
       return { hoek: -Math.cos(2 * Math.PI * q), op: Math.sin(2 * Math.PI * q) };
     }
+    /* update 117 (g): na de laatste neerslag loopt de vleugel rustig uit naar de zweefhouding (kritisch gedempt: zonder
+       schok en zonder doorschieten), in plaats van in de laatste 0,4 slag terug te springen (Tom, 27 november).
+       uitloop = hoe lang dat duurt: ruim een slag, minstens 0,7 s, en altijd binnen de cyclus van 10 s. */
+    const uitloop = S => Math.min(Math.max(1.2 * S.slag, .7), CYCLUS - (S.start + S.slag * S.slagen) - .1);
+    const demp = u => u >= 1 ? 0 : (1 + 5 * u) * Math.exp(-5 * u) * (1 - Math.max(0, (u - .8) / .2) ** 2);
     function stand(S, t){
       const b = (t - S.start) / S.slag;
-      const zw = Math.sin(2 * Math.PI * t / CYCLUS * 1.6);
-      let s = S.zweef * zw, h = -.6 * S.zweef * Math.sin(2 * Math.PI * t / CYCLUS * 1.6 - .6), sx = 1, e = 0, op = 0, hoek = 0;
+      const zw = Math.sin(2 * Math.PI * t / CYCLUS * 2);      // update 117 (g): twee hele zweefgolven per 10 s (was 1,6), zodat de lus naadloos doorloopt
+      let s = S.zweef * zw, h = -.6 * S.zweef * Math.sin(2 * Math.PI * t / CYCLUS * 2 - .6), sx = 1, e = 0, op = 0, hoek = 0;
       if (b > 0 && b < S.slagen){
-        e = Math.max(0, Math.min(1, b / .35, (S.slagen - b) / .4)) ** 1.2;
+        e = Math.min(1, b / .35) ** 1.2;
         ({ hoek, op } = slag(b));
         s = s * (1 - e) + e * (S.basis + S.amp * hoek);
         h = h * (1 - e) + e * (-S.hand * op);
         sx = 1 - S.kort * e * Math.max(0, op) - .07 * e * Math.abs(hoek);
+      } else if (b >= S.slagen){
+        /* einde van de laatste neerslag: vleugel onderaan (hoek −1), pols recht; vandaar uitlopen */
+        const u = (t - S.start - S.slag * S.slagen) / uitloop(S), d = demp(u);
+        if (d > 0){
+          e = d; hoek = -1;
+          s = s * (1 - d) + d * (S.basis - S.amp);
+          h = h * (1 - d);
+          sx = 1 - .07 * d;
+        }
       }
       return { s, h, sx, e, op, hoek, b };
     }
-    /* tijden: fijn tijdens de slagen, grover tijdens het zweven */
+    /* tijden: fijn tijdens de slagen en de uitloop, grover tijdens het zweven */
     function tijden(S, fijn, grof){
-      const a = S.start - .1, z = S.start + S.slag * S.slagen + .1, ts = new Set([0, CYCLUS]);
+      const a = S.start - .1, z = S.start + S.slag * S.slagen + uitloop(S) + .1, ts = new Set([0, CYCLUS]);
       for (let t = 0; t <= CYCLUS + 1e-9; t += grof) ts.add(f2(t));
       for (let t = a; t <= z; t += fijn) ts.add(Math.round(t * 1000) / 1000);
       return [...ts].filter(t => t >= 0 && t <= CYCLUS).sort((x, y) => x - y);

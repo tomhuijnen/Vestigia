@@ -335,6 +335,10 @@ const Duel = (() => {
       else if (mijn < 3) g.beurt.push(d);
       else g.wacht.push(d);
     }
+    /* update 117 (a): afgelopen duels en binnengekomen uitslagen op volgorde van afloop, nieuwste bovenaan (de server
+       stuurt ze op volgorde van maken, dus een duel dat je eerder begon maar later uitspeelde zakte onder recentere) */
+    const afloop = d => d.klaar || d.gemaakt || 0;
+    g.klaar.sort((a, b) => afloop(b) - afloop(a)); g.uitslag.sort((a, b) => afloop(b) - afloop(a));
     return g;
   }
   function teken(ls, bezig, melding){
@@ -878,5 +882,5 @@ const Duel = (() => {
   }
   const cijfersBewaard = () => p() ? lees(D + "duelcijfers") : null;
 
-  return { demo, zichtbaar, actief, aantal, open, render, speel, bewaar, naCasus, vervolg, bindVervolg, balk, onthul, verwerkLink, naNaam, welkomTekst, start, badge, cijfers, cijfersBewaard };
+  return { demo, zichtbaar, actief, aantal, open, render, speel, bewaar, naCasus, vervolg, bindVervolg, balk, onthul, verwerkLink, naNaam, welkomTekst, start, badge, cijfers, cijfersBewaard, _groepen: groepen };      // _groepen: alleen voor de tests (update 117 a)
 })();

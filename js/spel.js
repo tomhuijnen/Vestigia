@@ -470,6 +470,21 @@ function tipsTerug(){
   if ($("gridDetails").parentElement !== sec) sec.appendChild($("gridDetails"));
   sec.hidden = false;
 }
+/* update 117 (h): waarom een oefencasus in één poging goed niet meetelt voor de XP-boost (zelfde grenzen als de server,
+   supabase 057: per dag alleen de eerste 30 oefencasussen, en geen soort die je de afgelopen 7 dagen al oefende).
+   Rekent met het logboek op dit apparaat (dat via de voortgang ook je andere apparaten kent); null = telt gewoon mee. */
+const amsDag = ms => new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
+function boostNee(){
+  if (S.mode !== "free" || S.status !== "won" || S.expert || usedTries() !== 1 || !S.t) return null;
+  if (S.t < Date.parse("2026-11-24T12:00:00+01:00")) return null;
+  const eerder = (store.get().log || []).filter(x => x.m === "free" && x.t < S.t);
+  const t = BY_ID.get(S.target), naam = /^Europese/.test(t.n) ? t.n : t.n.toLowerCase();
+  if (eerder.some(x => x.s === S.target && S.t - x.t < 7 * 864e5))
+    return `Telt niet mee voor je XP-boost: je oefende de ${esc(naam)} de afgelopen 7 dagen al. Bij oefenen telt elke soort hooguit één keer per week mee.`;
+  if (eerder.filter(x => amsDag(x.t) === amsDag(S.t)).length >= 30)
+    return `Telt niet mee voor je XP-boost: van oefenen tellen per dag de eerste 30 casussen mee. Morgen tellen ze weer.`;
+  return null;
+}
 function renderResult(){
   const card = $("resultCard"), card2 = $("resultCard2"), wrap = $("resultWrap");
   /* Fix 23 november: eerst je determinaties en de vergelijking terugzetten. Werd de uitslag een tweede keer getekend
@@ -517,6 +532,7 @@ function renderResult(){
     <p>${score}${S.mode === "duel" ? ` <span class="ptsline">${points() ? "+" + points() + " punt" + (points() > 1 ? "en" : "") : "0 punten"} in het duel</span>` : ""}${S.mode === "daily" ? ` <span class="ptsline">${eersteModus(store.get(), S.caseNo - 1) === !!S.expert
       ? `${points() ? "+" + points() + " punt" + (points() > 1 ? "en" : "") : "0 punten"} voor de ranglijst`
       : `telt niet voor de ranglijst: je speelde deze casus vandaag al in ${S.expert ? "klassiek" : "expert"}`}</span>` : ""}</p>
+    ${boostNee() ? `<p class="boostnee">${boostNee()}</p>` : ""}
     ${weetje() ? `<div class="sleutelbox weetje"><span class="caps">Wist je dat?</span><p>${esc(weetje().t)}</p>${weetje().bron ? `<span class="wjbron">Bron: ${esc(weetje().bron)}</span>` : ""}</div>`
       : curCase().sl ? `<div class="sleutelbox"><span class="caps">Typisch ${esc(lid)}</span><p>${esc(curCase().sl.t)}</p></div>` : ""}
     <div class="confuse"><span class="caps">Verwar niet met</span><p><b>${esc(xs.n)}.</b> ${S.guesses.includes(t.x) ? "Die soort heb je in deze casus ook geprobeerd. " : ""}${esc(t.t)}</p></div>
@@ -840,7 +856,9 @@ function startFree(keuze){
       : "Je oefencasus staat nog open. Determineer hem of geef hem op voor een nieuwe.", { duur: 6000 });
     return;
   }
-  keuze = keuze || (S && S.mode === "free" ? (S.volgende || { g: S.groep || null, nieuw: !!S.nieuw, ids: S.ids || null }) : { g: null, nieuw: false });
+  /* update 117 (c): zonder lopende oefenstand (na een casus weggeklikt, app opnieuw geopend) de bewaarde keuze uit het kader */
+  keuze = keuze || (S && S.mode === "free" ? (S.volgende || { g: S.groep || null, nieuw: !!S.nieuw, ids: S.ids || null })
+    : (typeof Spelen !== "undefined" ? Spelen.keuze() : { g: null, nieuw: false }));
   const f = randomFree(S && S.target, keuze);
   S = newGame("free", pref.expert, f.id, f.k, 0);
   S.groep = oefengroep(keuze.g); S.nieuw = !!keuze.nieuw; S.ids = keuze.ids || null;

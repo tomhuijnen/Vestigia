@@ -3,7 +3,9 @@
    opkomen: Dagcasus en Oefenen, en grijs de minispellen die nog komen. Wat erachter open stond, vervaagt.
    Oefenen begint altijd met alle soorten door elkaar. In het oefenscherm zelf staat een bruin kader waarin je
    een oefengroep kiest (update 79: zoogdieren · reptielen, amfibieën en vissen · vogels · insecten), of alleen soorten
-   die nog niet in je Vestiarium staan; die keuze geldt tot je weer via Spelen begint. Hier staat ook de uitleg over tweelingsoorten. */
+   die nog niet in je Vestiarium staan. Update 117 (c): die keuze blijft bewaard (vestigia:oefenen), ook als je wegklikt,
+   een casus afmaakt of de app opnieuw opent; via Spelen › Oefenen ga je verder met je laatste keuze.
+   Hier staat ook de uitleg over tweelingsoorten. */
 "use strict";
 
 const Spelen = (() => {
@@ -12,7 +14,6 @@ const Spelen = (() => {
   /* g: diergroep of null (alle), nieuw: alleen soorten die nog niet in je Vestiarium staan */
   function keuze(){ const k = lees(); return { g: oefengroep(k.g), nieuw: !!k.nieuw }; }      // update 79: oefengroepen
   function bewaar(k){ try { localStorage.setItem(KEY, JSON.stringify({ g: oefengroep(k.g), nieuw: !!k.nieuw })); } catch(e){} }
-  const ALLES = { g: null, nieuw: false };
   function omschrijving(k){
     if (k.ids) return "de soorten die je het vaakst verwart";
     const og = oefengroep(k.g), groep = og ? OEFENGROEPEN[og].naam.toLowerCase() : null;
@@ -37,7 +38,7 @@ const Spelen = (() => {
   /* van links naar rechts over de boog; de dagcasus staat bovenaan in het midden */
   const BELLEN = [
     { id: "raadsel", label: "Raadsel", later: true },
-    { id: "oefen", label: "Oefenen", go: () => { bewaar(ALLES); startFree(ALLES); } },
+    { id: "oefen", label: "Oefenen", go: () => startFree(keuze()) },      // update 117 (c): je laatste keuze, niet weer alles
     { id: "dag", label: "Dagcasus", go: () => { goDaily(); window.scrollTo({ top: 0, behavior: "auto" }); } },
     /* update 16: aan vanaf 23 november (of eerder voor testers); tot dan grijs met ‘binnenkort’ en (update 34) de datum. Rechts naast de dagcasus. */
     { id: "spelersduel", label: "Spelersduel", datum: "23 nov", later: () => !(typeof Duel !== "undefined" && Duel.zichtbaar()), go: () => Duel.open(),
@@ -97,8 +98,16 @@ const Spelen = (() => {
     if (k.ids) return "";
     const n = nogOpen(k.g);
     /* update 79: met het vinkje en minder dan MIN_KEUZE over, komen ze tussen de rest door (zie randomFree) */
-    if (k.nieuw && n && n < MIN_KEUZE) return `nog ${n} niet in je ${esc(NAAM.vestiarium)} · ze komen tussen de rest door`;
+    if (k.nieuw && n && n < MIN_KEUZE) return `nog ${n} niet in je ${esc(NAAM.vestiarium)} · aangevuld met soorten die je al hebt`;
     return n ? `${n} nog niet in je ${esc(NAAM.vestiarium)}` : `alles in je ${esc(NAAM.vestiarium)}`;
+  }
+  /* update 117 (d): mis je in je keuze minder dan MIN_KEUZE soorten, dan zegt het kader duidelijk waarom je ook soorten
+     krijgt die je al hebt (speler via Tom, 27 november). Vervalt of verandert met update 121 (lijkers en tweelingen). */
+  function kleinRest(k){
+    if (k.ids || !k.nieuw) return "";
+    const n = nogOpen(k.g); if (!n || n >= MIN_KEUZE) return "";
+    const og = oefengroep(k.g), wat = og ? OEFENGROEPEN[og].naam.toLowerCase() : "soorten";
+    return `<p class="spklein"><b>Je mist nog ${n} ${n === 1 ? "soort" : wat}.</b> Vestigia kiest altijd uit minstens ${MIN_KEUZE} soorten, anders weet je het antwoord al. Je krijgt ${n === 1 ? "die soort" : `die ${n}`} daarom tussen ${wat} door die al in je ${esc(NAAM.vestiarium)} staan.</p>`;
   }
   function oefenKader(){
     const el = $("oefenKader"), oefen = !!S && S.mode === "free";
@@ -112,6 +121,7 @@ const Spelen = (() => {
       <div class="spgroepen" role="group" aria-label="Diergroep">${groepen.map(([g, naam]) =>
         `<button type="button" class="chipbtn" data-g="${g || ""}" aria-pressed="${!k.ids && k.g === g}">${esc(naam)}${k.nieuw ? ` <small>${nogOpen(g)}</small>` : ""}</button>`).join("")}</div>
       <label class="spnieuw"><input type="checkbox" id="spNieuw"${k.nieuw ? " checked" : ""}> Alleen soorten die nog niet in mijn ${esc(NAAM.vestiarium)} staan</label>
+      ${kleinRest(k)}
       <p class="fine">Een andere keuze geeft meteen een nieuwe oefencasus.</p>`;
     el.ontoggle = () => { kaderOpen = el.open; };
     const wissel = (nieuw, focus) => { bewaar(nieuw); kaderOpen = true; startFree(nieuw); const f = focus(); if (f) f.focus({ preventScroll: true }); };
