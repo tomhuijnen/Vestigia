@@ -512,7 +512,24 @@ const TESTS = [
       t.klopt(tekst.includes(a) && tekst.includes(b), `de uitslag noemt niet allebei je gokken (${a}, ${b})`);
       const ids = await t.app(() => S.guesses);
       t.klopt(!ids.some(id => tekst.includes(`(${id}`)), "de uitslag toont een interne id in plaats van de naam");
-  } }
+  } },
+
+  /* update 115: de waarschuwing bij vals spelen komt los, als eerste pop-up, en gaat weg met ‘Begrepen’ */
+  ...[["waarschuwing", "Even een waarschuwing"], ["week", "Een week uit de ranglijst"], ["blok", "Je account staat op slot"], ["vrij", "Je account is vrijgegeven"]]
+    .map(([stap, kop]) => ({ naam: "vals-" + stap, url: "?vals=demo&stap=" + stap, thema: ["licht", "donker"],
+      op: stap === "waarschuwing" || stap === "week" ? ["telefoon", "laptop"] : ["telefoon"], stappen: async t => {
+      await t.zie("#wachtPop:not([hidden]) #valsOk", "de pop-up over vals spelen");
+      await t.wacht(800);                                   // het inschuiven afwachten
+      const h = await t.page.locator("#wachtH").innerText();
+      t.klopt(h === kop, `de kop hoort ‘${kop}’ te zijn, niet ‘${h}’`);
+      if (stap === "week") t.klopt((await t.page.locator("#wachtBody").innerText()).includes("zondag 13 december"), "de week noemt de einddatum niet");
+      const doos = await t.page.locator("#wachtPop .sheet, #wachtPop > div").first().boundingBox();
+      const vp = t.page.viewportSize();
+      t.klopt(!doos || doos.y >= 0 && doos.y + doos.height <= vp.height + 1, "de pop-up past niet op het scherm");
+      await t.beeld("popup");
+      await t.klik("#valsOk");
+      await t.nietZie("#wachtPop:not([hidden])", "de pop-up na ‘Begrepen’");
+  } })),
 ];
 
 /* ---------- draaien ---------- */
