@@ -613,3 +613,17 @@ AVATARS["edelhert"] = `<defs>${AV_GOUD}</defs>
 <path d="M46 74.6C48 73.8 52 73.8 54 74.6" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-opacity=".8"/>
 <path d="M50 81.5V84.5M46 86Q50 87.5 54 86" fill="none" stroke="#1f3428" stroke-width="1.2" stroke-linecap="round"/>`;
 const PRESTIGE_AVATARS = new Set(["wolf", "zeearend", "edelhert"]);
+/* update 124 (Tom, 28 november 2026): de nachtegaal, variant B (rustig, snavel dicht). Niet te koop: je krijgt hem één
+   keer als je pushmeldingen aanzet en 7 dagen aan laat staan (js/nachtegaal.js, Vestigia-database 068). Tekening uit
+   techniek/nachtegaal-124.js in het Project; kop en lijf zijn één vorm, zodat er geen naad in de hals ontstaat. */
+AVATARS["nachtegaal"] = `<path fill="#1f3428" d="M0 84C30 80 66 82 100 78L100 83C66 86 30 84 0 89Z"/>
+<path d="M80 80.4L87 73.6M87 73.6C89 71.6 92 71.6 93.2 73.2" fill="none" stroke="#1f3428" stroke-width="2.4" stroke-linecap="round"/>
+<g transform="translate(-3 0)"><path fill="currentColor" fill-opacity=".9" d="M36 62C29 67 22 74 17 82C15.4 85 18.6 87.8 21.6 86.2C29 82 37 76 45 69Z"/>
+<path d="M33 67L21 82.6M37 69L25.6 83.4" fill="none" stroke="#1f3428" stroke-opacity=".2" stroke-width="1" stroke-linecap="round"/>
+<path fill="currentColor" fill-opacity=".55" d="M30 63C30 51 38 43 48 39C50 29 56 21 65 21C73 21 79 27 79 34C79 40 76 44 72 47C75 55 72 65 64 71C56 77 44 78 37 73C33 70 30 67 30 63Z"/>
+<path fill="#1f3428" fill-opacity=".28" d="M32 63C36 53 46 47 57 48C60 48 61 51 59 54C55 61 47 67 38 69C34 69.6 32 66.6 32 63Z"/>
+<path d="M39 63.6C45 60.6 51 56.6 55 51.6M36 60.6C42 56.6 48 53.6 52 49.6" fill="none" stroke="#1f3428" stroke-opacity=".3" stroke-width="1" stroke-linecap="round"/>
+<path fill="currentColor" d="M78 36C79 43 75 47 71 49C74 57 71 65 64 70C58 74 51 76 45 75C56 70 64 61 66 51C67 47 70 45 73 43C76 41 77 39 78 36Z"/>
+<path d="M50 75L48.8 82M56.6 73L57.2 81.2M46.6 82.2H51.4M55 81.4H59.6" fill="none" stroke="#1f3428" stroke-width="2" stroke-linecap="round"/>
+<circle cx="67.6" cy="31.6" r="4.3" fill="currentColor"/><circle cx="67.8" cy="31.6" r="3" fill="#1f3428"/><circle cx="68.9" cy="30.5" r=".95" fill="currentColor"/>
+<path fill="#1f3428" d="M78.4 32.6L89.6 35L78.6 37.4Z"/></g>`;

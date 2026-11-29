@@ -1376,6 +1376,7 @@ html.donker .dgv-vraag{background:#2a1a1b}
 .nw-ic{width:64px; height:64px; border-radius:50%; display:grid; place-items:center; background:var(--mint); color:var(--green-d)}
 .nw-ic.rood{background:#fbeceb; color:#b3141f} .nw-ic.kerst{background:#f7e9e9; color:#a8202c}
 .nw-ic b{font:800 2rem var(--display)}
+.nw-ic.ng-ic{background:none; padding:0; width:76px; height:76px} .nw-ic.ng-ic .avatar{width:76px; height:76px; display:block}   /* update 124: de nachtegaal zelf in het rondje */
 .nw-knoppen{display:flex; justify-content:space-between; align-items:center; gap:10px}
 .nw-knoppen .btn{margin-left:auto}
 .helpnieuw{display:grid; gap:6px; margin:4px 0 8px} .helpnieuw .caps{color:var(--ink-2)}

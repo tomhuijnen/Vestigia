@@ -661,7 +661,7 @@ const Profiel = (() => {
     html += losTitels.map(t => knop(t, "", t, me.subtitle === t ? "aan" : "verdiend")).join("");
     if (shopTab === "avatar"){
       const medHeb = verdiend.filter(isMed);
-      const medailles = (winkel || []).filter(i => i.kind === "avatar" && !i.for_sale && !own.has(i.item) && !i.item.startsWith("avatar:dg-") && !i.item.startsWith("avatar:winter-"));   // dwaalgasten en het kerstavondcadeau blijven een verrassing
+      const medailles = (winkel || []).filter(i => i.kind === "avatar" && !i.for_sale && !own.has(i.item) && isMed(i));   // alleen echte medaille-avatars: dwaalgasten, het kerstavondcadeau en de nachtegaal (124) blijven een verrassing   // dwaalgasten en het kerstavondcadeau blijven een verrassing
       html += `<h4 class="shopkop">Medaille-avatars · ${medHeb.length} van ${MEDALS.length}</h4>`
             + `<p class="fine pfnoot shopnoot">Medaille-avatars koop je niet: je krijgt ze als je een van de ${telwoord(MEDALS.length)} meest zeldzame soorten determineert.</p>`
             + medHeb.map(i => knop(waardeVan(i), voorbeeld(shopTab, waardeVan(i)), i.label, me[VELD[shopTab]] === waardeVan(i) ? "aan" : "verdiend", i)).join("")
@@ -837,7 +837,7 @@ const Profiel = (() => {
     setTimeout(() => groteMomenten(nieuwBehaald(oud, nu, oudM, nuM), null).catch(() => {}), 1500);
   }
 
-  return { kiesTitel: t => kies("titel", t, null), titelZet, bindTitelZet, mijlRij, mijlToast, vliegUit, mijlpalenKlaar: () => mijlBelofte || Promise.resolve(null), render, renderShop, naSpel, toonWinst, versier, saldoInKop, codeTip, start, mijn, inVestiarium, haalAlles, herteken: () => teken(),
+  return { kiesTitel: t => kies("titel", t, null), kiesAvatar: a => kies("avatar", a, null), titelZet, bindTitelZet, mijlRij, mijlToast, vliegUit, mijlpalenKlaar: () => mijlBelofte || Promise.resolve(null), render, renderShop, naSpel, toonWinst, versier, saldoInKop, codeTip, start, mijn, inVestiarium, haalAlles, herteken: () => teken(),
            naNaam(){ codeTip(); haalAlles(); } };
 })();
 

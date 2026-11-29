@@ -185,7 +185,7 @@ const Nieuw = (() => {
         const s = o.stappen[i], laatste = i === o.stappen.length - 1;
         body.innerHTML = `
           <div class="nw-kop"><span class="caps">${i === 0 ? (nieuw ? "Nieuw in Vestigia" : o.tip ? "Tip" : "Zo werkt het") : esc(o.titel)}</span><span class="nw-stip">${o.stappen.map((_, k) => `<i class="${k === i ? "nu" : k < i ? "klaar" : ""}"></i>`).join("")}</span></div>
-          <div class="nw-stap">${ICOON[s.ic] || ""}<h2 id="wachtH">${esc(nieuw ? s.kop : zonderNieuw(s.kop))}</h2><p>${esc(s.tekst)}</p></div>
+          <div class="nw-stap">${s.icoon || ICOON[s.ic] || ""}<h2 id="wachtH">${esc(nieuw ? s.kop : zonderNieuw(s.kop))}</h2><p>${esc(s.tekst)}</p></div>
           <div class="nw-knoppen">${laatste ? (o.actie ? `<button class="btn line" id="nwActie">${esc(o.actie.label)}</button>` : "") : `<button class="linklike" id="nwSkip">Overslaan</button>`}<button class="btn" id="nwVolg">${laatste ? "Begrepen" : "Volgende"}</button></div>`;
         $("nwVolg").onclick = () => { if (laatste) dicht(); else { i++; stap(); } };
         if (laatste && o.actie) $("nwActie").onclick = () => { dicht(); o.actie.run(); };
