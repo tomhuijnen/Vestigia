@@ -157,18 +157,25 @@ const online = (() => {
     all: "Alle punten uit de dagcasussen sinds de start. Oefenen telt niet mee.",
     month: "Punten uit de dagcasussen van deze maand (vanaf de 1e). Oefenen telt niet mee."
   };
-  /* update 87: tabblad 3 is 'Altijd' tot 1 januari 2027, daarna 'Deze maand' (ook in leagues) */
-  function tabDrie(){
-    const b = $("rankTabs").querySelector('.chipbtn[data-r="all"], .chipbtn[data-r="month"]'), m = maandAan();
-    if (b){ b.dataset.r = m ? "month" : "all"; b.textContent = m ? "Deze maand" : "Altijd"; }
-    if (m && rankMode === "all") rankMode = "month";
-    if (!m && rankMode === "month") rankMode = "all";
+  /* update 87 + 119: tot vr 1 januari 2027 Vandaag · Deze week · Altijd. Daarna komt 'Deze maand' erbij en blijft
+     'Altijd' staan (Tom, 28 november), maar alleen in de ranglijst van iedereen; in een league Vandaag · Deze week ·
+     Deze maand. Kom je vanaf 'Altijd' in een league, dan zie je 'Deze maand'. */
+  const RANK_LABEL = { day: "Vandaag", week: `<span class="rt-deze">Deze </span>week`, month: `<span class="rt-deze">Deze </span>maand`, all: "Altijd" };
+  function rankTabsVoor(lg){ return !maandAan() ? ["day", "week", "all"] : lg ? ["day", "week", "month"] : ["day", "week", "month", "all"]; }
+  function tabDrie(lg){
+    const tabs = rankTabsVoor(lg), box = $("rankTabs");
+    if (!tabs.includes(rankMode)) rankMode = rankMode === "all" || rankMode === "month" ? (tabs.includes("month") ? "month" : "all") : "week";
+    if (box.dataset.tabs !== tabs.join()){
+      box.dataset.tabs = tabs.join(); box.dataset.n = tabs.length;
+      box.innerHTML = tabs.map(r => `<button class="chipbtn" data-r="${r}" aria-pressed="false">${RANK_LABEL[r]}</button>`).join("");
+      box.querySelectorAll(".chipbtn").forEach(b => b.addEventListener("click", () => online.setMode(b.dataset.r)));
+    }
   }
   async function renderRank(){
-    tabDrie();
     if (!RANK_RULE[rankMode]) rankMode = "week";     // oude links naar de Streeplijst komen bij Deze week uit
     renderPlayerBox(); renderScope();
     const list = $("rankList"), lg = scope && League.cached().find(l => l.id === scope);
+    tabDrie(lg);
     $("rankTabs").querySelectorAll(".chipbtn").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === rankMode));
     $("rankRule").textContent = lg
       ? `Alleen de ${lg.members} ${+lg.members === 1 ? "lid" : "leden"} van ${lg.name}. Iedereen telt mee vanaf de dag dat hij of zij lid werd. ` + RANK_RULE[rankMode]
@@ -492,7 +499,7 @@ function showRank(mode, scopeId){
   if (mode) online.setMode(mode, scopeId); else online.renderRank();
   window.scrollTo({ top:0, behavior:"auto" });
 }
-$("rankTabs").querySelectorAll(".chipbtn").forEach(b => b.addEventListener("click", () => online.setMode(b.dataset.r)));
+/* de knoppen van de ranglijst maakt tabDrie() (update 119) */
 $("welcomeGo").addEventListener("click", () => {
   showRank();
   setTimeout(() => {

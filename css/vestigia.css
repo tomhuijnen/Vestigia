@@ -2683,6 +2683,8 @@ html.donker .weergseg button[aria-pressed="true"]{color:#0f1712}
 #rankTabs{flex-wrap:nowrap; gap:6px}
 #rankTabs .chipbtn{flex:0 1 auto; white-space:nowrap}
 @media (max-width:420px){ #rankTabs .chipbtn{padding:4px 10px; letter-spacing:.04em} }
+/* update 119: met vier tabbladen (vanaf 1 januari) past ‘Deze week · Deze maand’ niet op een telefoon: daar Week · Maand */
+@media (max-width:560px){ #rankTabs[data-n="4"] .rt-deze{display:none} }
 
 /* ── update 29: Vestigia Wrapped 2026 (js/wrapped.js) ──
    Kaarten over het hele scherm (op de laptop een staande kaart in het midden). Elke kaart een eigen, levendige kleur
