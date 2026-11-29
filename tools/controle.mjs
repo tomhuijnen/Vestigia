@@ -11,6 +11,8 @@ import { laad, ROOT } from "./laad.mjs";
 const args = new Set(process.argv.slice(2));
 const V = laad();
 const fouten = [], letop = [], info = [];
+/* update 118: per soort woorden die de soort verraden zonder de soortnaam te noemen */
+const VERRADER = { "wilde-kat": /\b(poes|poezen|kater|katers|kitten|kittens|katje|katjes|kat|katten)\b/i };
 const FOUT = m => fouten.push(m), LETOP = m => letop.push(m), INFO = m => info.push(m);
 const { SPECIES, TARGETS, LABELS, GROUPS, RARITY, ALIASES, BY_ID } = V;
 const naam = id => (BY_ID.get(id) || {}).n || id;
@@ -62,6 +64,10 @@ for (const t of SPECIES){
     /* onbekende gebiedsnamen en vakjargon: omschrijf liever (update 6). Bekend genoeg: Veluwe, Oostvaardersplassen, Biesbosch,
        Utrechtse Heuvelrug, Waddenzee, Oosterschelde, de grote regio's en steden. */
     const JARGON = /\b(petgat\w*|legakker\w*|graften|strang(en)?|kribvak\w*|boezemwater\w*|sprengen?\w*|kwel\b|blauwgrasland\w*|slenk(en)?|weerribben|wieden|dwingelderveld|fochtelo\w*|engbertsdijksvenen|drentsche aa|gelderse poort|meijendel|meinweg|millingerwaard|moerputten|veluwezoom|kennemerduinen|lauwersmeer|bargerveen|kampina|groote peel|deelerwoud|alde feanen)\b/i;
+    /* update 118: woorden die de soort verraden zonder de soortnaam (wilde kat: ‘poes’, Tom 27 nov) en een precieze
+       temperatuur vroeg in de casus (vliegend hert: ‘ruim 17 graden’, Tom 27 nov) */
+    c.wn.forEach((w, i) => { const m = VERRADER[t.id] && w.match(VERRADER[t.id]); if (m) LETOP(`${cn}: waarneming ${i + 1} verraadt de soort ("${m[0]}")`); });
+    c.wn.slice(0, 3).forEach((w, i) => { const m = w.match(/\d+([.,]\d+)?\s*(graden|°)/i); if (m) LETOP(`${cn}: waarneming ${i + 1} noemt een precieze temperatuur ("${m[0]}"); voor kenners een verraderwoord`); });
     c.wn.forEach((w, i) => { const m = w.match(JARGON); if (m) FOUT(`${cn}: waarneming ${i + 1} gebruikt een onbekende gebiedsnaam of vakterm ("${m[0]}"); omschrijf hem`); });
   });
 }

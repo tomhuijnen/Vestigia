@@ -924,7 +924,7 @@ const SPECIES = [
       "Zuid-Nederland, juni.",
       "Een hellingbos bij Vaals met open plekken en een beek in het dal.",
       "Een gat in een omgevallen boom en een ruige rand met braam.",
-      "Op een cameraval een forse, gestreepte poes zonder halsband die een muis vangt; DNA uit haren aan een paal bevestigt de soort.",
+      "Op een cameraval een fors, gestreept dier zonder halsband dat een muis vangt; DNA uit haren aan een paal bevestigt de soort.",
       "Grijsbruin met vage strepen, een zwarte rugstreep tot aan de staart, en een dikke staart met zwarte ringen."
     ] },
     { bron:"Zodion, soortpagina wilde kat", sl:{ i:4, t:"Een dikke staart met een stompe zwarte punt en 3 tot 5 losse zwarte ringen." }, wn:[
@@ -938,7 +938,7 @@ const SPECIES = [
       "Zuid-Limburg, februari.",
       "Een bosrand met een veldschuur vol hooibalen.",
       "Tussen de hooibalen in de schuur.",
-      "Een forse, gestreepte poes zonder halsband glipt tussen de balen weg; de donkere rugstreep houdt op bij de staartwortel.",
+      "Een fors, gestreept dier zonder halsband glipt tussen de balen weg; de donkere rugstreep houdt op bij de staartwortel.",
       "Losse staartringen die niet met de rugstreep verbonden zijn."
     ] }
   ] },
@@ -1275,7 +1275,7 @@ const SPECIES = [
       "Op de detector een piek rond 45 kHz."
     ] },
     { bron:"Zodion, soortpagina gewone dwergvleermuis", sl:{ i:3, t:"In zachte winters slaapt hij niet stabiel: op milde nachten wordt hij wakker om te jagen." }, wn:[
-      "Utrecht, december. Een zachte nacht van 10 graden.",
+      "Utrecht, december. Een opvallend zachte nacht.",
       "Een stadscentrum met kerken en een parkeergarage.",
       "Een spleet in de muur van een kerktoren.",
       "Midden in de winter jagen een paar heel kleine dieren rond een lantaarnpaal.",
@@ -2125,7 +2125,7 @@ const SPECIES = [
       "Een volwassen dier onder een stam: gedrongen, zwart met gele vlekken."
     ] },
     { bron:"RAVON, soortpagina vuursalamander", sl:{ i:3, t:"Een deel van de larven wordt in de herfst of winter geboren, en die overwinteren vaak in het water. Bij de geboorte zijn ze 2,5 tot 3 cm." }, wn:[
-      "Zuid-Limburg, december. Een zachte dag van 9 graden.",
+      "Zuid-Limburg, december. Een opvallend zachte dag.",
       "Een hellingbos met bronnen en een koele, vochtige bodem.",
       "Een kleine, heldere bronpoel in het bos.",
       "Op de bodem liggen een paar larven van 2,5 à 3 cm, net geboren; ze zullen de winter in het water doorbrengen.",
@@ -2460,7 +2460,7 @@ const SPECIES = [
     { bron:"RAVON, soortpagina kwabaal", sl:{ i:3, t:"Hij paait van januari tot maart bij een watertemperatuur rond 4 °C, in groepen: een paar vrouwtjes, omringd door tientallen mannetjes." }, wn:[
       "Overijssel, februari. Een koude, grijze dag.",
       "Een rivierdelta met zijstromen en ondergelopen uiterwaarden.",
-      "Een zijstroom met weinig stroming en een grindbodem; het water is rond de 4 °C.",
+      "Een zijstroom met weinig stroming en een grindbodem; het water is ijskoud.",
       "In het donker draaien een paar grote dieren rond, omringd door tientallen kleinere.",
       "Langgerekt, groenbruin gemarmerd, met een platte, brede kop, twee rugvinnen en één lange baarddraad midden onder de kin."
     ] },
@@ -5440,7 +5440,7 @@ const SPECIES = [
       "Een vrouwtje: zonder gewei, met gewone kaken, en niet dof zwart."
     ] },
     { bron:"Natura 2000-profiel H1083", sl:{ i:3, t:"De mannetjes gebruiken hun gewei van kaken als wapen in gevechten met rivalen." }, wn:[
-      "Twente, eind juni. Een warme, windstille avond van ruim 17 graden.",
+      "Twente, eind juni. Een warme, windstille avond.",
       "Een coulisselandschap met houtwallen van oude eiken langs zandwegen.",
       "Een houtwal met oude eikenstobben en wortels die al jaren langzaam vergaan.",
       "Op een stam worstelen twee grote, gepantserde dieren met hun enorme kaken, tot de een op de grond valt.",
