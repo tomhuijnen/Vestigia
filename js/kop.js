@@ -23,6 +23,7 @@ function kopLabel(){
   let groot = "", klein = "";
   if (VIEW === "game"){
     if (S && S.mode === "duel"){ groot = `Spelersduel · casus ${S.duel.ronde + 1} van 3`; klein = "duel"; }
+    else if (typeof Spelen !== "undefined" && Spelen.kiest()){ groot = "Oefenen · kies wat je oefent"; klein = "oefenen"; }   // update 120
     else if (S && S.mode === "free"){ groot = `Oefencasus${S.ids ? " · je verwarde soorten" : S.groep && OEFENGROEPEN[S.groep] ? " · " + (OEFENGROEPEN[S.groep].kort || OEFENGROEPEN[S.groep].naam) : ""}`; klein = "oefenen"; }
     else if (S) klein = `#${S.caseNo}`;
   } else { const n = SCHERMNAAM[VIEW]; groot = typeof n === "function" ? n() : n || ""; klein = groot.toLowerCase(); }
@@ -34,9 +35,11 @@ function kopLabel(){
 }
 /* Oefenen krijgt een bruine kop, zodat je altijd ziet dat het niet om de dagcasus gaat. */
 function kleurKop(){
-  document.body.classList.toggle("oefenen", VIEW === "game" && !!S && S.mode === "free");
+  const kiest = typeof Spelen !== "undefined" && Spelen.kiest();      // update 120: na de dagcasus eerst kiezen
+  document.body.classList.toggle("oefenen", VIEW === "game" && !!S && (S.mode === "free" || kiest));
+  document.body.classList.toggle("kiezen", VIEW === "game" && kiest);
   /* update 63: de vier tegels alleen bij de dagcasus; elders een smalle kop, zodat je meer ziet zonder te scrollen */
-  document.body.classList.toggle("kopklein", !(VIEW === "game" && (!S || S.mode === "daily")));
+  document.body.classList.toggle("kopklein", kiest || !(VIEW === "game" && (!S || S.mode === "daily")));
   /* update 16: blauw in een duel en op het scherm Spelersduel (zoals groen voor de dagcasus en bruin voor oefenen) */
   document.body.classList.toggle("induel", (VIEW === "game" && !!S && S.mode === "duel") || VIEW === "duel");
 }

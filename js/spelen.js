@@ -109,25 +109,43 @@ const Spelen = (() => {
     const og = oefengroep(k.g), wat = og ? OEFENGROEPEN[og].naam.toLowerCase() : "soorten";
     return `<p class="spklein"><b>Je mist nog ${n} ${n === 1 ? "soort" : wat}.</b> Vestigia kiest altijd uit minstens ${MIN_KEUZE} soorten, anders weet je het antwoord al. Je krijgt ${n === 1 ? "die soort" : `die ${n}`} daarom tussen ${wat} door die al in je ${esc(NAAM.vestiarium)} staan.</p>`;
   }
+  /* update 120 (speler via Tom, 27 november): een andere keuze start niet meer meteen een casus. Loopt er een casus,
+     dan staat het kader op slot (de vaste oefencasus blijft, tegen farmen, update 82 b). Is hij af, dan zet je je keuze
+     goed en tik je op ‘Start oefencasus’. De keuze is bewaard (S.volgende en vestigia:oefenen), dus ook ‘Nieuwe
+     oefencasus’ in de uitslag gebruikt hem. */
+  let kiesVoor = null, gekozen = null;      // ‘Of kies zelf wat je oefent’ na de dagcasus: het kader zonder casus
+  const kiest = () => { if (VIEW !== "game") kiesVoor = null; return !!S && kiesVoor === S && S.status !== "playing"; };
+  function stopKiezen(){ kiesVoor = null; kaderOpen = false; showGame(); window.scrollTo({ top: 0, behavior: "auto" }); }
   function oefenKader(){
-    const el = $("oefenKader"), oefen = !!S && S.mode === "free";
+    const el = $("oefenKader"), kiesNu = kiest(), oefen = !!S && (S.mode === "free" || kiesNu);
     el.hidden = !oefen;
     if (!oefen) return;
-    const k = { g: S.groep || null, nieuw: !!S.nieuw, ids: S.ids || null };
+    const loopt = S.status === "playing";
+    const k = kiesNu ? gekozen : !loopt && S.volgende ? S.volgende : { g: S.groep || null, nieuw: !!S.nieuw, ids: S.ids || null };
     const groepen = [[null, "Alle"]].concat(Object.entries(OEFENGROEPEN).filter(([og]) => TARGETS.some(t => inOefengroep(t, og))).map(([og, o]) => [og, o.naam]));
+    const uit = loopt ? " disabled" : "";
     el.open = kaderOpen;
+    el.classList.toggle("opslot", loopt);
     el.innerHTML = `
       <summary><span class="caps">Oefenen · telt niet voor de ranglijst</span><span class="okeuze">${esc(omschrijving(k).replace(/^./, c => c.toUpperCase()))}</span><span class="onog">${nogRegel(k)}</span></summary>
+      ${loopt ? `<p class="spslot">${SLOT}<span>Je keuze aanpassen kan zodra deze casus af is: determineer hem of geef hem op.</span></p>` : ""}
       <div class="spgroepen" role="group" aria-label="Diergroep">${groepen.map(([g, naam]) =>
-        `<button type="button" class="chipbtn" data-g="${g || ""}" aria-pressed="${!k.ids && k.g === g}">${esc(naam)}${k.nieuw ? ` <small>${nogOpen(g)}</small>` : ""}</button>`).join("")}</div>
-      <label class="spnieuw"><input type="checkbox" id="spNieuw"${k.nieuw ? " checked" : ""}> Alleen soorten die nog niet in mijn ${esc(NAAM.vestiarium)} staan</label>
+        `<button type="button" class="chipbtn" data-g="${g || ""}" aria-pressed="${!k.ids && k.g === g}"${uit}>${esc(naam)}${k.nieuw ? ` <small>${nogOpen(g)}</small>` : ""}</button>`).join("")}</div>
+      <label class="spnieuw"><input type="checkbox" id="spNieuw"${k.nieuw ? " checked" : ""}${uit}> Alleen soorten die nog niet in mijn ${esc(NAAM.vestiarium)} staan</label>
       ${kleinRest(k)}
-      <p class="fine">Een andere keuze geeft meteen een nieuwe oefencasus.</p>`;
+      ${loopt ? "" : `<button type="button" class="btn spstart" id="spStart">Start oefencasus</button>`}
+      ${kiesNu ? `<button type="button" class="linklike spterug" id="spTerug">Terug naar de dagcasus</button>` : ""}`;
     el.ontoggle = () => { kaderOpen = el.open; };
-    const wissel = (nieuw, focus) => { bewaar(nieuw); kaderOpen = true; startFree(nieuw); const f = focus(); if (f) f.focus({ preventScroll: true }); };
-    el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => wissel({ g: b.dataset.g || null, nieuw: k.nieuw }, () => $("oefenKader").querySelector(`[data-g="${b.dataset.g}"]`)));
-    $("spNieuw").onchange = e => wissel({ g: k.g, nieuw: e.target.checked }, () => $("spNieuw"));
+    if (loopt) return;
+    const kies = (nieuw, focus) => { bewaar(nieuw); if (kiesNu) gekozen = nieuw; else S.volgende = nieuw; kaderOpen = true; oefenKader(); const f = focus(); if (f) f.focus({ preventScroll: true }); };
+    el.querySelectorAll("[data-g]").forEach(b => b.onclick = () => kies({ g: b.dataset.g || null, nieuw: k.nieuw }, () => $("oefenKader").querySelector(`[data-g="${b.dataset.g}"]`)));
+    $("spNieuw").onchange = e => kies({ g: k.ids ? null : k.g, nieuw: e.target.checked }, () => $("spNieuw"));
+    if (kiesNu) $("spTerug").onclick = stopKiezen;
+    $("spStart").onclick = () => { kaderOpen = false; kiesVoor = null; startFree(kiesNu ? gekozen : S.volgende || k); };
   }
+  const SLOT = `<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.2" width="9" height="6.3" rx="1.4"/><path d="M4.6 6.2V4.6a2.4 2.4 0 0 1 4.8 0v1.6"/></svg>`;
+  /* update 120: na de dagcasus eerst kiezen; er start pas een casus bij ‘Start oefencasus’ */
+  function kiesEerst(k0){ kiesVoor = S; gekozen = k0 || keuze(); bewaar(gekozen); kaderOpen = true; renderKop(); window.scrollTo({ top: 0, behavior: "auto" }); }
   /* ‘Wijzig’ in de uitslag: naar boven en het kader openen */
   function wijzig(){ kaderOpen = true; $("oefenKader").open = true; window.scrollTo({ top: 0, behavior: reduce() ? "auto" : "smooth" }); setTimeout(() => { const b = $("oefenKader").querySelector('[aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); }, 300); }
 
@@ -178,5 +196,5 @@ const Spelen = (() => {
     TAB[b.dataset.tab]();
   });
 
-  return { keuze, omschrijving, open, sluit, oefenKader, wijzig, tweeling, tweelingEersteKeer };
+  return { keuze, omschrijving, open, sluit, oefenKader, wijzig, kiesEerst, kiest, tweeling, tweelingEersteKeer };
 })();

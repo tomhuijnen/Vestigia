@@ -731,6 +731,18 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 /* update 117 (d) en (h) */
 .spklein{margin:10px 0 0; padding:9px 12px; border-radius:8px; background:rgba(138,94,38,.1); border-left:3px solid #8a5e26; font-size:.88rem; line-height:1.45}
 html.donker .spklein{background:rgba(214,170,110,.12); border-left-color:#d6aa6e}
+/* update 120: eerst kiezen, dan starten; op slot zolang er een casus loopt */
+.spstart{display:block; width:100%; margin-top:12px; height:46px; border-radius:12px}
+.spslot{display:flex; gap:8px; align-items:flex-start; margin:0 0 10px; font-size:.88rem; line-height:1.4; color:#6e4a1d}
+.spslot svg{flex:0 0 14px; margin-top:3px}
+.opslot .spgroepen .chipbtn, .opslot .spnieuw{opacity:.5; cursor:not-allowed}
+html.donker .spslot{color:#d6aa6e}
+html.donker .spgroepen .chipbtn[aria-pressed="true"]{background:#c19358; border-color:#c19358; color:#1a130b}
+.kiezen main.layout, .kiezen #veldweekBalk, .kiezen #duelBalk{display:none}
+.kiezen .oefenkader summary{pointer-events:none}
+.kiezen .oefenkader .okeuze::after{display:none}
+.spterug{display:block; margin:12px auto 0; color:#8a5e26}
+html.donker .spterug{color:#d6aa6e}
 .boostnee{margin:6px 0 0 !important; font-size:.85rem; color:var(--ink); opacity:.75; line-height:1.45}
 
 /* schermwissel: het nieuwe scherm schuift zacht in beeld */

@@ -254,7 +254,7 @@ const TESTS = [
       await t.gok(await t.doel()); await t.sluitPopups();
       await t.speelkring("oefen"); await t.wacht(400); await t.sluitPopups();
       await t.app(() => geefOp()); await t.wacht(200);      // een lopende casus moet eerst af (82 b)
-      await t.app(() => { $("oefenKader").open = true; $("oefenKader").querySelector(`[data-g="B"]`).click(); });
+      await t.app(() => { $("oefenKader").open = true; $("oefenKader").querySelector(`[data-g="B"]`).click(); $("spStart").click(); });   // update 120: eerst kiezen, dan starten
       await t.wacht(300); await t.sluitPopups();
       let k = await t.app(() => S.groep);
       t.klopt(k === "B", `kiezen voor vogels gaf groep ${k}`);
@@ -269,6 +269,30 @@ const TESTS = [
       await t.app(() => goFree()); await t.wacht(300); await t.sluitPopups();
       k = await t.app(() => S.groep);
       t.klopt(k === "B", `na herladen weer ${k || "alle soorten"} in plaats van vogels`);
+  } },
+
+  /* update 120: een andere keuze start geen casus meer; eerst kiezen, dan ‘Start oefencasus’. Op slot zolang een casus
+     loopt. Na de dagcasus ‘Of kies zelf wat je oefent’: het kader zonder casus. */
+  { naam: "oefenen-eerst-kiezen-dan-starten", thema: ["licht", "donker"], stappen: async t => {
+      await t.gok(await t.doel()); await t.sluitPopups();
+      await t.app(() => $("vdKies").click()); await t.wacht(300);
+      let k = await t.app(() => ({ kiezen: document.body.classList.contains("kiezen"), m: S.mode, start: !!$("spStart") }));
+      t.klopt(k.kiezen && k.m === "daily" && k.start, `na ‘kies zelf’ geen kiesscherm (${JSON.stringify(k)})`);
+      await t.app(() => $("oefenKader").querySelector(`[data-g="B"]`).click()); await t.wacht(200);
+      k = await t.app(() => S.mode);
+      t.klopt(k === "daily", "een keuze startte meteen een casus");
+      await t.app(() => $("spStart").click()); await t.wacht(300); await t.sluitPopups();
+      k = await t.app(() => ({ m: S.mode, g: S.groep, slot: $("oefenKader").querySelector("[data-g]").disabled, start: !!$("spStart") }));
+      t.klopt(k.m === "free" && k.g === "B", `Start gaf ${k.m}/${k.g}`);
+      t.klopt(k.slot && !k.start, "het kader staat niet op slot terwijl de casus loopt");
+      const doel = await t.app(() => S.target);
+      await t.app(() => geefOp()); await t.wacht(200);
+      await t.app(() => $("oefenKader").querySelector(`[data-g="Z"]`).click()); await t.wacht(200);
+      k = await t.app(() => ({ t: S.target, s: S.status }));
+      t.klopt(k.t === doel && k.s !== "playing", "na een afgeronde casus startte een keuze toch een casus");
+      await t.app(() => startFree()); await t.wacht(300); await t.sluitPopups();
+      k = await t.app(() => S.groep);
+      t.klopt(k === "Z", `‘Nieuwe casus’ gebruikte ${k} in plaats van de nieuwe keuze`);
   } },
 
   /* update 117 (d): mis je in je keuze minder dan 5 soorten, dan zegt het oefenkader waarom je ook bekende soorten krijgt */

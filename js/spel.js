@@ -595,7 +595,7 @@ function renderResult(){
   $("copyBtn").onclick = () => shareOut(resultShare(), $("copyMsg"), card);
   if (vd){
     $("vdOefen").onclick = () => startFree(vd.keuze);
-    $("vdKies").onclick = () => { startFree(vd.keuze); Spelen.wijzig(); };
+    $("vdKies").onclick = () => Spelen.kiesEerst(vd.keuze);     // update 120: eerst kiezen, dan starten
     if ($("vdNaam")) $("vdNaam").onclick = () => MENU_GO.player();
   }
   if ($("nieuwBoven")) $("nieuwBoven").onclick = () => startFree();
