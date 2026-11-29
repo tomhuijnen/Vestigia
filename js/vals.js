@@ -1,7 +1,9 @@
 /* Vestigia – waarschuwing bij vals spelen (update 115, sparmoment 24 november 2026; keuzes Tom 29 november)
    De server (Vestigia-database 069) zet stil terug wat niet bij normaal spelen past, en houdt een trap bij:
-   1e keer een waarschuwing, 2e keer een week uit de ranglijst, 3e keer geen ranglijstpunten en eikels tot Tom het account
-   vrijgeeft. Deze app laat daar alleen de pop-up bij zien, één keer per stap (ook over je apparaten heen: vals_gezien).
+   1e keer een waarschuwing, 2e keer een week uit de ranglijst, 3e keer geen ranglijstpunten en eikels tot het account
+   wordt vrijgegeven. Alleen de waarschuwing gaat vanzelf; de 2e en 3e stap pas na overleg met Tom (vals_bevestig).
+   Tom (29 november 22:19): zijn naam staat niet in de pop-ups.
+   Deze app laat daar alleen de pop-up bij zien, één keer per stap (ook over je apparaten heen: vals_gezien).
    Popupregels: los, nooit twee tegelijk; de uitleg voor nieuwe spelers en de Wrapped gaan voor (prio 0,85).
    Bewust zonder Vesti: die hoort bij leuke momenten, niet bij een waarschuwing.
    Voorbeeld: ?vals=demo&stap=waarschuwing | week | blok | vrij */
@@ -29,19 +31,19 @@ const Vals = (() => {
     slot: `<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="15.6" r="1.6" fill="currentColor"/></svg>`,
     open: `<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15.6" r="1.6" fill="currentColor"/></svg>`
   };
-  const VERGISSING = "Denk je dat dit een vergissing is? Laat het Tom weten, dan kijkt hij ernaar.";
+  const VERGISSING = "Denk je dat dit een vergissing is? Laat het de beheerder van Vestigia weten, dan wordt ernaar gekeken.";
   function inhoud(s){
     if (s.soort === "vrij") return { ic: IC.open, kl: "", kop: "Je account is vrijgegeven",
       tekst: "Je verdient weer gewoon ranglijstpunten en eikels, en je staat weer in de ranglijst. Wat je tijdens het slot speelde, telt niet mee.",
       fijn: null };
     if (s.soort === "blok") return { ic: IC.slot, kl: " rood", kop: "Je account staat op slot",
-      tekst: "Er kwam voor de derde keer iets binnen dat niet bij normaal spelen past. Je kunt gewoon blijven spelen, maar je verdient geen ranglijstpunten en eikels meer tot Tom je account vrijgeeft. Wat je al had, blijft van jou.",
+      tekst: "Er kwam voor de derde keer iets binnen dat niet bij normaal spelen past. Je kunt gewoon blijven spelen, maar je verdient geen ranglijstpunten en eikels meer tot je account wordt vrijgegeven. Wat je al had, blijft van jou.",
       fijn: VERGISSING };
     if (s.soort === "week") return { ic: IC.week, kl: " rood", kop: "Een week uit de ranglijst",
-      tekst: `Er kwam opnieuw iets binnen dat niet bij normaal spelen past. Daarom sta je tot en met ${datum(s.tot)} niet in de ranglijsten en leagues. Voor die weken krijg je geen weekprijs, en die dagen tellen niet mee voor de maandprijs. Spelen, oefenen en eikels verdienen kan gewoon. Gebeurt het daarna nog een keer, dan verdien je geen punten en eikels meer tot Tom je account vrijgeeft.`,
+      tekst: `Er kwam opnieuw iets binnen dat niet bij normaal spelen past. Daarom sta je tot en met ${datum(s.tot)} niet in de ranglijsten en leagues. Voor die weken krijg je geen weekprijs, en die dagen tellen niet mee voor de maandprijs. Spelen, oefenen en eikels verdienen kan gewoon. Gebeurt het daarna nog een keer, dan kan je account op slot gaan.`,
       fijn: VERGISSING };
     return { ic: IC.let, kl: " let", kop: "Even een waarschuwing",
-      tekst: "Er kwam iets bij de server binnen dat niet bij normaal spelen past, bijvoorbeeld platen of spellen die volgens de server niet bestaan. Dat telt niet mee en is teruggezet. Wat je eerlijk verdiende, blijft gewoon staan. Gebeurt het nog een keer, dan sta je een week niet in de ranglijst.",
+      tekst: "Er kwam iets bij de server binnen dat niet bij normaal spelen past, bijvoorbeeld platen of spellen die volgens de server niet bestaan. Dat telt niet mee en is teruggezet. Wat je eerlijk verdiende, blijft gewoon staan. Gebeurt het nog een keer, dan kun je een week uit de ranglijst gaan.",
       fijn: VERGISSING };
   }
 
