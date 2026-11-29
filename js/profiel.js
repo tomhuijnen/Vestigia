@@ -437,7 +437,16 @@ const Profiel = (() => {
     $("pfNaam").onclick = () => { showRank(); setTimeout(() => $("pName") && $("pName").focus(), 60); };
     $("pfHebCode").onclick = () => Apparaat.koppel({ invoer: true });
   };
-  const saldoHtml = w => w ? `${EIKEL} ${w.saldo}<small>eikels</small>` : `–<small>eikels</small>`;
+  const saldoHtml = w => w ? `${EIKEL} ${w.saldo}<small>eikels</small>${tokenHtml()}` : `–<small>eikels</small>`;
+  /* update 122 (Tom, 27 november): je hersteltokens altijd in beeld naast je eikels, met uitleg als je erop tikt */
+  let tokenOpen = false;
+  function tokenHtml(){
+    const n = Levels.tokens();
+    if (n === null) return "";
+    return `<details class="pftoken"${tokenOpen ? " open" : ""}><summary>${herstelMunt(22)}<span><b>${n}</b> / 2 <small>${n === 1 ? "hersteltoken" : "hersteltokens"}</small></span></summary>
+      <p>Met een hersteltoken mag je bij de dwaalgast een foute vraag nog één keer beantwoorden. Je krijgt er een bij level 20, 40, 60 enzovoort, en heel soms als cadeau. Je kunt er hooguit 2 tegelijk hebben.</p></details>`;
+  }
+  document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("pftoken")) tokenOpen = e.target.open; }, true);
   async function render(){
     const body = $("profielBody");
     if (!online.enabled){ body.innerHTML = `<p class="rankempty">Je profiel werkt alleen met de online ranglijst, en die is nog niet ingesteld voor deze versie.</p>`; return; }
@@ -752,13 +761,18 @@ const Profiel = (() => {
       <span class="prtxt"><b>${esc(r.label)}</b><span>${r.niveau >= 3 ? `goud behaald · ondertitel ${esc(r.goud_titel)}` : `${r.waarde} van ${doel} voor ${NIV[r.niveau + 1]}${beloning(r.id) ? ` · <span class="preik">${EIKEL} +${beloning(r.id)[r.niveau]}</span>` : ""}`}</span>
       <span class="tb"><i style="width:${Math.round(100 * frac)}%"></i></span></span></div>`;
   }
+  /* update 123 (Tom, 27 november): per categorie eerst wat je het dichtst bij je volgende stap hebt, goud (of een
+     behaalde mijlpaal) onderaan. Bij gelijke voortgang blijft de vaste volgorde staan. */
+  const prFrac = r => { const doel = [r.brons, r.zilver, r.goud][Math.min(r.niveau, 2)]; return doel > 0 ? Math.min(1, r.waarde / doel) : 0; };
+  const opVoortgang = (lijst, klaar, frac) => lijst.map((r, i) => ({ r, i, k: klaar(r) ? 1 : 0, f: klaar(r) ? 0 : frac(r) }))
+    .sort((a, b) => a.k - b.k || b.f - a.f || a.i - b.i).map(x => x.r);
   function prestatieLijst(){
     const pr = lees(K.prest) || [];
     if (!pr.length) return `<p class="fine">Nog geen prestaties geladen.</p>`;
     const groep = {};
     for (const r of pr) (groep[categorie(r.id)] = groep[categorie(r.id)] || []).push(r);
     return Object.keys(groep).sort((a, b) => (CAT_VOLG.indexOf(a) + 1 || 99) - (CAT_VOLG.indexOf(b) + 1 || 99)).map(c => {
-      const rij = groep[c], goud = rij.filter(r => r.niveau >= 3).length;
+      const rij = opVoortgang(groep[c], r => r.niveau >= 3, prFrac), goud = rij.filter(r => r.niveau >= 3).length;
       return `<div class="prcat"><h4>${esc(c)}<span>${goud} van ${rij.length} op goud</span></h4>${rij.map(prestatieRij).join("")}</div>`;
     }).join("");
   }
@@ -776,7 +790,7 @@ const Profiel = (() => {
     if (!ms || !ms.length) return "";
     const n = ms.filter(m => m.behaald).length, kop = `Mijlpalen <small>${n} van ${ms.length}</small>`;
     const inhoud = `<p class="fine">Eenmalige doelen voor de lange adem. Een behaalde mijlpaal blijft altijd van jou. Weken in de ranglijst tellen zodra de week voorbij is.</p>
-      <div class="mplist">${ms.map(m => `<div class="mp${m.behaald ? " on" : ""}">${LINT(m.behaald)}
+      <div class="mplist">${opVoortgang(ms, m => m.behaald, m => m.drempel > 0 ? Math.min(1, m.waarde / m.drempel) : 0).map(m => `<div class="mp${m.behaald ? " on" : ""}">${LINT(m.behaald)}
         <span class="mptxt"><b>${esc(m.label)}</b><span>${esc(m.uitleg)}</span>
         <span class="mpst">${m.behaald ? "behaald" : `${m.waarde} van ${m.drempel}`}${m.eikels ? ` · ${EIKEL} ${m.behaald ? "" : "+"}${m.eikels}` : ""}${m.titel ? ` · ondertitel ${esc(m.titel)}` : ""}</span>
         ${m.behaald ? "" : `<span class="tb"><i style="width:${Math.round(100 * Math.min(1, m.waarde / m.drempel))}%"></i></span>`}</span></div>`).join("")}</div>`;
