@@ -1,0 +1,569 @@
+/* Vestigia – nieuw uiterlijk (2027): ‘veldgids × game’.
+   Alles in dit bestand geldt alleen met html.nieuw. Die klasse zet index.html vanaf vrijdag 1 januari 2027 (Nederlandse
+   tijd) voor iedereen; daarvóór alleen met ?uiterlijk=nieuw (blijft aan in die sessie, uit met ?uiterlijk=oud).
+   Zo kan dit bestand in december stap voor stap groeien zonder dat spelers iets merken.
+   Opbouw (planning/plan-grafische-opknapbeurt.md):
+     fase 1  fundament: kleuren, letters, randen, schaduwen, knoppen, kaarten (dit blok)
+     fase 2+ per scherm: spelen, Vestiarium, ranglijst/profiel, popups/menu
+   Richting: Nunito voor alles, Fraunces (schreef) alleen voor wat je leest (waarnemingen, soortnamen in grote plaat).
+   Acties en beloningen krijgen een ‘3D’-onderrand; kaarten blijven rustig. */
+
+/* ── fase 1 · kleuren en letters ── */
+html.nieuw{
+  --paper:#f3f1e8;     /* pagina: warm papier */
+  --leaf:#fffefa;      /* kaarten */
+  --ink:#1f2b25;
+  --ink-2:#5b675f;
+  --ink-3:#8f978f;
+  --rule:#e1ddcf;
+  --edge:#d6d1c0;      /* ‘3D’-onderrand onder knoppen en chips */
+  --green:#3f7a57;     /* hoofdkleur (iets dieper dan #4b7a5e) */
+  --green-d:#2c5c40;
+  --act:#4caa6a;       /* actieknop */
+  --act-d:#2f8049;
+  --gold:#ffcf4a; --gold-d:#c99a12; --gold-bg:#fff1c4; --gold-ink:#835a00;
+  --mint:#e4eedf;
+  --ochre:#3f7a57;
+  --moss:#3f7a57;
+  --ochre-soft:#ffcf4a;
+  --none:#ebe8dc;
+  --display:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --body:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --caps:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --sans:"Nunito", "Segoe UI", system-ui, sans-serif;
+  --lees:"Fraunces", Georgia, serif;
+  --r-kaart:20px;
+  --schaduw:0 1px 0 rgba(255,255,255,.7) inset, 0 8px 20px -14px rgba(40,50,30,.4);
+}
+html.nieuw.donker{
+  --paper:#101814; --leaf:#18231d; --ink:#ecf1ed; --ink-2:#a8b5ad; --ink-3:#6e7c74; --rule:#2b3830; --edge:#0a110d;
+  --green:#86d2a1; --green-d:#a9e0bb; --act:#4caa6a; --act-d:#2a6e40;
+  --gold-bg:#3a3012; --gold-ink:#ffd25a;
+  --mint:#213528; --ochre:#86d2a1; --moss:#6fbf8c; --none:#212d26;
+  --schaduw:none;
+}
+html.nieuw body{background:var(--paper); font-weight:600; font-size:16.5px}
+html.nieuw .caps{font-weight:800; letter-spacing:.06em}
+
+/* ── kop: zelfde groen, ronder ── */
+html.nieuw .masthead{background:radial-gradient(120% 120% at 90% 0%, #5aa074 0%, #3f7a57 45%, #2c5c40 100%)}
+html.nieuw.donker .masthead{background:radial-gradient(120% 120% at 90% 0%, #3d7a55 0%, #2a5a3f 45%, #1d4230 100%)}
+html.nieuw .slimbar{background:#2c5c40}
+html.nieuw.donker .slimbar{background:#1d4230}
+html.nieuw .mh-name{font-weight:900; letter-spacing:-.01em}
+html.nieuw .tile{border-radius:16px; border-color:rgba(255,255,255,.18); background:rgba(10,30,18,.28)}
+html.nieuw .tile .tl{font-weight:800}
+html.nieuw .tile .tv{font-weight:900}
+html.nieuw .tile .tb i{background:var(--gold)}
+
+/* ── knoppen ── */
+html.nieuw .btn{border-radius:14px; background:var(--act); color:#fff; font-weight:900; letter-spacing:.05em; box-shadow:0 4px 0 var(--act-d); transition:transform .08s, box-shadow .08s}
+html.nieuw .btn:hover:not(:disabled){background:#43a061}
+html.nieuw .btn:active:not(:disabled){transform:translateY(3px); box-shadow:0 1px 0 var(--act-d)}
+html.nieuw .btn:disabled{background:var(--none); color:var(--ink-3); box-shadow:0 4px 0 var(--edge)}
+html.nieuw .btn.line{background:var(--leaf); color:var(--green); box-shadow:inset 0 0 0 2px var(--rule), 0 3px 0 var(--edge)}
+html.nieuw .btn.line:hover:not(:disabled){background:var(--leaf)}
+html.nieuw.donker .btn{color:#fff}
+html.nieuw.donker .btn.line{color:var(--green)}
+html.nieuw .qbtn,html.nieuw .iconbtn{border:2px solid var(--rule); background:var(--leaf); color:var(--green); box-shadow:0 2px 0 var(--edge)}
+html.nieuw .chipbtn{border:2px solid var(--rule); background:var(--leaf); box-shadow:0 2px 0 var(--edge); font-weight:800; letter-spacing:.03em}
+html.nieuw .chipbtn[aria-pressed="true"]{background:var(--green-d); border-color:var(--green-d); color:#fff; box-shadow:0 2px 0 #1a3a28}
+html.nieuw.donker .chipbtn[aria-pressed="true"]{background:#3f7a57; border-color:#3f7a57; color:#fff; box-shadow:0 2px 0 #1d4230}
+html.nieuw .oefenen .spgroepen .chipbtn[aria-pressed="true"],html.nieuw .spgroepen .chipbtn[aria-pressed="true"]{background:#8a5e26; border-color:#8a5e26; color:#fff; box-shadow:0 2px 0 #5e3f18}
+
+/* schakelaar klassiek/expert: wit blokje met onderrand */
+html.nieuw .seg{background:var(--none); border:0; border-radius:14px}
+html.nieuw .seg::before{background:var(--leaf); box-shadow:0 3px 0 var(--edge); border-radius:11px}
+html.nieuw .seg button{font-weight:900; color:var(--ink-2)}
+html.nieuw .seg button[aria-pressed="true"]{color:var(--green)}
+html.nieuw .seg button[aria-pressed="false"]:hover{background:transparent; color:var(--ink)}
+html.nieuw.donker .seg{background:#212d26}
+html.nieuw.donker .seg::before{background:#2c3a32}
+html.nieuw.donker .seg button[aria-pressed="true"]{color:var(--green)}
+
+/* ── kaarten en vensters ── */
+html.nieuw .account,html.nieuw .welcome{border-radius:var(--r-kaart); border-top:0; box-shadow:var(--schaduw); border:1px solid var(--rule)}
+html.nieuw .welcome{background:var(--leaf)}
+html.nieuw .sheet{border-radius:24px; border-top:0; background:var(--leaf)}
+html.nieuw .sheet h3{color:var(--green); font-weight:900}
+html.nieuw :is(.award,.gcard,.ranklist li,.plate){border-radius:16px; background:var(--leaf)}
+html.nieuw .ranklist li{border:1px solid var(--rule); box-shadow:var(--schaduw)}
+html.nieuw .ranklist li.me{background:var(--gold-bg); border:2px solid #f2c443; box-shadow:0 3px 0 #d9a82a}
+html.nieuw.donker .ranklist li.me{border-color:#8a6d16; box-shadow:0 3px 0 #5a470e}
+html.nieuw .ranklist .pts{color:var(--ink); font-weight:900}
+html.nieuw .overlay{background:rgba(10,20,14,.55); backdrop-filter:blur(3px)}
+html.nieuw.donker :is(.qbtn,.opts,.copyout,.sheet,.award,.plate,.gcard,.ranklist li,.ui-kaart,.lgcard,.pfopt,.pr,.tip,.foutlijst li,.stempels li,.vwlijst > li){background:var(--leaf)}
+
+/* ── kopjes van secties ── */
+html.nieuw .sechead{border-bottom:0; padding-bottom:2px}
+html.nieuw .sechead h2{font-weight:900; color:var(--ink)}
+html.nieuw .sheet h2,html.nieuw .dexhead h2{font-weight:900}
+
+/* ── waarnemingen: lezen in een schreefletter ── */
+html.nieuw .clue{border-bottom:1px dashed var(--rule)}
+html.nieuw .clue .num{font-family:var(--lees); font-style:italic; font-weight:600; color:var(--green)}
+html.nieuw .clue p{font-family:var(--lees); font-size:1.08rem; font-weight:450; line-height:1.38}
+html.nieuw .clue.locked .num{color:var(--ink-3)}
+
+/* ── invoer ── */
+html.nieuw .combo input{font-family:var(--body); font-weight:700; font-size:1.15rem; padding:12px 14px; border:2px solid var(--rule); border-radius:15px; background:var(--none)}
+html.nieuw .combo input:focus{border-color:var(--green); box-shadow:none}
+html.nieuw .combo input::placeholder{color:var(--ink-3)}
+html.nieuw .opts{border-radius:16px; padding:6px; box-shadow:0 12px 30px -12px rgba(0,0,0,.35)}
+html.nieuw .opts li{border-radius:10px; font-weight:800}
+html.nieuw .opts li i{font-family:var(--lees); font-weight:400}
+html.nieuw .opts li[aria-selected="true"]{background:var(--none)}
+html.nieuw .dot{box-shadow:inset 0 0 0 2px var(--ink-3)}
+html.nieuw .dot.used{background:#d9483b}
+html.nieuw .dot.hit{background:var(--act)}
+
+/* ── tabbalk ── */
+html.nieuw .tabbar{background:var(--leaf); border-top:1px solid var(--rule)}
+html.nieuw .tabbar button{font-weight:800}
+html.nieuw .tabbar button.on{color:var(--green)}
+html.nieuw .tabbar button.on .ic{background:transparent}
+html.nieuw .tabbar .mid .ic{background:var(--act); color:#fff; border-color:var(--leaf); box-shadow:0 5px 0 var(--act-d)}
+html.nieuw .tabbar .mid.on .ic{background:var(--act)}
+html.nieuw.donker .tabbar{background:var(--leaf)}
+html.nieuw.donker .tabbar button.on .ic{background:transparent}
+html.nieuw.donker .tabbar *{color:var(--ink-3)}
+html.nieuw.donker .tabbar button.on *{color:var(--green)}
+html.nieuw.donker .tabbar .mid .ic,html.nieuw.donker .tabbar .mid .ic *{color:#fff}
+html.nieuw.donker .tabbar .mid .ic{background:var(--act)}
+
+/* ── menu ── */
+html.nieuw .menu{background:var(--leaf)}
+html.nieuw .menulist button{font-weight:800}
+html.nieuw .menulist button[aria-current="page"]{background:var(--none); color:var(--ink)}
+
+/* ═══ fase 2 · speelscherm (js/uiterlijk.js) ═══ */
+
+/* ── kop: licht, compact, chips rechts; de vier tegels en de smalle balk vervallen ── */
+html.nieuw .masthead{position:sticky; top:0; z-index:16; color:var(--ink); background:color-mix(in srgb, var(--paper) 90%, transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); overflow:visible}
+html.nieuw.donker .masthead{background:color-mix(in srgb, var(--paper) 90%, transparent)}
+html.nieuw .masthead canvas,html.nieuw #tiles,html.nieuw .slimbar{display:none}
+html.nieuw .mh-in{padding-top:calc(10px + env(safe-area-inset-top)); padding-bottom:10px; gap:0}
+html.nieuw .mh-bar{gap:8px}
+html.nieuw .mh-bar > *:not(.mh-title){margin-left:0 !important}
+html.nieuw .mh-title{margin-right:auto; flex-direction:row; align-items:center; gap:8px}
+html.nieuw .mh-title::before{content:""; flex:none; width:32px; height:32px; border-radius:10px; background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='white'%3E%3Cellipse cx='11' cy='14' rx='4.2' ry='3.6'/%3E%3Cellipse cx='5.5' cy='8.6' rx='1.7' ry='2.2'/%3E%3Cellipse cx='9' cy='5.6' rx='1.7' ry='2.3'/%3E%3Cellipse cx='13' cy='5.6' rx='1.7' ry='2.3'/%3E%3Cellipse cx='16.5' cy='8.6' rx='1.7' ry='2.2'/%3E%3C/svg%3E") center/20px no-repeat; box-shadow:0 3px 0 var(--green-d)}
+html.nieuw.donker .mh-title::before{background-color:#3f7a57; box-shadow:0 3px 0 #1d4230}
+html.nieuw .mh-name{order:1; color:var(--green); font-size:1.5rem}
+html.nieuw .series{display:none}
+html.nieuw .mh-title:focus-visible{outline-color:var(--green)}
+/* chips: reeks, eikels, en de knoppen voor veldmodus, dwaalgast en advent */
+html.nieuw .nw-reeks,html.nieuw .eikelbtn{display:inline-flex; align-items:center; gap:5px; height:34px; padding:0 10px; border-radius:999px; background:var(--leaf); border:2px solid var(--rule); box-shadow:0 2px 0 var(--edge); color:var(--ink); font:900 .9rem var(--body); font-variant-numeric:tabular-nums}
+html.nieuw .nw-reeks[hidden],html.nieuw .eikelbtn[hidden]{display:none}
+html.nieuw .nw-reeks.uit .vlam{filter:grayscale(1); opacity:.5}
+html.nieuw .eikelbtn:hover{background:var(--leaf)}
+html.nieuw .eikelbtn:focus-visible{outline-color:var(--green)}
+html.nieuw .kerstbtn{border:2px solid var(--rule); background:var(--leaf); color:#b3141f; box-shadow:0 2px 0 var(--edge)}
+html.nieuw .kerstbtn .stip{border-color:var(--leaf)}
+html.nieuw .veldpill{border:2px solid var(--rule); background:var(--leaf); color:var(--ink-2)}
+html.nieuw .menubtn{border-color:var(--rule); color:var(--green)}
+html.nieuw .avbtn{background:var(--mint)}
+@media (max-width:420px){ html.nieuw .mh-name{font-size:1.3rem} html.nieuw .mh-title::before{width:28px; height:28px; background-size:17px} html.nieuw .nw-reeks,html.nieuw .eikelbtn{padding:0 8px} }
+
+/* ── dagcasuskaart ── */
+html.nieuw .nw-held{position:relative; overflow:hidden; border-radius:22px; color:#fff; margin:0 0 16px;
+  background:radial-gradient(120% 90% at 85% 0%, #5aa074 0%, #3f7a57 45%, #2c5c40 100%); box-shadow:0 5px 0 #23493a}
+html.nieuw.donker .nw-held{background:radial-gradient(120% 90% at 85% 0%, #3d7a55 0%, #2a5a3f 45%, #1d4230 100%); box-shadow:0 5px 0 #08170f}
+html.nieuw body.oefenen .nw-held{background:radial-gradient(120% 90% at 85% 0%, #b38250 0%, #8a5e26 50%, #6b4519 100%); box-shadow:0 5px 0 #4e3212}
+html.nieuw .nw-held.duel{background:radial-gradient(120% 90% at 85% 0%, #6f8fc4 0%, #4a6aa3 50%, #33507f 100%); box-shadow:0 5px 0 #243a5e}
+html.nieuw .nw-topo{position:absolute; inset:0; opacity:.13; pointer-events:none}
+html.nieuw .nw-topo svg{position:absolute; right:-80px; top:-60px; width:560px; height:auto}
+html.nieuw .nw-held-in{position:relative; padding:16px 16px 14px; display:grid; gap:11px}
+html.nieuw .nw-rij{display:flex; justify-content:space-between; gap:10px; font-size:.78rem; font-weight:900; letter-spacing:.07em; text-transform:uppercase}
+html.nieuw .nw-rij span+span{opacity:.85; font-weight:800}
+html.nieuw .nw-vraag{margin:0; font-size:1.65rem; line-height:1.12; font-weight:900; text-wrap:balance}
+html.nieuw .nw-modus .modebar{margin:0; max-width:none}
+html.nieuw .nw-held .seg{background:rgba(0,0,0,.2)}
+html.nieuw .nw-held .seg::before{background:#fff; box-shadow:0 3px 0 rgba(0,0,0,.18)}
+html.nieuw .nw-held .seg button{color:rgba(255,255,255,.9)}
+html.nieuw .nw-held .seg button[aria-pressed="true"]{color:#2c5c40}
+html.nieuw body.oefenen .nw-held .seg button[aria-pressed="true"]{color:#6b4519}
+html.nieuw .nw-held .seg button.slot,html.nieuw .nw-held .seg .slotje{color:rgba(255,255,255,.55)}
+html.nieuw .nw-held .seg .done{color:var(--act)}
+html.nieuw .nw-held .seg button[aria-pressed="true"] .done{color:var(--act)}
+html.nieuw .nw-held .qbtn{background:rgba(255,255,255,.14); border:2px solid rgba(255,255,255,.4); color:#fff; box-shadow:none}
+html.nieuw .nw-stappen{display:flex; align-items:center; gap:5px; font-size:.85rem}
+html.nieuw .nw-stappen i{width:26px; height:8px; border-radius:4px; background:rgba(255,255,255,.25); transition:background .3s}
+html.nieuw .nw-stappen i.aan{background:#ffd25a}
+html.nieuw .nw-stappen span{margin-left:6px}
+html.nieuw #clueCount{display:none}
+/* laptop: de kaart staat boven beide kolommen; de modusbalk zit nu in de kaart */
+html.nieuw .layout{grid-template-areas:"notes work"; grid-template-rows:auto}
+html.nieuw .layout>.work{grid-area:work; grid-column:2}
+@media (min-width:881px){ html.nieuw .nw-held-in{padding:22px 24px 20px} html.nieuw .nw-vraag{font-size:2rem} html.nieuw .nw-modus .modebar{max-width:380px} }
+@media (max-width:880px){ html.nieuw .layout{grid-template-areas:"notes" "work"} html.nieuw .layout>.work,html.nieuw .layout.afgerond>.work{grid-area:work; grid-column:auto} }
+
+/* ── kaarten voor waarnemingen en determinaties ── */
+html.nieuw .notities,html.nieuw .work > section[aria-labelledby="gridH"]{background:var(--leaf); border:1px solid var(--rule); border-radius:20px; padding:14px 16px 8px; box-shadow:var(--schaduw)}
+html.nieuw .clue.fresh{background:linear-gradient(90deg, var(--gold-bg), transparent 85%); margin:0 -16px; padding-left:16px; padding-right:16px}
+html.nieuw .clue:last-child{border-bottom:0}
+html.nieuw .clue.locked p{display:none}
+html.nieuw .clue.locked .lab{color:var(--ink-3); display:inline-flex; align-items:center; gap:7px}
+html.nieuw .clue.locked .lab::after{content:""; width:12px; height:12px; background:currentColor; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2.5'/%3E%3Cpath d='M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2.5'/%3E%3Cpath d='M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5'/%3E%3C/svg%3E") center/contain no-repeat}
+html.nieuw .tip{border-radius:16px; background:var(--leaf); box-shadow:var(--schaduw)}
+html.nieuw .tip .tk{background:#d9483b; color:#fff; box-shadow:0 2px 0 #a8352a; font-weight:900}
+html.nieuw .tip.goed{background:color-mix(in srgb, var(--act) 12%, var(--leaf)); border-color:var(--act)}
+html.nieuw .tip.goed .tk{background:var(--act); box-shadow:0 2px 0 var(--act-d)}
+html.nieuw .tip.tweeling .tk{background:var(--gold); color:#4a3500; box-shadow:0 2px 0 var(--gold-d)}
+html.nieuw .tip.tweeling{background:color-mix(in srgb, var(--gold) 14%, var(--leaf)); border-color:#f2c443}
+html.nieuw .tip b{font-weight:900}
+html.nieuw .tip i{font-family:var(--lees)}
+html.nieuw .tip p{font-family:var(--lees); font-weight:450}
+html.nieuw .uitslagbalk{border-radius:16px}
+html.nieuw .uitslagbalk .ub-tekst b{font-weight:900}
+
+/* ── invoer vast onderin op de telefoon, zolang je speelt ── */
+@media (max-width:899px){
+  html.nieuw .layout:not(.afgerond) .det{position:fixed; left:0; right:0; z-index:17; bottom:calc(var(--nw-tab, 70px) + var(--nw-kb, 0px));
+    background:var(--leaf); border-top:1px solid var(--rule); border-radius:22px 22px 0 0; box-shadow:0 -10px 24px -18px rgba(0,0,0,.45);
+    padding:10px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left)); gap:8px}
+  html.nieuw.nw-toetsenbord .layout:not(.afgerond) .det{bottom:var(--nw-kb, 0px)}
+  html.nieuw.nw-toetsenbord .tabbar{display:none}
+  html.nieuw .layout:not(.afgerond){padding-bottom:calc(var(--nw-dock, 120px) + 8px)}
+  html.nieuw .layout:not(.afgerond) .det .sechead{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+  html.nieuw .layout:not(.afgerond) .det .det-status{order:-1}
+  html.nieuw .layout:not(.afgerond) .det .combo{position:static}
+  html.nieuw .layout:not(.afgerond) .det .opts{top:auto; bottom:calc(100% + 6px); left:12px; right:12px; max-height:min(320px, 45vh)}
+  html.nieuw .layout:not(.afgerond) .det .geefop{margin:0}
+  html.nieuw .layout:not(.afgerond) .det .det-row{flex-direction:row; align-items:stretch}
+  html.nieuw .layout:not(.afgerond) .det .combo input{font-size:1rem}
+  html.nieuw .layout:not(.afgerond) .det #gBtn{flex:none; width:auto}
+}
+html.nieuw .det-row{gap:8px}
+html.nieuw .combo input{height:50px}
+html.nieuw #gBtn{height:50px; padding:0 16px}
+html.nieuw .tabbar .mid.on .ic,html.nieuw.donker .tabbar .mid.on .ic,html.nieuw.donker .tabbar .mid .ic{background:var(--act)}
+@media (min-width:900px){ html.nieuw .det{background:var(--leaf); border:1px solid var(--rule) !important; border-radius:20px; padding:14px 16px; box-shadow:var(--schaduw)} }
+
+/* ═══ fase 2b · uitslag, balken en oefenkader ═══ */
+/* uitslag: goed = groen rondje, niet gevonden = rood; de soortnaam in de schreefletter */
+html.nieuw .uitslagbalk{background:color-mix(in srgb, var(--act) 14%, var(--leaf)); color:var(--ink); box-shadow:0 0 0 2px var(--act) inset, 0 3px 0 var(--act-d)}
+html.nieuw .uitslagbalk .ub-ic{background:var(--act); box-shadow:0 2px 0 var(--act-d)}
+html.nieuw .uitslagbalk .ub-tekst small{font-weight:900; opacity:.75}
+html.nieuw .uitslagbalk .ub-tekst i{font-family:var(--lees)}
+html.nieuw .uitslagbalk .btn{background:var(--green-d); box-shadow:0 3px 0 #173525}
+html.nieuw .uitslagbalk.mis{background:color-mix(in srgb, #d9483b 12%, var(--leaf)); box-shadow:0 0 0 2px #d9483b inset, 0 3px 0 #a8352a}
+html.nieuw .uitslagbalk.mis .ub-ic{background:#d9483b; box-shadow:0 2px 0 #a8352a}
+html.nieuw .uitslagbalk.mis .btn{background:#a8352a; box-shadow:0 3px 0 #7a241c}
+html.nieuw.donker .uitslagbalk,html.nieuw.donker .uitslagbalk.mis{color:var(--ink)}
+html.nieuw .account{border:1px solid var(--rule); border-top:6px solid var(--act); border-radius:20px; box-shadow:var(--schaduw)}
+html.nieuw .account.lost{border-top-color:#d9483b}
+html.nieuw .account.vervolg,html.nieuw .uitslagtabs{border-top:0}
+html.nieuw .account .verdict{font-weight:900}
+html.nieuw .account h3{font-weight:900}
+html.nieuw .account h3 i{font-family:var(--lees); font-weight:400}
+html.nieuw .confuse{background:var(--none); border-radius:14px; border-left:0}
+html.nieuw .confuse .caps{color:var(--green)}
+html.nieuw .ut-kaart{background:var(--leaf); border-radius:20px; box-shadow:0 0 0 1px var(--rule) inset, var(--schaduw); padding:14px}
+html.nieuw .ut-seg{background:var(--none); border:0; border-radius:14px}
+html.nieuw .ut-seg::before{background:var(--leaf); box-shadow:0 3px 0 var(--edge); border-radius:11px}
+html.nieuw .ut-seg button{font-weight:900; color:var(--ink-2)}
+html.nieuw .ut-seg button[aria-selected="true"]{color:var(--green)}
+html.nieuw .ut-seg button[aria-selected="false"]:hover{background:transparent; color:var(--ink)}
+html.nieuw.donker .ut-seg::before{background:#2c3a32}
+html.nieuw .oefenen #gameView .ut-seg button[aria-selected="true"]{color:#8a5e26}
+html.nieuw .ut-naam{background:var(--gold-bg); border-radius:16px; box-shadow:0 0 0 2px #f2c443 inset}
+html.nieuw.donker .ut-naam{box-shadow:0 0 0 2px #8a6d16 inset}
+html.nieuw .ut-naam p b{color:var(--gold-ink)}
+html.nieuw .ut-stats .stats div{background:var(--none); border-radius:14px; padding:8px 6px}
+html.nieuw .stats b{font-weight:900}
+
+/* ‘Verder spelen’ */
+html.nieuw #verderKaart{border-radius:20px; box-shadow:0 0 0 1px var(--rule) inset, var(--schaduw)}
+html.nieuw .verder .vd-naam p b{color:var(--green)}
+
+/* balken boven de kaart: veldweek, spelersduel, oefenkader */
+html.nieuw .veldweek{border:1px solid var(--rule); border-left:0; border-top:6px solid var(--moss); border-radius:20px; box-shadow:var(--schaduw)}
+html.nieuw .veldweek .vwkop h3{font-weight:900; color:var(--green)}
+html.nieuw .duelbalk{border-radius:20px; border:2px solid color-mix(in srgb, #4a6aa3 45%, var(--rule)); box-shadow:0 3px 0 color-mix(in srgb, #4a6aa3 45%, var(--edge))}
+html.nieuw .duelbalk b{font-weight:900}
+html.nieuw .oefenkader{border:2px solid #d9b98a; background:#fbf4e8; border-radius:18px; box-shadow:0 3px 0 #d9b98a}
+html.nieuw.donker .oefenkader{border-color:#5e4626; background:#241c12; box-shadow:0 3px 0 #3a2a15}
+html.nieuw .oefenkader summary{font-weight:900}
+
+/* expert: ‘Volgende waarneming’ als knop met onderrand; uitleg niet schuin */
+html.nieuw .expertbar{font-style:normal; font-weight:700; border-top:1px dashed var(--rule); margin-top:4px}
+html.nieuw .expertbar .btn.line{color:var(--green)}
+
+/* soortenregister: kaartje */
+html.nieuw details.register{background:var(--leaf); border:1px solid var(--rule); border-radius:20px; padding:4px 16px; box-shadow:var(--schaduw)}
+html.nieuw details.register summary h2{font-weight:900; color:var(--ink)}
+html.nieuw details.register summary{border-bottom:0}
+html.nieuw .splist{font-family:var(--body)}
+html.nieuw .splist i{font-family:var(--lees)}
+html.nieuw .mh-title{flex-direction:row !important; flex-wrap:nowrap}
+html.nieuw .det{background:var(--leaf); box-shadow:0 0 0 1px var(--rule) inset, var(--schaduw); border-radius:20px}
+html.nieuw .det .sechead h2{color:var(--ink)}
+html.nieuw .mh-title{gap:8px !important; align-items:center !important}
+html.nieuw .mh-bar .mh-title{margin-right:auto !important}
+
+/* ── uitslag rustiger (Tom 30 nov 13:27: ‘best wat kleuren gaande’) ──
+   Kleur alleen waar het iets betekent: het determinatiekader goed (groen) of fout (rood), het rode stempel ‘Nieuw’ en de ene hoofdknop.
+   Al het andere (weetje, verwarsoort, punten-melding, Verder spelen, vlak om de nieuwe plaat) is neutraal: kaart, grijs vlak, inkt. */
+html.nieuw .account,html.nieuw .account.lost{border-top:1px solid var(--rule)}
+html.nieuw .account .verdict{color:var(--act-d)}
+html.nieuw.donker .account .verdict{color:var(--green)}
+html.nieuw .account.lost .verdict{color:#b3412f}
+html.nieuw.donker .account.lost .verdict{color:#ff8a78}
+html.nieuw .account p.score + p,html.nieuw .account .punten{color:var(--ink-2)}
+html.nieuw .sleutelbox,html.nieuw .confuse,html.nieuw .toelbox{background:var(--none); border-left:0; border-radius:14px; padding:10px 14px}
+html.nieuw .sleutelbox .caps,html.nieuw .confuse .caps,html.nieuw .toelbox .caps{color:var(--ink-2)}
+html.nieuw .clue.sleutel,html.nieuw.donker .clue.sleutel{background:var(--none); box-shadow:none; border-radius:12px}
+html.nieuw .sltag{background:var(--ink-2); color:var(--leaf)}
+html.nieuw .ut-naam,html.nieuw.donker .ut-naam{background:var(--none); box-shadow:none}
+html.nieuw .ut-naam p b{color:var(--ink)}
+html.nieuw .ut-acties .btn.line,html.nieuw .ut-naam .btn.line{color:var(--ink)}
+html.nieuw .ontdek{background:var(--none); border-radius:16px}
+html.nieuw .ut-paneel .toelbox{background:transparent; padding:0; border-radius:0}
+
+/* ═══ fase 3 · Vestiarium ═══ */
+/* kop: titel, korte uitleg, dan een kaart met voortgangsring en de balken per diergroep */
+html.nieuw .dexhead{border:0; padding:0}
+html.nieuw #dexView .dexhead{display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-areas:"t t" "c b"; gap:14px 20px; align-items:center}
+html.nieuw .dexhead > div:first-child{grid-area:t}
+html.nieuw .dexhead h2{font-weight:900; font-size:clamp(2rem,5vw,2.6rem)}
+html.nieuw .dexhead p{font-size:.95rem}
+html.nieuw #dexView .dexcount{grid-area:c; position:relative; width:112px; height:112px; display:grid; place-content:center; text-align:center; font-size:2rem; font-weight:900; line-height:1}
+html.nieuw #dexView .dexcount::before{content:""; position:absolute; inset:0; border-radius:50%;
+  background:conic-gradient(var(--green) calc(var(--nw-pct, 0) * 1%), var(--none) 0);
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px));
+  mask:radial-gradient(farthest-side, transparent calc(100% - 11px), #000 calc(100% - 10px))}
+html.nieuw #dexView .dexcount small{position:relative; font-size:.68rem; font-weight:800; letter-spacing:.03em; text-transform:none; margin-top:3px; max-width:76px; line-height:1.2}
+html.nieuw .groupbars{grid-area:b; grid-column:auto; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; background:var(--leaf); border:1px solid var(--rule); border-radius:20px; padding:12px 14px; box-shadow:var(--schaduw)}
+html.nieuw .gbar{font-size:.8rem; font-weight:700}
+html.nieuw .gbar .track{height:7px; border-radius:4px}
+@media (max-width:560px){
+  html.nieuw #dexView .dexhead{grid-template-areas:"t t" "c b"; grid-template-columns:96px minmax(0,1fr); gap:12px}
+  html.nieuw #dexView .dexcount{width:96px; height:96px; font-size:1.7rem}
+  html.nieuw .groupbars{grid-template-columns:1fr 1fr; padding:10px 12px; gap:6px 10px}
+  html.nieuw .gbar{font-size:.72rem}
+}
+@media (min-width:900px){ html.nieuw .groupbars{grid-template-columns:repeat(4,minmax(0,1fr))} }
+
+/* trofeeën, zoeken, filters, weergave */
+html.nieuw .trofrij{border-radius:20px; box-shadow:0 0 0 1px var(--rule) inset, var(--schaduw)}
+html.nieuw .trofrij .tr-t b{font-weight:900}
+html.nieuw .dexplak{background:color-mix(in srgb, var(--paper) 94%, transparent); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); top:calc(var(--nw-kop, 58px)); box-shadow:none; border-bottom:1px solid var(--rule)}
+html.nieuw .dexzoek{border:2px solid var(--rule); border-radius:15px; background:var(--none); padding:0 12px; box-shadow:none}
+html.nieuw .dexzoek:focus-within{border-color:var(--green); box-shadow:none}
+html.nieuw .dexzoek input{font-family:var(--body); font-weight:700; font-size:1rem; padding:11px 0}
+html.nieuw .switch-inline{font-weight:800; letter-spacing:.03em}
+html.nieuw .switch-inline input{accent-color:var(--green)}
+html.nieuw .weergseg{background:var(--none); border:0; border-radius:12px}
+html.nieuw .weergseg::before{background:var(--leaf); box-shadow:0 2px 0 var(--edge); border-radius:9px}
+html.nieuw .weergseg button{font-weight:900; color:var(--ink-2)}
+html.nieuw .weergseg button[aria-pressed="true"]{color:var(--green)}
+html.nieuw.donker .weergseg{background:#212d26}
+html.nieuw.donker .weergseg::before{background:#2c3a32}
+html.nieuw.donker .weergseg button[aria-pressed="true"]{color:var(--green)}
+
+/* platen: kaartje met onderrand; de diergroep als lichte band in de groepskleur (geen vol gekleurde balk meer) */
+html.nieuw .plate{border-radius:16px; background:var(--leaf); box-shadow:0 0 0 1px var(--rule) inset, 0 3px 0 var(--edge); transition:transform .12s, box-shadow .12s}
+html.nieuw .plate:hover{transform:translateY(-2px); box-shadow:0 0 0 1px var(--rule) inset, 0 5px 0 var(--edge)}
+html.nieuw .plate:active{transform:translateY(2px); box-shadow:0 0 0 1px var(--rule) inset, 0 1px 0 var(--edge)}
+html.nieuw .plate .band{background:color-mix(in srgb, var(--gk, #888) 15%, var(--leaf)) !important; color:var(--gk, var(--ink-2)); border-bottom:3px solid var(--gk, var(--rule)); font-weight:900; letter-spacing:.05em}
+html.nieuw .plate .band b{color:var(--gk); font-weight:900}
+html.nieuw.donker .plate .band{background:color-mix(in srgb, var(--gk, #888) 22%, var(--leaf)) !important; color:color-mix(in srgb, var(--gk) 45%, #fff)}
+html.nieuw.donker .plate .band b{color:color-mix(in srgb, var(--gk) 45%, #fff)}
+html.nieuw .plate .nm{font-weight:900}
+html.nieuw .plate .sc{font-family:var(--lees); font-weight:400}
+html.nieuw .plate .ft{border-top:1px dashed var(--rule); font-weight:700}
+html.nieuw .plate .stamp{border-radius:5px; background:var(--leaf); color:var(--act-d); border-color:var(--act-d); font-weight:900}
+html.nieuw.donker .plate .stamp{color:var(--green); border-color:var(--green)}
+html.nieuw .plate.seen .stamp{color:#9a6a1f; border-color:#9a6a1f}
+html.nieuw.donker .plate.seen .stamp{color:#e0b25a; border-color:#e0b25a}
+html.nieuw .plate.unknown{background:transparent; box-shadow:none; outline:2px dashed var(--rule); outline-offset:-2px}
+html.nieuw .plate.unknown:hover{transform:none; box-shadow:none}
+html.nieuw .plate.unknown .band{opacity:1; background:transparent !important; color:var(--ink-3); border-bottom:2px dashed var(--rule)}
+html.nieuw .plate.unknown .band b{color:var(--ink-3)}
+html.nieuw .plate.unknown .q{color:var(--ink-3); opacity:.6}
+html.nieuw .plate.rare{box-shadow:0 0 0 2px #e0a82e inset, 0 3px 0 #c48a17}
+html.nieuw .plate.rare .band span::after{color:#e0a82e}
+html.nieuw .dexgrid.klein .plate .band{border-bottom-width:2px}
+html.nieuw .dexgrid.klein{gap:8px}
+html.nieuw .dexgrid:not(.klein){gap:12px}
+
+/* plaat openen: groepslabel als pil */
+html.nieuw .sheet .grp{border-radius:999px; padding:3px 12px}
+/* stempel: alleen ‘waargenomen’ blijft (gedetermineerd is de gewone stand en staat al onderin: beste score en aantal keer) */
+html.nieuw .plate:not(.seen):not(.ontdekplaat) .stamp{display:none}
+html.nieuw .ontdekplaat .stamp{color:#c0392b; border-color:#c0392b; background:var(--leaf)}
+html.nieuw.donker .ontdekplaat .stamp{color:#ff8a78; border-color:#ff8a78}
+html.nieuw .plate.seen .stamp{transform:rotate(-4deg)}
+
+/* groepskleur van een plaat, waar die ook staat (Vestiarium, nieuwe plaat in de uitslag) */
+html.nieuw .band[style*="--g-Z"]{--gk:var(--g-Z)}
+html.nieuw .band[style*="--g-R"]{--gk:var(--g-R)}
+html.nieuw .band[style*="--g-A"]{--gk:var(--g-A)}
+html.nieuw .band[style*="--g-F"]{--gk:var(--g-F)}
+html.nieuw .band[style*="--g-B"]{--gk:var(--g-B)}
+html.nieuw .band[style*="--g-V"]{--gk:var(--g-V)}
+html.nieuw .band[style*="--g-L"]{--gk:var(--g-L)}
+html.nieuw .band[style*="--g-K"]{--gk:var(--g-K)}
+html.nieuw details.carry{border-radius:20px; border:1px solid var(--rule); box-shadow:var(--schaduw); background:var(--leaf)}
+
+/* ═══ fase 4 · ranglijst, profiel, statistieken, spelersduel ═══ */
+/* kop van deze schermen: titel en uitleg, rechts (laptop) of eronder (telefoon) één getal als chip */
+html.nieuw .dexhead h2{font-weight:900}
+html.nieuw section:not(#dexView) > .dexhead{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:12px 20px}
+html.nieuw section:not(#dexView) > .dexhead > div:first-child{flex:1 1 320px}
+html.nieuw section:not(#dexView) .dexcount{display:inline-flex; align-items:baseline; gap:8px; text-align:left; font-size:1.6rem; font-weight:900; line-height:1; padding:10px 16px; border-radius:16px; background:var(--leaf); border:1px solid var(--rule); box-shadow:var(--schaduw)}
+html.nieuw section:not(#dexView) .dexcount small{display:inline; font-size:.8rem; font-weight:800; text-transform:none; letter-spacing:0; color:var(--ink-2)}
+html.nieuw .playerbox{border-radius:20px; border:1px solid var(--rule); box-shadow:var(--schaduw)}
+html.nieuw .rankrule{color:var(--ink-2); font-size:.85rem}
+
+/* ranglijst: rijen als kaartjes, punten groot; de top 3 als podium (alleen als er precies één 1e, 2e en 3e is) */
+html.nieuw .ranklist{gap:8px}
+html.nieuw .ranklist li{border-radius:16px; padding:10px 12px}
+html.nieuw .ranklist .who b{font-weight:900}
+html.nieuw .ranklist .who span{font-family:var(--lees); font-size:.85rem}
+html.nieuw .ranklist .who span.sub{font-family:var(--body); font-weight:700}
+html.nieuw .ranklist .pts{font-size:1.35rem}
+html.nieuw .ranklist .pts small{font-size:.62rem; font-weight:800}
+html.nieuw .ranklist li[data-pos="1"] .pos{color:#c48a17} html.nieuw .ranklist li[data-pos="2"] .pos{color:#7f8b91} html.nieuw .ranklist li[data-pos="3"] .pos{color:#9a6038}
+html.nieuw .ranklist.nw-podium{grid-template-columns:repeat(3, minmax(0,1fr)); align-items:end; margin-top:30px}
+html.nieuw .ranklist.nw-podium > li{grid-column:1 / -1}
+html.nieuw .ranklist.nw-podium > li.podium{grid-row:1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px; padding:14px 6px 10px; border-width:2px; border-radius:20px 20px 14px 14px}
+html.nieuw .ranklist.nw-podium > li.p1{grid-column:2; padding-top:22px; background:linear-gradient(to bottom, var(--gold-bg), var(--leaf)); border-color:#f2c443; box-shadow:0 4px 0 #d9a82a}
+html.nieuw .ranklist.nw-podium > li.p2{grid-column:1; border-color:#c3ccd1; box-shadow:0 4px 0 #a9b3b8}
+html.nieuw .ranklist.nw-podium > li.p3{grid-column:3; border-color:#dcb08c; box-shadow:0 4px 0 #b8794a}
+html.nieuw.donker .ranklist.nw-podium > li.p1{border-color:#8a6d16; box-shadow:0 4px 0 #5a470e}
+html.nieuw.donker .ranklist.nw-podium > li.p2{border-color:#59656b; box-shadow:0 4px 0 #3c454a}
+html.nieuw.donker .ranklist.nw-podium > li.p3{border-color:#7a5236; box-shadow:0 4px 0 #553824}
+html.nieuw .ranklist.nw-podium > li.podium .pos{order:-2; position:relative; font-size:1rem}
+html.nieuw .ranklist.nw-podium > li.podium .rav{order:-1; transform:scale(1.25); margin:6px 0 8px}
+html.nieuw .ranklist.nw-podium > li.p1 .rav{transform:scale(1.5); margin:12px 0 14px}
+html.nieuw .ranklist.nw-podium > li.podium .who{display:grid; justify-items:center; min-width:0; max-width:100%}
+html.nieuw .ranklist.nw-podium > li.podium .who b{font-size:.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%}
+html.nieuw .ranklist.nw-podium > li.podium .who span{font-size:.72rem; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%}
+html.nieuw .ranklist.nw-podium > li.podium .pts{text-align:center; font-size:1.3rem}
+html.nieuw .ranklist.nw-podium > li.podium .pts small{display:none}
+html.nieuw .ranklist.nw-podium > li.me.podium{background:var(--gold-bg)}
+
+/* profiel: kaart met je avatar als groene kop; secties als kaarten met een rustige kop */
+html.nieuw .pfkaart{position:relative; overflow:hidden; color:#fff; border-radius:22px; padding:20px 18px; margin:16px 0 6px;
+  background:radial-gradient(120% 120% at 90% 0%, #5aa074 0%, #3f7a57 45%, #2c5c40 100%); box-shadow:0 5px 0 #23493a}
+html.nieuw.donker .pfkaart{background:radial-gradient(120% 120% at 90% 0%, #3d7a55 0%, #2a5a3f 45%, #1d4230 100%); box-shadow:0 5px 0 #08170f}
+html.nieuw .pfkaart h3{font-weight:900; color:#fff}
+html.nieuw .pfkaart .pfsub{color:rgba(255,255,255,.88); font-family:var(--lees)}
+html.nieuw .pfkaart .btn.line{background:rgba(255,255,255,.14); color:#fff; box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
+html.nieuw .pfsec{background:var(--leaf); border:1px solid var(--rule); border-radius:20px; padding:14px 16px; box-shadow:var(--schaduw)}
+html.nieuw .pfsec > h3,html.nieuw .pfklap > summary h3{font-family:var(--display); text-transform:none; letter-spacing:0; font-size:1.15rem; font-weight:900; color:var(--ink); border-bottom:0; padding-bottom:0}
+html.nieuw .pfklap > summary{border-bottom:0}
+html.nieuw .pfklap > summary::after{border-color:var(--ink-3)}
+html.nieuw .pfopt{border-radius:16px; border:2px solid var(--rule); background:var(--leaf); box-shadow:0 3px 0 var(--edge)}
+html.nieuw .pfopt.aan{border-color:var(--act); box-shadow:0 3px 0 var(--act-d)}
+html.nieuw .pfopt .pl{font-weight:900}
+html.nieuw .pfopt.pfshop{border-style:dashed; box-shadow:none}
+html.nieuw .pfgeheim{background:var(--none); color:var(--ink-3)}
+
+/* statistieken en spelersduel: blokken als kaarten */
+html.nieuw .st-blok,html.nieuw .duelpaneel,html.nieuw .duelsec{background:var(--leaf); border:1px solid var(--rule); border-radius:20px; padding:14px 16px; box-shadow:var(--schaduw)}
+html.nieuw .st-blok h3,html.nieuw .duelsec h3{font-weight:900; text-transform:none; letter-spacing:0; color:var(--ink)}
+html.nieuw .stats div b,html.nieuw .st-n{font-weight:900}
+html.nieuw .duelvervolg{border-radius:16px; border-left:0}
+html.nieuw .duelkaart{border-radius:18px}
+html.nieuw .duronde{border-radius:14px}
+@media (min-width:900px){ html.nieuw :is(#rankView,#leagueView,#profielView,#statsView,#duelView,#shopView){max-width:860px; margin-left:auto; margin-right:auto} }
+
+/* ═══ fase 5 · menu, vensters, popups, tutorial, laptopnavigatie ═══ */
+/* menu: op de telefoon een onderblad (zoals de vensters), op de laptop blijft het rechts; bovenste lijst als tegels */
+html.nieuw .menu{background:var(--leaf); color:var(--ink)}
+html.nieuw .menutop .mh-name{color:var(--green); font-weight:900}
+html.nieuw .menuback{background:rgba(10,20,14,.55); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px)}
+@media (max-width:640px){
+  html.nieuw .menu{top:auto; left:0; right:0; bottom:0; width:auto; max-height:88vh; max-height:88dvh; border-radius:26px 26px 0 0; transform:translateY(105%); box-shadow:0 -12px 30px rgba(0,0,0,.25);
+    padding:0 0 env(safe-area-inset-bottom); transition:transform .28s cubic-bezier(.3,1.1,.5,1)}
+  html.nieuw .menuwrap.open .menu{transform:none}
+  html.nieuw .menu::before{content:""; display:block; width:44px; height:5px; border-radius:3px; background:var(--rule); margin:10px auto 0; flex:none}
+  html.nieuw .menutop{padding:8px 14px 4px 20px}
+}
+html.nieuw .menuplayer{order:-1; margin:6px 12px 10px; padding:10px 12px; border:0; border-radius:16px; background:var(--none); flex:none}
+html.nieuw .menuplayer:hover{background:var(--none)}
+html.nieuw .menuplayer b{font-weight:900}
+html.nieuw .menutop{order:-2}
+html.nieuw .menulist:not(.minor){display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; padding:0 12px 4px}
+html.nieuw .menulist:not(.minor) li[hidden]{display:none}
+html.nieuw .menulist:not(.minor) button{flex-direction:column; justify-content:center; gap:6px; min-height:86px; padding:10px 4px; text-align:center; font-size:.82rem; font-weight:900;
+  background:var(--leaf); border:2px solid var(--rule); border-radius:16px; box-shadow:0 3px 0 var(--edge)}
+html.nieuw .menulist:not(.minor) button:hover{background:var(--leaf)}
+html.nieuw .menulist:not(.minor) button span{flex:none}
+html.nieuw .menulist:not(.minor) button small{font-size:.68rem; line-height:1.15}
+html.nieuw .menulist:not(.minor) button svg{color:var(--green)}
+html.nieuw .menulist:not(.minor) button[aria-current="page"]{border-color:var(--green); background:var(--leaf)}
+html.nieuw .menu hr{margin:10px 20px}
+html.nieuw .menulist.minor button{font-weight:700; color:var(--ink)}
+html.nieuw .schakel{background:var(--none)}
+html.nieuw [aria-checked="true"] .schakel{background:var(--act)}
+
+/* vensters (alle .overlay .sheet): rond, rustige kop, sluitknop als knopje */
+html.nieuw .overlay{background:rgba(10,20,14,.55)}
+html.nieuw .sheet{box-shadow:0 20px 50px -20px rgba(0,0,0,.5)}
+html.nieuw .sheet h2,html.nieuw .sheet.modesheet h2{font-weight:900}
+html.nieuw .sheet h3{text-transform:none; letter-spacing:0; font-size:1.05rem; color:var(--ink)}
+html.nieuw .closebtn{text-decoration:none; padding:8px 14px; border-radius:999px; background:var(--none); color:var(--ink); font-weight:900; letter-spacing:.04em; font-size:.8rem}
+html.nieuw .iconbtn{background:var(--none); border:0; box-shadow:none}
+html.nieuw .modecard{border-radius:18px; border:2px solid var(--rule); box-shadow:0 3px 0 var(--edge)}
+html.nieuw .modecard.cur{border-color:var(--act); background:var(--leaf); box-shadow:0 3px 0 var(--act-d)}
+html.nieuw .modecard .caps{color:var(--green)}
+html.nieuw .modecard .bars i.on{background:var(--act)}
+@media (max-width:640px){ html.nieuw .overlay.bottom .sheet{border-radius:26px 26px 0 0} }
+html.nieuw .overlay.bottom .sheet::before{content:""; display:block; width:44px; height:5px; border-radius:3px; background:var(--rule); margin:-14px auto 2px}
+@media (min-width:641px){ html.nieuw .overlay.bottom .sheet::before{display:none} }
+
+/* beloningen (prestatie, plaat, level): stralen achter de kop, beloning als gouden chips */
+html.nieuw .award-pop{overflow:hidden auto}
+html.nieuw .award-pop::before{content:""; position:absolute; left:50%; top:120px; width:560px; height:560px; margin:-280px 0 0 -280px; pointer-events:none; z-index:0;
+  background:repeating-conic-gradient(from 0deg, rgba(255,210,90,.28) 0 9deg, transparent 9deg 22deg);
+  -webkit-mask:radial-gradient(circle, #000, transparent 62%); mask:radial-gradient(circle, #000, transparent 62%); animation:nwstraal 24s linear infinite}
+html.nieuw.donker .award-pop::before{opacity:.45}
+html.nieuw .award-pop > *{position:relative; z-index:1}
+@keyframes nwstraal{to{transform:rotate(360deg)}}
+html.nieuw .award-pop h2{font-weight:900}
+html.nieuw .award-pop .nm{font-family:var(--lees); font-weight:600}
+html.nieuw .award-pop .kind{font-weight:900}
+html.nieuw .award-pop .actions{background:var(--leaf); box-shadow:none}
+html.nieuw .eikelline,html.nieuw .award-pop .eikels{display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; background:var(--gold-bg); color:var(--gold-ink); font-weight:900; box-shadow:0 0 0 2px #f2c443 inset}
+html.nieuw #wachtPop.levelpop .sheet{border-top:0}
+@media (prefers-reduced-motion:reduce){ html.nieuw .award-pop::before{animation:none} }
+
+/* uitleg/tutorial: kaartje met onderrand */
+html.nieuw .ui-kaart{background:var(--leaf); border-radius:20px; box-shadow:0 0 0 1px var(--rule), 0 14px 34px -14px rgba(0,0,0,.45)}
+html.nieuw .ui-kaart .caps{color:var(--green); font-weight:900}
+html.nieuw .ui-kaart h2{font-weight:900}
+html.nieuw .ui-spot{border-radius:18px}
+
+/* Spelen-knop: de kring met keuzes (dagcasus, oefenen, duel) */
+html.nieuw .kringvlak{background:color-mix(in srgb, var(--paper) 78%, transparent)}
+html.nieuw .bel .bol{box-shadow:0 4px 0 var(--edge)}
+
+/* shop en leagues */
+html.nieuw .shopkop{font-weight:900}
+html.nieuw .lgcard{border-radius:20px; border:1px solid var(--rule); box-shadow:var(--schaduw)}
+html.nieuw .pfopt.prestige{border-color:#e0a82e; box-shadow:0 3px 0 #c48a17}
+
+/* laptop: de tabbalk wordt navigatie bovenin, midden in de kop */
+@media (min-width:900px){
+  html.nieuw body{padding-bottom:0}
+  html.nieuw .tabbar{top:calc(10px + env(safe-area-inset-top)); bottom:auto; left:50%; right:auto; transform:translateX(-50%); z-index:17; height:auto;
+    display:flex; gap:4px; padding:4px; border:0; border-radius:14px; background:var(--none); box-shadow:none}
+  html.nieuw .tabbar button,html.nieuw .tabbar .mid{flex:none; max-width:none; flex-direction:row; gap:7px; height:40px; padding:0 16px; border-radius:10px; font-size:.9rem; font-weight:900; color:var(--ink-2)}
+  html.nieuw .tabbar .ic{width:auto; height:auto; background:transparent !important}
+  html.nieuw .tabbar .mid .ic{width:auto; height:auto; margin:0; border:0; box-shadow:none; color:inherit; background:transparent !important}
+  html.nieuw .tabbar .mid .ic svg{width:20px; height:20px}
+  html.nieuw .tabbar button.on{background:var(--leaf); color:var(--green); box-shadow:0 3px 0 var(--edge)}
+  html.nieuw.donker .tabbar{background:#212d26}
+  html.nieuw.donker .tabbar button.on{background:#2c3a32}
+  html.nieuw.donker .tabbar button.on *,html.nieuw.donker .tabbar .mid.on .ic,html.nieuw.donker .tabbar .mid.on .ic *{color:var(--green)}
+  html.nieuw.donker .tabbar .mid:not(.on) .ic,html.nieuw.donker .tabbar .mid:not(.on) .ic *{color:var(--ink-3)}
+  html.nieuw .tabbar .mid:not(.on) .ic{color:var(--ink-2)}
+  html.nieuw .wrap{padding-bottom:40px}
+}
+html.nieuw .tabbar button.on:not(.mid) .ic,html.nieuw.donker .tabbar button.on:not(.mid) .ic,html.nieuw.donker .tabbar button.on:not(.mid) .ic *{background:transparent; color:var(--green)}
+html.nieuw .tabbar button:not(.mid)::before{background:var(--green)}
+@media (min-width:900px){ html.nieuw .tabbar button:not(.mid)::before{display:none} }
+html.nieuw .menu::before{order:-3}

@@ -1,0 +1,140 @@
+/* Vestigia – nieuw uiterlijk 2027 (planning/plan-grafische-opknapbeurt.md). Hoort bij css/nieuw.css.
+   Doet alleen iets met html.nieuw (vanaf 1 januari 2027, of eerder met ?uiterlijk=nieuw). Zonder die klasse verandert
+   dit bestand niets aan de pagina.
+   Fase 2 – speelscherm:
+     · reeks als chip in de kop (de vier tegels verdwijnen; eikels en avatar staan er al)
+     · dagcasuskaart boven de waarnemingen: welke casus, de datum, klassiek/expert en een balkje met de waarnemingen
+     · op de telefoon staat het invoerveld vast onderin boven de tabbalk zolang je speelt; bij een open toetsenbord
+       schuift het mee omhoog en gaat de tabbalk even weg */
+"use strict";
+const Uiterlijk = (() => {
+  const html = document.documentElement;
+  const aan = () => html.classList.contains("nieuw");
+  if (!aan()) return { aan };
+  const $ = id => document.getElementById(id);
+
+  /* ── reeks-chip ── */
+  const reeks = document.createElement("span");
+  reeks.className = "nw-reeks"; reeks.id = "nwReeks"; reeks.hidden = true;
+  $("eikelBtn").before(reeks);
+  function tekenReeks(){
+    try {
+      const s = playStreak(store.get());
+      reeks.hidden = false;
+      reeks.innerHTML = `${VLAM}<b>${s.cur}</b>`;
+      reeks.classList.toggle("uit", s.cur === 0);
+      reeks.title = `Reeks: ${s.cur} ${s.cur === 1 ? "dag" : "dagen"} op rij gespeeld` + (s.best > s.cur ? ` (record ${s.best})` : "");
+      reeks.setAttribute("aria-label", reeks.title);
+    } catch(e){ reeks.hidden = true; }
+  }
+  if (typeof renderTiles === "function"){
+    const oud = renderTiles;
+    window.renderTiles = function(){ const r = oud.apply(this, arguments); tekenReeks(); return r; };
+  }
+
+  /* ── Vestiarium (fase 3): voortgangsring om het aantal, en elke plaat kent de kleur van zijn diergroep ── */
+  function dexExtra(){
+    const c = $("dexCount"); if (!c) return;
+    const m = /(\d+)\D+(\d+)/.exec(c.textContent || "");
+    if (m){
+      c.style.setProperty("--nw-pct", Math.round(100 * (+m[1]) / Math.max(1, +m[2])));
+      const sm = c.querySelector("small"); if (sm && !sm.dataset.nw){ sm.dataset.nw = "1"; sm.textContent = `van ${m[2]}`; c.setAttribute("aria-label", `${m[1]} van ${m[2]} gedetermineerd`); }
+    }
+    document.querySelectorAll("#dexGrid .plate .band").forEach(b => {
+      const k = /var\(--g-(\w+)\)/.exec(b.getAttribute("style") || "");
+      if (k) b.closest(".plate").style.setProperty("--gk", `var(--g-${k[1]})`);
+    });
+  }
+  ["renderDex", "renderDexGrid"].forEach(n => {
+    if (typeof window[n] !== "function") return;
+    const oud = window[n];
+    window[n] = function(){ const r = oud.apply(this, arguments); try { dexExtra(); } catch(e){} return r; };
+  });
+  /* de balk met zoeken en filters plakt onder de kop: hoogte van de kop doorgeven */
+  const kop = $("masthead");
+  const kopMaat = () => { if (kop) html.style.setProperty("--nw-kop", kop.offsetHeight + "px"); };
+  if (kop && typeof ResizeObserver !== "undefined") new ResizeObserver(kopMaat).observe(kop);
+
+  /* ── ranglijst (fase 4): podium voor de top 3, alleen als er precies één eerste, tweede en derde is ── */
+  if (typeof podium === "function"){
+    const oudPodium = podium;
+    window.podium = function(list){
+      const r = oudPodium.apply(this, arguments);
+      try {
+        const n = k => list.querySelectorAll(":scope > li.podium.p" + k).length;
+        list.classList.toggle("nw-podium", n(1) === 1 && n(2) === 1 && n(3) === 1);
+      } catch(e){}
+      return r;
+    };
+  }
+
+  /* ── dagcasuskaart ── */
+  const kaart = document.createElement("section");
+  kaart.className = "nw-held"; kaart.id = "nwHeld";
+  kaart.innerHTML = `<div class="nw-topo" aria-hidden="true"></div>
+    <div class="nw-held-in">
+      <div class="nw-rij"><span id="nwSoort"></span><span id="nwDatum"></span></div>
+      <h1 class="nw-vraag" id="nwVraag">Welke soort zoeken we?</h1>
+      <div class="nw-modus"></div>
+      <div class="nw-stappen" id="nwStappen"></div>
+    </div>`;
+  const layout = document.querySelector("#gameView main.layout");
+  layout.before(kaart);
+  kaart.querySelector(".nw-modus").append(document.querySelector(".modebar"));
+  kaart.querySelector(".nw-topo").innerHTML = hoogtelijnen();
+
+  const DATUM = (() => { try { return new Intl.DateTimeFormat("nl-NL", { timeZone: "Europe/Amsterdam", weekday: "long", day: "numeric", month: "short" }); } catch(e){ return null; } })();
+  function tekenKaart(){
+    if (typeof S === "undefined" || !S) return;
+    const dag = S.mode === "daily";
+    $("nwSoort").textContent = dag ? `Dagcasus #${S.caseNo}` : ($("fSeries").textContent || (S.mode === "duel" ? "Spelersduel" : "Oefencasus"));
+    $("nwDatum").textContent = dag && DATUM ? DATUM.format(new Date()).replace(".", "") : "";
+    $("nwVraag").textContent = S.status === "won" ? "Gedetermineerd!" : S.status === "lost" ? "Deze keer niet gevonden" : "Welke soort zoeken we?";
+    const m = /(\d+)\s*van\s*(\d+)/.exec($("clueCount").textContent || "") || [0, 1, 5];
+    const n = +m[1], max = +m[2];
+    $("nwStappen").innerHTML = Array.from({ length: max }, (_, i) => `<i class="${i < n ? "aan" : ""}"></i>`).join("") +
+      `<span>${n} van ${max} waarnemingen</span>`;
+    kaart.classList.toggle("duel", S.mode === "duel");
+  }
+  const kijk = new MutationObserver(() => tekenKaart());
+  kijk.observe($("clueCount"), { childList: true, characterData: true, subtree: true });
+  kijk.observe($("fSeries"), { childList: true, characterData: true, subtree: true });
+  kijk.observe(layout, { attributes: true, attributeFilter: ["class"] });
+
+  /* ── invoer vast onderin (telefoon) ── */
+  const det = document.querySelector(".det");
+  /* kortere tekst in het veld: de lange past niet naast de knop */
+  if ($("gInput")) $("gInput").placeholder = "Soort of groep, bijv. ‘uil’";
+  const zetMaat = () => {
+    const tab = $("tabbar"); if (tab) html.style.setProperty("--nw-tab", tab.offsetHeight + "px");
+    html.style.setProperty("--nw-dock", det.offsetHeight + "px");
+  };
+  if (typeof ResizeObserver !== "undefined"){ const ro = new ResizeObserver(zetMaat); ro.observe(det); if ($("tabbar")) ro.observe($("tabbar")); }
+  addEventListener("resize", zetMaat);
+  /* toetsenbord: op de iPhone blijft de pagina even hoog en schuift alleen het zichtbare deel; het verschil is het toetsenbord */
+  if (window.visualViewport){
+    const vv = window.visualViewport;
+    const kb = () => {
+      const h = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
+      html.style.setProperty("--nw-kb", h + "px");
+      html.classList.toggle("nw-toetsenbord", h > 80);
+    };
+    vv.addEventListener("resize", kb); vv.addEventListener("scroll", kb);
+  }
+
+  function hoogtelijnen(){
+    let p = "";
+    for (let k = 0; k < 13; k++){
+      const r = 30 + k * 22; let d = "";
+      for (let i = 0; i <= 360; i += 8){
+        const a = i * Math.PI / 180, w = r * (1 + .18 * Math.sin(3 * a + k * .4) + .08 * Math.sin(7 * a + k));
+        d += (i ? "L" : "M") + (260 + w * Math.cos(a) * 1.5).toFixed(1) + " " + (40 + w * Math.sin(a)).toFixed(1);
+      }
+      p += `<path d="${d}Z"/>`;
+    }
+    return `<svg viewBox="0 0 420 260" fill="none" stroke="#fff" stroke-width="1">${p}</svg>`;
+  }
+
+  addEventListener("load", () => { tekenReeks(); tekenKaart(); zetMaat(); kopMaat(); });
+  return { aan, tekenKaart, tekenReeks };
+})();

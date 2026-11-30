@@ -155,7 +155,7 @@ const Vesti = (() => {
         <div class="vi-vesti" aria-hidden="true">${VESTI_TEKENING.heel.uitleg}</div>
         <div class="nw-stap"><h2 id="wachtH">Hoi! Ik ben Vesti.</h2>
           <p>Vanaf nu ben ik je veldgids in Vestigia. Ik leg nieuwe dingen uit, kijk af en toe met je mee en juich als je een soort goed hebt.</p>
-          <p class="vi-fijn">Speel je een casus niet goed? Dan baal ik gewoon even met je mee.</p></div>
+          <p class="vi-fijn">Speel je een casus niet goed? Dan baal ik gewoon even met je mee.</p>${document.documentElement.classList.contains("nieuw") ? `<p class="vi-fijn">En zie je het? Vestigia heeft een nieuw jasje gekregen!</p>` : ""}</div>
         <div class="nw-knoppen"><button class="btn" id="viOk">Hoi Vesti!</button></div>`;
       $("viOk").onclick = dicht;
       pop.classList.add("nieuw", "vesti-intro");
