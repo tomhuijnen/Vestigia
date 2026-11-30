@@ -133,7 +133,7 @@ const Wrapped = (() => {
       kop: `Vestigia Wrapped ${JAAR}`,
       html: `<h2 class="wr-titel">${eerder ? "Daar ben ik weer!" : "Hoi! Ik ben Vesti!"}</h2>
         <p class="wr-lead">${eerder ? "Je veldgids, klaar om je jaar nog een keer met je door te lopen." :
-          "Vanaf nu ben ik je veldgids in Vestigia. Ik heb alles gezien: elke casus, elke plaat en elke soort die je door elkaar haalde."}</p>` });
+          "Vanaf nu ben ik je veldgids in Vestigia. Ik heb alles gezien: elke casus, elke plaat en elke soort die je door elkaar haalde."}</p>${!eerder && document.documentElement.classList.contains("nieuw") ? `<p class="wr-fijn">En zie je het? Vestigia heeft een nieuw jasje gekregen!</p>` : ""}` });   /* nieuw uiterlijk 2027 (planning/plan-grafische-opknapbeurt.md) */
 
     if (ik && ik.genoeg){
       const pct = ik.casussen ? Math.round(100 * ik.gewonnen / ik.casussen) : 0;

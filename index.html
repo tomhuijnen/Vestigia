@@ -78,6 +78,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Karla:ital,wght@0,400;0,500;0,700;1,400&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
 <!-- thema: eigen keuze (licht/donker) of anders de instelling van het toestel; vóór de opmaak, dus geen witte flits -->
 <script>(function(){var t=null;try{t=localStorage.getItem("vestigia:thema")}catch(e){}var d=t?t==="donker":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(d)document.documentElement.classList.add("donker")})()</script>
+<!-- nieuw uiterlijk 2027 (css/nieuw.css): vanaf 1 januari 2027 (Nederlandse tijd) voor iedereen; daarvóór alleen met
+     ?uiterlijk=nieuw (blijft aan in deze sessie, uit met ?uiterlijk=oud). Vóór de opmaak, dus geen flits van het oude uiterlijk. -->
+<script>(function(){var h=document.documentElement,n=false;try{var q=new URLSearchParams(location.search).get("uiterlijk");if(q==="nieuw")sessionStorage.setItem("vestigia:uiterlijk","nieuw");if(q==="oud")sessionStorage.removeItem("vestigia:uiterlijk");n=sessionStorage.getItem("vestigia:uiterlijk")==="nieuw"}catch(e){}try{if(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Amsterdam"}).format(new Date())>="2027-01-01")n=true}catch(e){if(Date.now()>=Date.UTC(2026,11,31,23))n=true}if(n){h.classList.add("nieuw");var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Nunito:wght@500..900&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,500..700&display=swap";document.head.appendChild(l)}})()</script>
 <!-- openingsanimatie (update 26): in dezelfde sessie al gezien → niet tonen. Anders (html.opent) is de hele pagina vanaf
      het allereerste beeld groen en is de app zelf onzichtbaar tot het openingsscherm wegvaagt, zodat de menubalk onderin
      nooit door de opening heen schemert (iPhone, november 2026). Dit staat bewust hier en niet in vestigia.css: zo geldt het
@@ -90,7 +93,8 @@ html.opent body>:not(#opening){visibility:hidden}
 #opening{position:fixed;inset:0;z-index:60;background:#4b7a5e}
 html.donker #opening{background:#7fb894}
 </style>
-<link rel="stylesheet" href="css/vestigia.css?v=202611301205">
+<link rel="stylesheet" href="css/vestigia.css?v=202611301424">
+<link rel="stylesheet" href="css/nieuw.css?v=202611301424">
 </head>
 <body>
 <div class="statusband" aria-hidden="true"></div>
@@ -527,49 +531,50 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
 </div>
 
 <script src="config.js"></script>
-<script src="js/fouten.js?v=202611301205"></script>
-<script src="data/teksten.js?v=202611301205"></script>
-<script src="data/soorten.js?v=202611301205"></script>
-<script src="data/sporen.js?v=202611301205"></script>
-<script src="data/dagschema.js?v=202611301205"></script>
-<script src="data/veldweken.js?v=202611301205"></script>
-<script src="data/toelichting.js?v=202611301205"></script>
-<script src="data/weetjes.js?v=202611301205"></script>
-<script src="data/zoekgroepen.js?v=202611301205"></script>
-<script src="data/bronnen.js?v=202611301205"></script>
-<script src="js/kern.js?v=202611301205"></script>
-<script src="js/spel.js?v=202611301205"></script>
-<script src="js/veldboek.js?v=202611301205"></script>
-<script src="js/melden.js?v=202611301205"></script>
-<script src="js/kop.js?v=202611301205"></script>
-<script src="js/spelen.js?v=202611301205"></script>
-<script src="js/opening.js?v=202611301205"></script>
-<script src="data/vesti.js?v=202611301205"></script>
-<script src="js/uitleg.js?v=202611301205"></script>
-<script src="js/online.js?v=202611301205"></script>
-<script src="js/league.js?v=202611301205"></script>
-<script src="data/avatars.js?v=202611301205"></script>
-<script src="js/vleugels.js?v=202611301205"></script>
-<script src="js/profiel.js?v=202611301205"></script>
-<script src="data/advent.js?v=202611301205"></script>
-<script src="js/wachtrij.js?v=202611301205"></script>
-<script src="js/kerst.js?v=202611301205"></script>
-<script src="data/dwaalgasten.js?v=202611301205"></script>
-<script src="js/dwaalgast.js?v=202611301205"></script>
-<script src="js/nieuw.js?v=202611301205"></script>
-<script src="js/vesti.js?v=202611301205"></script>
-<script src="js/levels.js?v=202611301205"></script>
-<script src="js/boost.js?v=202611301205"></script>
-<script src="js/statistiek.js?v=202611301205"></script>
-<script src="js/duel.js?v=202611301205"></script>
-<script src="js/spelerskaart.js?v=202611301205"></script>
-<script src="js/qrcode.js?v=202611301205"></script>
-<script src="js/apparaat.js?v=202611301205"></script>
-<script src="js/push.js?v=202611301205"></script>
-<script src="js/nachtegaal.js?v=202611301205"></script>
-<script src="js/vals.js?v=202611301205"></script>
-<script src="js/week.js?v=202611301205"></script>
-<script src="js/wrapped.js?v=202611301205"></script>
-<script src="js/app.js?v=202611301205"></script>
+<script src="js/fouten.js?v=202611301424"></script>
+<script src="data/teksten.js?v=202611301424"></script>
+<script src="data/soorten.js?v=202611301424"></script>
+<script src="data/sporen.js?v=202611301424"></script>
+<script src="data/dagschema.js?v=202611301424"></script>
+<script src="data/veldweken.js?v=202611301424"></script>
+<script src="data/toelichting.js?v=202611301424"></script>
+<script src="data/weetjes.js?v=202611301424"></script>
+<script src="data/zoekgroepen.js?v=202611301424"></script>
+<script src="data/bronnen.js?v=202611301424"></script>
+<script src="js/kern.js?v=202611301424"></script>
+<script src="js/spel.js?v=202611301424"></script>
+<script src="js/veldboek.js?v=202611301424"></script>
+<script src="js/melden.js?v=202611301424"></script>
+<script src="js/kop.js?v=202611301424"></script>
+<script src="js/spelen.js?v=202611301424"></script>
+<script src="js/opening.js?v=202611301424"></script>
+<script src="data/vesti.js?v=202611301424"></script>
+<script src="js/uitleg.js?v=202611301424"></script>
+<script src="js/online.js?v=202611301424"></script>
+<script src="js/league.js?v=202611301424"></script>
+<script src="data/avatars.js?v=202611301424"></script>
+<script src="js/vleugels.js?v=202611301424"></script>
+<script src="js/profiel.js?v=202611301424"></script>
+<script src="data/advent.js?v=202611301424"></script>
+<script src="js/wachtrij.js?v=202611301424"></script>
+<script src="js/kerst.js?v=202611301424"></script>
+<script src="data/dwaalgasten.js?v=202611301424"></script>
+<script src="js/dwaalgast.js?v=202611301424"></script>
+<script src="js/nieuw.js?v=202611301424"></script>
+<script src="js/vesti.js?v=202611301424"></script>
+<script src="js/levels.js?v=202611301424"></script>
+<script src="js/boost.js?v=202611301424"></script>
+<script src="js/statistiek.js?v=202611301424"></script>
+<script src="js/duel.js?v=202611301424"></script>
+<script src="js/spelerskaart.js?v=202611301424"></script>
+<script src="js/qrcode.js?v=202611301424"></script>
+<script src="js/apparaat.js?v=202611301424"></script>
+<script src="js/push.js?v=202611301424"></script>
+<script src="js/nachtegaal.js?v=202611301424"></script>
+<script src="js/vals.js?v=202611301424"></script>
+<script src="js/week.js?v=202611301424"></script>
+<script src="js/wrapped.js?v=202611301424"></script>
+<script src="js/uiterlijk.js?v=202611301424"></script>
+<script src="js/app.js?v=202611301424"></script>
 </body>
 </html>
