@@ -4311,7 +4311,7 @@ const SPECIES = [
       "Stijve staartveren die tegen de stam worden gedrukt, en lange tenen met lange nagels."
     ] }
   ] },
-{ id:"kortsnavelboomkruiper", no:546, g:"B", n:"Taigaboomkruiper", s:"Certhia familiaris", r:"VR", l:12, zz:"ZZ", twin:"boomkruiper",
+{ id:"kortsnavelboomkruiper", no:546, g:"B", n:"Taigaboomkruiper", s:"Certhia familiaris", r:"VR", l:12, zz:"Z", twin:"boomkruiper",
   h:["BOS"], a:["DAG"], v:["ONG"], b:["BOOM"], w:["ACT"],
   x:"boomklever",
   t:"De boomklever klimt ook kopje-onder, is blauwgrijs met oranje en heeft een rechte snavel. Deze soort klimt alleen spiraalsgewijs omhoog en heeft een dunne, gebogen snavel.",
