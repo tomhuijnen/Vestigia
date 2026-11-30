@@ -3175,7 +3175,7 @@ const SPECIES = [
       "Venlo, januari. Een zachte winter.",
       "Een stadje aan de Maas.",
       "Een plat grinddak van een bedrijfspand vlak bij de rivier.",
-      "Een slank dier loopt over het grind, wipt voortdurend met zijn achterlijf en roept een hoog, metalig 'tsi-dip'.",
+      "Een slank dier zoekt op het grind naar insecten, wipt voortdurend met zijn achterlijf en roept een hoog, metalig 'tsi-dip'.",
       "Een grijze rug, een citroenkleurige onderkant, een witte wenkbrauwstreep en roze-bruine poten."
     ] },
     { bron:"Vogelbescherming, vogelgids grote gele kwikstaart", sl:{ i:3, t:"Na het uitvliegen zorgt het mannetje voor de jongen, terwijl het vrouwtje aan een tweede legsel begint. Hij nestelt ook in nestkasten onder bruggen." }, wn:[
