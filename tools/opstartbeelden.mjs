@@ -1,12 +1,15 @@
-/* Opstartbeelden voor iPhone en iPad (update 26b): het effen groen van de openingsanimatie, in plaats van het zwarte
+/* Opstartbeelden voor iPhone en iPad (update 26b, sinds update 127 met hoogtelijnen): het groen van de openingsanimatie, in plaats van het zwarte
    scherm dat iOS anders ~1 seconde laat zien na het tikken op het icoon. iOS gebruikt een opstartbeeld alleen als het
    precies de pixelmaat van het scherm heeft, vandaar één beeld per schermmaat, en een tweede reeks voor de donkere stand
    van het toestel (de opening is daar lichter groen).
+   Sinds update 127 is het het nieuwe groen met de hoogtelijnen van icons/hoogtelijnen.svg, precies zoals het eerste beeld
+   van de openingsanimatie in het nieuwe uiterlijk; daarom rendert Playwright de beelden (zoals bij tools/test.mjs).
+   Daarna zijn ze verkleind tot 32 kleuren (Pillow: quantize, zonder dithering): van ±500 kB naar ±125 kB per beeld.
    Gebruik: node tools/opstartbeelden.mjs   → schrijft icons/opstart/*.png en zet de <link>-regels in index.html
    (tussen <!-- opstartbeelden --> en <!-- /opstartbeelden -->). Komt er een nieuw iPhone-formaat bij: zet het in SCHERMEN. */
 import fs from "fs";
 import path from "path";
-import zlib from "zlib";
+import { createRequire } from "module";
 import { ROOT } from "./laad.mjs";
 
 /* CSS-breedte × CSS-hoogte (staand) en pixelverhouding */
@@ -34,35 +37,33 @@ const SCHERMEN = [
   [744, 1133, 2],  // iPad mini (6e generatie)
   [768, 1024, 2]   // oudere iPads, iPad mini
 ];
-/* zelfde groen als het openingsscherm (--green in css/vestigia.css, licht en donker) */
+/* zelfde groen als het openingsscherm in het nieuwe uiterlijk (css/nieuw.css: #opening, licht en donker) */
 /* donker eerst en met voorwaarde, licht daarna zonder: zo krijgt een toestel dat de donkere voorwaarde niet kent altijd het lichte beeld */
-const KLEUR = { donker: [0x7f, 0xb8, 0x94], licht: [0x4b, 0x7a, 0x5e] };
+const KLEUR = { donker: "#2c5c40", licht: "#3f7a57" };
 
-const CRC = new Int32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c; });
-const crc32 = b => { let c = -1; for (const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
-function blok(type, data){
-  const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
-  const td = Buffer.concat([Buffer.from(type), data]), crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td));
-  return Buffer.concat([len, td, crc]);
-}
-function png(w, h, [r, g, b]){
-  const rij = Buffer.alloc(1 + w * 3); for (let x = 0; x < w; x++) rij.set([r, g, b], 1 + x * 3);
-  const ruw = Buffer.concat(Array.from({ length: h }, () => rij));
-  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr.set([8, 2, 0, 0, 0], 8);
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), blok("IHDR", ihdr), blok("IDAT", zlib.deflateSync(ruw, { level: 9 })), blok("IEND", Buffer.alloc(0))]);
-}
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require("playwright")); }
+catch(e){ try { ({ chromium } = require(path.join(process.env.NPM_GLOBAL || "/opt/npm-tools/node_modules", "playwright"))); }
+  catch(e2){ console.error("Playwright ontbreekt: npm i -g playwright"); process.exit(1); } }
+const lijnen = "data:image/svg+xml;base64," + fs.readFileSync(path.join(ROOT, "icons", "hoogtelijnen.svg")).toString("base64");
 
 const map = path.join(ROOT, "icons", "opstart");
 fs.mkdirSync(map, { recursive: true });
 for (const f of fs.readdirSync(map)) if (f.endsWith(".png")) fs.unlinkSync(path.join(map, f));
 const regels = [];
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 for (const [w, h, r] of SCHERMEN){
+  const pg = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: r });
   for (const [stand, kleur] of Object.entries(KLEUR)){
     const naam = `${stand}-${w * r}x${h * r}.png`;
-    fs.writeFileSync(path.join(map, naam), png(w * r, h * r, kleur));
+    await pg.setContent(`<style>html,body{margin:0;height:100%;background:${kleur} url(${lijnen}) center/cover no-repeat}</style>`);
+    await pg.screenshot({ path: path.join(map, naam) });
     regels.push(`<link rel="apple-touch-startup-image" media="(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${r}) and (orientation: portrait)${stand === "donker" ? " and (prefers-color-scheme: dark)" : ""}" href="icons/opstart/${naam}">`);
   }
+  await pg.close();
 }
+await browser.close();
 const html = path.join(ROOT, "index.html"), oud = fs.readFileSync(html, "utf8");
 const nieuw = oud.replace(/<!-- opstartbeelden -->[\s\S]*?<!-- \/opstartbeelden -->/, `<!-- opstartbeelden -->\n${regels.join("\n")}\n<!-- /opstartbeelden -->`);
 if (nieuw === oud && !oud.includes("<!-- opstartbeelden -->")) throw new Error("Markering <!-- opstartbeelden --> niet gevonden in index.html");
