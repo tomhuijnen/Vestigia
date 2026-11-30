@@ -8,7 +8,7 @@ function awardLabel(k){
   const t = BY_ID.get(k.slice(2));
   return ["Medaille", t ? t.n : k.slice(2)];
 }
-/* Medaillesoorten: de soorten in de hoogste zeldzaamheidsklasse, plus soorten waarvoor je al eerder een medaille kreeg. */
+/* Medaillesoorten: de topvondsten (MEDAILLE_SOORTEN in js/kern.js), plus soorten waarvoor je al eerder een medaille kreeg. */
 function medalSpecies(st){
   const ids = new Set(MEDALS.map(t => t.id));
   for (const k of earned(st)) if (k.startsWith("M:") && BY_ID.has(k.slice(2))) ids.add(k.slice(2));
