@@ -571,14 +571,8 @@ html.nieuw .menu::before{order:-3}
 /* ── openingsanimatie (Tom 30 nov 14:56: ‘loopt niet lekker, Vestigia valt weg’) ──
    Het woord blijft wit op groen; als het naar de kop schuift, kleurt de achtergrond mee naar het papier en het woord
    naar het groen van de nieuwe kop, zodat het naadloos op zijn plek landt (de oude kop was groen, de nieuwe is licht). */
-html.nieuw #opening{background-color:var(--green); transition:background-color .45s ease-out, opacity .35s ease}
 html.nieuw #opening .op-naam{color:#fff}
-/* hoogtelijnen, precies zoals op het opstartscherm (update 127): ze vervagen mee als de achtergrond naar papier gaat */
-html.nieuw #opening::before{content:""; position:absolute; inset:0; background:url("../icons/hoogtelijnen.svg") center/cover no-repeat; transition:opacity .45s ease-out}
-html.nieuw #opening:has(.op-naam.naar)::before{opacity:0}
 html.nieuw #opening:has(.op-naam.naar){background-color:var(--paper)}
 html.nieuw #opening .op-naam.naar{color:var(--green); text-shadow:none;
   transition:opacity .35s ease, transform .6s cubic-bezier(.45,0,.2,1), color .2s ease .28s, text-shadow .3s ease}
-html.nieuw.donker #opening{background-color:#2c5c40; color:#d4efdd}
 html.nieuw.donker #opening:has(.op-naam.naar){background-color:var(--paper)}
-@media (prefers-reduced-motion:reduce){ html.nieuw #opening{transition:none} }
