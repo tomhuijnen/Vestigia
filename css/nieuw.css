@@ -146,8 +146,8 @@ html.nieuw .mh-in{padding-top:calc(10px + env(safe-area-inset-top)); padding-bot
 html.nieuw .mh-bar{gap:8px}
 html.nieuw .mh-bar > *:not(.mh-title){margin-left:0 !important}
 html.nieuw .mh-title{margin-right:auto; flex-direction:row; align-items:center; gap:8px}
-html.nieuw .mh-title::before{content:""; flex:none; width:32px; height:32px; border-radius:10px; background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='white'%3E%3Cellipse cx='11' cy='14' rx='4.2' ry='3.6'/%3E%3Cellipse cx='5.5' cy='8.6' rx='1.7' ry='2.2'/%3E%3Cellipse cx='9' cy='5.6' rx='1.7' ry='2.3'/%3E%3Cellipse cx='13' cy='5.6' rx='1.7' ry='2.3'/%3E%3Cellipse cx='16.5' cy='8.6' rx='1.7' ry='2.2'/%3E%3C/svg%3E") center/20px no-repeat; box-shadow:0 3px 0 var(--green-d)}
-html.nieuw.donker .mh-title::before{background-color:#3f7a57; box-shadow:0 3px 0 #1d4230}
+html.nieuw .mh-title::before{content:""; flex:none; width:32px; height:32px; border-radius:10px; background:#3f7a57 url("../icons/logo.svg") center/cover no-repeat; box-shadow:0 3px 0 var(--green-d)}
+html.nieuw.donker .mh-title::before{box-shadow:0 3px 0 #1d4230}
 html.nieuw .mh-name{order:1; color:var(--green); font-size:1.5rem}
 html.nieuw .series{display:none}
 html.nieuw .mh-title:focus-visible{outline-color:var(--green)}
@@ -162,7 +162,7 @@ html.nieuw .kerstbtn .stip{border-color:var(--leaf)}
 html.nieuw .veldpill{border:2px solid var(--rule); background:var(--leaf); color:var(--ink-2)}
 html.nieuw .menubtn{border-color:var(--rule); color:var(--green)}
 html.nieuw .avbtn{background:var(--mint)}
-@media (max-width:420px){ html.nieuw .mh-name{font-size:1.3rem} html.nieuw .mh-title::before{width:28px; height:28px; background-size:17px} html.nieuw .nw-reeks,html.nieuw .eikelbtn{padding:0 8px} }
+@media (max-width:420px){ html.nieuw .mh-name{font-size:1.3rem} html.nieuw .mh-title::before{width:28px; height:28px} html.nieuw .nw-reeks,html.nieuw .eikelbtn{padding:0 8px} }
 
 /* ── dagcasuskaart ── */
 html.nieuw .nw-held{position:relative; overflow:hidden; border-radius:22px; color:#fff; margin:0 0 16px;
@@ -571,11 +571,8 @@ html.nieuw .menu::before{order:-3}
 /* ── openingsanimatie (Tom 30 nov 14:56: ‘loopt niet lekker, Vestigia valt weg’) ──
    Het woord blijft wit op groen; als het naar de kop schuift, kleurt de achtergrond mee naar het papier en het woord
    naar het groen van de nieuwe kop, zodat het naadloos op zijn plek landt (de oude kop was groen, de nieuwe is licht). */
-html.nieuw #opening{background-color:var(--green); transition:background-color .45s ease-out, opacity .35s ease}
 html.nieuw #opening .op-naam{color:#fff}
 html.nieuw #opening:has(.op-naam.naar){background-color:var(--paper)}
 html.nieuw #opening .op-naam.naar{color:var(--green); text-shadow:none;
   transition:opacity .35s ease, transform .6s cubic-bezier(.45,0,.2,1), color .2s ease .28s, text-shadow .3s ease}
-html.nieuw.donker #opening{background-color:#2c5c40}
 html.nieuw.donker #opening:has(.op-naam.naar){background-color:var(--paper)}
-@media (prefers-reduced-motion:reduce){ html.nieuw #opening{transition:none} }
