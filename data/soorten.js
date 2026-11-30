@@ -2688,12 +2688,12 @@ const SPECIES = [
       "Grote, zwart glanzende braakballen met complete schedeltjes.",
       "Een hartvormige, witte sluier."
     ] },
-    { bron:"Vogelbescherming, vogelgids kerkuil", sl:{ i:4, t:"Een witte hartvormige sluier rond donkere ogen. In strenge winters jaagt hij soms overdag." }, wn:[
-      "Overijssel, februari. Een week met sneeuw.",
+    { bron:"Vogelbescherming, vogelgids kerkuil", sl:{ i:4, t:"Een witte hartvormige sluier. Hij jaagt in een langzame zoekvlucht laag boven het land of vanaf lage zitposten, en is gevoelig voor winters met lange vorst en sneeuw." }, wn:[
+      "Overijssel, februari. Al een week vorst en sneeuw.",
       "Een polder met lange, ruige wegbermen.",
-      "Een paaltje langs een stille weg.",
-      "Overdag jaagt iets lichts laag boven de berm; 's nachts klinkt een schorre schreeuw in plaats van een hoe-hoe.",
-      "Witte onderkant, goudbruine bovenkant met grijze waas, lange poten en een witte, hartvormige sluier."
+      "Een laag paaltje langs een stille weg.",
+      "In het donker glijdt iets lichts in een langzame zoekvlucht laag boven de berm; er klinkt een spookachtige krijs in plaats van een hoe-hoe.",
+      "Een geelbruine, gespikkelde onderkant, lange poten en een witte, hartvormige sluier."
     ] },
     { bron:"Vogelbescherming, vogelgids kerkuil", sl:{ i:3, t:"Op het nest blaast en krijst hij. Met jongen in de kast begint hij al vroeg in de schemering te jagen." }, wn:[
       "Betuwe, juli. Kort na zonsondergang.",
