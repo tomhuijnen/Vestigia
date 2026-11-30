@@ -2812,7 +2812,7 @@ const SPECIES = [
       "Zwart, met een puntige snavel met kale, lichtgrijze basis; in de vlucht een waaiervormige staart."
     ] }
   ] },
-{ id:"oeverzwaluw", no:541, g:"B", n:"Oeverzwaluw", s:"Riparia riparia", r:"VR", l:12, zz:"A", twin:null,
+{ id:"oeverzwaluw", no:541, g:"B", n:"Oeverzwaluw", s:"Riparia riparia", r:"VR", l:12, zz:"MA", twin:null,
   h:["STIL","STROOM","OPEN"], a:["DAG"], v:["ONG"], b:["HOL"], w:["TREK"],
   x:"ijsvogel",
   t:"Een ijsvogelhol is groter, ligt alleen, en ruikt sterk naar vis; uit de opening loopt vaak een witte veeg.",
@@ -3682,7 +3682,7 @@ const SPECIES = [
       "Een bruingroene rug, een gelige buik, piepkleine schubben en een bek die doorloopt tot onder het oog."
     ] }
   ] },
-{ id:"boomklever", no:544, g:"B", n:"Boomklever", s:"Sitta europaea", r:"VR", l:14, zz:"A", twin:null,
+{ id:"boomklever", no:544, g:"B", n:"Boomklever", s:"Sitta europaea", r:"VR", l:14, zz:"MA", twin:null,
   h:["BOS","BEB"], a:["DAG"], v:["ONG","PLANT"], b:["BOOM"], w:["ACT"],
   x:"grote-bonte-specht",
   t:"Een specht steunt op zijn staart en klimt alleen omhoog. Deze vogel klimt ook kopje-onder naar beneden en metselt de opening van zijn nestholte met modder kleiner.",
@@ -3964,7 +3964,7 @@ const SPECIES = [
       "Een vrouwtje: bruin gestreept van boven, met een oranje keel en voorkant en een witte vleugelvlek."
     ] }
   ] },
-{ id:"grutto", no:516, g:"B", n:"Grutto", s:"Limosa limosa", r:"VR", l:40, zz:"A", twin:null,
+{ id:"grutto", no:516, g:"B", n:"Grutto", s:"Limosa limosa", r:"VR", l:40, zz:"MA", twin:null,
   h:["OPEN","MOER"], a:["DAG"], v:["ONG"], b:["GROND"], w:["TREK"],
   x:"rosse-grutto",
   t:"De rosse grutto heeft een licht opgewipte snavel, kortere poten en in de vlucht geen witte vleugelstreep, en leeft vooral op het wad. Deze soort heeft een rechte snavel, lange poten en in de vlucht een brede witte vleugelstreep en een zwarte staartband.",
@@ -4032,7 +4032,7 @@ const SPECIES = [
       "Het vrouwtje is donkerbruin met een lichtere, gestreepte voorkant."
     ] }
   ] },
-{ id:"scholekster", no:560, g:"B", n:"Scholekster", s:"Haematopus ostralegus", r:"VR", l:42, zz:"A", twin:null,
+{ id:"scholekster", no:560, g:"B", n:"Scholekster", s:"Haematopus ostralegus", r:"VR", l:42, zz:"MA", twin:null,
   h:["ZEE","OPEN","BEB"], a:["DAG"], v:["ONG"], b:["GROND","GEB"], w:["ACT","TREK"],
   x:"kievit",
   t:"De kievit heeft een lange, smalle kuif, een groenglanzende rug en brede, ronde vleugels. Deze soort heeft geen kuif, maar een lange, oranjerode snavel en roze poten.",
