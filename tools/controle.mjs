@@ -149,8 +149,9 @@ INFO(`Soorten per maand (± 1 maand) voor de dagcasus: ${perMaand.map(([m, n]) =
 
 /* ---------- 4. inhoud: tweelingen, zeldzaamheid, bronnen, profielen ---------- */
 const zonderZz = TARGETS.filter(t => !t.zz);
-if (zonderZz.length) LETOP(`Zeldzaamheidsklasse nog niet bepaald voor ${zonderZz.length} van de ${TARGETS.length} soorten met casus (nodig voor medailles en avatarprijzen)`);
-INFO(`Medaillesoorten (klasse ZZ): ${V.MEDALS.map(t => t.n).join(", ")}`);
+if (zonderZz.length) LETOP(`Zeldzaamheidsklasse nog niet bepaald voor ${zonderZz.length} van de ${TARGETS.length} soorten met casus (zie planning/zeldzaamheid.md)`);
+if (V.MEDALS.length !== 10) LETOP(`Aantal medaillesoorten is ${V.MEDALS.length} (was 10): klopt medaille_soorten op de server nog (SQL 055)?`);
+INFO(`Medaillesoorten (topvondsten): ${V.MEDALS.map(t => t.n).join(", ")}`);
 const zonderBron = TARGETS.filter(t => !(t.cs[0].bron && String(t.cs[0].bron).trim())).length;
 if (zonderBron) INFO(`Casus 1 zonder vastgelegde bron: ${zonderBron} soorten (geschreven vóór het bronveld bestond)`);
 const eenrichting = SPECIES.filter(t => t.twin && BY_ID.get(t.twin) && BY_ID.get(t.twin).twin !== t.id);

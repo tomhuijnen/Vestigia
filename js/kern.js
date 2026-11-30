@@ -71,7 +71,13 @@ function idOf(key){
 }
 const caseOf = (id, k) => { const t = BY_ID.get(id); return t.cs[k] || t.cs[0]; };
 function caseMonth(c){ const m = c.wn[0].toLowerCase().match(new RegExp(MONTHS.join("|"))); return m ? MONTHS.indexOf(m[0]) : -1; }
-const isMedal = t => t.zz === "ZZ";
+/* Update 138 (Tom, 30 november): medailles hangen niet meer aan de zeldzaamheidsklasse. De klasse (zz) zegt nu hoe zeldzaam een
+   soort in Nederland is (vogels: broedparen; andere soorten: atlasblokken of getelde dieren) en blijft voorlopig achter de
+   schermen. De medaille is een aparte, kleine lijst ‘topvondsten’, zodat medailles schaars blijven. Dezelfde lijst staat op
+   de server in de tabel medaille_soorten (SQL 055). Een soort erbij = hier én daar toevoegen, plus een medaille-avatar. */
+const MEDAILLE_SOORTEN = ["tweekleurige-vleermuis", "grijze-grootoorvleermuis", "noordse-woelmuis", "knoflookpad", "gestippelde-alver",
+                          "europese-steur", "zwarte-wouw", "hop", "kleine-vliegenvanger", "ruigpootuil"];
+const isMedal = t => MEDAILLE_SOORTEN.includes(t.id);
 const MEDALS = TARGETS.filter(isMedal);
 
 /* ---------- dagschema ----------

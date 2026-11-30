@@ -58,7 +58,7 @@ const ALIASES = {
 };
 
 const SPECIES = [
-{ id:"das", no:136, g:"Z", n:"Das", s:"Meles meles", r:"BAL", l:85, zz:null, twin:null,
+{ id:"das", no:136, g:"Z", n:"Das", s:"Meles meles", r:"BAL", l:85, zz:"MA", twin:null,
   h:["HALF","BOS"], a:["NACHT","SCHEMER"], v:["ONG","PLANT","GEW"], b:["HOL"], w:["ACT"],
   x:"vos",
   t:"Een vossenburcht heeft minder en kleinere pijpen, zonder beddingmateriaal ervoor, en ruikt scherp. Vossenuitwerpselen liggen los op opvallende plekken, niet in latrinekuiltjes.",
@@ -92,7 +92,7 @@ const SPECIES = [
       "Het volwassen dier loopt met een schommelende draf, niet met de sprongen van een marter, en heeft een witte kop met twee zwarte strepen."
     ] }
   ] },
-{ id:"otter", no:137, g:"Z", n:"Otter", s:"Lutra lutra", r:"HR", l:110, zz:null, twin:null,
+{ id:"otter", no:137, g:"Z", n:"Otter", s:"Lutra lutra", r:"HR", l:110, zz:"Z", twin:null,
   h:["STROOM","MOER","STIL"], a:["NACHT","SCHEMER"], v:["VIS","GEW"], b:["HOL"], w:["ACT"],
   x:"bever",
   t:"Bevers laten geen visresten achter maar knaagsporen en ontschorste takken. Hun uitwerpselen vind je zelden, omdat ze in het water poepen.",
@@ -126,7 +126,7 @@ const SPECIES = [
       "Een bruine, dichte vacht, een brede, platte kop en zwemvliezen tussen de tenen."
     ] }
   ] },
-{ id:"bever", no:118, g:"Z", n:"Bever", s:"Castor fiber", r:"HR", l:120, zz:null, twin:null,
+{ id:"bever", no:118, g:"Z", n:"Bever", s:"Castor fiber", r:"HR", l:120, zz:"MA", twin:null,
   h:["STROOM","STIL","MOER"], a:["SCHEMER","NACHT"], v:["PLANT"], b:["HOL","WATER"], w:["ACT"],
   x:"muskusrat",
   t:"De muskusrat is veel kleiner, heeft een zijdelings afgeplatte staart en knaagt geen bomen om; zijn vraatsporen zijn biezen, riet en lisdodde.",
@@ -160,7 +160,7 @@ const SPECIES = [
       "Een groot knaagdier van een meter, met een platte, kale staart."
     ] }
   ] },
-{ id:"hamster", no:121, g:"Z", n:"Hamster", s:"Cricetus cricetus", r:"HR", l:28, zz:null, twin:null,
+{ id:"hamster", no:121, g:"Z", n:"Hamster", s:"Cricetus cricetus", r:"HR", l:28, zz:"ZZ", twin:null,
   h:["OPEN"], a:["SCHEMER","NACHT"], v:["PLANT","ONG"], b:["HOL"], w:["SLAAP"],
   x:"bruine-rat",
   t:"Een rattenhol heeft meerdere ingangen met uitgegraven grond en duidelijke looppaden ertussen, meestal bij water of erven. Loodrechte valpijpen zonder grondhoop ontbreken.",
@@ -194,7 +194,7 @@ const SPECIES = [
       "Een oranjebruin dier met een zwarte buik met witte vlekken."
     ] }
   ] },
-{ id:"hazelmuis", no:119, g:"Z", n:"Hazelmuis", s:"Muscardinus avellanarius", r:"HR", l:14, zz:null, twin:null,
+{ id:"hazelmuis", no:119, g:"Z", n:"Hazelmuis", s:"Muscardinus avellanarius", r:"HR", l:14, zz:"ZZ", twin:null,
   h:["BOS","HALF"], a:["NACHT"], v:["PLANT","ONG"], b:["VEG","BOOM"], w:["SLAAP"],
   x:"bosmuis",
   t:"De bosmuis knaagt ook een rond gat in hazelnoten, maar laat tandsporen achter op het buitenoppervlak rond het gat.",
@@ -228,7 +228,7 @@ const SPECIES = [
       "Klein en goudbruin, met grote ogen en een behaarde staart."
     ] }
   ] },
-{ id:"eikelmuis", no:120, g:"Z", n:"Eikelmuis", s:"Eliomys quercinus", r:"BAL", l:25, zz:null, twin:null,
+{ id:"eikelmuis", no:120, g:"Z", n:"Eikelmuis", s:"Eliomys quercinus", r:"BAL", l:25, zz:"ZZ", twin:null,
   h:["BOS","BEB"], a:["NACHT"], v:["ONG","PLANT"], b:["GEB","BOOM","STEEN"], w:["SLAAP"],
   x:"hazelmuis",
   t:"De hazelmuis heeft geen zwart masker, is kleiner en oranjebruin, en leeft in de struiklaag in plaats van in muren en gebouwen.",
@@ -262,7 +262,7 @@ const SPECIES = [
       "Een zwart masker en een lange pluimstaart."
     ] }
   ] },
-{ id:"boommarter", no:138, g:"Z", n:"Boommarter", s:"Martes martes", r:"BAL", l:70, zz:null, twin:null,
+{ id:"boommarter", no:138, g:"Z", n:"Boommarter", s:"Martes martes", r:"BAL", l:70, zz:"MA", twin:null,
   h:["BOS"], a:["NACHT","SCHEMER"], v:["GEW","PLANT"], b:["BOOM"], w:["ACT"],
   x:"steenmarter",
   t:"De steenmarter heeft een witte, vaak gevorkte keelvlek die doorloopt over de voorpoten en een lichte neus, en rust bij voorkeur in gebouwen.",
@@ -296,7 +296,7 @@ const SPECIES = [
       "De bef is roomgeel, niet wit, en de oren staan meer naar het midden van de kop."
     ] }
   ] },
-{ id:"steenmarter", no:139, g:"Z", n:"Steenmarter", s:"Martes foina", r:"BAL", l:70, zz:null, twin:null,
+{ id:"steenmarter", no:139, g:"Z", n:"Steenmarter", s:"Martes foina", r:"BAL", l:70, zz:"MA", twin:null,
   h:["BEB","HALF"], a:["NACHT"], v:["GEW","PLANT"], b:["GEB"], w:["ACT"],
   x:"boommarter",
   t:"De boommarter heeft een romige tot oranjegele keelvlek die niet gevorkt is, behaarde voetzolen en grotere oren, en rust in boomholtes.",
@@ -330,7 +330,7 @@ const SPECIES = [
       "Een witte bef die tot op de poten doorloopt, een kleine snuit en een roze neus."
     ] }
   ] },
-{ id:"eekhoorn", no:117, g:"Z", n:"Eekhoorn", s:"Sciurus vulgaris", r:"BAL", l:40, zz:null, twin:null,
+{ id:"eekhoorn", no:117, g:"Z", n:"Eekhoorn", s:"Sciurus vulgaris", r:"BAL", l:40, zz:"A", twin:null,
   h:["BOS","BEB"], a:["DAG"], v:["PLANT"], b:["BOOM"], w:["ACT"],
   x:"bosmuis",
   t:"Muizen laten een kort en glad afgeknaagde kegelspil achter zonder rafelig topje, en hazelnoten krijgen een rond gaatje in plaats van in tweeën te worden gekraakt.",
@@ -364,7 +364,7 @@ const SPECIES = [
       "Een donkere, grijzige wintervacht en lange pluimen op de oren."
     ] }
   ] },
-{ id:"watervleermuis", no:105, g:"Z", n:"Watervleermuis", s:"Myotis daubentonii", r:"HR", l:9, zz:null, twin:null,
+{ id:"watervleermuis", no:105, g:"Z", n:"Watervleermuis", s:"Myotis daubentonii", r:"HR", l:9, zz:"A", twin:null,
   h:["STIL","BOS"], a:["NACHT"], v:["ONG"], b:["BOOM","GEB"], w:["SLAAP"],
   x:"meervleermuis",
   t:"De meervleermuis is groter (spanwijdte ±30 cm), jaagt boven bredere wateren en heeft zijn meeste energie rond 35 kHz in plaats van rond 45 kHz.",
@@ -398,7 +398,7 @@ const SPECIES = [
       "Op de detector droge tikken; een dier dat bij de gracht jaagt, harkt met grote voeten iets van het oppervlak."
     ] }
   ] },
-{ id:"laatvlieger", no:112, g:"Z", n:"Laatvlieger", s:"Eptesicus serotinus", r:"HR", l:12, zz:null, twin:null,
+{ id:"laatvlieger", no:112, g:"Z", n:"Laatvlieger", s:"Eptesicus serotinus", r:"HR", l:12, zz:"A", twin:null,
   h:["BEB","HALF"], a:["NACHT","SCHEMER"], v:["ONG"], b:["GEB"], w:["SLAAP"],
   x:"rosse-vleermuis",
   t:"De rosse vleermuis vliegt hoger en sneller met smalle vleugels, roept met afwisselende ‘plip-plop’-signalen rond 20 kHz en woont in boomholtes.",
@@ -432,7 +432,7 @@ const SPECIES = [
       "Groot, met een koffiebruine rug en een lichtere buik."
     ] }
   ] },
-{ id:"waterspitsmuis", no:104, g:"Z", n:"Waterspitsmuis", s:"Neomys fodiens", r:"BAL", l:15, zz:null, twin:null,
+{ id:"waterspitsmuis", no:104, g:"Z", n:"Waterspitsmuis", s:"Neomys fodiens", r:"BAL", l:15, zz:"MA", twin:null,
   h:["STROOM","STIL","MOER"], a:["NACHT","DAG"], v:["ONG","VIS"], b:["HOL"], w:["ACT"],
   x:"gewone-bosspitsmuis",
   t:"De bosspitsmuis is driekleurig (donkere rug, bruine flank, lichte buik), mist de haarkiel onder de staart en jaagt niet onder water.",
@@ -466,7 +466,7 @@ const SPECIES = [
       "Zwart van boven en wit van onder, met zwemfranjes aan de achtervoeten."
     ] }
   ] },
-{ id:"hermelijn", no:140, g:"Z", n:"Hermelijn", s:"Mustela erminea", r:"BAL", l:35, zz:null, twin:null,
+{ id:"hermelijn", no:140, g:"Z", n:"Hermelijn", s:"Mustela erminea", r:"BAL", l:35, zz:"A", twin:null,
   h:["HALF","OPEN","DUIN"], a:["DAG","NACHT"], v:["GEW"], b:["HOL"], w:["ACT"],
   x:"wezel",
   t:"De wezel is kleiner, heeft een korte staart zonder zwarte punt, en de grens tussen bruin en wit is grillig in plaats van recht.",
@@ -500,7 +500,7 @@ const SPECIES = [
       "Een strakke, rechte grens tussen de bruine rug en de witte buik."
     ] }
   ] },
-{ id:"bruinvis", no:149, g:"Z", n:"Bruinvis", s:"Phocoena phocoena", r:"HR", l:155, zz:null, twin:null,
+{ id:"bruinvis", no:149, g:"Z", n:"Bruinvis", s:"Phocoena phocoena", r:"HR", l:155, zz:"MA", twin:null,
   h:["ZEE"], a:["DAG","NACHT"], v:["VIS"], b:["WATER"], w:["ACT"],
   x:"tuimelaar",
   t:"De tuimelaar is twee keer zo groot (±3 m), heeft een duidelijke snavel en een hoge, sikkelvormige rugvin, en springt vaak boven water uit.",
@@ -534,7 +534,7 @@ const SPECIES = [
       "Donkergrijs met een lichte buik, een stompe kop zonder snavel en een kleine, driehoekige rugvin."
     ] }
   ] },
-{ id:"vos", no:134, g:"Z", n:"Vos", s:"Vulpes vulpes", r:"BAL", l:105, zz:null, twin:null,
+{ id:"vos", no:134, g:"Z", n:"Vos", s:"Vulpes vulpes", r:"BAL", l:105, zz:"A", twin:null,
   h:["HALF","BOS","BEB","DUIN"], a:["NACHT","SCHEMER"], v:["GEW","ONG","PLANT"], b:["HOL"], w:["ACT"],
   x:"das",
   t:"Een dassenburcht heeft grote zandhopen met beddingmateriaal ervoor en in de buurt een latrine met kuiltjes. De dassenprent heeft vijf tenen naast elkaar met lange nagels, geen ovale prent met vier tenen.",
@@ -568,7 +568,7 @@ const SPECIES = [
       "Een dier met een dikke, lange staart met een witte punt."
     ] }
   ] },
-{ id:"ree", no:144, g:"Z", n:"Ree", s:"Capreolus capreolus", r:"BAL", l:115, zz:null, twin:null,
+{ id:"ree", no:144, g:"Z", n:"Ree", s:"Capreolus capreolus", r:"BAL", l:115, zz:"A", twin:null,
   h:["BOS","HALF","OPEN"], a:["SCHEMER","DAG","NACHT"], v:["PLANT"], b:["VEG"], w:["ACT"],
   x:"damhert",
   t:"Het damhert is groter, heeft een lange staart met een zwarte streep, vaak een gevlekte vacht en een schopvormig gewei. Het bronst in oktober, niet in de zomer.",
@@ -602,7 +602,7 @@ const SPECIES = [
       "Het jong heeft witte vlekken op een roodbruine vacht."
     ] }
   ] },
-{ id:"edelhert", no:145, g:"Z", n:"Edelhert", s:"Cervus elaphus", r:"BAL", l:220, zz:null, twin:null,
+{ id:"edelhert", no:145, g:"Z", n:"Edelhert", s:"Cervus elaphus", r:"BAL", l:220, zz:"MA", twin:null,
   h:["BOS","HEI"], a:["SCHEMER","NACHT"], v:["PLANT"], b:["VEG"], w:["ACT"],
   x:"damhert",
   t:"Het damhert is kleiner en heeft een schopvormig gewei en een lange staart met zwarte streep. Een bronstig damhert boert kort en rochelend; het edelhert brult langgerekt.",
@@ -636,7 +636,7 @@ const SPECIES = [
       "Donkere keutels van 15 à 30 mm in groepjes, en hoefprenten van 6 à 7 cm lang."
     ] }
   ] },
-{ id:"damhert", no:146, g:"Z", n:"Damhert", s:"Dama dama", r:"BAL", l:150, zz:null, twin:null,
+{ id:"damhert", no:146, g:"Z", n:"Damhert", s:"Dama dama", r:"BAL", l:150, zz:"MA", twin:null,
   h:["DUIN","BOS","HALF"], a:["SCHEMER","DAG"], v:["PLANT"], b:["VEG"], w:["ACT"],
   x:"ree",
   t:"Het ree is kleiner, heeft vrijwel geen zichtbare staart, een effen vacht en een klein, rechtopstaand gewei. Het bronst in de zomer, niet in oktober.",
@@ -670,7 +670,7 @@ const SPECIES = [
       "Hoefprenten van zo'n 5 bij 8 cm."
     ] }
   ] },
-{ id:"wild-zwijn", no:143, g:"Z", n:"Wild zwijn", s:"Sus scrofa", r:"BAL", l:160, zz:null, twin:null,
+{ id:"wild-zwijn", no:143, g:"Z", n:"Wild zwijn", s:"Sus scrofa", r:"BAL", l:160, zz:"MA", twin:null,
   h:["BOS"], a:["NACHT","SCHEMER"], v:["PLANT","ONG"], b:["VEG"], w:["ACT"],
   x:"edelhert",
   t:"Een hertenprent heeft smallere hoeven. Als de bijhoeven al zichtbaar zijn, staan die recht achter de hoeven en niet breed uitstaand.",
@@ -704,7 +704,7 @@ const SPECIES = [
       "Paden door het bos van minstens 30 cm breed."
     ] }
   ] },
-{ id:"haas", no:130, g:"Z", n:"Haas", s:"Lepus europaeus", r:"BAL", l:60, zz:null, twin:null,
+{ id:"haas", no:130, g:"Z", n:"Haas", s:"Lepus europaeus", r:"BAL", l:60, zz:"A", twin:null,
   h:["OPEN","HALF"], a:["SCHEMER","NACHT"], v:["PLANT"], b:["GROND"], w:["ACT"],
   x:"konijn",
   t:"Het konijn is kleiner, graaft burchten met veel pijpen en heeft kortere oren zonder zwarte punten. Zijn jongen worden naakt en blind geboren.",
@@ -738,7 +738,7 @@ const SPECIES = [
       "Prenten met vijf tenen aan de voorpoten en vier aan de achterpoten."
     ] }
   ] },
-{ id:"konijn", no:131, g:"Z", n:"Konijn", s:"Oryctolagus cuniculus", r:"BAL", l:45, zz:null, twin:null,
+{ id:"konijn", no:131, g:"Z", n:"Konijn", s:"Oryctolagus cuniculus", r:"BAL", l:45, zz:"A", twin:null,
   h:["DUIN","HALF","BEB"], a:["SCHEMER"], v:["PLANT"], b:["HOL"], w:["ACT"],
   x:"haas",
   t:"De haas is groter, graaft niet maar ligt in een ondiepe kuil, en heeft lange oren met zwarte punten. Zijn keutels zijn platter en groter.",
@@ -772,7 +772,7 @@ const SPECIES = [
       "Schuin en scherp afgebeten stengels laag bij de grond, en een gangenstelsel met veel ingangen."
     ] }
   ] },
-{ id:"egel", no:101, g:"Z", n:"Egel", s:"Erinaceus europaeus", r:"BAL", l:25, zz:null, twin:null,
+{ id:"egel", no:101, g:"Z", n:"Egel", s:"Erinaceus europaeus", r:"BAL", l:25, zz:"A", twin:null,
   h:["HALF","BEB"], a:["NACHT"], v:["ONG"], b:["VEG"], w:["SLAAP"],
   x:"bruine-rat",
   t:"Rattenuitwerpselen zijn kleiner (±1–2 cm), hebben stompe uiteinden en bevatten geen keverresten. Ratten lopen vaste paden met holen erlangs.",
@@ -806,7 +806,7 @@ const SPECIES = [
       "Prenten van zo'n 2,5 cm breed met vijf tenen; ronde voorprenten en langere achterprenten."
     ] }
   ] },
-{ id:"wezel", no:141, g:"Z", n:"Wezel", s:"Mustela nivalis", r:"BAL", l:22, zz:null, twin:null,
+{ id:"wezel", no:141, g:"Z", n:"Wezel", s:"Mustela nivalis", r:"BAL", l:22, zz:"A", twin:null,
   h:["HALF","OPEN"], a:["DAG","NACHT"], v:["GEW"], b:["HOL"], w:["ACT"],
   x:"hermelijn",
   t:"De hermelijn is groter, heeft een langere staart met altijd een zwarte punt, en de grens tussen bruin en wit loopt recht.",
@@ -840,7 +840,7 @@ const SPECIES = [
       "Uitwerpselen van zo'n 3 cm lang en 3 mm dik."
     ] }
   ] },
-{ id:"bunzing", no:142, g:"Z", n:"Bunzing", s:"Mustela putorius", r:"BAL", l:50, zz:null, twin:null,
+{ id:"bunzing", no:142, g:"Z", n:"Bunzing", s:"Mustela putorius", r:"BAL", l:50, zz:"A", twin:null,
   h:["HALF","MOER"], a:["NACHT"], v:["GEW"], b:["HOL","GEB"], w:["ACT"],
   x:"steenmarter",
   t:"De steenmarter is groter, heeft een witte keelvlek en geen gezichtsmasker, klimt veel en woont vooral op zolders.",
@@ -874,7 +874,7 @@ const SPECIES = [
       "Een witte neus, wit rond de ogen en een lichte ondervacht die op de flanken doorschemert."
     ] }
   ] },
-{ id:"gewone-zeehond", no:147, g:"Z", n:"Gewone zeehond", s:"Phoca vitulina", r:"BAL", l:160, zz:null, twin:null,
+{ id:"gewone-zeehond", no:147, g:"Z", n:"Gewone zeehond", s:"Phoca vitulina", r:"BAL", l:160, zz:"MA", twin:null,
   h:["ZEE"], a:["DAG","NACHT"], v:["VIS"], b:["WATER"], w:["ACT"],
   x:"grijze-zeehond",
   t:"De grijze zeehond is groter, heeft een langgerekte kop met een ‘Romeins’ profiel en parallelle neusgaten, en jongt rond de jaarwisseling.",
@@ -908,7 +908,7 @@ const SPECIES = [
       "Een ronde, hondachtige kop met een korte snuit, grote ogen en V-vormige neusgaten."
     ] }
   ] },
-{ id:"wilde-kat", no:135, g:"Z", n:"Wilde kat", s:"Felis silvestris", r:"HR", l:90, zz:null, twin:null,
+{ id:"wilde-kat", no:135, g:"Z", n:"Wilde kat", s:"Felis silvestris", r:"HR", l:90, zz:"Z", twin:null,
   h:["BOS"], a:["NACHT","SCHEMER"], v:["GEW"], b:["BOOM","HOL"], w:["ACT"],
   x:"huiskat",
   t:"Een verwilderde huiskat heeft een dunnere, spits toelopende staart, en de rugstreep loopt vaak door over de staart. Alleen DNA geeft zekerheid.",
@@ -942,7 +942,7 @@ const SPECIES = [
       "Losse staartringen die niet met de rugstreep verbonden zijn."
     ] }
   ] },
-{ id:"bosmuis", no:127, g:"Z", n:"Bosmuis", s:"Apodemus sylvaticus", r:"BAL", l:18, zz:null, twin:"grote-bosmuis",
+{ id:"bosmuis", no:127, g:"Z", n:"Bosmuis", s:"Apodemus sylvaticus", r:"BAL", l:18, zz:"A", twin:"grote-bosmuis",
   h:["BOS","HALF"], a:["NACHT"], v:["PLANT","ONG"], b:["HOL"], w:["ACT"],
   x:"grote-bosmuis",
   t:"De grote bosmuis is forser, met een scherpe grens tussen de roodbruine rug en de helderwitte buik en een brede gele band over de keel. Hij leeft alleen in Limburg en het oosten van het land.",
@@ -1010,7 +1010,7 @@ const SPECIES = [
       "Een halsband die over de hele hals doorloopt."
     ] }
   ] },
-{ id:"dwergmuis", no:129, g:"Z", n:"Dwergmuis", s:"Micromys minutus", r:"BAL", l:12, zz:null, twin:null,
+{ id:"dwergmuis", no:129, g:"Z", n:"Dwergmuis", s:"Micromys minutus", r:"BAL", l:12, zz:"MA", twin:null,
   h:["MOER"], a:["DAG","NACHT"], v:["PLANT","ONG"], b:["VEG"], w:["ACT"],
   x:"hazelmuis",
   t:"Het hazelmuisnest is gemaakt van gestripte kamperfoeliebast en zit in struiken, niet in riet. De hazelmuis heeft een pluizige staart en grote zwarte ogen.",
@@ -1044,7 +1044,7 @@ const SPECIES = [
       "Het weegt maar 4 tot 12 gram."
     ] }
   ] },
-{ id:"woelrat", no:122, g:"Z", n:"Woelrat", s:"Arvicola amphibius", r:"BAL", l:30, zz:null, twin:null,
+{ id:"woelrat", no:122, g:"Z", n:"Woelrat", s:"Arvicola amphibius", r:"BAL", l:30, zz:"MA", twin:null,
   h:["STIL","MOER","STROOM"], a:["DAG","NACHT"], v:["PLANT"], b:["HOL"], w:["ACT"],
   x:"bruine-rat",
   t:"De bruine rat heeft een spitse snuit, grotere oren en een lange, kale, geschubde staart. Zijn keutels zijn groter, met stompe uiteinden.",
@@ -1078,7 +1078,7 @@ const SPECIES = [
       "Keutels van 7 à 10 mm; voorpoten met vier tenen, achterpoten met vijf."
     ] }
   ] },
-{ id:"aardmuis", no:124, g:"Z", n:"Aardmuis", s:"Microtus agrestis", r:"BAL", l:15, zz:null, twin:null,
+{ id:"aardmuis", no:124, g:"Z", n:"Aardmuis", s:"Microtus agrestis", r:"BAL", l:15, zz:"A", twin:null,
   h:["MOER","HALF"], a:["DAG","NACHT"], v:["PLANT"], b:["VEG"], w:["ACT"],
   x:"veldmuis",
   t:"De veldmuis heeft een kortere, gladdere, meer geelbruine vacht en leeft in kort grasland, met veel open holletjes in plaats van paadjes door hoog gras.",
@@ -1112,7 +1112,7 @@ const SPECIES = [
       "Een staart van bijna een derde van de kop-romplengte, en een ruige vacht."
     ] }
   ] },
-{ id:"rosse-woelmuis", no:123, g:"Z", n:"Rosse woelmuis", s:"Clethrionomys glareolus", r:"BAL", l:15, zz:null, twin:null,
+{ id:"rosse-woelmuis", no:123, g:"Z", n:"Rosse woelmuis", s:"Clethrionomys glareolus", r:"BAL", l:15, zz:"A", twin:null,
   h:["BOS"], a:["DAG","NACHT"], v:["PLANT"], b:["HOL"], w:["ACT"],
   x:"bosmuis",
   t:"De bosmuis heeft grote oren en ogen, een lange staart en springt. Bij hazelnoten laat ze tandsporen achter op het buitenoppervlak rond het gat.",
@@ -1146,7 +1146,7 @@ const SPECIES = [
       "Een staart van zo'n de helft van de kop-romplengte, donker van boven en wit van onder."
     ] }
   ] },
-{ id:"gewone-bosspitsmuis", no:102, g:"Z", n:"Gewone bosspitsmuis", s:"Sorex araneus", r:"BAL", l:12, zz:null, twin:null,
+{ id:"gewone-bosspitsmuis", no:102, g:"Z", n:"Gewone bosspitsmuis", s:"Sorex araneus", r:"BAL", l:12, zz:"MA", twin:null,
   h:["BOS","HALF"], a:["NACHT","DAG"], v:["ONG"], b:["GROND"], w:["ACT"],
   x:"huisspitsmuis",
   t:"De huisspitsmuis heeft witte tandpunten, grote, opvallende oren en lange, losse haren op de staart.",
@@ -1214,7 +1214,7 @@ const SPECIES = [
       "Zandbruin van boven en grauwwit van onder; de staart is bijna zo lang als het lijf."
     ] }
   ] },
-{ id:"huisspitsmuis", no:103, g:"Z", n:"Huisspitsmuis", s:"Crocidura russula", r:"BAL", l:11, zz:null, twin:null,
+{ id:"huisspitsmuis", no:103, g:"Z", n:"Huisspitsmuis", s:"Crocidura russula", r:"BAL", l:11, zz:"MA", twin:null,
   h:["BEB","HALF"], a:["NACHT"], v:["ONG"], b:["GROND"], w:["ACT"],
   x:"gewone-bosspitsmuis",
   t:"De bosspitsmuis heeft rode tandpunten, kleine oren die in de vacht wegvallen, en een driekleurige vacht.",
@@ -1248,7 +1248,7 @@ const SPECIES = [
       "Een staart die tweekleurig lijkt door lange witte haren."
     ] }
   ] },
-{ id:"gewone-dwergvleermuis", no:110, g:"Z", n:"Gewone dwergvleermuis", s:"Pipistrellus pipistrellus", r:"HR", l:7, zz:null, twin:"ruige-dwergvleermuis",
+{ id:"gewone-dwergvleermuis", no:110, g:"Z", n:"Gewone dwergvleermuis", s:"Pipistrellus pipistrellus", r:"HR", l:7, zz:"A", twin:"ruige-dwergvleermuis",
   h:["BEB","HALF"], a:["NACHT"], v:["ONG"], b:["GEB"], w:["SLAAP"],
   x:"ruige-dwergvleermuis",
   t:"De ruige dwergvleermuis is iets groter, roept rond 38–40 kHz, en is vooral in de trektijd en bij water te vinden.",
@@ -1282,7 +1282,7 @@ const SPECIES = [
       "Klein, met op de detector smakkende roepen rond 45 kHz."
     ] }
   ] },
-{ id:"ruige-dwergvleermuis", no:111, g:"Z", n:"Ruige dwergvleermuis", s:"Pipistrellus nathusii", r:"HR", l:8, zz:null, twin:"gewone-dwergvleermuis",
+{ id:"ruige-dwergvleermuis", no:111, g:"Z", n:"Ruige dwergvleermuis", s:"Pipistrellus nathusii", r:"HR", l:8, zz:"A", twin:"gewone-dwergvleermuis",
   h:["MOER","BOS","STIL"], a:["NACHT"], v:["ONG"], b:["BOOM","GEB"], w:["TREK","SLAAP"],
   x:"gewone-dwergvleermuis",
   t:"De gewone dwergvleermuis is kleiner, roept rond 45 kHz, trekt niet en heeft grote kraamkolonies in woningen.",
@@ -1316,7 +1316,7 @@ const SPECIES = [
       "Klein, 6 tot 10 gram, met een spanwijdte van zo'n 24 cm en een roodbruine rug."
     ] }
   ] },
-{ id:"rosse-vleermuis", no:114, g:"Z", n:"Rosse vleermuis", s:"Nyctalus noctula", r:"HR", l:13, zz:null, twin:null,
+{ id:"rosse-vleermuis", no:114, g:"Z", n:"Rosse vleermuis", s:"Nyctalus noctula", r:"HR", l:13, zz:"MA", twin:null,
   h:["BOS","STIL"], a:["NACHT","SCHEMER"], v:["ONG"], b:["BOOM"], w:["SLAAP"],
   x:"laatvlieger",
   t:"De laatvlieger heeft brede vleugels, fladdert langzamer langs boomranden, roept rond 25–30 kHz en woont in gebouwen.",
@@ -1350,7 +1350,7 @@ const SPECIES = [
       "Bij een gevangen dier is de onderarm 52 mm lang."
     ] }
   ] },
-{ id:"meervleermuis", no:106, g:"Z", n:"Meervleermuis", s:"Myotis dasycneme", r:"HR", l:11, zz:null, twin:null,
+{ id:"meervleermuis", no:106, g:"Z", n:"Meervleermuis", s:"Myotis dasycneme", r:"HR", l:11, zz:"MA", twin:null,
   h:["STIL","STROOM"], a:["NACHT"], v:["ONG"], b:["GEB"], w:["SLAAP","TREK"],
   x:"watervleermuis",
   t:"De watervleermuis is kleiner, jaagt boven vijvers en smallere wateren, roept rond 45 kHz en heeft kraamkolonies in bomen. In de hand heeft de meervleermuis grotere neusknobbels, bredere neusgaten en dikkere, bruinpaarse polsen.",
@@ -1384,7 +1384,7 @@ const SPECIES = [
       "Lange, brede vleugels en grote voeten."
     ] }
   ] },
-{ id:"franjestaart", no:107, g:"Z", n:"Franjestaart", s:"Myotis nattereri", r:"HR", l:8, zz:null, twin:null,
+{ id:"franjestaart", no:107, g:"Z", n:"Franjestaart", s:"Myotis nattereri", r:"HR", l:8, zz:"MA", twin:null,
   h:["BOS","HALF"], a:["NACHT"], v:["ONG"], b:["BOOM","GEB"], w:["SLAAP"],
   x:"watervleermuis",
   t:"De watervleermuis heeft geen haarrand langs de staartvlieghuid, maar grote voeten, en jaagt laag boven het water.",
@@ -1418,7 +1418,7 @@ const SPECIES = [
       "Een staartvlieshuid met een rand van stijve borstelharen."
     ] }
   ] },
-{ id:"ingekorven-vleermuis", no:108, g:"Z", n:"Ingekorven vleermuis", s:"Myotis emarginatus", r:"HR", l:9, zz:null, twin:null,
+{ id:"ingekorven-vleermuis", no:108, g:"Z", n:"Ingekorven vleermuis", s:"Myotis emarginatus", r:"HR", l:9, zz:"Z", twin:null,
   h:["BOS","HALF"], a:["NACHT"], v:["ONG"], b:["GEB"], w:["SLAAP"],
   x:"franjestaart",
   t:"De franjestaart heeft geen inkeping in het oor, maar een haarrand langs de staartvlieghuid. Zijn kolonies zitten verborgen in kieren, niet open aan de nok.",
@@ -1520,7 +1520,7 @@ const SPECIES = [
       "Een bijna zwart gezichtsmasker en een spitse, langgerekte snuit."
     ] }
   ] },
-{ id:"gewone-grootoorvleermuis", no:116, g:"Z", n:"Gewone grootoorvleermuis", s:"Plecotus auritus", r:"HR", l:9, zz:null, twin:"grijze-grootoorvleermuis",
+{ id:"gewone-grootoorvleermuis", no:116, g:"Z", n:"Gewone grootoorvleermuis", s:"Plecotus auritus", r:"HR", l:9, zz:"MA", twin:"grijze-grootoorvleermuis",
   h:["BOS","HALF","BEB"], a:["NACHT"], v:["ONG"], b:["GEB","BOOM"], w:["SLAAP"],
   x:"grijze-grootoorvleermuis",
   t:"De grijze grootoor heeft een grijzere vacht, een donker gezichtsmasker en een duim korter dan 6 mm, en komt vooral in het zuiden voor.",
@@ -1554,7 +1554,7 @@ const SPECIES = [
       "Brede vleugels waarmee hij in nauwe ruimtes kan manoeuvreren."
     ] }
   ] },
-{ id:"noordse-woelmuis", no:125, g:"Z", n:"Noordse woelmuis", s:"Microtus oeconomus", r:"HR", l:18, zz:"ZZ", twin:"aardmuis",
+{ id:"noordse-woelmuis", no:125, g:"Z", n:"Noordse woelmuis", s:"Microtus oeconomus", r:"HR", l:18, zz:"Z", twin:"aardmuis",
   h:["MOER"], a:["DAG","NACHT"], v:["PLANT"], b:["VEG"], w:["ACT"],
   x:"aardmuis",
   t:"De aardmuis is iets kleiner, heeft een kortere staart en een ruigere, meer grijsbruine vacht. Hij leeft in vrijwel dezelfde habitat en verdringt de noordse woelmuis.",
@@ -1588,7 +1588,7 @@ const SPECIES = [
       "Groot, 15 tot 65 gram, met een brede kop en een donkerbruine rug."
     ] }
   ] },
-{ id:"grijze-zeehond", no:148, g:"Z", n:"Grijze zeehond", s:"Halichoerus grypus", r:"BAL", l:220, zz:null, twin:null,
+{ id:"grijze-zeehond", no:148, g:"Z", n:"Grijze zeehond", s:"Halichoerus grypus", r:"BAL", l:220, zz:"MA", twin:null,
   h:["ZEE"], a:["DAG","NACHT"], v:["VIS"], b:["WATER"], w:["ACT"],
   x:"gewone-zeehond",
   t:"De gewone zeehond heeft een ronde ‘hondenkop’ met V-vormige neusgaten en jongt in juni–juli. Zijn jongen verliezen hun witte vacht al vóór de geboorte.",
@@ -1622,7 +1622,7 @@ const SPECIES = [
       "Een langgerekte kop met een 'Romeinse neus' en parallelle neusgaten; de mannetjes zijn veel groter dan de vrouwtjes."
     ] }
   ] },
-{ id:"zandhagedis", no:201, g:"R", n:"Zandhagedis", s:"Lacerta agilis", r:"HR", l:20, zz:null, twin:null,
+{ id:"zandhagedis", no:201, g:"R", n:"Zandhagedis", s:"Lacerta agilis", r:"HR", l:20, zz:"MA", twin:null,
   h:["HEI","DUIN"], a:["DAG"], v:["ONG"], b:["GROND"], w:["SLAAP"],
   x:"levendbarende-hagedis",
   t:"De levendbarende hagedis is slanker en bruiner, heeft geen witte oogvlekjes, en mannetjes hebben een oranje buik in plaats van groene flanken. Hij legt geen eieren.",
@@ -1656,7 +1656,7 @@ const SPECIES = [
       "De winnaar is felgroen op kop en flanken, met rijen donkere vlekken met een witte kern over de rug."
     ] }
   ] },
-{ id:"gladde-slang", no:205, g:"R", n:"Gladde slang", s:"Coronella austriaca", r:"HR", l:60, zz:null, twin:null,
+{ id:"gladde-slang", no:205, g:"R", n:"Gladde slang", s:"Coronella austriaca", r:"HR", l:60, zz:"Z", twin:null,
   h:["HEI"], a:["DAG"], v:["GEW"], b:["GROND"], w:["SLAAP"],
   x:"adder",
   t:"De adder heeft een doorlopende zigzagband, een verticale spleetpupil en gekielde schubben.",
@@ -1690,7 +1690,7 @@ const SPECIES = [
       "Grijsbruin met losse vlekjes in plaats van een zigzagband, een ronde pupil en een lange staart."
     ] }
   ] },
-{ id:"adder", no:207, g:"R", n:"Adder", s:"Vipera berus", r:"BAL", l:60, zz:null, twin:null,
+{ id:"adder", no:207, g:"R", n:"Adder", s:"Vipera berus", r:"BAL", l:60, zz:"Z", twin:null,
   h:["HEI","MOER"], a:["DAG"], v:["GEW"], b:["GROND"], w:["SLAAP"],
   x:"gladde-slang",
   t:"De gladde slang heeft geen doorlopende zigzagband, maar een ronde pupil, gladde schubben en een donkere streep door het oog.",
@@ -1724,7 +1724,7 @@ const SPECIES = [
       "Een vrouwtje: lichtbruin, met een donkerbruine, minder contrasterende zigzagband en een verticale pupil."
     ] }
   ] },
-{ id:"ringslang", no:206, g:"R", n:"Ringslang", s:"Natrix helvetica", r:"BAL", l:90, zz:null, twin:null,
+{ id:"ringslang", no:206, g:"R", n:"Ringslang", s:"Natrix helvetica", r:"BAL", l:90, zz:"MA", twin:null,
   h:["MOER","STIL"], a:["DAG"], v:["GEW","VIS"], b:["GROND"], w:["SLAAP"],
   x:"adder",
   t:"Ook een adder kan zwemmen, maar de ringslang heeft gele halvemaanvlekken in de nek, een ronde pupil en wordt veel groter.",
@@ -1758,7 +1758,7 @@ const SPECIES = [
       "In het water zwemt een dier met twee gele en zwarte vlekken achter de kop en een ronde pupil."
     ] }
   ] },
-{ id:"hazelworm", no:204, g:"R", n:"Hazelworm", s:"Anguis fragilis", r:"BAL", l:40, zz:null, twin:null,
+{ id:"hazelworm", no:204, g:"R", n:"Hazelworm", s:"Anguis fragilis", r:"BAL", l:40, zz:"MA", twin:null,
   h:["BOS","HEI","HALF"], a:["SCHEMER","DAG"], v:["ONG"], b:["GROND"], w:["SLAAP"],
   x:"gladde-slang",
   t:"Een slang kan zijn ogen niet sluiten en kan zijn staart niet afwerpen. De hazelworm heeft beweegbare oogleden en een stijve, glanzende bouw.",
@@ -1792,7 +1792,7 @@ const SPECIES = [
       "De staart is ongeveer even lang als de rest van het lijf, en het lichaam is stijver dan dat van een slang."
     ] }
   ] },
-{ id:"levendbarende-hagedis", no:202, g:"R", n:"Levendbarende hagedis", s:"Zootoca vivipara", r:"BAL", l:15, zz:null, twin:null,
+{ id:"levendbarende-hagedis", no:202, g:"R", n:"Levendbarende hagedis", s:"Zootoca vivipara", r:"BAL", l:15, zz:"MA", twin:null,
   h:["HEI","MOER"], a:["DAG"], v:["ONG"], b:["GROND"], w:["SLAAP"],
   x:"zandhagedis",
   t:"De zandhagedis is gedrongener, heeft rijen witte oogvlekjes op de rug en groene flanken bij de mannetjes in het voorjaar, en legt eieren in warm zand.",
@@ -1826,7 +1826,7 @@ const SPECIES = [
       "Fijn gebouwd, bruin, met een smalle kop; de rugschubben zijn allemaal ongeveer even breed."
     ] }
   ] },
-{ id:"muurhagedis", no:203, g:"R", n:"Muurhagedis", s:"Podarcis muralis", r:"HR", l:20, zz:null, twin:null,
+{ id:"muurhagedis", no:203, g:"R", n:"Muurhagedis", s:"Podarcis muralis", r:"HR", l:20, zz:"ZZ", twin:null,
   h:["BEB"], a:["DAG"], v:["ONG"], b:["STEEN"], w:["SLAAP"],
   x:"zandhagedis",
   t:"De zandhagedis is gedrongener, leeft op zandgrond in heide en duinen en heeft rijen witte oogvlekjes in plaats van een netvormige tekening.",
@@ -1860,7 +1860,7 @@ const SPECIES = [
       "Een halskraag met een gladde achterrand, rugschubben die niet of nauwelijks gekield zijn, en lange tenen."
     ] }
   ] },
-{ id:"kamsalamander", no:301, g:"A", n:"Kamsalamander", s:"Triturus cristatus", r:"HR", l:15, zz:null, twin:null,
+{ id:"kamsalamander", no:301, g:"A", n:"Kamsalamander", s:"Triturus cristatus", r:"HR", l:15, zz:"MA", twin:null,
   h:["STIL","HALF","BOS"], a:["NACHT"], v:["ONG"], b:["WATER","GROND"], w:["SLAAP"],
   x:"kleine-watersalamander",
   t:"De kleine watersalamander is kleiner (±9 cm), heeft een gladde huid, en bij het mannetje loopt de golvende kam door tot op de staart. De larven blijven dichter bij bodem en planten.",
@@ -1894,7 +1894,7 @@ const SPECIES = [
       "Een oranje buik met een onregelmatig patroon van grote zwarte vlekken; het dier is zo'n 20 cm lang."
     ] }
   ] },
-{ id:"boomkikker", no:311, g:"A", n:"Boomkikker", s:"Hyla arborea", r:"HR", l:4.5, zz:null, twin:null,
+{ id:"boomkikker", no:311, g:"A", n:"Boomkikker", s:"Hyla arborea", r:"HR", l:4.5, zz:"Z", twin:null,
   h:["HALF","STIL"], a:["NACHT","SCHEMER"], v:["ONG"], b:["VEG","WATER"], w:["SLAAP"],
   x:"poelkikker",
   t:"Groene kikkers zitten aan de waterkant in plaats van hoog in struiken, missen de kleefschijfjes en kwaken met kwaakblazen aan de zijkant van de bek.",
@@ -1928,7 +1928,7 @@ const SPECIES = [
       "Glad en groen, met een donkere band over de flank en verbrede vinger- en teentoppen."
     ] }
   ] },
-{ id:"rugstreeppad", no:310, g:"A", n:"Rugstreeppad", s:"Epidalea calamita", r:"HR", l:7, zz:null, twin:null,
+{ id:"rugstreeppad", no:310, g:"A", n:"Rugstreeppad", s:"Epidalea calamita", r:"HR", l:7, zz:"MA", twin:null,
   h:["DUIN","HEI"], a:["NACHT"], v:["ONG"], b:["GROND"], w:["SLAAP"],
   x:"gewone-pad",
   t:"De gewone pad heeft geen gele rugstreep, springt of loopt langzaam, legt eisnoeren met twee tot vier rijen eitjes in diepere wateren en roept zacht.",
@@ -1996,7 +1996,7 @@ const SPECIES = [
       "Grote ogen met een verticale pupil en een opvallend grote graafknobbel aan de achtervoet."
     ] }
   ] },
-{ id:"geelbuikvuurpad", no:306, g:"A", n:"Geelbuikvuurpad", s:"Bombina variegata", r:"HR", l:4.5, zz:null, twin:null,
+{ id:"geelbuikvuurpad", no:306, g:"A", n:"Geelbuikvuurpad", s:"Bombina variegata", r:"HR", l:4.5, zz:"ZZ", twin:null,
   h:["STIL","BOS"], a:["DAG","NACHT"], v:["ONG"], b:["WATER","GROND"], w:["SLAAP"],
   x:"vroedmeesterpad",
   t:"De vroedmeesterpad heeft een verticale pupil en geen felgekleurde buik, en het mannetje draagt de eieren mee.",
@@ -2030,7 +2030,7 @@ const SPECIES = [
       "Volwassen dieren worden maar 3,5 tot 4,5 cm, met een zeer wrattige rug en een driehoekige tot hartvormige pupil."
     ] }
   ] },
-{ id:"vroedmeesterpad", no:307, g:"A", n:"Vroedmeesterpad", s:"Alytes obstetricans", r:"HR", l:5, zz:null, twin:null,
+{ id:"vroedmeesterpad", no:307, g:"A", n:"Vroedmeesterpad", s:"Alytes obstetricans", r:"HR", l:5, zz:"ZZ", twin:null,
   h:["HALF","BEB"], a:["NACHT"], v:["ONG"], b:["STEEN","GROND"], w:["SLAAP"],
   x:"geelbuikvuurpad",
   t:"De geelbuikvuurpad heeft een hartvormige pupil en een gele buik met zwarte vlekken, en legt losse eitjes in tijdelijke plasjes.",
@@ -2064,7 +2064,7 @@ const SPECIES = [
       "Lichtbruine larven met donkerbruine stippen op lijf en staart."
     ] }
   ] },
-{ id:"heikikker", no:313, g:"A", n:"Heikikker", s:"Rana arvalis", r:"HR", l:6.5, zz:null, twin:null,
+{ id:"heikikker", no:313, g:"A", n:"Heikikker", s:"Rana arvalis", r:"HR", l:6.5, zz:"MA", twin:null,
   h:["HEI","MOER"], a:["DAG","NACHT"], v:["ONG"], b:["WATER","GROND"], w:["SLAAP"],
   x:"bruine-kikker",
   t:"De bruine kikker heeft een stompere snuit, een kleine, zachte knobbel aan de achterpoot en vaak een gevlekte buik, en kleurt niet blauw.",
@@ -2098,7 +2098,7 @@ const SPECIES = [
       "Geel- tot roodbruin met donkere vlekken op de flanken, een lichte buik en een grote, harde knobbel aan de achtervoet."
     ] }
   ] },
-{ id:"vuursalamander", no:302, g:"A", n:"Vuursalamander", s:"Salamandra salamandra", r:"BAL", l:17, zz:null, twin:null,
+{ id:"vuursalamander", no:302, g:"A", n:"Vuursalamander", s:"Salamandra salamandra", r:"BAL", l:17, zz:"ZZ", twin:null,
   h:["BOS","STROOM"], a:["NACHT"], v:["ONG"], b:["GROND"], w:["SLAAP"],
   x:"alpenwatersalamander",
   t:"De alpenwatersalamander is kleiner, leeft in het voorjaar in het water, heeft een egaal oranje buik en geen gele vlekken op de rug.",
@@ -2132,7 +2132,7 @@ const SPECIES = [
       "Larven met lichte vlekjes waar de poten aan het lijf zitten."
     ] }
   ] },
-{ id:"gewone-pad", no:309, g:"A", n:"Gewone pad", s:"Bufo bufo", r:"BAL", l:10, zz:null, twin:null,
+{ id:"gewone-pad", no:309, g:"A", n:"Gewone pad", s:"Bufo bufo", r:"BAL", l:10, zz:"A", twin:null,
   h:["BOS","HALF","BEB"], a:["NACHT"], v:["ONG"], b:["GROND"], w:["SLAAP"],
   x:"rugstreeppad",
   t:"De rugstreeppad heeft een gele rugstreep en korte achterpoten, rent in plaats van te springen, legt eisnoeren met één of twee rijen eitjes in ondiepe plassen zonder vis, en roept luid ratelend.",
@@ -2166,7 +2166,7 @@ const SPECIES = [
       "Het kleinere mannetje heeft dikke voorpoten; beide hebben oranje ogen en een droge, wrattige huid."
     ] }
   ] },
-{ id:"bruine-kikker", no:312, g:"A", n:"Bruine kikker", s:"Rana temporaria", r:"BAL", l:8, zz:null, twin:null,
+{ id:"bruine-kikker", no:312, g:"A", n:"Bruine kikker", s:"Rana temporaria", r:"BAL", l:8, zz:"A", twin:null,
   h:["HALF","BOS","STIL"], a:["NACHT","DAG"], v:["ONG"], b:["GROND","WATER"], w:["SLAAP"],
   x:"heikikker",
   t:"De heikikker heeft een spitse snuit en een grote, harde knobbel aan de achterpoot, leeft in zure, voedselarme wateren, en de mannetjes kleuren in de paartijd blauw.",
@@ -2200,7 +2200,7 @@ const SPECIES = [
       "Een stompe snuit, een donkere vlek achter het oog en rugplooien die bij de voorpoten dicht bij elkaar lopen."
     ] }
   ] },
-{ id:"kleine-watersalamander", no:304, g:"A", n:"Kleine watersalamander", s:"Lissotriton vulgaris", r:"BAL", l:9, zz:null, twin:null,
+{ id:"kleine-watersalamander", no:304, g:"A", n:"Kleine watersalamander", s:"Lissotriton vulgaris", r:"BAL", l:9, zz:"A", twin:null,
   h:["STIL","HALF"], a:["NACHT"], v:["ONG"], b:["WATER","GROND"], w:["SLAAP"],
   x:"kamsalamander",
   t:"De kamsalamander is groter (±15 cm), heeft een wrattige, donkere huid en een getande kam die bij de staartwortel onderbroken is.",
@@ -2234,7 +2234,7 @@ const SPECIES = [
       "Eenmaal in het water: een gele tot oranje onderkant met donkere stippen, ook op de keel."
     ] }
   ] },
-{ id:"alpenwatersalamander", no:303, g:"A", n:"Alpenwatersalamander", s:"Ichthyosaura alpestris", r:"BAL", l:10, zz:null, twin:null,
+{ id:"alpenwatersalamander", no:303, g:"A", n:"Alpenwatersalamander", s:"Ichthyosaura alpestris", r:"BAL", l:10, zz:"MA", twin:null,
   h:["BOS","STIL"], a:["NACHT"], v:["ONG"], b:["WATER","GROND"], w:["SLAAP"],
   x:"vinpootsalamander",
   t:"De vinpootsalamander is kleiner, heeft een lichte, ongevlekte keel en een lichtgeel tot oranje streepje op de buik; mannetjes hebben donkere zwemvliezen en een draadje aan de staartpunt.",
@@ -2268,7 +2268,7 @@ const SPECIES = [
       "Een mannetje: donkerblauw, met een zwart-wit geblokte rugkam en een band zwarte stippen op de flanken."
     ] }
   ] },
-{ id:"vinpootsalamander", no:305, g:"A", n:"Vinpootsalamander", s:"Lissotriton helveticus", r:"BAL", l:8, zz:null, twin:null,
+{ id:"vinpootsalamander", no:305, g:"A", n:"Vinpootsalamander", s:"Lissotriton helveticus", r:"BAL", l:8, zz:"Z", twin:null,
   h:["HEI","BOS","STIL"], a:["NACHT"], v:["ONG"], b:["WATER","GROND"], w:["SLAAP"],
   x:"kleine-watersalamander",
   t:"De kleine watersalamander heeft een gestippelde keel; het mannetje heeft een hoge, golvende kam in plaats van een draadje aan de staart.",
@@ -2302,7 +2302,7 @@ const SPECIES = [
       "Klein, hooguit 9 cm, met een ongevlekte keel."
     ] }
   ] },
-{ id:"poelkikker", no:314, g:"A", n:"Poelkikker", s:"Pelophylax lessonae", r:"HR", l:7, zz:null, twin:"middelste-groene-kikker",
+{ id:"poelkikker", no:314, g:"A", n:"Poelkikker", s:"Pelophylax lessonae", r:"HR", l:7, zz:"MA", twin:"middelste-groene-kikker",
   h:["STIL","HEI"], a:["DAG"], v:["ONG"], b:["WATER"], w:["SLAAP"],
   x:"meerkikker",
   t:"De meerkikker is veel groter, heeft grijze kwaakblazen en een kleine knobbel aan de achterpoot, en overwintert in het water.",
@@ -2336,7 +2336,7 @@ const SPECIES = [
       "Het volwassen dier aan de rand is klein en grasgroen, met een lichte streep over het midden van de rug en een witte, hooguit zwak gevlekte buik."
     ] }
   ] },
-{ id:"meerkikker", no:316, g:"A", n:"Meerkikker", s:"Pelophylax ridibundus", r:"BAL", l:11, zz:null, twin:null,
+{ id:"meerkikker", no:316, g:"A", n:"Meerkikker", s:"Pelophylax ridibundus", r:"BAL", l:11, zz:"MA", twin:null,
   h:["STIL","STROOM"], a:["DAG"], v:["ONG","GEW"], b:["WATER"], w:["SLAAP"],
   x:"poelkikker",
   t:"De poelkikker is kleiner, heeft witte kwaakblazen en een grote, halvemaanvormige knobbel aan de achterpoot, en overwintert op het land.",
@@ -2370,7 +2370,7 @@ const SPECIES = [
       "Een volwassen dier op de kant: groot, met lange achterpoten, dicht bij elkaar staande ogen en een witte buik vol donkere vlekken."
     ] }
   ] },
-{ id:"grote-modderkruiper", no:403, g:"F", n:"Grote modderkruiper", s:"Misgurnus fossilis", r:"BAL", l:25, zz:null, twin:null,
+{ id:"grote-modderkruiper", no:403, g:"F", n:"Grote modderkruiper", s:"Misgurnus fossilis", r:"BAL", l:25, zz:"MA", twin:null,
   h:["STIL","MOER"], a:["NACHT","SCHEMER"], v:["ONG"], b:["WATER"], w:["ACT"],
   x:"kleine-modderkruiper",
   t:"De kleine modderkruiper heeft zes korte baarddraden en een rij donkere vlekken langs de flank, en leeft op zandige bodems in helder water. Hij valt niet onder de soortenbescherming.",
@@ -2404,7 +2404,7 @@ const SPECIES = [
       "Rug roodbruin, flanken geeloranje met donkere vlekken; de koptekening is bij elk dier anders."
     ] }
   ] },
-{ id:"beekprik", no:401, g:"F", n:"Beekprik", s:"Lampetra planeri", r:"BAL", l:14, zz:null, twin:null,
+{ id:"beekprik", no:401, g:"F", n:"Beekprik", s:"Lampetra planeri", r:"BAL", l:14, zz:"Z", twin:null,
   h:["STROOM"], a:["NACHT"], v:["PLANT"], b:["WATER"], w:["ACT"],
   x:"rivierprik",
   t:"De rivierprik trekt naar zee, wordt veel groter (±30–40 cm) en paait als volwassen dier in grotere rivieren. Hij valt niet onder de soortenbescherming van de Omgevingswet.",
@@ -2438,7 +2438,7 @@ const SPECIES = [
       "De larfjes hebben een spleetvormige bek en geen zwarte pigmentvlekjes op de staart."
     ] }
   ] },
-{ id:"kwabaal", no:407, g:"F", n:"Kwabaal", s:"Lota lota", r:"BAL", l:45, zz:null, twin:null,
+{ id:"kwabaal", no:407, g:"F", n:"Kwabaal", s:"Lota lota", r:"BAL", l:45, zz:"Z", twin:null,
   h:["STROOM","STIL"], a:["NACHT"], v:["VIS","ONG"], b:["WATER"], w:["ACT"],
   x:"aal",
   t:"De aal heeft geen baarddraad en geen afzonderlijke rugvinnen: rug-, staart- en aarsvin lopen in één zoom door.",
@@ -2472,7 +2472,7 @@ const SPECIES = [
       "Eén lange baarddraad midden op de onderkaak; een meerval heeft er zes."
     ] }
   ] },
-{ id:"elrits", no:404, g:"F", n:"Elrits", s:"Phoxinus phoxinus", r:"BAL", l:9, zz:null, twin:null,
+{ id:"elrits", no:404, g:"F", n:"Elrits", s:"Phoxinus phoxinus", r:"BAL", l:9, zz:"Z", twin:null,
   h:["STROOM"], a:["DAG"], v:["ONG"], b:["WATER"], w:["ACT"],
   x:"gestippelde-alver",
   t:"De gestippelde alver is hoger gebouwd en heeft een opvallende dubbele rij donkere stippen langs de zijlijn.",
@@ -2506,7 +2506,7 @@ const SPECIES = [
       "Klein en slank, tot 12 cm."
     ] }
   ] },
-{ id:"beekdonderpad", no:408, g:"F", n:"Beekdonderpad", s:"Cottus rhenanus", r:"BAL", l:12, zz:null, twin:"rivierdonderpad",
+{ id:"beekdonderpad", no:408, g:"F", n:"Beekdonderpad", s:"Cottus rhenanus", r:"BAL", l:12, zz:"Z", twin:"rivierdonderpad",
   h:["STROOM"], a:["NACHT"], v:["ONG"], b:["WATER"], w:["ACT"],
   x:"rivierdonderpad",
   t:"De rivierdonderpad lijkt sterk op de beekdonderpad, maar leeft in grote rivieren, kanalen en meren, vaak tussen stortsteen. Hij valt niet onder de soortenbescherming van de Omgevingswet.",
@@ -2574,7 +2574,7 @@ const SPECIES = [
       "Een kleine bek aan het eind van de snuit en een zijlijn met zwarte vlekjes die naar beneden buigt."
     ] }
   ] },
-{ id:"noordzeehouting", no:406, g:"F", n:"Noordzeehouting", s:"Coregonus oxyrinchus", r:"HR", l:40, zz:null, twin:null,
+{ id:"noordzeehouting", no:406, g:"F", n:"Noordzeehouting", s:"Coregonus oxyrinchus", r:"HR", l:40, zz:"Z", twin:null,
   h:["ZEE","STROOM","STIL"], a:["DAG"], v:["ONG"], b:["WATER"], w:["ACT"],
   x:"spiering",
   t:"De spiering is kleiner, heeft een grote bek met tanden en geen spitse, overhangende snuit, en ruikt naar komkommer.",
@@ -2608,7 +2608,7 @@ const SPECIES = [
       "Een spitse, blauwzwarte snuit en zilveren flanken."
     ] }
   ] },
-{ id:"steenuil", no:519, g:"B", n:"Steenuil", s:"Athene noctua", r:"VRJ", l:22, zz:null, twin:null,
+{ id:"steenuil", no:519, g:"B", n:"Steenuil", s:"Athene noctua", r:"VRJ", l:22, zz:"MA", twin:null,
   h:["HALF","OPEN"], a:["SCHEMER","NACHT"], v:["ONG","GEW"], b:["BOOM","GEB"], w:["ACT"],
   x:"kerkuil",
   t:"Kerkuilbraakballen zijn groter, zwart en glanzend, en bevatten complete muizenschedels. Die van de steenuil zijn klein, grijs en zitten vol insectenresten.",
@@ -2642,7 +2642,7 @@ const SPECIES = [
       "Bruin met witte vlekjes en felgele ogen; de achterkant van de kop lijkt op een gezicht."
     ] }
   ] },
-{ id:"gierzwaluw", no:524, g:"B", n:"Gierzwaluw", s:"Apus apus", r:"VRJ", l:17, zz:null, twin:null,
+{ id:"gierzwaluw", no:524, g:"B", n:"Gierzwaluw", s:"Apus apus", r:"VRJ", l:17, zz:"A", twin:null,
   h:["BEB"], a:["DAG"], v:["ONG"], b:["GEB"], w:["TREK"],
   x:"huiszwaluw",
   t:"De huiszwaluw heeft een witte stuit en buik, bouwt een zichtbaar modderkommetje onder de dakgoot en gaat wel op draden zitten.",
@@ -2676,7 +2676,7 @@ const SPECIES = [
       "Een korte, spitse snavel, heel korte pootjes en lange, sikkelvormige vleugels."
     ] }
   ] },
-{ id:"kerkuil", no:518, g:"B", n:"Kerkuil", s:"Tyto alba", r:"VRJ", l:34, zz:null, twin:null,
+{ id:"kerkuil", no:518, g:"B", n:"Kerkuil", s:"Tyto alba", r:"VRJ", l:34, zz:"MA", twin:null,
   h:["OPEN","HALF"], a:["NACHT"], v:["GEW"], b:["GEB"], w:["ACT"],
   x:"bosuil",
   t:"Bosuilbraakballen zijn grijs, dof en brokkelig. De bosuil roept het bekende bibberende ‘hoe-hoe’ en broedt vooral in boomholtes.",
@@ -2710,7 +2710,7 @@ const SPECIES = [
       "Een volwassen vogel vliegt de stal uit: een lichte onderkant, donkere ogen en een witte, hartvormige sluier."
     ] }
   ] },
-{ id:"ooievaar", no:504, g:"B", n:"Ooievaar", s:"Ciconia ciconia", r:"VRJ", l:100, zz:null, twin:null,
+{ id:"ooievaar", no:504, g:"B", n:"Ooievaar", s:"Ciconia ciconia", r:"VRJ", l:100, zz:"MA", twin:null,
   h:["OPEN","MOER"], a:["DAG"], v:["GEW","ONG"], b:["GEB"], w:["TREK","ACT"],
   x:"blauwe-reiger",
   t:"De blauwe reiger vliegt met ingetrokken nek, is grijs, en broedt in kolonies hoog in bomen.",
@@ -2744,7 +2744,7 @@ const SPECIES = [
       "In de vlucht een gestrekte hals, brede vleugels en poten die achter de staart uitsteken."
     ] }
   ] },
-{ id:"ijsvogel", no:525, g:"B", n:"IJsvogel", s:"Alcedo atthis", r:"VR", l:17, zz:null, twin:null,
+{ id:"ijsvogel", no:525, g:"B", n:"IJsvogel", s:"Alcedo atthis", r:"VR", l:17, zz:"MA", twin:null,
   h:["STROOM","STIL"], a:["DAG"], v:["VIS"], b:["HOL"], w:["ACT"],
   x:"oeverzwaluw",
   t:"Oeverzwaluwen graven in kolonie tientallen kleinere gaten bij elkaar, zonder vislucht of witte veeg uit de opening.",
@@ -2778,7 +2778,7 @@ const SPECIES = [
       "Een vrouwtje: een oranjerode onderkant van de snavel; bij het mannetje is de snavel zwart."
     ] }
   ] },
-{ id:"roek", no:534, g:"B", n:"Roek", s:"Corvus frugilegus", r:"VRJ", l:46, zz:null, twin:null,
+{ id:"roek", no:534, g:"B", n:"Roek", s:"Corvus frugilegus", r:"VRJ", l:46, zz:"A", twin:null,
   h:["OPEN","BEB"], a:["DAG"], v:["ONG","PLANT"], b:["BOOM"], w:["ACT"],
   x:"zwarte-kraai",
   t:"De zwarte kraai heeft een volledig bevederde snavelbasis, broedt solitair en heeft geen ‘broekje’.",
@@ -2812,7 +2812,7 @@ const SPECIES = [
       "Zwart, met een puntige snavel met kale, lichtgrijze basis; in de vlucht een waaiervormige staart."
     ] }
   ] },
-{ id:"oeverzwaluw", no:541, g:"B", n:"Oeverzwaluw", s:"Riparia riparia", r:"VR", l:12, zz:null, twin:null,
+{ id:"oeverzwaluw", no:541, g:"B", n:"Oeverzwaluw", s:"Riparia riparia", r:"VR", l:12, zz:"MA", twin:null,
   h:["STIL","STROOM","OPEN"], a:["DAG"], v:["ONG"], b:["HOL"], w:["TREK"],
   x:"ijsvogel",
   t:"Een ijsvogelhol is groter, ligt alleen, en ruikt sterk naar vis; uit de opening loopt vaak een witte veeg.",
@@ -2846,7 +2846,7 @@ const SPECIES = [
       "Klein, bruin van boven, wit van onder met een bruine borstband en een donkere onderkant van de vleugels."
     ] }
   ] },
-{ id:"slechtvalk", no:514, g:"B", n:"Slechtvalk", s:"Falco peregrinus", r:"VRJ", l:43, zz:null, twin:null,
+{ id:"slechtvalk", no:514, g:"B", n:"Slechtvalk", s:"Falco peregrinus", r:"VRJ", l:43, zz:"Z", twin:null,
   h:["BEB","ZEE"], a:["DAG"], v:["GEW"], b:["GEB"], w:["ACT"],
   x:"torenvalk",
   t:"De torenvalk is kleiner en roodbruin, bidt boven open terrein en jaagt op muizen in plaats van op vogels in de vlucht.",
@@ -2880,7 +2880,7 @@ const SPECIES = [
       "Een jong dier: bruin van boven, bruin gestreept van onder, met een zware borst en een vrij korte staart."
     ] }
   ] },
-{ id:"ransuil", no:522, g:"B", n:"Ransuil", s:"Asio otus", r:"VRJ", l:36, zz:null, twin:null,
+{ id:"ransuil", no:522, g:"B", n:"Ransuil", s:"Asio otus", r:"VRJ", l:36, zz:"MA", twin:null,
   h:["HALF","BOS","BEB"], a:["NACHT"], v:["GEW"], b:["BOOM"], w:["ACT"],
   x:"bosuil",
   t:"De bosuil heeft geen oorpluimen en donkere ogen, en roest niet in groepen.",
@@ -2914,7 +2914,7 @@ const SPECIES = [
       "Middelgroot en bruin gestreept, met lange oorpluimen en oranjegele ogen."
     ] }
   ] },
-{ id:"huismus", no:556, g:"B", n:"Huismus", s:"Passer domesticus", r:"VRJ", l:15, zz:null, twin:null,
+{ id:"huismus", no:556, g:"B", n:"Huismus", s:"Passer domesticus", r:"VRJ", l:15, zz:"A", twin:null,
   h:["BEB"], a:["DAG"], v:["PLANT","ONG"], b:["GEB"], w:["ACT"],
   x:"spreeuw",
   t:"De spreeuw broedt ook onder dakpannen, maar is groter, zwart met een metaalglans en lichte stippen in de winter, en heeft een lange, spitse snavel.",
@@ -2948,7 +2948,7 @@ const SPECIES = [
       "Een grijze kruin, roodbruine nek, grijze wangen en brede witte vleugelstrepen."
     ] }
   ] },
-{ id:"oehoe", no:520, g:"B", n:"Oehoe", s:"Bubo bubo", r:"VRJ", l:65, zz:null, twin:null,
+{ id:"oehoe", no:520, g:"B", n:"Oehoe", s:"Bubo bubo", r:"VRJ", l:65, zz:"Z", twin:null,
   h:["BOS"], a:["NACHT","SCHEMER"], v:["GEW"], b:["STEEN","GEB"], w:["ACT"],
   x:"ransuil",
   t:"De ransuil heeft ook oranje ogen en oorpluimen, maar is ruim de helft kleiner, broedt in oude kraaiennesten en eet vooral muizen.",
@@ -2982,7 +2982,7 @@ const SPECIES = [
       "Groot en roestbruin met donkere vlekken, met oorpluimen en grote oranje ogen."
     ] }
   ] },
-{ id:"buizerd", no:511, g:"B", n:"Buizerd", s:"Buteo buteo", r:"VRJ", l:53, zz:null, twin:null,
+{ id:"buizerd", no:511, g:"B", n:"Buizerd", s:"Buteo buteo", r:"VRJ", l:53, zz:"MA", twin:null,
   h:["HALF","BOS"], a:["DAG"], v:["GEW"], b:["BOOM"], w:["ACT"],
   x:"wespendief",
   t:"De wespendief heeft een smallere, duifachtige kop, een langere staart met twee smalle banden bij de basis en één brede aan het eind, en is een zomergast die wespennesten uitgraaft.",
@@ -3016,7 +3016,7 @@ const SPECIES = [
       "Bij het cirkelen de vleugels in een ondiepe V; de kleur varieert van donkerbruin tot bijna wit."
     ] }
   ] },
-{ id:"havik", no:509, g:"B", n:"Havik", s:"Astur gentilis", r:"VRJ", l:55, zz:null, twin:null,
+{ id:"havik", no:509, g:"B", n:"Havik", s:"Astur gentilis", r:"VRJ", l:55, zz:"MA", twin:null,
   h:["BOS"], a:["DAG"], v:["GEW"], b:["BOOM"], w:["ACT"],
   x:"sperwer",
   t:"De sperwer is veel kleiner, slaat vooral zangvogels, heeft lange, dunne poten en jaagt ook in tuinen in de bebouwde kom.",
@@ -3050,7 +3050,7 @@ const SPECIES = [
       "Een ouder: donkergrijs van boven en licht van onder, met stevige gele poten en een lichte wenkbrauwstreep."
     ] }
   ] },
-{ id:"sperwer", no:510, g:"B", n:"Sperwer", s:"Accipiter nisus", r:"VRJ", l:34, zz:null, twin:null,
+{ id:"sperwer", no:510, g:"B", n:"Sperwer", s:"Accipiter nisus", r:"VRJ", l:34, zz:"MA", twin:null,
   h:["BOS","BEB"], a:["DAG"], v:["GEW"], b:["BOOM"], w:["ACT"],
   x:"havik",
   t:"De havik is veel groter, heeft een witte wenkbrauwstreep en een fijner gebandeerde buik, en slaat duiven en kraaien in plaats van zangvogels.",
@@ -3084,7 +3084,7 @@ const SPECIES = [
       "Grijs van boven, licht en dwarsgestreept van onder, met een breed gebandeerde staart."
     ] }
   ] },
-{ id:"wespendief", no:506, g:"B", n:"Wespendief", s:"Pernis apivorus", r:"VRJ", l:55, zz:null, twin:null,
+{ id:"wespendief", no:506, g:"B", n:"Wespendief", s:"Pernis apivorus", r:"VRJ", l:55, zz:"Z", twin:null,
   h:["BOS"], a:["DAG"], v:["ONG"], b:["BOOM"], w:["TREK"],
   x:"buizerd",
   t:"De buizerd heeft een bredere kop en een kortere staart met veel fijne bandjes, blijft het hele jaar en jaagt vooral op muizen.",
@@ -3118,7 +3118,7 @@ const SPECIES = [
       "Een lange staart met drie donkere banden en een smalle, vooruitstekende kop."
     ] }
   ] },
-{ id:"boomvalk", no:513, g:"B", n:"Boomvalk", s:"Falco subbuteo", r:"VRJ", l:32, zz:null, twin:null,
+{ id:"boomvalk", no:513, g:"B", n:"Boomvalk", s:"Falco subbuteo", r:"VRJ", l:32, zz:"Z", twin:null,
   h:["HALF","MOER"], a:["DAG","SCHEMER"], v:["ONG","GEW"], b:["BOOM"], w:["TREK"],
   x:"slechtvalk",
   t:"De slechtvalk is groter en zwaarder, heeft een gebandeerde in plaats van gestreepte buik, geen rode broek, en broedt op gebouwen of richels.",
@@ -3152,7 +3152,7 @@ const SPECIES = [
       "Blauwgrijs van boven, met witte wangen, een zwarte baardstreep en roodbruine dijen."
     ] }
   ] },
-{ id:"grote-gele-kwikstaart", no:557, g:"B", n:"Grote gele kwikstaart", s:"Motacilla cinerea", r:"VRJ", l:19, zz:null, twin:null,
+{ id:"grote-gele-kwikstaart", no:557, g:"B", n:"Grote gele kwikstaart", s:"Motacilla cinerea", r:"VRJ", l:19, zz:"Z", twin:null,
   h:["STROOM"], a:["DAG"], v:["ONG"], b:["GEB","STEEN"], w:["ACT"],
   x:"witte-kwikstaart",
   t:"De witte kwikstaart is zwart-wit-grijs zonder geel en broedt in allerlei gebouwen, niet speciaal bij stromend water.",
@@ -3186,7 +3186,7 @@ const SPECIES = [
       "Zwarte vleugels, een grijze rug, een groenige stuit en een witte baardstreep."
     ] }
   ] },
-{ id:"bosuil", no:521, g:"B", n:"Bosuil", s:"Strix aluco", r:"VR", l:38, zz:null, twin:null,
+{ id:"bosuil", no:521, g:"B", n:"Bosuil", s:"Strix aluco", r:"VR", l:38, zz:"MA", twin:null,
   h:["BOS","BEB"], a:["NACHT"], v:["GEW"], b:["BOOM"], w:["ACT"],
   x:"ransuil",
   t:"De ransuil heeft lange oorpluimen en oranje ogen, broedt in oude kraaiennesten en roest ’s winters in groepen in coniferen.",
@@ -3220,7 +3220,7 @@ const SPECIES = [
       "Gedrongen, zo groot als een kraai, roestrood met lengtestrepen en donkere ogen."
     ] }
   ] },
-{ id:"torenvalk", no:512, g:"B", n:"Torenvalk", s:"Falco tinnunculus", r:"VR", l:34, zz:null, twin:null,
+{ id:"torenvalk", no:512, g:"B", n:"Torenvalk", s:"Falco tinnunculus", r:"VR", l:34, zz:"MA", twin:null,
   h:["OPEN","BEB"], a:["DAG"], v:["GEW"], b:["GEB","BOOM"], w:["ACT"],
   x:"boomvalk",
   t:"De boomvalk bidt niet, jaagt op libellen en zwaluwen, heeft een leigrijze rug en een rode broek, en is een zomergast.",
@@ -3254,7 +3254,7 @@ const SPECIES = [
       "Een roodbruine rug, korte tenen en een lange staart die in rust ver voorbij de vleugelpunten steekt."
     ] }
   ] },
-{ id:"boerenzwaluw", no:542, g:"B", n:"Boerenzwaluw", s:"Hirundo rustica", r:"VR", l:18, zz:null, twin:null,
+{ id:"boerenzwaluw", no:542, g:"B", n:"Boerenzwaluw", s:"Hirundo rustica", r:"VR", l:18, zz:"A", twin:null,
   h:["OPEN"], a:["DAG"], v:["ONG"], b:["GEB"], w:["TREK"],
   x:"huiszwaluw",
   t:"De huiszwaluw heeft een witte stuit en een kortere, minder diep gevorkte staart, en bouwt gesloten modderkommetjes aan de buitenkant van gebouwen.",
@@ -3288,7 +3288,7 @@ const SPECIES = [
       "Blauwzwart van boven en roomwit van onder, met een rood voorhoofd en lange punten aan de staart."
     ] }
   ] },
-{ id:"huiszwaluw", no:543, g:"B", n:"Huiszwaluw", s:"Delichon urbicum", r:"VR", l:13, zz:null, twin:null,
+{ id:"huiszwaluw", no:543, g:"B", n:"Huiszwaluw", s:"Delichon urbicum", r:"VR", l:13, zz:"A", twin:null,
   h:["BEB","OPEN"], a:["DAG"], v:["ONG"], b:["GEB"], w:["TREK"],
   x:"boerenzwaluw",
   t:"De boerenzwaluw heeft lange staartpennen en een roodbruine keel, en bouwt open nesten binnen in stallen en schuren.",
@@ -3322,7 +3322,7 @@ const SPECIES = [
       "Een witte stuit, een helemaal witte onderkant en wit bevederde pootjes."
     ] }
   ] },
-{ id:"blauwe-reiger", no:505, g:"B", n:"Blauwe reiger", s:"Ardea cinerea", r:"VR", l:95, zz:null, twin:null,
+{ id:"blauwe-reiger", no:505, g:"B", n:"Blauwe reiger", s:"Ardea cinerea", r:"VR", l:95, zz:"MA", twin:null,
   h:["STIL","OPEN"], a:["DAG","SCHEMER"], v:["VIS","GEW"], b:["BOOM"], w:["ACT"],
   x:"ooievaar",
   t:"De ooievaar vliegt met gestrekte nek, is wit met zwarte slagpennen en een rode snavel, en broedt alleen of in kleine groepen op palen en daken.",
@@ -3356,7 +3356,7 @@ const SPECIES = [
       "Een zwarte kopstreep met lange, hangende sierveren en een geeloranje dolksnavel."
     ] }
   ] },
-{ id:"zwarte-specht", no:529, g:"B", n:"Zwarte specht", s:"Dryocopus martius", r:"VR", l:46, zz:null, twin:null,
+{ id:"zwarte-specht", no:529, g:"B", n:"Zwarte specht", s:"Dryocopus martius", r:"VR", l:46, zz:"Z", twin:null,
   h:["BOS"], a:["DAG"], v:["ONG"], b:["BOOM"], w:["ACT"],
   x:"groene-specht",
   t:"De groene specht is kleiner en groen met een gele stuit, foerageert vooral op de grond en maakt ronde, kleinere holen.",
@@ -3390,7 +3390,7 @@ const SPECIES = [
       "Helemaal donker, met een volledig rode kruin en een lichte snavel."
     ] }
   ] },
-{ id:"groene-specht", no:528, g:"B", n:"Groene specht", s:"Picus viridis", r:"VR", l:32, zz:null, twin:null,
+{ id:"groene-specht", no:528, g:"B", n:"Groene specht", s:"Picus viridis", r:"VR", l:32, zz:"MA", twin:null,
   h:["HALF","BOS"], a:["DAG"], v:["ONG"], b:["BOOM"], w:["ACT"],
   x:"zwarte-specht",
   t:"De zwarte specht is veel groter, helemaal zwart met een rode kruin, en hakt grote, ovale holen in beuken.",
@@ -3424,7 +3424,7 @@ const SPECIES = [
       "Een gelige stuit, een rode kruin en een diep golvende vlucht."
     ] }
   ] },
-{ id:"tapuit", no:555, g:"B", n:"Tapuit", s:"Oenanthe oenanthe", r:"VR", l:15, zz:null, twin:null,
+{ id:"tapuit", no:555, g:"B", n:"Tapuit", s:"Oenanthe oenanthe", r:"VR", l:15, zz:"Z", twin:null,
   h:["DUIN"], a:["DAG"], v:["ONG"], b:["HOL"], w:["TREK"],
   x:"roodborsttapuit",
   t:"De roodborsttapuit broedt op de grond in de vegetatie, niet in holen, heeft geen witte stuit, en het mannetje heeft een zwarte kop en een oranjerode borst.",
@@ -3458,7 +3458,7 @@ const SPECIES = [
       "Een zwart masker, een grijze rug, zwarte vleugels en een witte onderkant."
     ] }
   ] },
-{ id:"kievit", no:515, g:"B", n:"Kievit", s:"Vanellus vanellus", r:"VR", l:30, zz:null, twin:null,
+{ id:"kievit", no:515, g:"B", n:"Kievit", s:"Vanellus vanellus", r:"VR", l:30, zz:"A", twin:null,
   h:["OPEN"], a:["DAG","NACHT"], v:["ONG"], b:["GROND"], w:["ACT","TREK"],
   x:"goudplevier",
   t:"De goudplevier zoekt in de winter vaak samen met kieviten voedsel op weilanden, maar is kleiner, goudbruin gespikkeld en heeft geen kuif. Deze soort is zwart-wit met een groenglanzende rug, een lange kuif en brede, ronde vleugels.",
@@ -3492,7 +3492,7 @@ const SPECIES = [
       "Zwart-wit van onder, een groen-paars glanzende rug en een lange kuif."
     ] }
   ] },
-{ id:"spreeuw", no:547, g:"B", n:"Spreeuw", s:"Sturnus vulgaris", r:"VR", l:21, zz:null, twin:null,
+{ id:"spreeuw", no:547, g:"B", n:"Spreeuw", s:"Sturnus vulgaris", r:"VR", l:21, zz:"A", twin:null,
   h:["BEB","OPEN"], a:["DAG"], v:["ONG","PLANT"], b:["BOOM","GEB"], w:["ACT"],
   x:"merel",
   t:"De merel is groter, heeft een langere staart, het mannetje is egaal zwart met een oranje snavel, en hij broedt in open nesten in struiken.",
@@ -3570,7 +3570,7 @@ const SPECIES = [
   h:["STIL","MOER"], a:["SCHEMER","NACHT"], v:["PLANT"], b:["HOL"], w:["ACT"] },
 { id:"wasbeer", no:null, g:"Z", n:"Wasbeer", s:"Procyon lotor", r:"NB", l:80, zz:null, twin:null,
   h:["BOS","BEB"], a:["NACHT"], v:["ONG","PLANT","VIS"], b:["BOOM","GEB"], w:["ACT"] },
-{ id:"gewone-baardvleermuis", no:109, g:"Z", n:"Gewone baardvleermuis", s:"Myotis mystacinus", r:"HR", l:8, zz:"Z", twin:null,
+{ id:"gewone-baardvleermuis", no:109, g:"Z", n:"Gewone baardvleermuis", s:"Myotis mystacinus", r:"HR", l:8, zz:"MA", twin:null,
   h:["HALF","BEB","BOS"], a:["NACHT"], v:["ONG"], b:["GEB","BOOM"], w:["SLAAP"],
   x:"gewone-dwergvleermuis",
   t:"De gewone dwergvleermuis vliegt sneller en schokkeriger, roept rond 45 kHz en heeft een donkerbruine snuit. Een baardvleermuis roept met steile FM-pulsen (Myotis) en heeft een donker gezichtje met een puntige tragus.",
@@ -3682,7 +3682,7 @@ const SPECIES = [
       "Een bruingroene rug, een gelige buik, piepkleine schubben en een bek die doorloopt tot onder het oog."
     ] }
   ] },
-{ id:"boomklever", no:544, g:"B", n:"Boomklever", s:"Sitta europaea", r:"VR", l:14, zz:"A", twin:null,
+{ id:"boomklever", no:544, g:"B", n:"Boomklever", s:"Sitta europaea", r:"VR", l:14, zz:"MA", twin:null,
   h:["BOS","BEB"], a:["DAG"], v:["ONG","PLANT"], b:["BOOM"], w:["ACT"],
   x:"grote-bonte-specht",
   t:"Een specht steunt op zijn staart en klimt alleen omhoog. Deze vogel klimt ook kopje-onder naar beneden en metselt de opening van zijn nestholte met modder kleiner.",
@@ -3818,7 +3818,7 @@ const SPECIES = [
       "In de vlucht tweekleurige ondervleugels: donker met een lichtgrijze voorrand."
     ] }
   ] },
-{ id:"tuimelaar", no:150, g:"Z", n:"Tuimelaar", s:"Tursiops truncatus", r:"HR", l:300, zz:"Z", twin:null,
+{ id:"tuimelaar", no:150, g:"Z", n:"Tuimelaar", s:"Tursiops truncatus", r:"HR", l:300, zz:"ZZ", twin:null,
   h:["ZEE"], a:["DAG","NACHT"], v:["VIS"], b:["WATER"], w:["ACT"],
   x:"bruinvis",
   t:"Een bruinvis is veel kleiner (tot 1,8 m), heeft een lage driehoekige rugvin, geen snavel, en zwemt meestal alleen of met z'n tweeën zonder te springen.",
@@ -4032,7 +4032,7 @@ const SPECIES = [
       "Het vrouwtje is donkerbruin met een lichtere, gestreepte voorkant."
     ] }
   ] },
-{ id:"scholekster", no:560, g:"B", n:"Scholekster", s:"Haematopus ostralegus", r:"VR", l:42, zz:"A", twin:null,
+{ id:"scholekster", no:560, g:"B", n:"Scholekster", s:"Haematopus ostralegus", r:"VR", l:42, zz:"MA", twin:null,
   h:["ZEE","OPEN","BEB"], a:["DAG"], v:["ONG"], b:["GROND","GEB"], w:["ACT","TREK"],
   x:"kievit",
   t:"De kievit heeft een lange, smalle kuif, een groenglanzende rug en brede, ronde vleugels. Deze soort heeft geen kuif, maar een lange, oranjerode snavel en roze poten.",
@@ -4141,7 +4141,7 @@ const SPECIES = [
   h:["ZEE"], a:["DAG","NACHT"], v:["ONG"], b:["GROND"], w:["TREK"] },
 { id:"kwartel", no:null, g:"B", n:"Kwartel", s:"Coturnix coturnix", r:"VR", lk:true, l:17, zz:null, twin:null,
   h:["OPEN"], a:["DAG","SCHEMER"], v:["PLANT","ONG"], b:["VEG"], w:["TREK"] },
-{ id:"witsnuitdolfijn", no:151, g:"Z", n:"Witsnuitdolfijn", s:"Lagenorhynchus albirostris", r:"HR", l:270, zz:"Z", twin:null,
+{ id:"witsnuitdolfijn", no:151, g:"Z", n:"Witsnuitdolfijn", s:"Lagenorhynchus albirostris", r:"HR", l:270, zz:"ZZ", twin:null,
   h:["ZEE"], a:["DAG","NACHT"], v:["VIS"], b:["WATER"], w:["ACT"],
   x:"tuimelaar",
   t:"De tuimelaar is egaal grijs en zie je vaker dicht onder de kust. Deze soort heeft een korte witte snavel, een lichte vlek achter de rugvin en leeft vooral in de diepere, koudere Noordzee.",
@@ -4175,7 +4175,7 @@ const SPECIES = [
       "Zwart en wit, met een lichte vlek achter de rugvin en een korte, witte snavel."
     ] }
   ] },
-{ id:"wolf", no:132, g:"Z", n:"Wolf", s:"Canis lupus", r:"BAL", l:150, zz:"Z", twin:null,
+{ id:"wolf", no:132, g:"Z", n:"Wolf", s:"Canis lupus", r:"BAL", l:150, zz:"ZZ", twin:null,
   h:["BOS","HEI","HALF"], a:["NACHT","SCHEMER"], v:["GEW"], b:["HOL"], w:["ACT"],
   x:"vos",
   t:"Vossenprenten zijn kleiner (ongeveer 5 cm lang) en lopen vaak in een licht zigzaggend spoor. Deze prenten zijn 9–11 cm lang en liggen in draf vrijwel op één rechte lijn.",
@@ -4345,7 +4345,7 @@ const SPECIES = [
       "Een opvallend kleine snavel en een zang die hoog begint en twee keer daalt."
     ] }
   ] },
-{ id:"brilduiker", no:503, g:"B", n:"Brilduiker", s:"Bucephala clangula", r:"VR", l:45, zz:"MA", twin:null,
+{ id:"brilduiker", no:503, g:"B", n:"Brilduiker", s:"Bucephala clangula", r:"VR", l:45, zz:"ZZ", twin:null,
   h:["STIL","ZEE"], a:["DAG"], v:["ONG"], b:["BOOM"], w:["ACT","TREK"],
   x:"eidereend",
   t:"De eidereend is groter, heeft een wigvormige kop zonder ronde wangvlek en zit vooral op zee en in de Waddenzee. Deze soort heeft een driehoekige kop en (bij de man) een ronde witte vlek voor het oog.",
@@ -4787,7 +4787,7 @@ const SPECIES = [
       "Een blauw petje, blauwachtige vleugels en een gele buik."
     ] }
   ] },
-{ id:"raaf", no:536, g:"B", n:"Raaf", s:"Corvus corax", r:"VR", l:64, zz:"MA", twin:null,
+{ id:"raaf", no:536, g:"B", n:"Raaf", s:"Corvus corax", r:"VR", l:64, zz:"Z", twin:null,
   h:["BOS","HEI","OPEN"], a:["DAG"], v:["GEW","ONG","PLANT"], b:["BOOM"], w:["ACT"],
   x:"zwarte-kraai",
   t:"De zwarte kraai is kleiner, met een rechte staart en een schor ‘kraa’. Deze soort is buizerdgroot, heeft een wigvormige staart, een zware snavel en een diep ‘krok-krok’.",
@@ -4855,7 +4855,7 @@ const SPECIES = [
       "Een grote, vierkante kop, een wit gezicht met donkere rand en gele ogen."
     ] }
   ] },
-{ id:"zeearend", no:508, g:"B", n:"Zeearend", s:"Haliaeetus albicilla", r:"VR", l:85, zz:"Z", twin:null,
+{ id:"zeearend", no:508, g:"B", n:"Zeearend", s:"Haliaeetus albicilla", r:"VR", l:85, zz:"ZZ", twin:null,
   h:["MOER","STIL","ZEE"], a:["DAG"], v:["VIS","GEW"], b:["BOOM"], w:["ACT"],
   x:"buizerd",
   t:"De buizerd is veel kleiner, met een korte, gebandeerde staart. Deze soort heeft een spanwijdte van meer dan twee meter, ‘plankvleugels’ en (oud) een korte witte wigstaart.",
@@ -4889,7 +4889,7 @@ const SPECIES = [
       "Een witte staart, een lichte kop en een gele snavel, met een spanwijdte van ruim twee meter."
     ] }
   ] },
-{ id:"zwarte-mees", no:538, g:"B", n:"Zwarte mees", s:"Periparus ater", r:"VR", l:11, zz:"A", twin:null,
+{ id:"zwarte-mees", no:538, g:"B", n:"Zwarte mees", s:"Periparus ater", r:"VR", l:11, zz:"MA", twin:null,
   h:["BOS"], a:["DAG"], v:["ONG","PLANT"], b:["BOOM","HOL"], w:["ACT"],
   x:"glanskop",
   t:"De glanskop heeft geen witte nekvlek en geen vleugelstreepjes en zit in loofbos. Deze soort heeft een witte vlek in de nek, twee witte vleugelstreepjes en zit vooral in naaldbos.",
@@ -4957,7 +4957,7 @@ const SPECIES = [
       "Een vrouwtje: dof roetbruingrijs, rechtop zittend, met een roestkleurig, trillend achtereind."
     ] }
   ] },
-{ id:"goudjakhals", no:133, g:"Z", n:"Goudjakhals", s:"Canis aureus", r:"BAL", l:100, zz:"Z", twin:null,
+{ id:"goudjakhals", no:133, g:"Z", n:"Goudjakhals", s:"Canis aureus", r:"BAL", l:100, zz:"ZZ", twin:null,
   h:["MOER","OPEN","HALF"], a:["NACHT","SCHEMER"], v:["GEW","ONG","PLANT"], b:["HOL"], w:["ACT"],
   x:"wolf",
   t:"De wolf is veel groter (schouderhoogte 70–80 cm), grijzer, met een zware kop en prenten van zo'n 10 cm. Deze soort is nauwelijks groter dan een vos, goudbruin, met een kortere staart en prenten van rond de 6 cm.",
@@ -4991,7 +4991,7 @@ const SPECIES = [
       "Zo groot als een vos maar hoger op de poten, rossig-goudgrijs, met een spitse snuit en een vrij korte staart met een donkere punt."
     ] }
   ] },
-{ id:"pimpernelblauwtje", no:601, g:"V", n:"Pimpernelblauwtje", s:"Phengaris teleius", r:"HR", l:3.5, zz:"Z", twin:"donker-pimpernelblauwtje",
+{ id:"pimpernelblauwtje", no:601, g:"V", n:"Pimpernelblauwtje", s:"Phengaris teleius", r:"HR", l:3.5, zz:"ZZ", twin:"donker-pimpernelblauwtje",
   h:["OPEN","MOER"], a:["DAG"], v:["PLANT","ONG"], b:["VEG","GROND"], w:["LARVE"],
   x:"donker-pimpernelblauwtje",
   t:"Het donker pimpernelblauwtje is van onderen egaal donker chocoladebruin met maar één rij stippen, en de rups wordt sneller door de gewone steekmier geadopteerd. Deze soort is van onderen lichtbruin met twee rijen zwarte stippen en leeft samen met de moerassteekmier.",
@@ -5093,7 +5093,7 @@ const SPECIES = [
       "Donkerbruine tot zwarte poten en ronde zwarte vlekken op de vleugels."
     ] }
   ] },
-{ id:"donker-pimpernelblauwtje", no:602, g:"V", n:"Donker pimpernelblauwtje", s:"Phengaris nausithous", r:"HR", l:3.5, zz:"Z", twin:"pimpernelblauwtje",
+{ id:"donker-pimpernelblauwtje", no:602, g:"V", n:"Donker pimpernelblauwtje", s:"Phengaris nausithous", r:"HR", l:3.5, zz:"ZZ", twin:"pimpernelblauwtje",
   h:["OPEN","MOER"], a:["DAG"], v:["PLANT","ONG"], b:["VEG","GROND"], w:["LARVE"],
   x:"pimpernelblauwtje",
   t:"Het pimpernelblauwtje is van onderen lichter grijsbruin met twee rijen zwarte stippen, vliegt iets eerder en legt één eitje per klein bloemhoofdje. Het donker pimpernelblauwtje zoekt juist de grote, nog gesloten hoofdjes in ruigere vegetatie en leeft met de gewone steekmier.",
@@ -5165,7 +5165,7 @@ const SPECIES = [
       "Bij het mannetje in de zon een blauwpaarse glans op de bovenkant, en een klein donker vlekje bij de achterrand van de voorvleugel."
     ] }
   ] },
-{ id:"kleine-ijsvogelvlinder", no:605, g:"V", n:"Kleine ijsvogelvlinder", s:"Limenitis camilla", r:"BAL", l:5.5, zz:"MA", twin:null,
+{ id:"kleine-ijsvogelvlinder", no:605, g:"V", n:"Kleine ijsvogelvlinder", s:"Limenitis camilla", r:"BAL", l:5.5, zz:"Z", twin:null,
   h:["BOS","HALF"], a:["DAG"], v:["PLANT"], b:["VEG"], w:["LARVE"],
   x:"grote-weerschijnvlinder",
   t:"De grote weerschijnvlinder is groter, glanst (bij het mannetje) paars en heeft een oogvlek op de achtervleugel; hij vliegt vooral hoog in de boomkruinen. Deze soort zweeft laag en sierlijk langs schaduwrijke bosranden en zet eitjes af op kamperfoelie.",
@@ -5303,7 +5303,7 @@ const SPECIES = [
       "Een duidelijke gele ovale vlek op de schouders, en veel geel op de poten."
     ] }
   ] },
-{ id:"beekrombout", no:702, g:"L", n:"Beekrombout", s:"Gomphus vulgatissimus", r:"BAL", l:4.7, zz:"MA", twin:null,
+{ id:"beekrombout", no:702, g:"L", n:"Beekrombout", s:"Gomphus vulgatissimus", r:"BAL", l:4.7, zz:"Z", twin:null,
   h:["STROOM","HALF"], a:["DAG"], v:["ONG"], b:["WATER","VEG"], w:["LARVE"],
   x:"rivierrombout",
   t:"De rivierrombout is slanker en veel geler, met gele poten, een doorlopende gele rugstreep en een gele ovale schoudervlek, en vliegt later in de zomer. Deze soort is plomper en donkerder, met vrijwel zwarte poten; de gele rugstreep houdt op bij segment 7.",
