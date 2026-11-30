@@ -485,14 +485,14 @@ AVATARS["dg-scharrelaar"] = `<defs><linearGradient id="{id}t" x1="0" y1="0" x2="
 <path d="M50 76L49 81M55 77L56 82" stroke="#3a3a3a" stroke-width="1.8" stroke-linecap="round"/>
 </g>`;
 
-AVATARS["dg-lederschildpad"] = `<defs><radialGradient id="{id}w" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#2f86a8"/><stop offset="1" stop-color="#103e5a"/></radialGradient></defs>
+AVATARS["dg-lederschildpad"] = `<defs><radialGradient id="{id}w" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#5cb3d3"/><stop offset="1" stop-color="#2a7398"/></radialGradient></defs>
 <path fill="url(#{id}w)" d="M0 0H100V100H0Z"/><g fill="#9fd3ea" opacity=".35"><path d="M8 20C20 16 30 22 40 18" stroke="#9fd3ea" stroke-width="1.4" fill="none"/><path d="M60 88C72 84 82 90 94 86" stroke="#9fd3ea" stroke-width="1.4" fill="none"/></g>
 <path fill="#2b3338" d="M30 40C18 34 6 36 2 44C12 46 22 48 32 50Z"/><path fill="#2b3338" d="M70 40C82 34 94 36 98 44C88 46 78 48 68 50Z"/>
 <path fill="#2b3338" d="M40 78C36 84 34 90 36 94C40 90 44 86 46 80Z"/><path fill="#2b3338" d="M60 78C64 84 66 90 64 94C60 90 56 86 54 80Z"/>
-<path fill="#353f45" d="M50 22C40 22 32 30 32 46C32 64 40 80 50 92C60 80 68 64 68 46C68 30 60 22 50 22Z"/>
+<path stroke="#c9e3ee" stroke-width="1.6" stroke-opacity=".75" fill="#353f45" d="M50 22C40 22 32 30 32 46C32 64 40 80 50 92C60 80 68 64 68 46C68 30 60 22 50 22Z"/>
 <path d="M50 24V90M42 28C40 44 42 64 48 84M58 28C60 44 58 64 52 84M36 36C34 50 38 64 44 76M64 36C66 50 62 64 56 76" fill="none" stroke="#1c2327" stroke-width="1.6"/>
 <g fill="#cfd8dc"><circle cx="45" cy="38" r=".9"/><circle cx="55" cy="44" r=".9"/><circle cx="39" cy="52" r=".9"/><circle cx="61" cy="58" r=".9"/><circle cx="47" cy="64" r=".9"/><circle cx="53" cy="30" r=".8"/><circle cx="57" cy="70" r=".8"/></g>
-<path fill="#3d474d" d="M44 22C44 14 47 10 50 10C53 10 56 14 56 22Z"/><circle cx="46.5" cy="15" r="1.2" fill="#0d0d0d"/><circle cx="53.5" cy="15" r="1.2" fill="#0d0d0d"/>
+<path stroke="#c9e3ee" stroke-width="1.2" stroke-opacity=".75" fill="#3d474d" d="M44 22C44 14 47 10 50 10C53 10 56 14 56 22Z"/><circle cx="46.5" cy="15" r="1.2" fill="#0d0d0d"/><circle cx="53.5" cy="15" r="1.2" fill="#0d0d0d"/>
 <g fill="#cfd8dc"><circle cx="49" cy="12.5" r=".6"/><circle cx="51.5" cy="18" r=".6"/></g>`;
 
 AVATARS["dg-zwaardvis"] = `<defs><linearGradient id="{id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b8fbf"/><stop offset="1" stop-color="#123f63"/></linearGradient><linearGradient id="{id}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f74"/><stop offset=".55" stop-color="#5d6aa0"/><stop offset="1" stop-color="#d8dee8"/></linearGradient></defs>
