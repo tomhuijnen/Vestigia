@@ -97,17 +97,17 @@ const Spelen = (() => {
   function nogRegel(k){
     if (k.ids) return "";
     const n = nogOpen(k.g);
-    /* update 79: met het vinkje en minder dan MIN_KEUZE over, komen ze tussen de rest door (zie randomFree) */
-    if (k.nieuw && n && n < MIN_KEUZE) return `nog ${n} niet in je ${esc(NAAM.vestiarium)} · aangevuld met soorten die je al hebt`;
+    /* update 121: met het vinkje en minder dan MIN_KEUZE over, krijgen ze voorrang tussen hun lijkers (zie randomFree) */
+    if (k.nieuw && n && n < MIN_KEUZE) return `nog ${n} niet in je ${esc(NAAM.vestiarium)} · samen met soorten die erop lijken`;
     return n ? `${n} nog niet in je ${esc(NAAM.vestiarium)}` : `alles in je ${esc(NAAM.vestiarium)}`;
   }
-  /* update 117 (d): mis je in je keuze minder dan MIN_KEUZE soorten, dan zegt het kader duidelijk waarom je ook soorten
-     krijgt die je al hebt (speler via Tom, 27 november). Vervalt of verandert met update 121 (lijkers en tweelingen). */
+  /* update 117 (d) en 121: mis je in je keuze minder dan MIN_KEUZE soorten, dan zegt het kader dat je die met voorrang
+     krijgt, samen met soorten die erop lijken (lijkers en tweelingen), en waarom. */
   function kleinRest(k){
     if (k.ids || !k.nieuw) return "";
     const n = nogOpen(k.g); if (!n || n >= MIN_KEUZE) return "";
     const og = oefengroep(k.g), wat = og ? OEFENGROEPEN[og].naam.toLowerCase() : "soorten";
-    return `<p class="spklein"><b>Je mist nog ${n} ${n === 1 ? "soort" : wat}.</b> Vestigia kiest altijd uit minstens ${MIN_KEUZE} soorten, anders weet je het antwoord al. Je krijgt ${n === 1 ? "die soort" : `die ${n}`} daarom tussen ${wat} door die al in je ${esc(NAAM.vestiarium)} staan.</p>`;
+    return `<p class="spklein"><b>Je mist nog ${n} ${n === 1 ? "soort" : wat}.</b> Je krijgt ${n === 1 ? "die soort" : `die ${n}`} nu vaker, samen met soorten die erop lijken. Zo oefen je gericht, maar weet je het antwoord niet al: Vestigia kiest altijd uit minstens ${MIN_KEUZE} soorten.</p>`;
   }
   /* update 120 (speler via Tom, 27 november): een andere keuze start niet meer meteen een casus. Loopt er een casus,
      dan staat het kader op slot (de vaste oefencasus blijft, tegen farmen, update 82 b). Is hij af, dan zet je je keuze

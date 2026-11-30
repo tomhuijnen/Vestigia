@@ -311,6 +311,29 @@ const TESTS = [
       await t.zie(".spklein", "de uitleg bij minder dan 5 open soorten");
   } },
 
+  /* update 121: minder dan 5 open soorten krijgen voorrang, maar altijd gemengd tot minstens 5 met lijkers en tweelingen,
+     binnen de gekozen oefengroep (Tom, 28 november) */
+  { naam: "oefenen-gericht-met-lijkers", op: ["telefoon"], stappen: async t => {
+      const r = await t.app(() => {
+        const st = store.get(); st.dex = st.dex || {};
+        const vogels = TARGETS.filter(x => x.g === "B" && oefenbaar(x.id));
+        vogels.forEach(x => { st.dex[x.id] = Object.assign({ seen: 1, ks: [0] }, st.dex[x.id] || {}, { w: 1 }); });
+        const open = vogels.filter(x => x.x || x.twin).slice(0, 2);
+        open.forEach(x => { delete st.dex[x.id]; });
+        store.set(st);
+        const tel = new Map();
+        for (let i = 0; i < 400; i++){ const c = randomFree(null, { g: "B", nieuw: true }); tel.set(c.id, (tel.get(c.id) || 0) + 1); }
+        const ids = [...tel.keys()];
+        return { open: open.map(x => x.id), ids, buiten: ids.filter(id => BY_ID.get(id).g !== "B"),
+          aandeelOpen: open.reduce((a, x) => a + (tel.get(x.id) || 0), 0) / 400 };
+      });
+      t.klopt(r.ids.length >= 5, `de keuze bestaat uit ${r.ids.length} soorten, moet minstens 5 zijn`);
+      t.klopt(r.ids.length <= 8, `de keuze bestaat uit ${r.ids.length} soorten; dat is geen gerichte keuze meer`);
+      t.klopt(r.open.every(id => r.ids.includes(id)), "een open soort kwam nooit voorbij");
+      t.klopt(!r.buiten.length, `bij Vogels kwamen andere soorten voorbij: ${r.buiten.join(", ")}`);
+      t.klopt(r.aandeelOpen > 0.25, `open soorten krijgen geen voorrang (aandeel ${r.aandeelOpen})`);
+  } },
+
   /* update 117 (h): de uitslag zegt waarom een oefencasus in één keer goed niet meetelt voor de XP-boost */
   { naam: "oefenen-boost-telt-niet-uitleg", datum: "2026-11-26T10:00:00", thema: ["licht", "donker"], stappen: async t => {
       await t.gok(await t.doel()); await t.sluitPopups();

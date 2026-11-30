@@ -87,16 +87,18 @@ function recordStats(){
    f.g = alleen deze oefengroep (OEFENGROEPEN, update 79), f.nieuw = alleen soorten die nog niet in je Vestiarium staan.
    Heb je in die keuze alles al, dan komt er toch een soort uit de groep, en meldt ‘alles’ dat.
    Update 79: de keuze is nooit kleiner dan MIN_KEUZE soorten, anders weet je het antwoord al (Tom, 17 november).
-   Minder dan MIN_KEUZE nog niet in je Vestiarium: die komen tussen de rest van de groep door (geen voorrang).
-   Een lijst van minder dan MIN_KEUZE soorten (je verwarde soorten): aangevuld met hun lijkers en tweelingen, daarna
-   met soorten uit dezelfde oefengroep. */
-function aanvullen(ids){
+   Update 121 (Tom, 28 november): minder dan MIN_KEUZE nog niet in je Vestiarium krijgen wél voorrang, maar altijd
+   gemengd met hun lijkers en tweelingen (aangevuld tot MIN_KEUZE), zodat je het antwoord niet blind weet.
+   Een lijst van minder dan MIN_KEUZE soorten (je verwarde soorten, of je laatste open soorten): aangevuld met hun
+   lijkers en tweelingen, daarna met soorten uit dezelfde oefengroep. Met og blijven de aanvullers binnen die oefengroep,
+   zodat je bij ‘Vogels’ geen zoogdier krijgt. */
+function aanvullen(ids, og){
   const kies = new Set(ids.filter(id => BY_ID.has(id) && oefenbaar(id)));
   if (kies.size >= MIN_KEUZE) return [...kies];
-  const kan = id => { const t = BY_ID.get(id); return t && TARGETS.includes(t) && oefenbaar(id); };
+  const kan = id => { const t = BY_ID.get(id); return t && TARGETS.includes(t) && oefenbaar(id) && inOefengroep(t, og); };
   const lijkers = [...kies].flatMap(id => { const t = BY_ID.get(id); return [t.x, t.twin].concat(TARGETS.filter(o => o.x === id || o.twin === id).map(o => o.id)); });
   for (const id of lijkers) if (kies.size < MIN_KEUZE && id && kan(id)) kies.add(id);
-  const ogs = new Set([...kies].map(id => OEFENGROEP_VAN[BY_ID.get(id).g]));
+  const ogs = og ? new Set([og]) : new Set([...kies].map(id => OEFENGROEP_VAN[BY_ID.get(id).g]));
   const rest = TARGETS.filter(t => !kies.has(t.id) && oefenbaar(t.id) && [...ogs].some(og => inOefengroep(t, og))).sort(() => Math.random() - .5);
   for (const t of rest) if (kies.size < MIN_KEUZE) kies.add(t.id);
   return [...kies];
@@ -110,13 +112,18 @@ function randomFree(exclude, f){
   const niet = new Set(f.niet || []);              // update 110: deze soorten niet als eerste casus (net aangekondigde nieuwe soort)
   const groep = TARGETS.filter(t => oefenbaar(t.id) && inOefengroep(t, og) && (!ids || ids.includes(t.id)) && !niet.has(t.id));
   const open0 = groep.filter(t => !(dex[t.id] && dex[t.id].w > 0));
-  const open = f.nieuw && open0.length < MIN_KEUZE ? groep : open0;
+  /* update 121: minder dan MIN_KEUZE open: die open soorten plus hun lijkers en tweelingen, samen MIN_KEUZE soorten */
+  const mix = f.nieuw && open0.length && open0.length < MIN_KEUZE
+    ? aanvullen(open0.map(t => t.id), og).map(id => BY_ID.get(id)).filter(t => groep.includes(t)) : null;
+  const open = mix && mix.length >= MIN_KEUZE ? mix : f.nieuw && open0.length < MIN_KEUZE ? groep : open0;
   const vers = t => t.id !== exclude && !recent.includes(t.id) && !upcoming.has(t.id);
   const nietBinnenkort = t => t.id !== exclude && !upcoming.has(t.id);
   /* update 79: met ‘alleen nog niet in je Vestiarium’ eerst álle open soorten proberen, ook de soort die net openstond en een
      soort die binnenkort dagcasus is. Eerder viel de enige open kever weg als hij net de casus was (of binnenkort dagcasus),
      en zei de app ten onrechte ‘Je hebt alle kevers al’. Dat verraadde bovendien dat die soort binnenkort dagcasus is. */
-  const stappen = (f.nieuw ? [[open, vers], [open, nietBinnenkort], [open, t => t.id !== exclude], [open, () => true]] : [])
+  /* update 121: in de gemengde keuze geen stap ‘niet binnenkort dagcasus’: anders valt een van de vijf weg en wordt de keuze
+     kleiner (of komt een open soort die binnenkort dagcasus is nooit), en dat verraadt weer iets */
+  const stappen = (f.nieuw ? [[open, vers]].concat(open === mix ? [] : [[open, nietBinnenkort]], [[open, t => t.id !== exclude], [open, () => true]]) : [])
     .concat([[groep, vers], [groep, nietBinnenkort], [groep, t => t.id !== exclude], [groep, () => true], [TARGETS.filter(t => oefenbaar(t.id) && !niet.has(t.id)), () => true]]);
   let pool = [], stap = 0;
   for (; stap < stappen.length; stap++){ pool = stappen[stap][0].filter(stappen[stap][1]); if (pool.length) break; }
