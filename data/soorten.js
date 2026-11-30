@@ -2688,18 +2688,18 @@ const SPECIES = [
       "Grote, zwart glanzende braakballen met complete schedeltjes.",
       "Een hartvormige, witte sluier."
     ] },
-    { bron:"Vogelbescherming, vogelgids kerkuil", sl:{ i:4, t:"Een witte hartvormige sluier rond donkere ogen. In strenge winters jaagt hij soms overdag." }, wn:[
-      "Overijssel, februari. Een week met sneeuw.",
+    { bron:"Vogelbescherming, vogelgids kerkuil", sl:{ i:4, t:"Een witte hartvormige sluier. Hij jaagt in een langzame zoekvlucht laag boven het land of vanaf lage zitposten, en is gevoelig voor winters met lange vorst en sneeuw." }, wn:[
+      "Overijssel, februari. Al een week vorst en sneeuw.",
       "Een polder met lange, ruige wegbermen.",
-      "Een paaltje langs een stille weg.",
-      "Overdag jaagt iets lichts laag boven de berm; 's nachts klinkt een schorre schreeuw in plaats van een hoe-hoe.",
-      "Witte onderkant, goudbruine bovenkant met grijze waas, lange poten en een witte, hartvormige sluier."
+      "Een laag paaltje langs een stille weg.",
+      "In het donker glijdt iets lichts in een langzame zoekvlucht laag boven de berm; er klinkt een spookachtige krijs in plaats van een hoe-hoe.",
+      "Een geelbruine, gespikkelde onderkant, lange poten en een witte, hartvormige sluier."
     ] },
     { bron:"Vogelbescherming, vogelgids kerkuil", sl:{ i:3, t:"Op het nest blaast en krijst hij. Met jongen in de kast begint hij al vroeg in de schemering te jagen." }, wn:[
       "Betuwe, juli. Kort na zonsondergang.",
       "Een afwisselend landschap met grasland, akkers met kruidenrijke randen en een paar bosjes.",
       "Een schuur met een nestkast achter een gat in de topgevel.",
-      "Uit de kast klinkt aanhoudend geblaas en gesis; nog vroeg in de schemering vliegt er een volwassen dier uit om te jagen.",
+      "Uit de kast klinkt aanhoudend geblaas en gekrijs; nog vroeg in de schemering vertrekt er een volwassen dier om te jagen.",
       "Lange poten, een geelbruine, gespikkelde onderkant en een hartvormige gezichtssluier."
     ] },
     { bron:"Vogelbescherming, vogelgids kerkuil", sl:{ i:3, t:"Hij kan broeden van februari tot ver in het najaar, vooral in muizenrijke jaren. De jongen komen niet tegelijk uit het ei en verschillen dus in grootte." }, wn:[
@@ -4089,7 +4089,7 @@ const SPECIES = [
       "Veluwe, oktober.",
       "Een groot loofwoud met veel oude eiken.",
       "De bodem onder de eiken, bezaaid met eikels.",
-      "Honderden grote, grijze dieren lopen tussen de stammen en pikken eikels op; bij het opvliegen klappen hun vleugels luid.",
+      "Tientallen grote, grijze dieren lopen langs de bosrand onder de eiken en pikken eikels op; bij het opvliegen klappen hun vleugels luid.",
       "Een brede roze voorkant, een witte vlek in de hals en een witte vleugelband."
     ] },
     { bron:"Vogelbescherming, vogelgids houtduif", sl:{ i:3, t:"Hij eet op de grond, dus zaad in de winter strooi je beter ook los op de grond. Zijn zang is een laag, zwaar koeren." }, wn:[

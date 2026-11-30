@@ -177,13 +177,48 @@ const Profiel = (() => {
   }
   let mijlBelofte = null;           // de eerste ronde mijlpalen bij het opstarten (de weekpop-up wacht erop)
   async function haalPrestaties(){ const r = await online.rpc("my_prestaties", args()); zet(K.prest, r); return r; }
+  /* ---------- update 134 (Tom, 30 november): prestaties die buiten een spel binnenkomen ----------
+     Een prestatie werd alleen gevierd door de stand vlak vóór en na een spel te vergelijken. Kwam er tussendoor een
+     trede binnen (een perfect duel telt pas als ook de tegenstander klaar is), dan haalde haalAlles() hem stil op en zag
+     de uitslag daarna geen verschil meer. Nu onthoudt haalAlles() zo'n trede als ‘gemist’. Hij wordt alsnog gevierd bij
+     het volgende spel of de volgende duel-uitslag (naSpel), en anders bij het openen van de app via de wachtrij.
+     Elke gevierde trede krijgt een vlag vestigia:nieuw:prest-<id>-<niveau>; die gaat mee naar je andere apparaten
+     (js/veldboek.js, ‘al gezien’), zodat je een trede nergens twee keer gevierd krijgt.
+     De eerste keer met deze versie wordt niets als gemist geteld: wat al binnen was, blijft stil. */
+  const PVLAG = (id, niv) => `vestigia:nieuw:prest-${id}-${niv}`;
+  const PSTART = "vestigia:prestGemistStart";
+  let gemist = [];                                   // [{ id, was }]: trede(s) boven ‘was’ nog niet gevierd
+  const gevierd = (id, niv) => { try { return !!localStorage.getItem(PVLAG(id, niv)); } catch(e){ return true; } };
+  function markeerGevierd(id, van, tot){ try { for (let n = van + 1; n <= tot; n++) localStorage.setItem(PVLAG(id, n), "1"); } catch(e){} }
+  function onthoudGemist(oudP, pr){
+    let eerst = false; try { eerst = !localStorage.getItem(PSTART); if (eerst) localStorage.setItem(PSTART, String(Date.now())); } catch(e){ return; }
+    if (eerst || !oudP || !oudP.length) return;
+    for (const r of pr || []){
+      const was = (oudP.find(o => o.id === r.id) || {}).niveau || 0;
+      if (r.niveau <= was) continue;
+      const al = gemist.find(g => g.id === r.id);
+      if (al) al.was = Math.min(al.was, was); else gemist.push({ id: r.id, was });
+    }
+  }
+  /* gemiste treden die nog op geen enkel apparaat gevierd zijn, als ‘oude stand’ om tegen te vergelijken */
+  function openGemist(pr){
+    return gemist.map(g => { const r = (pr || []).find(x => x.id === g.id); if (!r) return null;
+      let was = g.was; while (was < r.niveau && gevierd(r.id, was + 1)) was++;
+      return was < r.niveau ? { id: g.id, niveau: was } : null; }).filter(Boolean);
+  }
+  function metGemist(oudP, pr){
+    const open = openGemist(pr); if (!open.length) return oudP;
+    return (oudP.length ? oudP : pr || []).map(o => { const g = open.find(x => x.id === o.id); return g ? Object.assign({}, o, { niveau: Math.min(o.niveau || 0, g.niveau) }) : o; });
+  }
   async function haalAlles(){
     if (!p()) return false;
     try {
+      const oudPrest = lees(K.prest);
       const [w, pr, items, prof, shop] = await Promise.all([
         haalWallet(), haalPrestaties(), online.rpc("my_items", args()),
         online.rpc("player_profiles", { p_names: [p().name] }), winkel ? Promise.resolve(winkel) : online.rpc("shop")
       ]);
+      onthoudGemist(oudPrest, pr);
       zet(K.items, items || []); winkel = (shop || []).slice().sort((a, b) => (a.for_sale === b.for_sale ? 0 : a.for_sale ? -1 : 1) || a.price - b.price || a.sort - b.sort);
       /* update 49: onthouden of de vleugels te koop zijn, voor de melding ‘Nieuw in de shop: vleugels’ (js/nieuw.js) */
       try { localStorage.setItem("vestigia:vleugels:tekoop", winkel.some(i => i.kind === "vleugels" && i.for_sale) ? "1" : ""); } catch(e){}
@@ -292,7 +327,7 @@ const Profiel = (() => {
       if (r.niveau > was){
         const e = beloning(r.id), erbij = e ? e.slice(was, r.niveau).reduce((a, b) => a + b, 0) : 0;
         const zin = prestatieZin(r, r.niveau), tit = r.niveau === 3 && r.goud_titel ? ` · ondertitel ${r.goud_titel}` : "";
-        uit.push({ soort: "prestatie", niv: r.niveau, titel: r.niveau === 3 ? r.goud_titel || null : null, ic: MEDAILLE(r.niveau, 30), groot: MEDAILLE(r.niveau, 84), kop: r.label,
+        uit.push({ soort: "prestatie", id: r.id, niv: r.niveau, titel: r.niveau === 3 ? r.goud_titel || null : null, ic: MEDAILLE(r.niveau, 30), groot: MEDAILLE(r.niveau, 84), kop: r.label,
           sub: `Prestatie · ${zin ? `${zin} · ` : ""}${NIV[r.niveau]}${tit}`, eikels: erbij,
           toast: `Prestatie behaald: ${r.label} · ${zin ? `${zin} · ` : ""}${NIV[r.niveau]}${erbij ? ` · +${erbij} eikels` : ""}${tit}` });
       }
@@ -306,7 +341,7 @@ const Profiel = (() => {
     return uit;
   }
   /* één pop-up voor alle grote momenten; met een level omhoog is het de level-pop-up, met de rest eronder */
-  async function groteMomenten(groot, lv){
+  async function groteMomenten(groot, lv, buitenSpel){
     const titels = [...new Set(groot.map(g => g.titel).filter(Boolean))];
     const rijen = groot.map(g => eikRij(g.ic, g.kop, g.sub, g.eikels)).join("") + titels.map(titelZet).join("");
     let dicht;
@@ -314,25 +349,48 @@ const Profiel = (() => {
     else {
       const een = groot.length === 1 ? groot[0] : null;
       const prestaties = groot.filter(g => g.soort === "prestatie");
-      const label = groot.every(g => g.soort === "mijlpaal") ? (een ? "Mijlpaal behaald" : "Mijlpalen behaald") : een ? "Prestatie behaald" : "Goed bezig!";
+      const label = groot.every(g => g.soort === "mijlpaal") ? (een ? "Mijlpaal behaald" : "Mijlpalen behaald") : een ? "Prestatie behaald" : buitenSpel ? "Prestaties behaald" : "Goed bezig!";
       dicht = Levels.popup(`
         <span class="caps lvlabel">${label}</span>
         <div class="belbadge">${een ? een.groot : prestaties.length ? MEDAILLE(Math.max(...prestaties.map(g => g.niv)), 84) : groot[0].groot}</div>
         <div class="lvtekst"><h2 id="wachtH">${een ? esc(een.kop) : `${groot.length} keer raak`}</h2>
-          <p>${een ? esc(een.sub.replace(/^(Prestatie|Mijlpaal) · ?/, "")) || "Een mijlpaal blijft altijd van jou." : "Na dit spel heb je meerdere doelen gehaald."}</p></div>
+          <p>${een ? esc(een.sub.replace(/^(Prestatie|Mijlpaal) · ?/, "")) || "Een mijlpaal blijft altijd van jou." : buitenSpel ? "Sinds je vorige bezoek heb je meerdere doelen gehaald." : "Na dit spel heb je meerdere doelen gehaald."}</p></div>
         <div class="lvbuitlijst">${rijen}</div>
         <button class="btn" id="lvVerder">Verder</button>`, "belpop");
       if (typeof Vesti !== "undefined") Vesti.prestatie($("wachtBody"));   // update 81: Vesti juicht naast de medaille
     }
     bindTitelZet($("wachtBody"));
     /* de eikels vliegen pas als de pop-up staat; rij voor rij */
-    await wachtMs(rustigNu() ? 0 : 750);
-    for (const r of $("wachtBody").querySelectorAll("[data-eik]")){
-      if ($("wachtPop").hidden) break;
-      await vliegNaarKop(r.querySelector(".beleik") || r.querySelector("svg"), +r.dataset.eik, true);
+    /* update 134: buiten een spel staan de eikels al in je saldo; dan niets laten vliegen */
+    if (!buitenSpel){
+      await wachtMs(rustigNu() ? 0 : 750);
+      for (const r of $("wachtBody").querySelectorAll("[data-eik]")){
+        if ($("wachtPop").hidden) break;
+        await vliegNaarKop(r.querySelector(".beleik") || r.querySelector("svg"), +r.dataset.eik, true);
+      }
     }
     /* niet wachten tot de pop-up dicht is: het saldo staat al goed */
     dicht.catch(() => {});
+    return dicht;
+  }
+  /* update 134: in de wachtrij net na het spelersduel (1,5). Opent de duel-uitslag, dan viert die de trede al (naSpel). */
+  let startBelofte = null, inWachtrij = false;
+  function wachtrijPrestaties(){
+    if (inWachtrij || typeof Wachtrij === "undefined") return; inWachtrij = true;
+    Wachtrij.voeg({ id: "prestaties", prio: 1.55,
+      async kan(){
+        if (!p() || beschikbaar === false) return false;
+        if (startBelofte) await Promise.race([startBelofte, wachtMs(5000)]).catch(() => {});
+        return openGemist(lees(K.prest)).length > 0;
+      },
+      toon(){
+        const pr = lees(K.prest) || [], open = openGemist(pr);
+        const groot = nieuwBehaald(open.map(o => Object.assign({}, pr.find(r => r.id === o.id), { niveau: o.niveau })), pr.filter(r => open.some(o => o.id === r.id)), null, null);
+        gemist = [];
+        if (!groot.length) return;
+        groot.forEach(g => markeerGevierd(g.id, 0, g.niv));
+        return groteMomenten(groot, null, true);
+      } });
   }
   const rustigNu = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -346,7 +404,9 @@ const Profiel = (() => {
       nuM = await haalMijlpalen(false);
     } catch(e){ if (e.status === 404) beschikbaar = false; return lvNa(); }
     const verdiend = oudW && w.verdiend > oudW.verdiend ? w.verdiend - oudW.verdiend : 0;
-    const groot = nieuwBehaald(oudP, pr, oudM, nuM);
+    const groot = nieuwBehaald(metGemist(oudP, pr), pr, oudM, nuM);
+    for (const g of groot) if (g.soort === "prestatie") markeerGevierd(g.id, 0, g.niv);   // update 134
+    gemist = [];
     vliegt = !!(oudW && verdiend);
     /* update 19b: pas vliegen als de pagina na het spel klaar is met schuiven naar de uitslag */
     if (typeof uitslagScroll !== "undefined") await uitslagScroll;
@@ -825,7 +885,7 @@ const Profiel = (() => {
   }
 
   /* bij het opstarten: saldo en profiel ophalen (stil als het niet lukt) */
-  function start(){ saldoInKop(); codeTip(); if (p()) haalAlles().then(() => { codeTip(); inVestiarium(); }); demoMomenten(); }
+  function start(){ saldoInKop(); codeTip(); wachtrijPrestaties(); if (p()) startBelofte = haalAlles().then(() => { codeTip(); inVestiarium(); }); demoMomenten(); }
   /* voorbeeld van de pop-up (update 32): ?prestatie=demo (één prestatie) of ?prestatie=demo2 (meerdere doelen) */
   function demoMomenten(){
     const m = /[?&]prestatie=(demo2?)/.exec(location.search); if (!m) return;
