@@ -326,7 +326,8 @@ const MENU_GO = {
   profiel: () => showProfiel(),
   shop: () => showShop(),
   stats: () => Statistiek.toon(),
-  wrapped: () => { closeMenu(true); Wrapped.open(); }   // update 29
+  wrapped: () => { closeMenu(true); Wrapped.open(); },   // update 29
+  bieb: () => { closeMenu(true); Bibliotheek.open(); }   // update 50
 };
 $("menu").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b && MENU_GO[b.dataset.go]) MENU_GO[b.dataset.go](); });
 
