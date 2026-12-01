@@ -1100,8 +1100,8 @@ const SPECIES = [
     { bron:"Zodion, soortpagina aardmuis", sl:{ i:4, t:"Een ruige vacht, oren verborgen onder lange haren en een staart van minder dan een derde van de kop-romplengte, maar langer dan bij de veldmuis." }, wn:[
       "Drenthe, november.",
       "Een vochtige heide met ruige graslanden aan de bosrand.",
-      "Een schuur waar een kerkuil zit.",
-      "In de braakballen zitten veel kleine schedeltjes van dieren.",
+      "Door het hoge gras lopen paadjes, met hier en daar een hoopje afgeknipte halmen.",
+      "In braakballen uit een schuur met een kerkuil zitten veel schedeltjes van deze woelmuis.",
       "Een ruige vacht, oren die onder lange haren verborgen zitten en een staart van minder dan een derde van de kop-romplengte."
     ] },
     { bron:"Zodion, soortpagina aardmuis", sl:{ i:3, t:"Een rond nest van fijn gesnipperd gras boven de grond, en afgeknaagde stengelstukjes van zo'n 5 cm." }, wn:[
