@@ -77,6 +77,8 @@ const Wachtrij = (() => {
         continue;
       }
       try { k.toon(); } catch(e){}
+      /* update 81b: ook een losse melding met een wolkje (pushvraag, ‘De nachtegaal is van jou’); Vesti verdwijnt vanzelf als hij dichtgaat */
+      if (typeof Vesti !== "undefined") requestAnimationFrame(() => Vesti.melding(k.id, $("wachtPop")));
       return;                                   // nooit twee tegelijk
     }
   }
