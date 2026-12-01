@@ -234,6 +234,39 @@ const TESTS = [
       await t.beeld("tweeling");
   } },
 
+  /* update 81b: per situatie meerdere wolkjes; Vesti kiest er één, nooit twee keer achter elkaar dezelfde */
+  { naam: "vesti-wolkjes-afwisselen", url: "?vesti=demo", op: ["telefoon"], stappen: async t => {
+      const fout = await t.app(() => Object.entries(VESTI_WOLKJES).flatMap(([id, l]) =>
+        !Array.isArray(l) || !l.length ? [id + ": geen lijst"] : l.filter(w => !w.tekst || !VESTI_TEKENING.kijkt[w.gezicht] || !VESTI_TEKENING.opzij[w.gezicht] || !["spraak", "gedachte"].includes(w.soort)).map(w => id + ": " + w.tekst)));
+      t.klopt(!fout.length, "wolkjes zonder tekening of soort: " + fout.join(" · "));
+      for (const id of ["push", "nachtegaal", "nachtegaal-vanjou", "week", "tweeling"])
+        t.klopt(await t.app(i => (VESTI_WOLKJES[i] || []).length >= 2, id), `geen afwisselende wolkjes voor ‘${id}’`);
+      /* tweelingsoort (uitleg via ‘Wat is een tweelingsoort?’): het wolkje is een van de teksten,
+         en na herladen een andere tekst dan de vorige keer */
+      const tweeling = async () => {
+        await t.speelkring("oefen"); await t.sluitPopups();
+        await t.app(() => Spelen.tweeling());
+        await t.zie(".vesti-wolk", "het wolkje van Vesti bij de tweelingsoort");
+        return t.app(() => document.querySelector(".vesti-wolk").textContent);
+      };
+      const een = await tweeling();
+      t.klopt(await t.app(w => VESTI_WOLKJES.tweeling.some(x => x.tekst === w), een), "het wolkje is geen van de tweelingteksten: " + een);
+      await new Promise(r => setTimeout(r, 1200));   // het wolkje verschijnt na 0,6 s
+      await t.beeld("vesti-wolkje");
+      await t.app(() => location.reload()); await new Promise(r => setTimeout(r, 2000));
+      const twee = await tweeling();
+      t.klopt(een !== twee, "twee keer achter elkaar hetzelfde wolkje: " + een);
+  } },
+
+  /* update 81b: ook bij de nachtegaal (en de pushvraag) praat Vesti mee, want die meldingen komen na 1 januari nog terug */
+  ...[["kans", "nachtegaal"], ["vanjou", "nachtegaal-vanjou"]].map(([stap, id]) => ({ naam: "vesti-wolkje-" + id, url: `?vesti=demo&nachtegaal=demo&stap=${stap}`,
+    thema: ["licht", "donker"], stappen: async t => {
+      await t.zie("#wachtPop .vesti-wolk, .vesti-wolk", "het wolkje van Vesti bij de nachtegaal");
+      const w = await t.app(() => document.querySelector(".vesti-wolk").textContent);
+      t.klopt(await t.app(([i, x]) => VESTI_WOLKJES[i].some(v => v.tekst === x), [id, w]), `het wolkje hoort bij ‘${id}’, maar is: ${w}`);
+      await t.wacht(1200); await t.beeld("nachtegaal");
+  } })),
+
   /* update 111: de uitslag van de dagcasus mag niet blijven staan als je daarna gaat oefenen */
   { naam: "oefenen-na-dagcasus-geen-oude-uitslag", stappen: async t => {
       await t.gok(await t.doel()); await t.sluitPopups();

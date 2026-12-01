@@ -35,7 +35,9 @@ const Vesti = (() => {
 
   /* ---------- Vesti bij een melding of de tutorial: zweeft mee met de rand (fixed, want .sheet heeft overflow:auto) ---------- */
   let actief = null;   // { els: [...], volg: () => void, raf }
+  let ronde = 0;      // update 81b: telt op bij weg() en bij elke nieuwe melding, zodat een wachtende melding niet te laat verschijnt
   function weg(){
+    ronde++;
     if (!actief) return;
     cancelAnimationFrame(actief.raf);
     actief.els.forEach(e => e.remove());
@@ -91,21 +93,36 @@ const Vesti = (() => {
     const f = kaart.querySelector(".wk-fijn"); if (f) f.textContent = "Hierna leg ik je de app uit in vijf stappen.";
     try { localStorage.setItem(INTRO, "1"); } catch(e){}   // een nieuwe speler leert Vesti hier kennen
   }
+  /* update 81b: per situatie meerdere wolkjes; Vesti kiest er willekeurig één, nooit dezelfde als de vorige keer.
+     Binnen een minuut blijft het dezelfde tekst, zodat hij niet wisselt als dezelfde melding opnieuw wordt neergezet. */
+  const KEUZE = "vestigia:vestiwolk", vers = {};
+  function kies(id){
+    const lijst = [].concat(VESTI_WOLKJES[id] || []); if (!lijst.length) return null;
+    if (vers[id] && Date.now() - vers[id].t < 60000) return lijst[vers[id].i] || lijst[0];
+    let laatst = {}; try { laatst = JSON.parse(localStorage.getItem(KEUZE)) || {}; } catch(e){}
+    let i = Math.floor(Math.random() * lijst.length);
+    if (lijst.length > 1 && i === laatst[id]) i = (i + 1 + Math.floor(Math.random() * (lijst.length - 1))) % lijst.length;
+    vers[id] = { i, t: Date.now() };
+    laatst[id] = i; try { localStorage.setItem(KEUZE, JSON.stringify(laatst)); } catch(e){}
+    return lijst[i];
+  }
   /* Tutorial: over het oplichtende kader; staat het kaartje erboven, dan over het kaartje */
   function tutorial(i, spot, kaart, boven){
     if (!aan()) return;
-    const w = VESTI_WOLKJES["tutorial-" + (i + 1)];
+    const w = kies("tutorial-" + (i + 1));
     const doel = boven ? kaart : spot;
     if (actief && actief.sleutel === "t" + i + (boven ? "b" : "")) return;
     bij(() => doel.isConnected ? doel : null, w, { breed: laptop() ? 96 : 100, rechts: 18 });
     if (actief) actief.sleutel = "t" + i + (boven ? "b" : "");
   }
   /* Een melding in #wachtPop of de uitleg over tweelingsoorten */
-  function melding(id, pop){
+  function melding(id, pop, poging, r){
     if (!aan()) return;
-    const w = VESTI_WOLKJES[id]; if (!w) return;
+    if (!poging) r = ++ronde; else if (r !== ronde) return;
+    const w = kies(id); if (!w) return;
     const sheet = () => { const s = pop.querySelector(".sheet"); return !pop.hidden && s ? s : null; };
-    if (!sheet()) return;
+    /* update 81b: een melding die eerst iets ophaalt (zoals ‘De nachtegaal is van jou’) staat er pas iets later: even wachten */
+    if (!sheet()){ if ((poging || 0) < 40) setTimeout(() => melding(id, pop, (poging || 0) + 1, r), 50); return; }
     if (laptop()) bij(sheet, w, { opzij: true, achter: pop });
     else bij(sheet, w, { breed: 112, rechts: 30 });
   }

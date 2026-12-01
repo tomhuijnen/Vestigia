@@ -121,21 +121,99 @@ export const svgKijktOpzij = (label = "Vesti kijkt mee", gezicht = "leest-r") =>
 export const svgBeweging = (e, label = "") =>
   `<svg class="vesti u-${e}" viewBox="20 -18 232 258" role="img" aria-label="${label || `Vesti, ${e}`}">${UITDRUKKING[e]()}</svg>`;
 
-/* Wolkjes (goedgekeurd 23 nov 2026). Gezicht past bij de tekst; later meerdere teksten per situatie die random afwisselen. */
 export const GEZICHTEN = ["leest", "geheim", "verlegen", "dromerig", "verbaasd", "trots", "knipoog", "lacht"];
+/* Wolkjes: per situatie een lijst teksten, Vesti kiest er willekeurig één (nooit twee keer achter elkaar dezelfde).
+ Goedgekeurd door Tom: de eerste tekst per situatie op 23 nov 2026, de rest op 1 dec 2026 (update 81b).
+ Sleutel = id van de melding in de wachtrij, ‘tutorial-1’ … ‘tutorial-5’ of ‘tweeling’. Nooit iets over de dagcasus. */
 export const WOLKJES = {
-  "tutorial-1": { tekst: "Ik weet het al… maar ik verklap niks.", soort: "gedachte", gezicht: "geheim" },
-  "tutorial-2": { tekst: "Vijf pogingen. Bij mijn eerste vleermuis had ik er zes nodig.", soort: "spraak", gezicht: "verlegen" },
-  "tutorial-3": { tekst: "Expert? Jij durft, zeg.", soort: "gedachte", gezicht: "verbaasd" },
-  "tutorial-4": { tekst: "Ik sta zelf niet in de ranglijst. Ik ben de scheidsrechter.", soort: "spraak", gezicht: "trots" },
-  "tutorial-5": { tekst: "Eikels sparen? Daar weet ik alles van.", soort: "gedachte", gezicht: "dromerig" },
-  "tweeling": { tekst: "Ik haal ze zelf ook weleens door elkaar. Niet verder vertellen!", soort: "spraak", gezicht: "verlegen" },
-  "soorten14": { tekst: "Vliegend hert… ik zag eerst echt een hert met vleugels voor me.", soort: "gedachte", gezicht: "dromerig" },
-  "nieuwesoorten": { tekst: "Nog meer om te zoeken. Mijn favoriete bezigheid!", soort: "spraak", gezicht: "lacht" },
-  "vernieuwd": { tekst: "Ik verzamel weetjes, net als eikels.", soort: "gedachte", gezicht: "dromerig" },
-  "week": { tekst: "Ik heb alles voor je bijgehouden.", soort: "spraak", gezicht: "trots" },
-  "levels": { tekst: "Kijk jou eens groeien!", soort: "spraak", gezicht: "lacht" },
-  "dubbeluitnodigen": { tekst: "Hoe meer spelers, hoe meer eikels.", soort: "spraak", gezicht: "knipoog" },
-  "apparaten": { tekst: "Ik reis gewoon met je mee, van telefoon naar laptop.", soort: "spraak", gezicht: "lacht" },
-  "duelnieuw": { tekst: "Wie wint? Ik zet mijn eikels op jou.", soort: "spraak", gezicht: "knipoog" }
+  "tutorial-1": [
+    { tekst: "Ik weet het al… maar ik verklap niks.", soort: "gedachte", gezicht: "geheim" },
+    { tekst: "Lees goed. Elk spoor vertelt iets.", soort: "spraak", gezicht: "knipoog" },
+    { tekst: "Ssst… ik mag niks zeggen. Echt niet.", soort: "gedachte", gezicht: "geheim" },
+    { tekst: "Eén waarneming en een locatie. Meer had ik vroeger ook niet.", soort: "spraak", gezicht: "trots" }
+  ],
+  "tutorial-2": [
+    { tekst: "Vijf pogingen. Bij mijn eerste vleermuis had ik er zes nodig.", soort: "spraak", gezicht: "verlegen" },
+    { tekst: "Mis je? Geen ramp. Dan krijg je er een waarneming bij.", soort: "spraak", gezicht: "lacht" },
+    { tekst: "Ik gokte ooit ‘das’ bij een egel. Zeg maar niks.", soort: "spraak", gezicht: "verlegen" },
+    { tekst: "Vijf kansen… soms heb ik er maar één nodig. Soms.", soort: "gedachte", gezicht: "knipoog" }
+  ],
+  "tutorial-3": [
+    { tekst: "Expert? Jij durft, zeg.", soort: "gedachte", gezicht: "verbaasd" },
+    { tekst: "Ik speel zelf klassiek. Lekker rustig.", soort: "spraak", gezicht: "lacht" },
+    { tekst: "Eén poging? Mijn pootjes gaan ervan zweten.", soort: "gedachte", gezicht: "verbaasd" },
+    { tekst: "Expert is voor als je het zeker weet. Of voor durfals.", soort: "spraak", gezicht: "knipoog" }
+  ],
+  "tutorial-4": [
+    { tekst: "Ik sta zelf niet in de ranglijst. Ik ben de scheidsrechter.", soort: "spraak", gezicht: "trots" },
+    { tekst: "Het Vestiarium is mijn lievelingsplek. Al die platen!", soort: "gedachte", gezicht: "dromerig" },
+    { tekst: "Een league met je vrienden? Dan wordt het pas spannend.", soort: "spraak", gezicht: "knipoog" },
+    { tekst: "Oefenen mag zo vaak je wilt. Ik kijk niet mee.", soort: "spraak", gezicht: "lacht" }
+  ],
+  "tutorial-5": [
+    { tekst: "Eikels sparen? Daar weet ik alles van.", soort: "gedachte", gezicht: "dromerig" },
+    { tekst: "Ik heb er ooit honderd begraven. Nog niet allemaal teruggevonden.", soort: "spraak", gezicht: "verlegen" },
+    { tekst: "Je eikels zijn hier veilig. Ik heb ze niet begraven.", soort: "spraak", gezicht: "knipoog" },
+    { tekst: "Jij verdient eikels met spelen. Ik met zoeken.", soort: "spraak", gezicht: "trots" }
+  ],
+  "tweeling": [
+    { tekst: "Ik haal ze zelf ook weleens door elkaar. Niet verder vertellen!", soort: "spraak", gezicht: "verlegen" },
+    { tekst: "Twee soorten, bijna hetzelfde. Let op de details!", soort: "spraak", gezicht: "knipoog" },
+    { tekst: "Tweelingen… ik moet altijd twee keer kijken.", soort: "gedachte", gezicht: "verbaasd" },
+    { tekst: "Ook kenners twijfelen hier. Dat is helemaal niet erg.", soort: "spraak", gezicht: "lacht" }
+  ],
+  "week": [
+    { tekst: "Ik heb alles voor je bijgehouden.", soort: "spraak", gezicht: "trots" },
+    { tekst: "Nieuwe week, nieuwe kansen!", soort: "spraak", gezicht: "lacht" },
+    { tekst: "Ik heb je punten nageteld. Klopt allemaal.", soort: "spraak", gezicht: "trots" },
+    { tekst: "Vorige week ging snel, hè? Ik heb niks gemist.", soort: "gedachte", gezicht: "dromerig" }
+  ],
+  "soorten14": [
+    { tekst: "Vliegend hert… ik zag eerst echt een hert met vleugels voor me.", soort: "gedachte", gezicht: "dromerig" },
+    { tekst: "Libellen zijn snel. Gelukkig zijn casussen dat niet.", soort: "spraak", gezicht: "lacht" },
+    { tekst: "Kevers zie ik elke dag in het bos. Echt waar!", soort: "spraak", gezicht: "trots" }
+  ],
+  "nieuwesoorten": [
+    { tekst: "Nog meer om te zoeken. Mijn favoriete bezigheid!", soort: "spraak", gezicht: "lacht" },
+    { tekst: "Nieuwe platen! Mijn staart staat er recht van overeind.", soort: "spraak", gezicht: "verbaasd" },
+    { tekst: "Ik heb ze zelf nog niet allemaal gezien. Jij?", soort: "gedachte", gezicht: "dromerig" }
+  ],
+  "vernieuwd": [
+    { tekst: "Ik verzamel weetjes, net als eikels.", soort: "gedachte", gezicht: "dromerig" },
+    { tekst: "Ik lees elk weetje twee keer. Minstens.", soort: "spraak", gezicht: "trots" },
+    { tekst: "Expert? Dan houd ik mijn adem in.", soort: "gedachte", gezicht: "verbaasd" }
+  ],
+  "levels": [
+    { tekst: "Kijk jou eens groeien!", soort: "spraak", gezicht: "lacht" },
+    { tekst: "Ik houd je level bij. Gaat hard, hoor!", soort: "spraak", gezicht: "trots" },
+    { tekst: "Volgend level? Ik zie het al voor me.", soort: "gedachte", gezicht: "dromerig" }
+  ],
+  "dubbeluitnodigen": [
+    { tekst: "Hoe meer spelers, hoe meer eikels.", soort: "spraak", gezicht: "knipoog" },
+    { tekst: "Neem iemand mee. Samen sporen zoeken is leuker.", soort: "spraak", gezicht: "lacht" },
+    { tekst: "Dubbele eikels? Daar word ik even stil van.", soort: "gedachte", gezicht: "verbaasd" }
+  ],
+  "apparaten": [
+    { tekst: "Ik reis gewoon met je mee, van telefoon naar laptop.", soort: "spraak", gezicht: "lacht" },
+    { tekst: "Telefoon of laptop, ik pas overal in.", soort: "spraak", gezicht: "knipoog" },
+    { tekst: "Je voortgang neem ik gewoon mee. Daar ben ik goed in.", soort: "spraak", gezicht: "trots" }
+  ],
+  "duelnieuw": [
+    { tekst: "Wie wint? Ik zet mijn eikels op jou.", soort: "spraak", gezicht: "knipoog" },
+    { tekst: "Een duel! Ik pak alvast een eikel om op te knagen.", soort: "spraak", gezicht: "verbaasd" },
+    { tekst: "Ik ben scheidsrechter. Neutraal, hoor… bijna.", soort: "gedachte", gezicht: "knipoog" }
+  ],
+  "push": [
+    { tekst: "Een seintje om 19:00? Ik vergeet zelf ook weleens iets.", soort: "spraak", gezicht: "verlegen" },
+    { tekst: "Eén seintje, en alleen als je nog niet speelde. Beloofd.", soort: "spraak", gezicht: "knipoog" }
+  ],
+  "nachtegaal": [
+    { tekst: "Een nachtegaal! Die zingt nog mooier dan ik.", soort: "spraak", gezicht: "verlegen" },
+    { tekst: "Laat je meldingen aanstaan, dan komt hij vanzelf.", soort: "spraak", gezicht: "knipoog" },
+    { tekst: "Die wil ik ook wel op mijn vest…", soort: "gedachte", gezicht: "dromerig" }
+  ],
+  "nachtegaal-vanjou": [
+    { tekst: "Verdiend, hoor. En nergens te koop!", soort: "spraak", gezicht: "trots" },
+    { tekst: "Wat een mooie! Die zou ik ook wel willen.", soort: "gedachte", gezicht: "dromerig" }
+  ]
 };
