@@ -483,6 +483,22 @@ const TESTS = [
       await t.wacht(800); await t.beeld("december"); await t.sluitPopups();
   } },
 
+  /* 1 december: wie eerder ?kerst=demo testte, kreeg de echte adventkalender zonder uitleg en zonder aanvliegende mus,
+     want de demo zette de uitleg als gezien. Nu: de demo markeert niets, en de echte uitleg staat los van de oude sleutel. */
+  { naam: "advent-uitleg-na-demo", datum: "2026-12-01T08:00:00+01:00", op: ["telefoon"], stappen: async t => {
+      await t.sluitPopups();
+      await t.app(() => localStorage.setItem("vestigia:nieuw:advent", "1"));        // zoals een oude demo achterliet
+      await t.app(() => { Kerst.open(); });
+      await t.zie("#adventPop:not([hidden]) .nw-blokje", "het eerste uitlegblokje in de adventkalender");
+      t.klopt(await t.app(() => document.getElementById("adventGrid").classList.contains("mus-wacht")), "de kerst-mus wacht niet op de uitleg");
+      await t.beeld("uitleg");
+      await t.klik("#adventPop .nw-blokje .nw-volg"); await t.wacht(400);
+      await t.zie("#adventPop .nw-blokje", "het tweede uitlegblokje");
+      await t.klik("#adventPop .nw-blokje .nw-volg"); await t.wacht(1200);
+      t.klopt(await t.app(() => !document.getElementById("adventGrid").classList.contains("mus-wacht")), "de kerst-mus is na de uitleg niet aangevlogen");
+      t.klopt(await t.app(() => !!localStorage.getItem("vestigia:nieuw:adventkalender")), "de uitleg is niet als gezien bewaard");
+  } },
+
   /* ---------- bugjacht 24 november 2026 (BUGJACHT.md): elke gevonden fout krijgt een test die hem nabootst ---------- */
 
   /* B1: de app blijft over middernacht open. ‘Dagcasus’ hoort dan de casus van vandaag te geven, niet die van gisteren. */
