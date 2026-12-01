@@ -31,7 +31,8 @@ import { ROOT } from "./laad.mjs";
 const VANDAAG = "2026-11-24T12:00:00";          // dag 18; verander alleen als een test dat nodig heeft
 const APPARATEN = {
   telefoon: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
-  laptop:   { viewport: { width: 1366, height: 850 }, deviceScaleFactor: 1 }
+  laptop:   { viewport: { width: 1366, height: 850 }, deviceScaleFactor: 1 },
+  liggend:  { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }   // update 94: telefoon dwars
 };
 const args = process.argv.slice(2), filter = args.find(a => !a.startsWith("--")) || "";
 const BEELDEN = args.includes("--beelden"), UIT = path.join(ROOT, "test-uit");
@@ -601,6 +602,28 @@ const TESTS = [
       await t.beeld("popup");
       await t.klik("#valsOk");
       await t.nietZie("#wachtPop:not([hidden])", "de pop-up na ‘Begrepen’");
+  } })),
+  /* update 94: telefoon liggend — welkom en rondleiding passen, het kaartje bedekt de lichtvlek nooit, invoer blijft bereikbaar */
+  ...["", "?uiterlijk=nieuw"].map(url => ({ naam: "liggend-welkom-en-uitleg" + (url ? "-nieuw" : ""), url, speler: false, op: ["liggend"], stappen: async t => {
+      await t.zie(".wk-door", "het welkom (‘Doorgaan’)");
+      await t.page.locator(".wk-door").scrollIntoViewIfNeeded();
+      await t.beeld("welkom");
+      await t.klik(".wk-door");
+      for (let i = 0; i < 5; i++){
+        await t.zie(".ui-volgende", `stap ${i + 1} van de uitleg`);
+        await t.wacht(700);
+        const [spot, kaart] = await t.app(() => [".ui-spot", ".ui-kaart"].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
+        const raakt = spot.l < kaart.r - 1 && kaart.l < spot.r - 1 && spot.t < kaart.b - 1 && kaart.t < spot.b - 1;
+        t.klopt(!raakt, `stap ${i + 1}: het kaartje bedekt de lichtvlek (${JSON.stringify([spot, kaart].map(o => Object.values(o).map(Math.round)))})`);
+        t.klopt(kaart.t >= 0 && kaart.b <= 391, `stap ${i + 1}: het kaartje past niet op het scherm`);
+        await t.beeld("uitleg-stap" + (i + 1));
+        await t.klik(".ui-volgende");
+      }
+      await t.sluitPopups();
+      await t.zie("#gInput", "het invoerveld");
+      const [inv, tab] = await t.app(() => ["#gInput", "#tabbar"].map(s => document.querySelector(s).getBoundingClientRect().toJSON()));
+      t.klopt(inv.bottom <= tab.top + 1 || url === "", "het invoerveld zit onder de tabbalk");
+      t.klopt(tab.height <= 60, `de tabbalk is liggend ${Math.round(tab.height)} px hoog (hoort plat te zijn)`);
   } })),
 ];
 

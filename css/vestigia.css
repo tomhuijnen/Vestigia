@@ -2958,3 +2958,25 @@ html.donker .vleugels > .vleugel-laag{filter:drop-shadow(0 0 .7px rgba(237,251,2
 .pftoken summary small{display:inline; font-family:var(--caps); text-transform:uppercase; font-size:.72rem; letter-spacing:.06em; color:var(--ink-2); margin-left:3px}
 .pftoken p{margin:8px 0 0 auto; max-width:34ch; font-size:.88rem; color:var(--ink-2); text-align:left}
 @media (max-width:700px){ #pfSaldo{justify-content:flex-start} .pftoken{text-align:left} .pftoken p{margin-left:0; max-width:46ch} }
+
+/* ── update 94: telefoon liggend (laag scherm) — tabbalk plat, kop compacter, pop-ups scrollen ── */
+@media (orientation:landscape) and (max-height:500px){
+  .tabbar{padding-top:2px; padding-bottom:calc(2px + env(safe-area-inset-bottom))}
+  .tabbar button{flex-direction:row; justify-content:center; gap:6px; padding:3px 0; font-size:.74rem}
+  .tabbar .ic{width:44px; height:28px}
+  .tabbar .mid .ic{width:46px; height:46px; margin-top:-12px; border-width:3px}
+  .toast{bottom:calc(60px + env(safe-area-inset-bottom))}
+  .mh-in{padding-top:calc(8px + env(safe-area-inset-top)); padding-bottom:10px; gap:8px}
+  .tile{padding:7px 10px}
+  .tile .ts{display:none}
+  .wrap{padding-top:16px}
+  .sheet, .award-pop, .modesheet{max-height:calc(100dvh - 16px)}
+  .uitleg.welkom{padding:8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left))}
+  .wk-kaart{width:min(560px, 100%); max-height:calc(100dvh - 16px); overflow:auto; overscroll-behavior:contain; padding:18px 22px 16px; gap:8px}
+  .wk-poot{width:46px; height:46px}
+  .wk-vesti{width:120px}
+  .det .det-row{flex-direction:row}
+  .det .det-row #gBtn{flex:none; width:auto; padding:0 20px}
+  .ui-kaart{width:min(600px, calc(100vw - 24px)); padding:12px 16px 10px; gap:4px}
+  .ui-kaart .ui-tekst{font-size:.9rem; line-height:1.4}
+}

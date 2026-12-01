@@ -58,7 +58,7 @@ const Uitleg = (() => {
     if (!root || !doelEl) return;
     const r = rechthoek(doelEl), pad = 8, spot = root.querySelector(".ui-spot"), kaart = root.querySelector(".ui-kaart");
     Object.assign(spot.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
-    const kw = kaart.offsetWidth, kh = kaart.offsetHeight, gap = 14, rand = 8;
+    const kw = kaart.offsetWidth, kh = kaart.offsetHeight, gap = innerHeight < 500 ? 8 : 14, rand = 8;   // update 94: liggend minder ruimte
     const midX = Math.min(Math.max(12, r.left + r.width / 2 - kw / 2), innerWidth - kw - 12);
     const midY = Math.min(Math.max(rand, r.top - pad), innerHeight - kh - rand);
     let top, left, kant;
@@ -69,7 +69,7 @@ const Uitleg = (() => {
     else if (!geschoven){
       geschoven = true;
       const voor = scrollY;
-      window.scrollBy({ top: r.top - 72, behavior: "auto" });   // onder de smalle balk bovenin
+      window.scrollBy({ top: r.top - Math.min(72, Math.round(innerHeight * .15)), behavior: "auto" });   // onder de smalle balk bovenin (liggend: lager)
       if (scrollY !== voor){ requestAnimationFrame(plaats); return; }
     }
     if (!kant){ kant = "onder"; top = Math.max(rand, innerHeight - kh - rand); left = midX; }   // laatste uitweg

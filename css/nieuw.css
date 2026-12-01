@@ -579,3 +579,23 @@ html.nieuw #opening .op-naam.naar{color:var(--green); text-shadow:none;
 html.nieuw.donker #opening{background-color:#2c5c40}
 html.nieuw.donker #opening:has(.op-naam.naar){background-color:var(--paper)}
 @media (prefers-reduced-motion:reduce){ html.nieuw #opening{transition:none} }
+
+/* ── update 94: telefoon liggend — invoerbalk op één regel (stippen, veld, knop) ── */
+@media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
+  html.nieuw .layout:not(.afgerond) .det{position:fixed; left:0; right:0; z-index:17; bottom:calc(var(--nw-tab, 52px) + var(--nw-kb, 0px));
+    background:var(--leaf); border-top:1px solid var(--rule); border-radius:18px 18px 0 0; box-shadow:0 -10px 24px -18px rgba(0,0,0,.45);
+    display:flex; flex-wrap:wrap; align-items:center; column-gap:14px; row-gap:6px; padding:8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left))}
+  html.nieuw .layout:not(.afgerond){padding-bottom:calc(var(--nw-dock, 70px) + 8px)}
+  html.nieuw .layout:not(.afgerond) .det > *{flex:1 1 100%}
+  html.nieuw .layout:not(.afgerond) .det .sechead{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+  html.nieuw .layout:not(.afgerond) .det .det-status{order:-1; flex:0 1 auto; max-width:30%; gap:8px; flex-wrap:nowrap}
+  html.nieuw .layout:not(.afgerond) .det .det-status .msg{font-size:.86rem; line-height:1.2}
+  html.nieuw .layout:not(.afgerond) .det .det-row{flex:1 1 0; min-width:0; flex-direction:row}
+  html.nieuw .layout:not(.afgerond) .det .combo{position:static}
+  html.nieuw .layout:not(.afgerond) .det .opts{top:auto; bottom:calc(100% + 6px); left:12px; right:12px; max-height:min(220px, 55vh)}
+  html.nieuw .layout:not(.afgerond) .det .geefop{margin:0}
+  html.nieuw .layout:not(.afgerond) .det #gBtn{flex:none; width:auto}
+  html.nieuw .layout:not(.afgerond) .combo input, html.nieuw .layout:not(.afgerond) #gBtn{height:44px}
+  html.nieuw.nw-toetsenbord .layout:not(.afgerond) .det{bottom:var(--nw-kb, 0px)}
+  html.nieuw.nw-toetsenbord .tabbar{display:none}
+}
