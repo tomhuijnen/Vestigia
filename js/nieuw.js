@@ -42,7 +42,7 @@ const Nieuw = (() => {
   const VANAF = {
     dwaalgast: "2026-11-10", zoekgroepen: "2026-11-11", bronnen: "2026-11-11", statistiek: "2026-11-11",
     "statistiek-na-casus": "2026-11-11", "verward-statistiek": "2026-11-12", apparaten: "2026-11-12",
-    levels: "2026-11-16", spelersduel: "2026-11-23", advent: "2026-12-01",
+    levels: "2026-11-16", spelersduel: "2026-11-23", advent: "2026-12-01", adventkalender: "2026-12-01",
     soorten14: "2026-11-13",           // update 14: libellen en kevers; de dag dat ze live gaan
     grotebosmuis: "2026-11-15",        // update 30: de grote bosmuis
     patrijs: "2026-11-15",             // update 47: de patrijs (live 15 november)
@@ -206,7 +206,9 @@ const Nieuw = (() => {
   async function blokjes(id, stappen, opties){
     opties = opties || {};
     if ((gezien(id) && !opties.altijd) || bezig.has(id)) return;   // ook niet twee keer tegelijk
-    markeer(id);
+    /* 1 december: een voorbeeld (?…=demo, opties.altijd) markeert níét als gezien. Anders mist wie de demo testte
+       later de echte uitleg (zo kreeg Tom de adventkalender zonder uitleg en zonder aanvliegende kerst-mus). */
+    if (!opties.altijd) markeer(id);
     const nieuw = opties.altijd || veteraan(id);
     if (!nieuw && WIJZIGING.has(id)) return;          // nieuwe speler: geen ‘dit is veranderd’
     if (!nieuw) stappen = stappen.map(s => Object.assign({}, s, { tekst: zonderNieuw(s.tekst) }));
