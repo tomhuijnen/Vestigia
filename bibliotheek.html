@@ -413,7 +413,7 @@ const ICON = {
 const IN_SPEL = SPECIES.filter(s => s.no);
 const DELEN = BIEB_DELEN.map(d => Object.assign({}, d, {
   spel: IN_SPEL.filter(s => s.g === d.g).length,
-  m: IN_SPEL.filter(s => s.g === d.g).length + BIEB_NIET.filter(n => n.g === d.g).length }));
+  m: IN_SPEL.filter(s => s.g === d.g).length + BIEB_NIET.filter(n => n.g === d.g && !n.zie).length }));   // molmuis = woelrat, telt niet apart
 /* kast vullen */
 const plank = $("plank");
 plank.insertAdjacentHTML("beforeend", '<span class="liggend"><i style="width:84px"></i><i style="width:76px"></i><i style="width:88px"></i></span>');
@@ -575,7 +575,7 @@ function nietPagina(n){
 let pages = [], idx = 0, deel = null, lijst = [];
 function boekLijst(d){
   const a = IN_SPEL.filter(s => s.g === d.g).map(s => ({ n:s.n, s, id:s.id }))
-    .concat(BIEB_NIET.filter(n => n.g === d.g).map(n => ({ n:n.n, niet:n, id:"niet:" + n.n })));
+    .concat(BIEB_NIET.filter(n => n.g === d.g).map(n => ({ n:n.n, niet:n, id:n.zie || "niet:" + n.n, verwijs:!!n.zie })));
   return a.sort((x, y) => x.n.localeCompare(y.n, "nl"));
 }
 function maakRegister(d){
@@ -601,7 +601,7 @@ function bouwBoek(d){
   lijst = boekLijst(d); regHtml = maakRegister(d);
   pages = [{ t:"schut" }, { t:"titel" }].concat(regHtml.map((h, i) => ({ t:"reg", i })));
   if (pages.length % 2 === 1) pages.push({ t:"wit" });
-  lijst.forEach(e => pages.push({ t:"soort", e }));
+  lijst.filter(e => !e.verwijs).forEach(e => pages.push({ t:"soort", e }));   // een verwijzing (molmuis → woelrat) heeft geen eigen pagina
 }
 const roman = ["i","ii","iii","iv","v","vi","vii","viii"];
 function vouw(i){
