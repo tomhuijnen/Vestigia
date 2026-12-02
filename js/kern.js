@@ -125,7 +125,11 @@ const ANDERE_CASUS_VANAF = 17;
 const INSTROOM = [
   { van: 14, tot: 50, ids: ["gevlekte-witsnuitlibel", "sierlijke-witsnuitlibel", "rivierrombout", "beekrombout", "bosbeekjuffer", "vermiljoenkever", "vliegend-hert"] },
   { van: 14, tot: 40, ids: ["grote-bosmuis"] },         // update 30: de grote bosmuis, tussen vr 20 november en 16 december
-  { van: 31, tot: 58, ids: ["patrijs"] }                // update 47: de patrijs, tussen ma 7 december en zo 3 januari
+  { van: 31, tot: 58, ids: ["patrijs"] },               // update 47: de patrijs, tussen ma 7 december en zo 3 januari
+  /* update 139 + 142: veertien nieuwe soorten, tussen di 8 december en di 9 februari (dag 31 en eerder bleven gelijk) */
+  { van: 32, tot: 95, ids: ["kleine-dwergvleermuis", "vale-vleermuis", "sleedoornpage", "iepenpage", "gentiaanblauwtje", "grote-vuurvlinder",
+    "bruine-eikenpage", "kommavlinder", "veldparelmoervlinder", "spiegeldikkopje", "groene-glazenmaker", "gaffellibel",
+    "oostelijke-witsnuitlibel", "gestreepte-waterroofkever"] }
 ];
 /* Nieuwe soorten eerst als dagcasus (Tom, 15 november 18:58): de grote bosmuis en de patrijs zijn pas te oefenen vanaf
    de dag na hun eerste dagcasus. Tot dan kiest oefenen ze nooit (ook niet via ‘Vaakst verward’ of een filter).

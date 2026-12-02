@@ -20,6 +20,8 @@ function wanneer(id){
 /* Update 110 (Tom, 23 november): ‘Oefen de scholekster’ gaf je meteen de scholekster, die je dan zo kon invullen en
    verzamelen. Nu oefen je met de hele oefengroep van de nieuwe soort, en is de eerste casus nooit die nieuwe soort zelf
    (niet: …); daarna kan hij gewoon tussen de rest voorbijkomen. */
+/* update 139 + 142 */
+const SOORTEN139 = ["kleine-dwergvleermuis", "vale-vleermuis", "sleedoornpage", "iepenpage", "gentiaanblauwtje", "grote-vuurvlinder", "bruine-eikenpage", "kommavlinder", "veldparelmoervlinder", "spiegeldikkopje", "groene-glazenmaker", "gaffellibel", "oostelijke-witsnuitlibel", "gestreepte-waterroofkever"];
 function nieuwOefenen(ids){
   if (!ids.every(id => oefenbaar(id))) return null;
   const ogs = [...new Set(ids.map(id => OEFENGROEP_VAN[(BY_ID.get(id) || {}).g]).filter(Boolean))];
@@ -48,12 +50,13 @@ const Nieuw = (() => {
     patrijs: "2026-11-15",             // update 47: de patrijs (live 15 november)
     scholekster: "2026-11-23",         // update 105: de scholekster (live 23 november)
     soorten68: "2026-11-25",           // update 68: dwergspitsmuis en aal (dag van de livegang; aanpassen als die later is)
+    soorten139: "2026-12-02",          // update 139 + 142: veertien nieuwe soorten (dag van de livegang; aanpassen als die later is)
     weetjes: "2026-11-17",             // update 37: ‘Wist je dat?’ (live 17 november 10:38)
     expert45: "2026-11-19",            // update 45: expert levert meer op; de dag van de livegang (zie EXPERT_VANAF)
     uitslagtabs: "2026-11-24", dexweergave: "2026-11-24",   // update 64: uitslag in tabbladen, compact Vestiarium (dag van de livegang)
     vleugels: "2026-12-03"             // update 49: vleugels in de shop; de lanceerdatum (gelijk houden met for_sale in shop_items)
   };
-  const WIJZIGING = new Set(["vleugels", "zoekgroepen", "bronnen", "statistiek-na-casus", "verward-statistiek", "soorten14", "grotebosmuis", "patrijs", "scholekster", "soorten68", "weetjes", "expert45", "uitslagtabs", "dexweergave"]);
+  const WIJZIGING = new Set(["vleugels", "zoekgroepen", "bronnen", "statistiek-na-casus", "verward-statistiek", "soorten14", "grotebosmuis", "patrijs", "scholekster", "soorten68", "soorten139", "weetjes", "expert45", "uitslagtabs", "dexweergave"]);
   /* speelde je al een dagcasus vóór die dag? (het logboek gaat via Supabase mee naar je andere apparaten) */
   function veteraan(id){
     const d = VANAF[id]; if (!d) return true;
@@ -156,6 +159,14 @@ const Nieuw = (() => {
       stappen: [
         { ic: "poot", kop: "Nieuwe soort: de dwergspitsmuis", tekst: `Het kleinste zoogdier van Nederland staat nu in je ${NAAM.vestiarium}, als plaat nº 152. Hij heeft vier casussen, van een laagveenmoeras tot een uilenbraakbal. ${wanneer("dwergspitsmuis")}` },
         { ic: "vis", kop: "Nieuwe soort: de aal", tekst: `De aal staat nu in je ${NAAM.vestiarium}, als plaat nº 409. Hij valt niet onder de soortenbescherming, maar is wel ernstig bedreigd; dat zie je bij zijn status. Hij heeft vier casussen, van de Afsluitdijk tot een polder in Friesland. ${wanneer("aal")}` }
+      ] },
+    /* update 139 + 142: veertien nieuwe soorten in één melding (via de wachtrij, hieronder). De oefenknop geeft nooit
+       meteen een van deze soorten als eerste casus (nieuwOefenen, update 110). */
+    { id: "soorten139", titel: "14 nieuwe soorten", actie: nieuwOefenen(SOORTEN139),
+      stappen: [
+        { ic: "poot", kop: "Nieuw: veertien soorten", tekst: `Er staan veertien nieuwe beschermde soorten in je ${NAAM.vestiarium}, elk met vier casussen. Om te beginnen twee vleermuizen: de kleine dwergvleermuis (nº 153), die hoger roept dan de gewone, en de vale vleermuis (nº 154), die zijn prooi op de grond vangt.` },
+        { ic: "pop", kop: "Acht vlinders", tekst: "Sleedoornpage, iepenpage, bruine eikenpage, gentiaanblauwtje, grote vuurvlinder, kommavlinder, veldparelmoervlinder en spiegeldikkopje: nº 607 tot en met 614. Van eitjes zoeken in de winter tot een rups die zich door mieren laat voeren." },
+        { ic: "libel", kop: "Drie libellen en een kever", tekst: `De groene glazenmaker, de gaffellibel en de oostelijke witsnuitlibel (nº 706 tot en met 708), en de gestreepte waterroofkever (nº 803). Je kunt ze meteen oefenen, en ze kunnen ook in een duel voorkomen.` }
       ] },
     /* update 45 (met update 37): één melding voor wie al speelde, via de wachtrij (hieronder); een kaart valt weg als je
        pas na dat onderdeel begon */
@@ -306,6 +317,19 @@ Wachtrij.voeg({ id: "soorten68", prio: 2.616, combi: true, naam: "Dwergspitsmuis
   toon(){
     try { localStorage.setItem("vestigia:nieuw:soorten68", "1"); } catch(e){}
     return Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "soorten68"));
+  } });
+
+/* update 139 + 142: één keer ‘Nieuwe soorten’ (veertien), in de combi-pop-up, direct na de dwergspitsmuis en de aal. Alleen
+   voor wie al een dagcasus speelde vóór VANAF.soorten139, en hooguit 4 weken (Nieuw.vers). */
+Wachtrij.voeg({ id: "soorten139", prio: 2.617, combi: true, naam: "Veertien nieuwe soorten",
+  kan(){
+    if (Date.now() < Date.parse("2026-12-02T00:00:00+01:00")) return false;    // pas vanaf de livegang (VANAF.soorten139)
+    try { if (localStorage.getItem("vestigia:nieuw:soorten139")) return false; } catch(e){ return false; }
+    return Nieuw.vers("soorten139") && Nieuw.veteraan("soorten139");
+  },
+  toon(){
+    try { localStorage.setItem("vestigia:nieuw:soorten139", "1"); } catch(e){}
+    return Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "soorten139"));
   } });
 
 /* update 14: één keer ‘Nieuw: libellen en kevers’, na de dwaalgast, het duel, de levels, de adventkalender en de uitleg

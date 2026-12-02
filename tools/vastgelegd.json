@@ -1,6 +1,6 @@
 {
  "uitleg": "Wat live staat. Het controlescript bewaakt dat id's, platennummers, casussen en het dagschema nooit verschuiven. Bijwerken met: node tools/controle.mjs --vastleggen",
- "vastgelegd": "2026-11-30",
+ "vastgelegd": "2026-12-02",
  "soorten": {
   "das": {
    "n": "Das",
@@ -185,6 +185,16 @@
   "ruige-dwergvleermuis": {
    "n": "Ruige dwergvleermuis",
    "no": 111,
+   "casussen": 4
+  },
+  "kleine-dwergvleermuis": {
+   "n": "Kleine dwergvleermuis",
+   "no": 153,
+   "casussen": 4
+  },
+  "vale-vleermuis": {
+   "n": "Vale vleermuis",
+   "no": 154,
    "casussen": 4
   },
   "rosse-vleermuis": {
@@ -852,6 +862,66 @@
    "no": 605,
    "casussen": 4
   },
+  "bosparelmoervlinder": {
+   "n": "Bosparelmoervlinder",
+   "no": null,
+   "casussen": 0
+  },
+  "geelsprietdikkopje": {
+   "n": "Geelsprietdikkopje",
+   "no": null,
+   "casussen": 0
+  },
+  "groot-dikkopje": {
+   "n": "Groot dikkopje",
+   "no": null,
+   "casussen": 0
+  },
+  "kleine-vuurvlinder": {
+   "n": "Kleine vuurvlinder",
+   "no": null,
+   "casussen": 0
+  },
+  "sleedoornpage": {
+   "n": "Sleedoornpage",
+   "no": 607,
+   "casussen": 4
+  },
+  "iepenpage": {
+   "n": "Iepenpage",
+   "no": 608,
+   "casussen": 4
+  },
+  "gentiaanblauwtje": {
+   "n": "Gentiaanblauwtje",
+   "no": 609,
+   "casussen": 4
+  },
+  "grote-vuurvlinder": {
+   "n": "Grote vuurvlinder",
+   "no": 610,
+   "casussen": 4
+  },
+  "bruine-eikenpage": {
+   "n": "Bruine eikenpage",
+   "no": 611,
+   "casussen": 4
+  },
+  "kommavlinder": {
+   "n": "Kommavlinder",
+   "no": 612,
+   "casussen": 4
+  },
+  "veldparelmoervlinder": {
+   "n": "Veldparelmoervlinder",
+   "no": 613,
+   "casussen": 4
+  },
+  "spiegeldikkopje": {
+   "n": "Spiegeldikkopje",
+   "no": 614,
+   "casussen": 4
+  },
   "gevlekte-witsnuitlibel": {
    "n": "Gevlekte witsnuitlibel",
    "no": 704,
@@ -860,6 +930,26 @@
   "sierlijke-witsnuitlibel": {
    "n": "Sierlijke witsnuitlibel",
    "no": 705,
+   "casussen": 4
+  },
+  "blauwe-glazenmaker": {
+   "n": "Blauwe glazenmaker",
+   "no": null,
+   "casussen": 0
+  },
+  "groene-glazenmaker": {
+   "n": "Groene glazenmaker",
+   "no": 706,
+   "casussen": 4
+  },
+  "gaffellibel": {
+   "n": "Gaffellibel",
+   "no": 707,
+   "casussen": 4
+  },
+  "oostelijke-witsnuitlibel": {
+   "n": "Oostelijke witsnuitlibel",
+   "no": 708,
    "casussen": 4
   },
   "rivierrombout": {
@@ -900,6 +990,16 @@
   "vliegend-hert": {
    "n": "Vliegend hert",
    "no": 801,
+   "casussen": 4
+  },
+  "gewone-geelgerande-waterroofkever": {
+   "n": "Gewone geelgerande waterroofkever",
+   "no": null,
+   "casussen": 0
+  },
+  "gestreepte-waterroofkever": {
+   "n": "Gestreepte waterroofkever",
+   "no": 803,
    "casussen": 4
   },
   "roodkopvuurkever": {
@@ -953,26 +1053,26 @@
   "franjestaart#4",
   "wild-zwijn#3",
   "bosbeekjuffer#1",
+  "oostelijke-witsnuitlibel#2",
   "gewone-zeehond#4",
   "bosmuis#2",
+  "kleine-dwergvleermuis#3",
   "vermiljoenkever#1",
   "dwergspitsmuis#3",
+  "grote-vuurvlinder#2",
   "edelhert#2",
   "hop#4",
   "grote-bonte-specht#3",
+  "bruine-eikenpage#1",
   "grote-gele-kwikstaart#2",
   "glanskop#3",
+  "sleedoornpage#1",
   "noordzeehouting#4",
   "oeverzwaluw#1",
+  "vale-vleermuis#1",
   "patrijs#2",
   "poelkikker#2",
-  "zwarte-mees#2",
-  "hermelijn#3",
-  "havik#2",
-  "kwabaal#1",
-  "dwergmuis#3",
-  "torenvalk#2",
-  "zeearend#4",
+  "veldparelmoervlinder#1",
   "kerkuil#2",
   "boomkruiper#1",
   "ransuil#1",
@@ -980,14 +1080,35 @@
   "pimpelmees#1",
   "vos#3",
   "aal#4",
+  "zwarte-mees#2",
+  "hermelijn#3",
+  "gestreepte-waterroofkever#1",
+  "havik#2",
+  "kwabaal#1",
+  "kommavlinder#1",
+  "dwergmuis#3",
+  "torenvalk#2",
+  "spiegeldikkopje#4",
+  "zeearend#4",
   "groene-specht#2",
   "oehoe#3",
+  "groene-glazenmaker#4",
   "brilduiker#2",
   "sierlijke-witsnuitlibel#3",
+  "gentiaanblauwtje#1",
   "steenmarter#2",
   "sperwer#1",
+  "gaffellibel#1",
   "boomklever#1",
   "bruine-kikker#1",
+  "bosuil#4",
+  "blauwe-reiger#1",
+  "otter#4",
+  "wilde-kat#1",
+  "ooievaar#3",
+  "wezel#2",
+  "kauw#4",
+  "iepenpage#1",
   "eikelmuis#3",
   "meervleermuis#4",
   "oeverzwaluw#4",
@@ -1001,13 +1122,6 @@
   "kwabaal#3",
   "grutto#3",
   "huisspitsmuis#4",
-  "bosuil#4",
-  "blauwe-reiger#1",
-  "otter#4",
-  "wilde-kat#1",
-  "ooievaar#3",
-  "wezel#2",
-  "kauw#4",
   "hermelijn#1",
   "raaf#1",
   "vermiljoenkever#3",
@@ -1015,6 +1129,13 @@
   "roek#3",
   "grote-weerschijnvlinder#2",
   "bruine-kikker#4",
+  "waterspitsmuis#4",
+  "ijsvogel#4",
+  "woelrat#4",
+  "bunzing#2",
+  "kwabaal#2",
+  "dwergspitsmuis#2",
+  "noordse-woelmuis#3",
   "eidereend#4",
   "tapuit#3",
   "eekhoorn#2",
@@ -1029,13 +1150,6 @@
   "oeverzwaluw#2",
   "boomkruiper#3",
   "vos#1",
-  "waterspitsmuis#4",
-  "ijsvogel#4",
-  "woelrat#4",
-  "bunzing#2",
-  "kwabaal#2",
-  "dwergspitsmuis#2",
-  "noordse-woelmuis#3",
   "elrits#1",
   "damhert#3",
   "groene-specht#1",
@@ -1050,6 +1164,13 @@
   "aardmuis#2",
   "spreeuw#4",
   "bruinvis#3",
+  "levendbarende-hagedis#1",
+  "heikikker#3",
+  "gevlekte-witsnuitlibel#1",
+  "konijn#1",
+  "vinpootsalamander#3",
+  "hop#1",
+  "aal#1",
   "grote-vos#4",
   "merel#2",
   "grijze-zeehond#4",
@@ -1064,13 +1185,6 @@
   "haas#3",
   "woelrat#1",
   "wolf#3",
-  "levendbarende-hagedis#1",
-  "heikikker#3",
-  "gevlekte-witsnuitlibel#1",
-  "konijn#1",
-  "vinpootsalamander#3",
-  "hop#1",
-  "aal#1",
   "eidereend#3",
   "das#1",
   "hamster#2",
@@ -1078,6 +1192,13 @@
   "watervleermuis#2",
   "beekdonderpad#4",
   "oehoe#4",
+  "zwarte-wouw#2",
+  "zwarte-roodstaart#2",
+  "roodborsttapuit#3",
+  "draaihals#1",
+  "oeverzwaluw#3",
+  "gekraagde-roodstaart#1",
+  "boerenzwaluw#4",
   "wild-zwijn#2",
   "kamsalamander#3",
   "veldmuis#3",
@@ -1092,13 +1213,6 @@
   "vuursalamander#2",
   "merel#4",
   "kortsnavelboomkruiper#4",
-  "zwarte-wouw#2",
-  "zwarte-roodstaart#2",
-  "roodborsttapuit#3",
-  "draaihals#1",
-  "oeverzwaluw#3",
-  "gekraagde-roodstaart#1",
-  "boerenzwaluw#4",
   "brilduiker#3",
   "vinpootsalamander#1",
   "scholekster#1",
@@ -1113,6 +1227,13 @@
   "glanskop#2",
   "kauw#3",
   "havik#4",
+  "kleine-ijsvogelvlinder#2",
+  "gewone-grootoorvleermuis#4",
+  "grote-vos#2",
+  "gewone-baardvleermuis#3",
+  "ruigpootuil#2",
+  "scholekster#4",
+  "gewone-pad#3",
   "konijn#3",
   "geelbuikvuurpad#1",
   "otter#2",
@@ -1127,13 +1248,6 @@
   "rugstreeppad#1",
   "buizerd#3",
   "zwarte-wouw#3",
-  "kleine-ijsvogelvlinder#2",
-  "gewone-grootoorvleermuis#4",
-  "grote-vos#2",
-  "gewone-baardvleermuis#3",
-  "ruigpootuil#2",
-  "scholekster#4",
-  "gewone-pad#3",
   "teunisbloempijlstaart#2",
   "rivierrombout#2",
   "ransuil#2",
