@@ -413,11 +413,39 @@ const TESTS = [
       await t.zie("#statsView", "de statistieken"); await t.beeld("statistieken");
   } },
 
+  /* update 150: ‘In één keer geraden’ in Statistieken. Zonder spelersnaam geen blok (geen XP); met spelersnaam het getal van
+     de server (hier nagebootst), en zonder verbinding een telling uit het logboek. */
+  { naam: "statistieken-een-keer-geraden", thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => { const st = store.get(), id = TARGETS[0].id; st.log = [];
+        for (let i = 0; i < 7; i++) st.log.push({ t: Date.now() - i * 864e5, m: i % 2 ? "free" : "daily", d: null, s: id, k: 0, x: i === 6, w: true, p: i < 4 ? 1 : 2, c: 1, tw: 0, f: [] });
+        st.log.push({ t: Date.now(), m: "duel", d: null, s: id, k: 0, x: false, w: true, p: 1, c: 1, tw: 0, f: [] });
+        store.set(st); Statistiek.toon(); });
+      await t.sluitPopups();
+      await t.nietZie("#stBoost", "‘In één keer geraden’ zonder spelersnaam");
+      /* zonder verbinding: 4 uit het logboek (expert, 2 pogingen en het duel tellen niet) */
+      await t.app(() => { online.player = () => ({ id: "x", key: "y", name: "Test" }); Boost.haal = async () => null; Boost.bewaard = () => null; Statistiek.toon(); });
+      await t.sluitPopups(); await t.zie("#stBoost", "‘In één keer geraden’");
+      let tekst = await t.page.locator("#stBoost").innerText();
+      t.klopt(/\b4\b[\s\S]*keer in één poging goed/.test(tekst) && /5e keer/.test(tekst) && /nog 1/.test(tekst), `logboektelling klopt niet: ${tekst}`);
+      /* met de server: 23 keer, 5 boosts, volgende bij de 25e */
+      await t.app(() => { Boost.haal = async () => ({ n: 23, k: 5, xp: 500 }); Statistiek.toon(); });
+      await t.wacht(300);
+      tekst = await t.page.locator("#stBoost").innerText();
+      t.klopt(/23/.test(tekst) && /500 XP/.test(tekst) && /25e keer/.test(tekst) && /nog 2/.test(tekst), `servercijfers kloppen niet: ${tekst}`);
+      await t.beeld("een-keer-geraden");
+  } },
+
   { naam: "spelregels", stappen: async t => {
       await t.klik("#menuBtn");
       const r = t.page.locator("#menu button, #menu a", { hasText: /Spelregels/ }).first();
       t.klopt(await r.count(), "geen knop ‘Spelregels’ in het menu");
       await r.click(); await t.wacht(300); await t.zie("#help", "de spelregels"); await t.beeld("spelregels");
+      /* Tom (19 november): wetenschappelijke namen lijnen uit, ook als de Nederlandse naam over twee regels loopt (nagekeken
+         bij update 139 + 142 met de lange namen van de nieuwe insecten) */
+      await t.app(() => { document.querySelector("details.register").open = true; }); await t.wacht(200);
+      const x = await t.app(() => [...document.querySelectorAll("#splist section")].filter(s => /Vlinders|Libellen|Kevers/.test(s.querySelector("h3").textContent))
+        .map(s => [...new Set([...s.querySelectorAll("i")].map(i => Math.round(i.getBoundingClientRect().left)))].filter(n => n > 0).length));
+      t.klopt(x.length === 3 && x.every(n => n === 1), `de wetenschappelijke namen lijnen niet uit bij vlinders, libellen en kevers (${x})`);
   } },
 
   /* elk voorbeeld uit de README moet zonder fouten openen */
@@ -573,6 +601,53 @@ const TESTS = [
       const tekst2 = await t.page.locator("#wachtBody").innerText();
       t.klopt(tekst2.includes("aal") && tekst2.includes("409"), "de tweede stap noemt de aal niet");
       await t.beeld("melding-2");
+  } },
+
+  /* update 139 + 142: veertien nieuwe soorten. Allemaal te gokken en speelbaar, met de juiste plaat; de melding noemt ze, en
+     ‘Oefen met alle soorten’ geeft nooit meteen een van de nieuwe soorten. Op laptop en in donker voor de opmaak. */
+  { naam: "nieuwe-soorten-139-142", thema: ["licht", "donker"], stappen: async t => {
+      const ids = await t.app(() => SOORTEN139.slice());
+      t.klopt(ids.length === 14, `er horen 14 nieuwe soorten te zijn (nu ${ids.length})`);
+      const k = await t.app(ids => ids.map(id => KIESBAAR.some(s => s.id === id) && TARGETS.some(s => s.id === id) && BY_ID.get(id).cs.length === 4), ids);
+      t.klopt(k.every(Boolean), "elke nieuwe soort hoort te gokken en speelbaar te zijn, met vier casussen");
+      await t.gok("Gaffellibel");
+      await t.sluitPopups();
+      await t.app(() => { Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "soorten139")); });
+      await t.zie("#wachtPop:not([hidden])", "de melding over de nieuwe soorten");
+      const tekst1 = await t.page.locator("#wachtBody").innerText();
+      t.klopt(tekst1.includes("kleine dwergvleermuis") && tekst1.includes("153"), "de eerste stap noemt de kleine dwergvleermuis niet");
+      await t.beeld("melding-139-1");
+      await t.klik("#nwVolg");
+      t.klopt((await t.page.locator("#wachtBody").innerText()).includes("614"), "de tweede stap noemt de vlinders niet");
+      await t.beeld("melding-139-2");
+      await t.klik("#nwVolg");
+      const tekst3 = await t.page.locator("#wachtBody").innerText();
+      t.klopt(tekst3.includes("803") && !/vandaag|morgen|dagcasus/i.test(tekst1 + tekst3), "de derde stap noemt de kever niet, of een tekst verraadt een dagcasus");
+      await t.beeld("melding-139-3");
+  } },
+
+  /* update 144: Mart had alles vóór update 139. Zijn titels blijven goud, de trofee toont ‘+N nieuw’; als hij de nieuwe
+     soorten ook heeft, komt één keer ‘Weer compleet!’ (en daarna niet nog eens). */
+  { naam: "trofee-weer-compleet", thema: ["licht", "donker"], stappen: async t => {
+      await t.sluitPopups();
+      await t.app(() => { const st = store.get(), nieuw = new Set(SOORTEN139); st.dex = st.dex || {};
+        for (const x of TARGETS) if (!nieuw.has(x.id)) st.dex[x.id] = { w: 1, f: "2026-11-25" };
+        st.awards = {}; for (const k of ["T:Z","T:R","T:A","T:F","T:B","T:V","T:L","T:K","T:ALL"]) st.awards[k] = "2026-11-25";
+        store.set(st); });
+      await t.tab("dex"); await t.sluitPopups();
+      await t.app(() => { renderTrophies(store.get()); if ($("trofRij")) $("trofRij").open = true; document.querySelector(".trophies").scrollIntoView(); });
+      await t.wacht(300);
+      const st1 = await t.app(() => [...document.querySelectorAll(".award.erbij")].map(e => e.dataset.award + " " + e.querySelector(".ac").textContent));
+      t.klopt(st1.length === 5 && st1.some(x => x.startsWith("T:ALL") && x.includes("+14 nieuw")) && st1.some(x => x.startsWith("T:V") && x.includes("+8 nieuw")),
+        `verwacht 5 titels met ‘nieuw’ (zoogdieren, vlinders, libellen, kevers, alles): ${st1.join(" | ")}`);
+      t.klopt(await t.app(() => store.get().awards["T:ALL"] === "2026-11-25"), "de titel Veldheer van Vestigia is weggehaald");
+      await t.beeld("trofeeen-erbij");
+      const w = await t.app(() => { const st = store.get(); for (const id of SOORTEN139) st.dex[id] = { w: 1, f: "2026-12-02" }; const a = checkAwards(st).concat(weerCompleet(st)).filter(k => k.startsWith("W:")); store.set(st); return a; });
+      t.klopt(w.includes("W:T:ALL") && w.includes("W:T:V") && w.length === 5, `verwacht vijf keer ‘Weer compleet’, kreeg ${w}`);
+      t.klopt((await t.app(() => weerCompleet(store.get()))).length === 0, "‘Weer compleet’ komt een tweede keer");
+      await t.app(w => showAwards(w.filter(k => k === "W:T:V")), w); await t.wacht(500);
+      t.klopt(/weer compleet/i.test(await t.page.locator("#awardSheet").innerText()), "de pop-up ‘Weer compleet!’ verschijnt niet");
+      await t.beeld("weer-compleet");
   } },
 
   { naam: "expert-verloren-namen", op: ["telefoon"], stappen: async t => {

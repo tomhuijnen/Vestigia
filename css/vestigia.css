@@ -342,6 +342,9 @@ details.register[open] summary .caps::after{content:" ↑"}
 .award.locked .an{color:#8e978a}
 .award.got{box-shadow:0 0 0 1.5px var(--green) inset}
 .award.got .ac{color:var(--ink)}
+/* update 144: titel gehaald, maar er kwamen soorten bij */
+.award.erbij .ac{color:var(--ink-2)}
+.award .erbijlabel{display:block; width:max-content; margin:2px auto 3px; padding:1px 8px; border-radius:999px; background:#c62f2f; color:#fff; font-family:var(--sans); font-weight:700; font-size:.7rem; letter-spacing:.02em}
 .plate.rare{box-shadow:0 0 0 2px #c79a2e inset}
 .plate.rare .band span::after{content:"★"; margin-left:5px; color:var(--ochre-soft); font-size:.9rem; letter-spacing:0}
 .plate .band{position:relative}
@@ -1587,7 +1590,17 @@ html.donker .lvcirkel::before{background:#24452f}
 .st-vb i{display:block; height:100%; background:var(--green); border-radius:99px}
 .st-vn{font-size:.88rem; color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap}
 .st-twee{display:grid; grid-template-columns:1fr 1fr; gap:18px}
-@media (max-width:700px){ .st-twee{grid-template-columns:1fr} .st-verd{grid-template-columns:1fr auto; gap:6px 12px} .st-vb{grid-column:1 / -1; grid-row:2} }
+/* update 150: In één keer geraden (XP-boost) */
+.st-bo{display:grid; grid-template-columns:auto 1fr 1fr; align-items:center; gap:16px; margin:6px 0 12px}
+.st-bosteen svg{width:40px; height:40px; display:block}
+.st-bocijfer{display:flex; flex-direction:column; line-height:1.15}
+.st-bocijfer b{font-family:var(--display); font-size:1.7rem; font-variant-numeric:tabular-nums}
+.st-bocijfer span{font-size:.88rem; color:var(--ink-2)}
+.st-bovolg{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:6px 0 0; border-top:1px dashed var(--rule)}
+.st-bovl{font-weight:600}
+.st-bovn{font-size:.88rem; color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap}
+.st-boost .st-vb i{background:linear-gradient(90deg, #6fb0e0, #8fc6ef)}
+@media (max-width:700px){ .st-twee{grid-template-columns:1fr} .st-verd{grid-template-columns:1fr auto; gap:6px 12px} .st-vb{grid-column:1 / -1; grid-row:2} .st-bovolg{grid-template-columns:1fr auto; gap:6px 12px} }
 .st-top{list-style:none; margin:0; padding:0; counter-reset:st}
 .st-top li{counter-increment:st}
 .st-rij{width:100%; display:grid; grid-template-columns:1.4em minmax(0,1fr) 70px 2.6em; gap:10px; align-items:center; padding:7px 4px; border:0; border-bottom:1px solid var(--rule); background:none; color:inherit; font:inherit; text-align:left}

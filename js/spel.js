@@ -61,7 +61,7 @@ function recordDex(){
     if (!e.f) e.f = isoDay(Date.now());
   }
   st.dex[S.target] = e;
-  S.newAwards = checkAwards(st);
+  S.newAwards = checkAwards(st).concat(weerCompleet(st));
   store.set(st);
 }
 function recordLog(){
@@ -177,6 +177,9 @@ function submitGuess(id){
        Het voorbeeld (?duel=demo) verandert niets. Geen terugwerkende kracht voor duels van vóór deze update. */
     recordStats(); if (!(S.mode === "duel" && Duel.demo)){ recordDex(); recordLog(); } freshResult = true;
     if (S.status === "won") try { navigator.vibrate && navigator.vibrate([30, 50, 70]); } catch(e){}
+    /* fix 2 december: eerst bewaren, dan versturen. afterGame() leest de opslag meteen; stond de dagcasus daar nog als
+       ‘bezig’, dan ging hij niet mee naar Supabase en zag je andere apparaat ‘Nog te spelen’. */
+    saveDaily();
     if (S.mode === "duel") Duel.naCasus(); else online.afterGame();
   }
   saveDaily(); render();
@@ -544,7 +547,7 @@ function renderResult(){
       : curCase().sl ? `<div class="sleutelbox"><span class="caps">Typisch ${esc(lid)}</span><p>${esc(curCase().sl.t)}</p></div>` : ""}
     <div class="confuse"><span class="caps">Verwar niet met</span><p><b>${esc(xs.n)}.</b> ${S.guesses.includes(t.x) ? "Die soort heb je in deze casus ook geprobeerd. " : ""}${esc(t.t)}</p></div>
     ${bronRij(t)}
-    ${(S.newAwards || []).map(k => { const [kind, name] = awardLabel(k); return `<div class="awardnote"><span class="caps">Nieuwe ${kind.toLowerCase()}</span><b>${esc(name)}</b></div>`; }).join("")}
+    ${(S.newAwards || []).map(k => { const [kind, name] = awardLabel(k); return `<div class="awardnote"><span class="caps">${k.startsWith("W:") ? "Weer compleet" : "Nieuwe " + kind.toLowerCase()}</span><b>${esc(name)}</b></div>`; }).join("")}
     ${S.mode === "duel" ? `<section class="xpblok" id="xpBlok" aria-label="Ervaringspunten" hidden></section>${Duel.vervolg()}` : acties}
     ${S.mode === "duel" && Duel.demo ? `<p class="dexnote">In het voorbeeld komt een duelcasus niet in je ${NAAM.vestiarium}. <button class="linklike" id="toDex">Open het ${NAAM.vestiarium}</button></p>`
       : ontdek ? ontdekPlaat(t) : `<p class="dexnote">${won ? `Plaat <b>nº ${dexNo(t.id)}</b> staat nu in je ${NAAM.vestiarium}.` : `Genoteerd als waargenomen in je ${NAAM.vestiarium} (nº ${dexNo(t.id)}).`} <button class="linklike" id="toDex">Open het ${NAAM.vestiarium}</button></p>`}
@@ -884,8 +887,9 @@ function geefOp(){
   if (!S || S.mode !== "free" || S.status !== "playing") return;
   S.status = "lost"; S.opgegeven = true;
   recordStats(); recordDex(); recordLog(); freshResult = true;
+  saveDaily();                                       // fix 2 december: eerst bewaren, dan versturen
   online.afterGame();
-  saveDaily(); render();
+  render();
 }
 /* Bugjacht 24 november: bleef de app over middernacht open (laptop, of een telefoon die de app in het geheugen houdt), dan
    bleef de dagcasus van gisteren staan, ook na ‘Dagcasus’ of het seintje van 19:00. Was hij al gespeeld, dan leek het

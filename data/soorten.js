@@ -1316,6 +1316,74 @@ const SPECIES = [
       "Klein, 6 tot 10 gram, met een spanwijdte van zo'n 24 cm en een roodbruine rug."
     ] }
   ] },
+{ id:"kleine-dwergvleermuis", no:153, g:"Z", n:"Kleine dwergvleermuis", s:"Pipistrellus pygmaeus", r:"HR", l:7, zz:"Z", twin:null,
+  h:["MOER","BOS","STIL"], a:["NACHT","SCHEMER"], v:["ONG"], b:["GEB","BOOM"], w:["SLAAP"],
+  x:"gewone-dwergvleermuis",
+  t:"De gewone dwergvleermuis roept het hardst tussen 42 en 50 kHz, deze soort tussen 52 en 60 kHz; met een batdetector hoor je dat verschil. In de hand heeft deze soort vaak een lichtere buik, snuit en oorbasis en een ribbeltje tussen de neusgaten.",
+  cs:[
+    { bron:"Zodion, soortpagina kleine dwergvleermuis", sl:{ i:3, t:"Een kraamkolonie van honderden dieren met de sterkste klik rond 55 kHz. Zijn kraamkolonies zijn groter dan die van de gewone dwergvleermuis: gemiddeld zo'n 200 dieren, soms meer dan duizend." }, wn:[
+      "Zuid-Holland, eind mei. Een zachte, windstille avond.",
+      "Een waterrijk gebied met plassen, rietland en vochtig loofbos, tegen een dorp aan.",
+      "Een woning aan de rand van het dorp, met houten betimmering langs de gevel en een spouwmuur.",
+      "Ruim een half uur na zonsondergang glippen honderden snelle diertjes onder de betimmering vandaan; de detector geeft de sterkste klik rond 55 kHz.",
+      "Kop-romp zo'n 5 cm en 4 tot 7 gram; de rugvacht is bruin met een roodoranje gloed, snuit en oorbasis zijn lichtbruin."
+    ] },
+    { bron:"Zodion, soortpagina kleine dwergvleermuis", sl:{ i:3, t:"Een sociale roep van gemiddeld drie delen met een piek rond 21 kHz. Bij de gewone dwergvleermuis zijn het er gemiddeld vier, rond 18 à 19 kHz. Mannetjes lokken zo in augustus en september vrouwtjes naar hun paarplaats." }, wn:[
+      "West-Brabant, september. Een droge avond.",
+      "Een vochtig, bosrijk landschap met houtwallen, sloten en een paar oude boerderijen.",
+      "Een oud huis aan de bosrand, met houten luiken voor de ramen.",
+      "Elke avond vliegt een diertje hetzelfde rondje langs het huis en laat steeds een korte roep van drie delen horen, met een piek rond 21 kHz.",
+      "Een roodbruin diertje met een lichte buik en een smal ribbeltje tussen de neusgaten."
+    ] },
+    { bron:"Zodion, soortpagina kleine dwergvleermuis", sl:{ i:2, t:"Hij overwintert in spleten in bovengrondse gebouwen en in bomen, vaak op weinig beschutte plekken, en niet in grotten of kelders." }, wn:[
+      "Gelders rivierengebied, januari. Een vorstperiode.",
+      "Een rivierdal met uiterwaarden, wilgenbos en een oude dijkwoning.",
+      "Een smalle spleet achter de losse schors van een dode wilg, aan de rand van het bos.",
+      "Bij een controle met een endoscoop, voordat de boom gekapt wordt, liggen er een paar minuscule dieren roerloos in de spleet.",
+      "Onderarm 28 tot 32 mm; bij een mannetje is de penis geelachtig wit en niet grijsbruin."
+    ] },
+    { bron:"Zodion, soortpagina kleine dwergvleermuis", sl:{ i:3, t:"Een piek tussen 52 en 60 kHz, hoger dan de 42 tot 50 kHz van de gewone dwergvleermuis. Hij jaagt vooral op dansmuggen en knutten, langs bosranden en houtwallen in waterrijke gebieden." }, wn:[
+      "Friesland, juli. Een warme, windstille nacht.",
+      "Een moerasgebied met plassen, rietland en elzenbos.",
+      "Een windluwe bosrand langs een plas, waar zwermen dansmuggen boven het riet hangen.",
+      "Een diertje jaagt snel en wendbaar langs de bosrand; op de detector ligt de piek rond 56 kHz.",
+      "Spanwijdte 19 tot 23 cm, gewicht 4 tot 7 gram; prooien vangt hij met zijn staartvlies en vleugels."
+    ] }
+  ] },
+{ id:"vale-vleermuis", no:154, g:"Z", n:"Vale vleermuis", s:"Myotis myotis", r:"HR", l:13, zz:"ZZ", twin:null,
+  h:["BOS","HALF"], a:["NACHT","SCHEMER"], v:["ONG"], b:["GEB","STEEN"], w:["SLAAP"],
+  x:"laatvlieger",
+  t:"Een grote vleermuis in een groeve of op een zolder kan ook een laatvlieger zijn. Deze soort heeft lange, brede oren met 7 of 8 dwarsplooien, een witgrijze buik die scherp afsteekt tegen de geelbruine rug, en pakt zijn prooi van de grond.",
+  cs:[
+    { bron:"Zodion, soortpagina vale vleermuis", sl:{ i:3, t:"In Nederland hangt hij in de winter vrijwel altijd alleen, in grotten, groeves of kelders. Elk jaar overwinteren er zo'n vijftig, de meeste in de Limburgse mergelgroeves." }, wn:[
+      "Limburg, februari. Een koude, droge week.",
+      "Een heuvelland in Zuid-Limburg met hellingbossen en kalkgraslanden langs een beekdal.",
+      "Diep in een oude onderaardse kalksteengroeve, waar het het hele jaar koel en vochtig is.",
+      "Bij een wintertelling hangt er één groot dier alleen vrij aan het plafond; op de vloer eronder liggen grote keutels van 3 tot 4 mm dik.",
+      "Lange, brede oren met 7 of 8 dwarsplooien; de rug is geelbruin, de buik witgrijs, met een scherpe overgang."
+    ] },
+    { bron:"Zodion, soortpagina vale vleermuis", sl:{ i:3, t:"Een dichte groep grote vrouwtjes met elk één jong op een warme zolder. In het noorden van zijn areaal zitten kraamkolonies op warme (kerk)zolders; de enige bekende in Nederland werd in 2018 in het Geuldal ontdekt." }, wn:[
+      "Zuid-Nederland, eind juni. Een warme nacht.",
+      "Een beekdal in het heuvelland met hellingbossen zonder veel ondergroei, graslanden en een oud dorp.",
+      "Een warme zolder onder het leien dak van een oud, hoog gebouw.",
+      "Aan de nok hangt een dichte groep grote dieren, elk met één jong; eronder ligt een laag grote keutels.",
+      "Spanwijdte 35 tot 43 cm, gewicht 28 tot 40 gram; een lange, brede snuit en grote, brede oren."
+    ] },
+    { bron:"Zodion, soortpagina vale vleermuis", sl:{ i:3, t:"Hij hoort zijn prooi ritselen, landt snel, dekt hem af met de vleugels en pakt hem met de bek. Loopkevers vangt hij het vaakst; zijn sonar gebruikt hij daar niet voor." }, wn:[
+      "Oost-Gelderland, augustus. Een windstille nacht.",
+      "Een oud loofbos met weinig ondergroei, naast een paar hooilanden.",
+      "Een kale bosbodem vol blad, waar 's nachts veel grote loopkevers rondlopen.",
+      "Een groot dier vliegt op een à twee meter hoogte met de kop omlaag, landt op de grond, bedekt iets met zijn vleugels en stijgt weer op; de detector geeft een piek rond 35 kHz.",
+      "Brede vleugels en lange, brede oren; de tragus heeft aan de punt vaak een zwart vlekje."
+    ] },
+    { bron:"Zodion, soortpagina vale vleermuis", sl:{ i:3, t:"In de nazomer en herfst zwermen vleermuizen bij winterverblijven; zo wisselen kolonies genen uit en verkennen ze winterplekken. De vale vleermuis paart ook in winterverblijven." }, wn:[
+      "Limburg, september. Rond middernacht.",
+      "Een beboste helling boven een droog dal, met een rij ingangen van oude ondergrondse groeves.",
+      "De ingang van een groeve, afgesloten met een hek waar dieren tussendoor kunnen.",
+      "Tientallen dieren vliegen in en uit en draaien rondjes bij de ingang; één ervan is opvallend groot, met een piek rond 35 kHz op de detector.",
+      "Rug geelbruin tot rossig bruin, buik witgrijs; oren met 7 of 8 dwarsplooien en een naar buiten gebogen binnenrand."
+    ] }
+  ] },
 { id:"rosse-vleermuis", no:114, g:"Z", n:"Rosse vleermuis", s:"Nyctalus noctula", r:"HR", l:13, zz:"MA", twin:null,
   h:["BOS","STIL"], a:["NACHT","SCHEMER"], v:["ONG"], b:["BOOM"], w:["SLAAP"],
   x:"laatvlieger",
@@ -5201,6 +5269,286 @@ const SPECIES = [
   ] },
 /* ---------- libellen (update 14, november 2026). Bron: De Vlinderstichting (soortpagina's), Natura 2000-profielen.
    Lengte = lichaamslengte. Libellen overwinteren als ei of larve in het water (Winter: Als ei, larve of pop). ---------- */
+{ id:"bosparelmoervlinder", no:null, g:"V", n:"Bosparelmoervlinder", s:"Melitaea athalia", r:"BAL", lk:true, l:3.6, zz:null, twin:null,
+  h:["BOS","HEI"], a:["DAG"], v:["PLANT"], b:["VEG"], w:["LARVE"] },
+{ id:"geelsprietdikkopje", no:null, g:"V", n:"Geelsprietdikkopje", s:"Thymelicus sylvestris", r:"NB", l:2.8, zz:null, twin:null,
+  h:["OPEN","HALF"], a:["DAG"], v:["PLANT"], b:["VEG"], w:["LARVE"] },
+{ id:"groot-dikkopje", no:null, g:"V", n:"Groot dikkopje", s:"Ochlodes sylvanus", r:"NB", l:3, zz:null, twin:null,
+  h:["HALF","BOS"], a:["DAG"], v:["PLANT"], b:["VEG"], w:["LARVE"] },
+{ id:"kleine-vuurvlinder", no:null, g:"V", n:"Kleine vuurvlinder", s:"Lycaena phlaeas", r:"NB", l:3, zz:null, twin:null,
+  h:["OPEN","HEI","DUIN"], a:["DAG"], v:["PLANT"], b:["VEG"], w:["LARVE"] },
+{ id:"sleedoornpage", no:607, g:"V", n:"Sleedoornpage", s:"Thecla betulae", r:"BAL", l:3.5, zz:"Z", twin:null,
+  h:["HALF","BOS","BEB"], a:["DAG"], v:["PLANT"], b:["VEG","GROND"], w:["LARVE"],
+  x:"iepenpage",
+  t:"De iepenpage is van onderen donkerbruin met een duidelijke witte W bij het staartje en vliegt in juni en juli. Deze soort is van onderen lichtbruin tot oranje met een oranje band over de achtervleugel, vliegt van eind juli tot eind september, en het vrouwtje heeft van boven een grote oranje niervormige vlek.",
+  cs:[
+    { bron:"De Vlinderstichting, soortpagina sleedoornpage", sl:{ i:3, t:"Hij overwintert als ei in de takoksels van sleedoorn, waar oud en jong hout samenkomen. 's Winters eitjes zoeken is de beste manier om hem te vinden." }, wn:[
+      "Rand van de Veluwe, februari. Een heldere, koude dag.",
+      "Een houtwal en bosrand op de overgang van zand naar rivierklei.",
+      "De zonnige zuidkant van een verjongd struweel van stekelige struiken, met twee- en driejarig hout.",
+      "In de oksels waar oud en jong hout samenkomen zitten hier en daar losse, witte, platte eitjes met een ribbelpatroon, als een golfballetje.",
+      "In de zomer: van boven donkerbruin, het vrouwtje met een grote oranje niervormige vlek op de voorvleugel; een duidelijk staartje aan de achtervleugel."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina sleedoornpage", sl:{ i:3, t:"In jaren met weinig honingdauw drinken beide geslachten meer nectar, en dan kan een vlinder uren op één bloem blijven zitten. De laatste jaren leeft hij steeds vaker in tuinen en parken in de stad." }, wn:[
+      "Overijssel, half augustus. Een warme middag.",
+      "Een woonwijk aan de rand van een stad, met parken, volkstuinen en oude hagen.",
+      "Een tuin met een paar pruimenbomen en een border met bloeiend koninginnenkruid.",
+      "Een klein bruin diertje met een oranje onderkant zit al uren op hetzelfde bloemscherm te drinken.",
+      "Onderkant lichtbruin tot oranje met een oranje band over de achtervleugel; voorvleugel zo'n 17 mm, met een staartje."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina sleedoornpage", sl:{ i:3, t:"Mannetjes verzamelen zich in de kruin van een losstaande boom, de ‘ontmoetingsboom’, en de paring gebeurt hoog in die boom. Daardoor zie je hem zelden." }, wn:[
+      "Limburg, eind juli. Een warme, zonnige ochtend.",
+      "Een kalkhelling met struweel, houtwallen en een holle weg.",
+      "Een alleenstaande eik midden in het struweel, hoger dan alles eromheen.",
+      "In de top van die boom fladderen kleine bruine diertjes in korte vluchtjes om elkaar heen; lager zie je ze bijna nooit.",
+      "Een staartje aan de achtervleugel; van onderen oranjebruin met een oranje band."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina sleedoornpage", sl:{ i:3, t:"De rups eet vooral 's nachts en verstopt zich overdag onder de bladeren. Jonge rupsen eten eerst een knop van binnen leeg." }, wn:[
+      "Utrecht, half mei. Een zachte avond.",
+      "Een holle weg tussen akkers, met verruigde bermen en struweel langs de kant.",
+      "Jonge scheuten van een stekelige struik waarvan de witte bloesem net is uitgebloeid.",
+      "'s Nachts zit op een blad een gedrongen groene rups met twee geelwitte lijnen op de rug die naar de kop toe uit elkaar lopen; overdag zit hij eronder verstopt.",
+      "Rups tot 18 mm, met schuine geelwitte strepen op de flanken en een zwartbruine kop die in het lijf is ingetrokken."
+    ] }
+  ] },
+{ id:"iepenpage", no:608, g:"V", n:"Iepenpage", s:"Satyrium w-album", r:"BAL", l:3.2, zz:"Z", twin:null,
+  h:["BOS","BEB","HALF"], a:["DAG"], v:["PLANT"], b:["BOOM"], w:["LARVE"],
+  x:"bruine-eikenpage",
+  t:"De bruine eikenpage heeft op de onderkant van de achtervleugel een zigzaglijn zonder duidelijke W, en meestal geen blauwe vlekjes bij het staartje. Deze soort heeft een duidelijke witte W met steile zijkanten, grote zwartgerande oranje halvemaanvlekken en één of twee blauwe vlekjes bij het staartje.",
+  cs:[
+    { bron:"De Vlinderstichting, soortpagina iepenpage", sl:{ i:3, t:"Rupsen en poppen speur je in mei op door de bladeren tegen het licht in af te zoeken. De pop hangt meestal aan de onderkant van een eindstandig blad." }, wn:[
+      "Limburg, mei. Een zonnige ochtend.",
+      "Een stadspark met oude bomen tussen de woonwijken.",
+      "Een oude boom met hangende takken, die net trossen platte, gevleugelde zaadjes draagt.",
+      "Wie de bladeren tegen het licht in afspeurt, ziet onder een blad vlak bij de hoofdnerf het donkere silhouet van een kleine, gedrongen rups.",
+      "Rups tot 15 mm, geelachtig groen met een donkergroene lengtestreep over de rug en schuine strepen opzij."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina iepenpage", sl:{ i:2, t:"Het ei overwintert bij de eindknoppen in de kruin, meestal op de overgang van nieuw naar eenjarig hout, en komt uit zodra de boom begint te bloeien, vaak al in maart." }, wn:[
+      "Flevoland, november. Een grijze, kale dag.",
+      "Een jong bos met brede lanen en bomenrijen langs een vaart.",
+      "De eindknoppen in de kruin van een vruchtdragende boom, op de overgang van nieuw naar eenjarig hout.",
+      "Bij een eindknop zit één klein, plat eitje.",
+      "In de zomer: van onderen bruin met een witte W-lijn bij de binnenrandhoek en oranje halvemaantjes langs de rand."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina iepenpage", sl:{ i:3, t:"Hij leeft vooral hoog in de kruin, van honingdauw en boomsap. Alleen 's ochtends en vroeg in de avond komt hij soms lager, op bloemen of vochtige plekken van zandwegen." }, wn:[
+      "Achterhoek, begin juli. Vroeg in de ochtend.",
+      "Een coulisselandschap met boerenerven, lanen en houtwallen.",
+      "Een vochtige zandweg onder een rij oude bomen langs een erf.",
+      "Een klein donkerbruin diertje zit op een vochtig plekje van de zandweg; later op de dag zie je ze alleen nog hoog in de kruin.",
+      "Onderkant achtervleugel met een witte W met steile zijkanten, en een klein staartje met blauwe vlekjes."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina iepenpage", sl:{ i:2, t:"Hij heeft geen groot leefgebied nodig: een paar bij elkaar staande iepen kunnen genoeg zijn, ook midden in de stad. Er zijn populaties bekend met maar één boom." }, wn:[
+      "Amsterdam, half juni. Een warme middag.",
+      "Een oude stadswijk met grachten, bomenrijen en een plantsoen.",
+      "Een groepje van drie oude bomen in het plantsoen; meer bomen van die soort staan er niet.",
+      "Rond de toppen van die bomen fladderen 's middags tientallen kleine, donkere diertjes.",
+      "Van boven donkerbruin, van onderen een witte W-lijn; bij het staartje één of twee blauwe vlekjes."
+    ] }
+  ] },
+{ id:"gentiaanblauwtje", no:609, g:"V", n:"Gentiaanblauwtje", s:"Phengaris alcon", r:"BAL", l:3.5, zz:"ZZ", twin:null,
+  h:["HEI","MOER"], a:["DAG"], v:["PLANT","ONG"], b:["VEG","GROND"], w:["LARVE"],
+  x:"pimpernelblauwtje",
+  t:"Bij het pimpernelblauwtje hebben mannetje én vrouwtje zwarte vlekken op de bovenkant van de vleugels. Het mannetje van deze soort is van boven egaal blauw zonder vlekken, en de rups begint in de knoppen van klokjesgentiaan op natte heide.",
+  cs:[
+    { bron:"De Vlinderstichting, soortpagina gentiaanblauwtje", sl:{ i:3, t:"Witte eitjes op de knoppen van klokjesgentiaan; de lege hulsjes blijven zichtbaar. Op één knop zijn al eens 81 eitjes gevonden." }, wn:[
+      "Drenthe, begin augustus. Een zonnige middag.",
+      "Een natte heide met dopheide, vochtige laagtes en hier en daar pijpenstrootje.",
+      "Open plekjes met verspreide plantjes met grote, klokvormige bloemknoppen.",
+      "Op de knoppen zitten veel kleine, witte eitjes, op sommige wel tientallen; lege witte hulsjes blijven achter.",
+      "Het mannetje is van boven egaal blauw zonder vlekken; de onderkant is licht grijsbruin met twee rijen witomrande zwarte stipjes."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina gentiaanblauwtje", sl:{ i:3, t:"Hij komt in het mierennest uit de pop. De mieren vallen de verse vlinder aan, dus hij rent naar buiten en pompt pas in een takje of grasspriet zijn vleugels op." }, wn:[
+      "Twente, begin juli. Vroeg in de ochtend.",
+      "Een vochtig, schraal grasland met heide in een beekdal, met een hoge grondwaterstand.",
+      "Laag in de begroeiing, bij een nest van rode steekmieren tussen het mos.",
+      "Een vers diertje met slappe vleugels rent het mierennest uit, achtervolgd door mieren, en klimt snel in een grassprietje.",
+      "Onderkant licht grijsbruin met twee rijen witomrande zwarte vlekken; het vrouwtje is van boven grijsbruin."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina gentiaanblauwtje", sl:{ i:3, t:"Mannetjes patrouilleren met zigzagvluchten vlak boven de begroeiing. Ze drinken vooral nectar van gewone dophei." }, wn:[
+      "Noord-Brabant, eind juli. Een zonnige ochtend.",
+      "Een heideterrein met natte laagtes, tegen een bos aan.",
+      "Een vochtige laagte vol bloeiende dopheide.",
+      "Een klein diertje vliegt in snelle zigzagjes vlak boven de dopheide en gaat steeds even drinken.",
+      "Van boven egaal blauw zonder zwarte vlekken; voorvleugel zo'n 17 mm."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina gentiaanblauwtje", sl:{ i:3, t:"Na zo'n tien dagen laat de rups zich vallen en wordt hij door steekmieren opgepikt. Hij lijkt chemisch op een mierenlarve en wordt in het nest gevoerd: een koekoekstrategie." }, wn:[
+      "Gelderland, half augustus. Vroeg in de avond.",
+      "Een zeer vochtig, bloemrijk schraal hooiland in een beekdal.",
+      "Een bloeiende plant met grote klokbloemen; in een paar vruchtbeginsels zitten gaatjes.",
+      "Een klein rupsje laat zich van de plant op de grond vallen; even later pakt een rode steekmier het op en sleept het mee naar het nest.",
+      "Volwassen dieren: onderkant licht grijsbruin met twee rijen witomrande zwarte vlekken; het mannetje van boven egaal blauw."
+    ] }
+  ] },
+{ id:"grote-vuurvlinder", no:610, g:"V", n:"Grote vuurvlinder", s:"Lycaena dispar", r:"HR", l:4.2, zz:"ZZ", twin:null,
+  h:["MOER"], a:["DAG"], v:["PLANT"], b:["VEG"], w:["LARVE"],
+  x:"kleine-vuurvlinder",
+  t:"Geen andere vuurvlinder, ook de kleine vuurvlinder niet, heeft een lichtblauwe grondkleur op de onderkant van de achtervleugel. Het mannetje van deze soort is van boven glanzend oranje met maar twee kleine zwarte stipjes op de voorvleugel.",
+  cs:[
+    { bron:"De Vlinderstichting, soortpagina grote vuurvlinder", sl:{ i:3, t:"Eitjes stuk voor stuk op de bovenkant van de bladeren van waterzuring, langs het water of in open riet. Op één plant kunnen er meer dan honderd zitten." }, wn:[
+      "Noordwest-Overijssel, begin augustus. Een warme middag.",
+      "Een uitgestrekt laagveenmoeras met rietland, hooilanden en open water.",
+      "Langs een slootrand in open riet staat een forse zuring met brede bladeren.",
+      "Op de bovenkant van de bladeren zitten losse, ronde, platte eitjes met zes of zeven stervormige richels.",
+      "Het mannetje is van boven glanzend oranje met twee kleine zwarte stipjes op de voorvleugel."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina grote vuurvlinder", sl:{ i:3, t:"Vanaf half augustus kruipen halfvolgroeide rupsen naar de voet van de verwelkende plant en overwinteren daar, roodbruin en behaard. In het voorjaar worden ze weer kaal en heldergroen." }, wn:[
+      "Zuidoost-Friesland, november. Een natte, grijze dag.",
+      "Een moerasgebied op veen met rietland en veenmos, tegen een hooiland aan.",
+      "De voet van een verwelkte, forse zuring aan de waterkant.",
+      "Tussen de afgestorven bladeren aan de voet zit een halfvolgroeid, behaard rupsje met een roodbruine kleur.",
+      "In de zomer heeft de onderkant van de achtervleugel een lichtblauwe grondkleur, wat geen enkele verwant heeft."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina grote vuurvlinder", sl:{ i:3, t:"Mannetjes verdedigen een territorium van 100 tot 400 m² rond één bloemstengel en vliegen patrouilles van zo'n 50 meter. Ze slepen hun achterlijf over bladeren, waarschijnlijk als geurmerk." }, wn:[
+      "Noordwest-Overijssel, half juli. Een zonnige middag.",
+      "Een laagveenmoeras met hooilanden, rietland en ruigte vol bloeiende planten.",
+      "Midden in een vochtige ruigte staat één hoge bloeistengel van kale jonker.",
+      "Een oranje diertje zit steeds op dezelfde stengel en vliegt vandaar patrouilles van zo'n 50 meter; over de bladeren sleept het zijn achterlijf.",
+      "Voorvleugel zo'n 21 mm; het mannetje glanzend oranje met twee zwarte stipjes, de onderkant van de achtervleugel lichtblauw."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina grote vuurvlinder", sl:{ i:3, t:"Jonge rupsen eten de onderkant van het blad weg en laten doorschijnende ‘venstertjes’ achter; oudere rupsen eten het hele blad. Ze kiezen het liefst jonge, onbeschadigde bladeren." }, wn:[
+      "Zuidoost-Friesland, eind juli. Een benauwde ochtend.",
+      "Een veenmoeras met ijl rietland en ruigten langs veenplassen.",
+      "Jonge bladeren van een forse zuring op de overgang van riet naar open water.",
+      "In een blad zijn van onderen doorschijnende ‘venstertjes’ gevreten; daaronder zit een gedrongen, heldergroene rups.",
+      "Rups tot 30 mm, slakvormig, heldergroen met kleine witte, bultige stipjes; de kop is klein en ingetrokken."
+    ] }
+  ] },
+{ id:"bruine-eikenpage", no:611, g:"V", n:"Bruine eikenpage", s:"Satyrium ilicis", r:"BAL", l:3.2, zz:"Z", twin:null,
+  h:["BOS","DUIN"], a:["DAG"], v:["PLANT"], b:["VEG","BOOM"], w:["LARVE"],
+  x:"iepenpage",
+  t:"De iepenpage heeft een duidelijke witte W op de onderkant van de achtervleugel en altijd één of twee blauwe vlekjes bij het staartje. Bij deze soort maakt de lijn alleen een onregelmatige zigzag, staan er rode, aan beide kanten zwartgerande vlekjes langs de rand en ontbreekt het blauwe vlekje meestal.",
+  cs:[
+    { bron:"De Vlinderstichting, soortpagina bruine eikenpage", sl:{ i:2, t:"Vrouwtjes leggen hun eitjes op 0,5 tot 1,5 meter hoogte op kleine, kwijnende of beschaduwde jonge eikjes, niet op grote bomen; het liefst op gladde schors zonder korstmos. Hij overwintert als ei." }, wn:[
+      "Noord-Brabant, januari. Een droge, koude dag.",
+      "Een bosrand op de zandgrond met een open plek vol jonge, opslaande boompjes.",
+      "Kleine, kwijnende boompjes van een halve tot anderhalve meter hoog, met gladde schors zonder korstmos, aan de zuidoostkant.",
+      "Op een takje zit één klein eitje, en op het volgende boompje weer één.",
+      "In de zomer: van boven donker, het vrouwtje met een oranje vlek op de voorvleugel; van onderen een dun rijtje witte stipjes."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina bruine eikenpage", sl:{ i:3, t:"Braam is zijn favoriete nectarplant: hij besteedt zo'n 31 procent van zijn actieve dag aan nectar zoeken. Mannetjes verdedigen territoria vanuit bloeiende braamstruwelen." }, wn:[
+      "Noord-Hollandse duinen, eind juni. Een zonnige middag.",
+      "Een open duinvallei met struweel en hier en daar een losse jonge boom.",
+      "Een bloeiende braamstruik naast een dicht struweel van lage boompjes met gelobde bladeren.",
+      "Een klein, donker diertje met een staartje drinkt lang op de braambloemen en jaagt andere weg.",
+      "Onderkant met een dun rijtje witte stipjes en een zigzaglijn zonder duidelijke W; rode randvlekjes, aan beide kanten zwart gerand."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina bruine eikenpage", sl:{ i:3, t:"Jonge rupsen kruipen in de openspringende knoppen en knagen eerst de middennerf door, zodat het blad verwelkt voordat ze het opeten." }, wn:[
+      "Limburg, begin mei. Een zachte ochtend.",
+      "Een oud hakhoutbos op een zandrug, met open paden.",
+      "Jonge scheuten aan lage, opslaande boompjes langs het pad.",
+      "Aan de topjes hangen verwelkte, half opgegeten jonge blaadjes, waarvan eerst de middennerf is doorgeknaagd.",
+      "In juni en juli vliegt hier een klein, donker diertje met een kort staartje en meestal zonder blauw vlekje."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina bruine eikenpage", sl:{ i:3, t:"Over de paring is weinig bekend. Eén keer zag men mannetjes in een snelle spiraal langs een hoge eik omhoog vliegen tot ze in de kruin verdwenen." }, wn:[
+      "Utrecht, begin juli. Een warme middag.",
+      "Een herstelde bosrand op de zandgrond, met jonge aanplant van loofbomen.",
+      "Een hoge, oude boom aan de rand van de open plek.",
+      "Twee kleine, donkere diertjes vliegen in een snelle spiraal langs de stam omhoog en verdwijnen in de kruin.",
+      "Voorvleugel zo'n 16 mm; onderkant achtervleugel met een dun rijtje witte stipjes en rode randvlekjes."
+    ] }
+  ] },
+{ id:"kommavlinder", no:612, g:"V", n:"Kommavlinder", s:"Hesperia comma", r:"BAL", l:2.8, zz:"Z", twin:null,
+  h:["DUIN","HEI"], a:["DAG"], v:["PLANT"], b:["VEG","GROND"], w:["LARVE"],
+  x:"groot-dikkopje",
+  t:"Het groot dikkopje heeft op de onderkant ook vlekken, maar die zijn geelbruin, veel minder opvallend en zonder kommavlek. Deze soort heeft een grijsgroene onderkant met opvallende witte vlekken, waaronder een grotere vlek bij het lijf: de ‘komma’.",
+  cs:[
+    { bron:"De Vlinderstichting, soortpagina kommavlinder", sl:{ i:3, t:"Hij overwintert als ei, laag aan de voet van kleine pollen schapengras aan de rand van open zand. Het vrouwtje is erg kieskeurig en test de plant eerst met haar voorpoten en antennes." }, wn:[
+      "Noord-Hollandse duinen, februari. Een heldere, koude dag.",
+      "Droog, schraal duingrasland met kaal zand ertussen.",
+      "Losse, kleine pollen van een fijn, borstelig gras op een warme, beschutte plek aan de rand van open zand.",
+      "Laag aan de voet van een polletje zit één groot, wit eitje.",
+      "In de zomer: onderkant grijsgroen met opvallende witte vlekken, waarvan één grotere bij het lijf."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina kommavlinder", sl:{ i:2, t:"De rups trekt een paar grassprieten met spinsel tot een tentje samen in plaats van een blad om te vouwen. Zo kan hij leven op smalbladige grassen." }, wn:[
+      "Een Waddeneiland, half mei. Een zonnige ochtend.",
+      "Een droge duinvallei met korte begroeiing en open zandplekjes.",
+      "Polletjes fijn gras waarvan een paar sprieten met spinsel tot een tentje zijn samengetrokken.",
+      "In het tentje zit een stevige, dof olijfgroene rups met een zwarte kraag achter de grote zwarte kop.",
+      "Rups tot 26 mm met een iets korrelige huid; de volwassen dieren hebben een grijsgroene onderkant vol witte vlekken."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina kommavlinder", sl:{ i:3, t:"Mannetjes zijn territoriaal: ze zitten op een hoger punt en controleren elke vlinder die binnenkomt. Is het een vrouwtje, dan volgt een korte balts met snelle vluchtjes." }, wn:[
+      "Drenthe, half augustus. Een warme middag.",
+      "Een gevarieerd heideterrein met stuifzand, droog grasland en bloeiende struikhei.",
+      "Een hoge pluk heide midden in korte, open begroeiing.",
+      "Een klein, snel oranjebruin diertje zit op de hoogste pluk, schiet op alles af dat langsvliegt en keert dan terug.",
+      "Het mannetje heeft van boven een grote geurstreep op de voorvleugel; de onderkant is grijsgroen met witte vlekken."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina kommavlinder", sl:{ i:3, t:"De paring gebeurt zittend op de grond. In het binnenland drinken ze vooral nectar op struikhei en kruiskruid." }, wn:[
+      "Utrecht, begin augustus. Een zonnige middag.",
+      "Een open, schraal heideterrein met droog grasland.",
+      "Een kaal zandpad tussen korte graspollen, met bloeiend kruiskruid en struikhei vlakbij.",
+      "Twee kleine, gedrongen diertjes zitten samen op het kale zand van het pad, achterlijf tegen achterlijf.",
+      "Onderkant grijsgroen met witte vlekken, waarvan één grotere bij het lijf; voorvleugel 12 tot 15 mm."
+    ] }
+  ] },
+{ id:"veldparelmoervlinder", no:613, g:"V", n:"Veldparelmoervlinder", s:"Melitaea cinxia", r:"BAL", l:3.7, zz:"ZZ", twin:null,
+  h:["OPEN","HALF"], a:["DAG"], v:["PLANT"], b:["VEG"], w:["LARVE"],
+  x:"bosparelmoervlinder",
+  t:"Bij andere oranje-zwart geblokte soorten, zoals de bosparelmoervlinder, ontbreekt de rij zwarte stippen in de buitenste band van de achtervleugel. Bij deze soort staat in elk vakje van die band een zwarte stip, en de onderkant van de achtervleugel is crèmekleurig met oranje banden.",
+  cs:[
+    { bron:"De Vlinderstichting, soortpagina veldparelmoervlinder", sl:{ i:3, t:"In de nazomer spinnen de rupsen samen een dicht overwinteringsnest in hogere begroeiing en overwinteren daar in groepen. In maart maken ze opnieuw een nest, in kleinere groepjes." }, wn:[
+      "Limburg, februari. Een zonnige winterdag.",
+      "Een zonnige kalkhelling met schraal, bloemrijk grasland en verspreide struiken.",
+      "Hogere, overstaande begroeiing vlak naast korte plekjes met lage rozetten van smalle bladeren.",
+      "In een pol zit een dicht spinselnest met tientallen kleine, zwarte rupsjes.",
+      "Rups met dwarse rijen witte stipjes, korte zwarte doorns en een roodbruine kop."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina veldparelmoervlinder", sl:{ i:3, t:"Na de paring legt het vrouwtje een groepje van 100 tot 200 eitjes aan de onderkant van een liggend blad van een kleine waardplant, op het warmste plekje bij kaal zand." }, wn:[
+      "Zuid-Holland, begin juni. Een warme middag.",
+      "Een droog, kruidenrijk en kort begraasd grasland achter de duinen, met struweel.",
+      "Op het warmste plekje naast kaal zand een kleine rozet met smalle bladeren plat op de grond.",
+      "Aan de onderkant van een liggend blad zit een groepje van ruim honderd eitjes bij elkaar.",
+      "Bovenkant oranjebruin geblokt; in elk vakje van de buitenste band op de achtervleugel een zwarte stip."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina veldparelmoervlinder", sl:{ i:3, t:"Mannetjes patrouilleren op zoek naar vrouwtjes en inspecteren alle oranjegele voorwerpen. Hij vliegt bijna alleen bij zon, vooral waar veel nectarrijke composieten staan." }, wn:[
+      "Noord-Brabant, eind mei. Een zonnige ochtend.",
+      "Een schraal, bloemrijk grasland op een dijk, met struiken in de luwte.",
+      "Een strook vol bloeiende margrieten en muizenoor.",
+      "Mannetjes vliegen patrouille en duiken op alles af wat oranjegeel is, zelfs op gele bloemen.",
+      "Onderkant achtervleugel crèmekleurig met oranje banden en zwarte strepen en vlekken."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina veldparelmoervlinder", sl:{ i:4, t:"In de nazomer worden de rupsen van lichtbruin zwart, zodat ze sneller opwarmen. De soort heeft veel warmte nodig; Nederland ligt aan de noordwestgrens van zijn areaal." }, wn:[
+      "Zuid-Nederland, eind augustus. Een warme, zonnige dag.",
+      "Een droge helling met een rommelig mozaïek van kort grasland, kale plekken en ruigte.",
+      "Planten van smalle weegbree, deels afgevreten, met spinsel ertussen.",
+      "Tientallen kleine rupsjes liggen samen in de zon op dode bladeren en stengels.",
+      "De rupsen worden in de nazomer van lichtbruin zwart, met dwarse rijen witte stipjes en korte zwarte doorns."
+    ] }
+  ] },
+{ id:"spiegeldikkopje", no:614, g:"V", n:"Spiegeldikkopje", s:"Heteropterus morpheus", r:"BAL", l:3.3, zz:"ZZ", twin:null,
+  h:["BOS","HEI","MOER"], a:["DAG"], v:["PLANT"], b:["VEG"], w:["LARVE"],
+  x:"geelsprietdikkopje",
+  t:"De rups van het geelspriet- of zwartsprietdikkopje lijkt op die van deze soort; let dan op het seizoen, het leefgebied en de waardplant. De vlinder zelf herken je aan de grote, donker omrande witte vlekken (de ‘spiegels’) op de onderkant van de achtervleugel, en van boven aan maar een paar kleine gele vlekjes bij de voorvleugelpunt.",
+  cs:[
+    { bron:"De Vlinderstichting, soortpagina spiegeldikkopje", sl:{ i:3, t:"Hij vliegt opvallend ‘huppelend’, en mannetjes achtervolgen vrijwel alle vlinders en andere insecten die langskomen. In hoogvenen is pijpenstrootje meestal de waardplant." }, wn:[
+      "Oost-Brabant, half juli. Een warme middag.",
+      "Een uitgestrekt, deels verdroogd hoogveengebied met vennetjes en heide.",
+      "Windluwe randen langs een pad met hoge pollen pijpenstrootje.",
+      "Een klein, donker diertje vliegt met een opvallend huppelende vlucht laag over het gras; de mannetjes achtervolgen alles wat langskomt.",
+      "Onderkant achtervleugel met grote, donker omrande witte vlekken; van boven donker met maar een paar gele vlekjes bij de voorvleugelpunt."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina spiegeldikkopje", sl:{ i:3, t:"De rups bouwt van de bladtop een kokertje waarin hij overdag schuilt, en verhuist als het blad op is. De waardplant moet tot in de herfst groen blijven." }, wn:[
+      "Midden-Limburg, september. Een zachte dag.",
+      "Een vochtig loofbos met broekbos langs een beek en oude hakhoutbosjes.",
+      "Een grazige ruigte langs een bospad, in de luwte van struweel, met breed, nog groen gras.",
+      "Aan een grasblad is de top tot een kokertje opgerold; daarin verstopt zich overdag een rupsje.",
+      "Later in het jaar: een donker diertje met op de onderkant van de achtervleugel grote witte vlekken met een donkere rand."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina spiegeldikkopje", sl:{ i:3, t:"Het vrouwtje legt in de vroege middag één, soms twee of drie eitjes op de bovenkant van jonge, nog niet volgroeide bladeren, laag vliegend boven de begroeiing." }, wn:[
+      "Gelderland, eind juni. Een zonnige middag.",
+      "Een vochtig heideveld met veentjes, tegen een bosrand aan.",
+      "Jonge, nog niet volgroeide bladeren van pijpenstrootje.",
+      "In de vroege middag vliegt een vrouwtje laag, minder dan een halve meter boven het gras, en legt één eitje op de bovenkant van een jong blad.",
+      "Van boven donker met een paar gele vlekjes bij de voorvleugelpunt, groter dan bij het mannetje."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina spiegeldikkopje", sl:{ i:2, t:"Eind oktober bouwt de rups een overwinteringsnest van samengesponnen bladeren op 20 tot 50 cm hoogte, met een zijden binnenlaag. Eind april of begin mei komt hij eruit." }, wn:[
+      "Oost-Brabant, december. Een grijze, natte dag.",
+      "De rand van een hoogveen met verdrogend veen en velden pijpenstrootje.",
+      "Op 20 tot 50 centimeter hoogte in een pol een paar bladeren die met spinsel aan elkaar zijn gesponnen.",
+      "Binnenin, achter een laagje zijde, zit een rupsje in rust.",
+      "In de zomer: grote witte vlekken met een donkere rand op de onderkant van de achtervleugel."
+    ] }
+  ] },
 { id:"gevlekte-witsnuitlibel", no:704, g:"L", n:"Gevlekte witsnuitlibel", s:"Leucorrhinia pectoralis", r:"HR", l:3.6, zz:"Z", twin:null,
   h:["MOER","STIL","HEI"], a:["DAG"], v:["ONG"], b:["WATER","VEG"], w:["LARVE"],
   x:"noordse-witsnuitlibel",
@@ -5267,6 +5615,110 @@ const SPECIES = [
       "Ondergedoken waterplanten en drijvende bladeren dicht bij de kant.",
       "Een vrouwtje met een donker achterlijf en gele vlekjes op segment 2 tot 6 zit in de zon op een riethalm.",
       "De achterlijfsaanhangsels zijn wit, en de pterostigma's zwart."
+    ] }
+  ] },
+{ id:"blauwe-glazenmaker", no:null, g:"L", n:"Blauwe glazenmaker", s:"Aeshna cyanea", r:"NB", l:7, zz:null, twin:null,
+  h:["STIL","BEB","BOS"], a:["DAG"], v:["ONG"], b:["WATER","VEG"], w:["LARVE"] },
+{ id:"groene-glazenmaker", no:706, g:"L", n:"Groene glazenmaker", s:"Aeshna viridis", r:"HR", l:7, zz:"MA", twin:null,
+  h:["STIL","MOER"], a:["DAG","SCHEMER"], v:["ONG"], b:["WATER","VEG"], w:["LARVE"],
+  x:"blauwe-glazenmaker",
+  t:"De blauwe glazenmaker heeft een lampionvormige tekening op het achterlijf en dikke zwarte lijnen op de zijkant van het borststuk; hij kan ook in krabbenscheer voorkomen. Deze soort heeft een geheel groene zijkant van het borststuk met alleen heel dunne zwarte naadlijnen, en geel getinte vleugels.",
+  cs:[
+    { bron:"De Vlinderstichting, soortpagina groene glazenmaker", sl:{ i:3, t:"Vrouwtjes leggen hun eitjes bijna alleen in krabbenscheer, vooral in de tweede helft van de middag. Ze zitten dan verstopt tussen de planten, maar je hoort hun vleugels ritselen." }, wn:[
+      "Noordwest-Overijssel, eind augustus. Een warme, late middag.",
+      "Een laagveengebied met sloten en plassen in rietland.",
+      "Een sloot die bijna dichtligt met een drijvende plant met stijve, gezaagde, zwaardvormige bladeren.",
+      "Tussen de planten hoor je vleugels ritselen: een vrouwtje zit verstopt en legt één voor één eitjes in de bladeren.",
+      "Lengte 6,5 tot 7,5 cm; zijkant borststuk helemaal groen met alleen dunne zwarte naadlijntjes; vleugels geel getint."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina groene glazenmaker", sl:{ i:3, t:"Hij sluipt uit van eind juni tot eind augustus, met een piek in de eerste helft van augustus, meestal op krabbenscheer. Let op: huidjes op krabbenscheer kunnen ook van andere glazenmakers zijn." }, wn:[
+      "Friesland, begin augustus. Vroeg in de ochtend.",
+      "Een veenweidegebied met smalle sloten tussen de graslanden.",
+      "Een sloot waar de stijve bladpunten van krabbenscheer boven het water uitsteken.",
+      "Op die bladpunten hangen lege larvenhuidjes; aan één ervan droogt een pas uitgeslopen dier zijn vleugels.",
+      "Een groot dier met een groen borststuk met een bruine bovenkant, en een T-vormige zwarte tekening met een heel dunne steel op het voorhoofd."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina groene glazenmaker", sl:{ i:3, t:"Mannetjes patrouilleren 's middags boven velden krabbenscheer. Zijn verspreiding volgt die van krabbenscheer." }, wn:[
+      "Zuid-Holland, half augustus. Een warme middag.",
+      "Een veenweidepolder met sloten tussen het grasland.",
+      "Een sloot met een dicht veld krabbenscheer, beschut door een rietkraag.",
+      "Een groot mannetje met blauwe ogen vliegt 's middags heen en weer boven het plantenveld.",
+      "Achterlijf donker met blauwe vlekken en een groen begin; geen doorlopende zwarte streep over het achterlijf."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina groene glazenmaker", sl:{ i:3, t:"Hij is vooral 's middags actief, maar op warme avonden jaagt hij tot ruim na zonsondergang, op beschutte plekken zoals open rietland en bosranden." }, wn:[
+      "Utrecht, begin september. Een warme avond.",
+      "Een laagveengebied rond grote plassen, met moerasbos en ruigte.",
+      "Een beschutte bosrand langs open rietland.",
+      "Ruim na zonsondergang jagen er nog grote, snelle dieren langs de bosrand.",
+      "Borststuk van opzij groen met heel dunne zwarte lijntjes, brede groene schouderstrepen en gelige vleugels."
+    ] }
+  ] },
+{ id:"gaffellibel", no:707, g:"L", n:"Gaffellibel", s:"Ophiogomphus cecilia", r:"HR", l:5.5, zz:"ZZ", twin:null,
+  h:["STROOM","BOS"], a:["DAG"], v:["ONG"], b:["WATER","VEG"], w:["LARVE"],
+  x:"beekrombout",
+  t:"De beekrombout heeft vaak een groengele grondkleur, maar veel meer zwart op poten, borststuk en achterlijf. Deze soort heeft een grasgroene kop, ogen en borststuk met smalle lijntjes, en op het zwarte achterlijf een rij lange, ingesnoerde gele vlekken.",
+  cs:[
+    { bron:"De Vlinderstichting, soortpagina gaffellibel", sl:{ i:3, t:"De larvenhuidjes hangen meestal rechtop op een paar decimeter hoogte in de oeverbegroeiing, op steile oevers of op bouwwerken zoals brugpijlers. De larve heeft goed ontwikkelde rugknobbels." }, wn:[
+      "Midden-Limburg, juni. Een zonnige ochtend.",
+      "Een kleine rivier die vrij door een bosrijk dal stroomt.",
+      "Steile oevers en een brugpijler aan de waterkant.",
+      "Op een paar decimeter hoogte hangen rechtop lege larvenhuidjes met duidelijke knobbels op de rug.",
+      "Larve 27 tot 32 mm, zonder zijdoorn op segment 6, met een lang, smal derde sprietlid."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina gaffellibel", sl:{ i:3, t:"Onvolwassen dieren vliegen ver van het water om te jagen en te rusten. Ze zonnen graag op de grond, op boomstammen of op stenen, langs beschutte bosranden en zonnige bospaden." }, wn:[
+      "Limburg, begin juli. Een zonnige ochtend.",
+      "Een bos op enige afstand van een beek, met zonnige paden.",
+      "Een beschutte, zonnige bosrand met een kaal zandpad en omgevallen stammen.",
+      "Een middelgroot dier zit stil te zonnen op de kale grond van het pad en vliegt steeds een eindje verder.",
+      "Kop, ogen en borststuk grasgroen; zwart achterlijf met een rij lange, ingesnoerde gele vlekken."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina gaffellibel", sl:{ i:4, t:"Het mannetje heeft een duidelijke knots aan het eind van het achterlijf. Groen op kop en borststuk is meestal het makkelijkste kenmerk, al hebben jonge of oude dieren soms weinig groen." }, wn:[
+      "Limburg, augustus. Een warme middag.",
+      "Een grotere beek met stroomversnellingen en grindbanken.",
+      "Stenen en overhangende takken in een rustig stromend stuk.",
+      "Een mannetje patrouilleert laag langs de oever en gaat steeds op een steen of tak boven het water zitten.",
+      "Achterlijfspunt knotsvormig verdikt (segment 7 tot 10), met korte lichte aanhangsels; kop en borststuk grasgroen."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina gaffellibel", sl:{ i:4, t:"Het vrouwtje heeft nauwelijks een knots, maar wel achter elk oog een uitsteeksel met tandjes. Ze legt haar eitjes alleen, vliegend boven rustige stukken van beken en kleine rivieren." }, wn:[
+      "Limburg, half juli. Een warme middag.",
+      "Een beek met een rustig stromend, open stuk tussen bosjes.",
+      "Een kalm stuk water zonder stroomversnellingen.",
+      "Een vrouwtje vliegt alleen laag boven het water en tikt telkens met de punt van haar achterlijf op het oppervlak.",
+      "Breed gebouwd, nauwelijks een knots; achter elk oog een uitsteeksel met tandjes; borststuk groen."
+    ] }
+  ] },
+{ id:"oostelijke-witsnuitlibel", no:708, g:"L", n:"Oostelijke witsnuitlibel", s:"Leucorrhinia albifrons", r:"HR", l:3.6, zz:"Z", twin:null,
+  h:["STIL","HEI"], a:["DAG"], v:["ONG"], b:["WATER","VEG"], w:["LARVE"],
+  x:"sierlijke-witsnuitlibel",
+  t:"De sierlijke witsnuitlibel heeft bij het mannetje een knotsvormig verbreed achterlijf, berijping tot halverwege en van boven witte vleugelvlekjes; mannetjes zitten graag op waterleliebladen. Deze soort heeft vrijwel geen knots, donkerbruine tot zwarte vleugelvlekjes en witte achterlijfsaanhangsels, en zit maar af en toe op drijvende bladeren.",
+  cs:[
+    { bron:"De Vlinderstichting, soortpagina oostelijke witsnuitlibel", sl:{ i:3, t:"Geslachtsrijpe mannetjes zijn territoriaal en maken korte, lage vluchten over het water. Anders dan de sierlijke witsnuitlibel zitten ze maar af en toe op drijvende bladeren." }, wn:[
+      "Overijssel, begin juni. Een zonnige ochtend.",
+      "Een heideterrein met een paar heldere, voedselarme vennen.",
+      "Een ven met een rand van riet en zegge en wat drijvende bladeren.",
+      "Mannetjes maken korte, lage vluchtjes boven het water en jagen elkaar fanatiek weg; ze gaan maar af en toe op een drijvend blad zitten.",
+      "Achterlijf donker zonder knots, het begin ervan en het borststuk licht blauwgrijs berijpt; achterlijfsaanhangsels wit."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina oostelijke witsnuitlibel", sl:{ i:3, t:"Hij sluipt uit van eind mei tot begin juli. Het larvenhuidje heeft lange zijdoorns op segment 9; bij de gevlekte witsnuitlibel is die doorn kort, bij de sierlijke zit er ook een op segment 7." }, wn:[
+      "Friesland, eind mei. Een zachte ochtend.",
+      "Een bosgebied op de zandgrond met een paar hoogveenplasjes.",
+      "Oeverbegroeiing van een hoogveenplas, tot een paar decimeter hoog.",
+      "Aan de stengels hangen kleine, lege larvenhuidjes met lange zijdoorns op segment 9.",
+      "Larve 15 tot 22 mm met dwarsbanden op de buik; volwassen dieren met donkere vleugelvlekjes en witte achterlijfsaanhangsels."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina oostelijke witsnuitlibel", sl:{ i:3, t:"Jonge dieren vliegen weg van het water en zitten veel in bomen en struiken, waar ze moeilijk te vinden zijn. Jonge mannetjes zijn nog niet berijpt en lijken op een vrouwtje." }, wn:[
+      "Drenthe, half juni. Een warme middag.",
+      "Een heide met vennen, omringd door bos.",
+      "Struiken en lage bomen een eind van het water.",
+      "Tussen de bladeren van een struik zit een jong dier met een donker achterlijf met smalle gele vlekjes; het lijkt op een vrouwtje.",
+      "Bij vangst: witte achterlijfsaanhangsels, zwarte vleugelvlekjes en een achterlijf zonder roodbruine vlekken."
+    ] },
+    { bron:"De Vlinderstichting, soortpagina oostelijke witsnuitlibel", sl:{ i:3, t:"Vrouwtjes die naar het water komen, worden direct gegrepen; de paring vindt meestal plaats in bomen of struiken. Daarna zet het vrouwtje haar eitjes los in het water tussen de planten af." }, wn:[
+      "Overijssel, eind juni. Een zonnige middag.",
+      "Een bosven op de zandgrond, in de luwte van berken.",
+      "Een ondiep ven met veel ondergedoken en drijvende planten.",
+      "Een vrouwtje dat naar het water komt, wordt meteen gegrepen; het paar vliegt samen een boom in.",
+      "Vrouwtje: donker achterlijf met smalle gele vlekjes of lengtestreepjes, en witte achterlijfsaanhangsels."
     ] }
   ] },
 { id:"rivierrombout", no:703, g:"L", n:"Rivierrombout", s:"Stylurus flavipes", r:"HR", l:5.2, zz:"Z", twin:null,
@@ -5448,6 +5900,42 @@ const SPECIES = [
     ] }
   ] },
 /* lijkers van de kevers: niet beschermd */
+{ id:"gewone-geelgerande-waterroofkever", no:null, g:"K", n:"Gewone geelgerande waterroofkever", s:"Dytiscus marginalis", r:"NB", l:3.2, zz:null, twin:null,
+  h:["STIL"], a:["DAG"], v:["ONG"], b:["WATER"], w:["SLAAP"] },
+{ id:"gestreepte-waterroofkever", no:803, g:"K", n:"Gestreepte waterroofkever", s:"Graphoderus bilineatus", r:"HR", l:1.5, zz:"Z", twin:null,
+  h:["STIL","MOER"], a:["DAG"], v:["ONG"], b:["WATER"], w:["SLAAP"],
+  x:"gewone-geelgerande-waterroofkever",
+  t:"De gewone geelgerande waterroofkever is een stuk groter en heeft een gele rand langs halsschild en dekschilden. Deze soort is 14 tot 16 mm, breed eivormig, en heeft een brede gele band dwars over het halsschild, met smalle zwarte banden aan de voor- en achterrand.",
+  cs:[
+    { bron:"EIS Kenniscentrum Insecten (rapport gestreepte waterroofkever 2008); Natura 2000-profiel H1082", sl:{ i:4, t:"Een brede gele band op het halsschild met smalle zwarte banden aan voor- en achterrand, 14 tot 16 mm en breed eivormig. Verwante soorten hebben een veel smallere band en zijn minder eivormig." }, wn:[
+      "Zuidoost-Friesland, eind september. Een heldere dag.",
+      "Een laagveengebied met sloten, rietland en trilveen.",
+      "Een helder, onbeschaduwd slootje met een steile, ondergraven oever, met krabbenscheer en drijvende bladeren van lelies en gele plomp.",
+      "In het schepnet zit tussen het rottende riet een glad, gestroomlijnd, eivormig diertje van anderhalve centimeter.",
+      "Halsschild met een brede gele band, aan voor- en achterrand smalle zwarte banden; onderkant bleekgeel."
+    ] },
+    { bron:"Natura 2000-profiel H1082", sl:{ i:2, t:"Plekjes met meer opgaande planten, zoals inhammen, overhoeken en kopeinden van sloten en vaarten, zijn belangrijk, mogelijk als schuilplaats tegen vissen. De larven leven vooral vlak onder het oppervlak." }, wn:[
+      "Noordwest-Overijssel, juni. Een windstille ochtend.",
+      "Een laagveenmoeras met plassen, rietlanden en veenmos.",
+      "Een inham aan de kop van een vaart, met meer opgaande oeverplanten en ondergedoken planten.",
+      "Bij het scheppen komen snelle zwemmers mee, en een larve die vlak onder het oppervlak hing.",
+      "Volwassen dier: 14 tot 16 mm, breed eivormig, met een brede gele band dwars over het halsschild."
+    ] },
+    { bron:"Natura 2000-profiel H1082", sl:{ i:2, t:"Op de zandgronden is het Voorste Choorven bij Oisterwijk de enige overgebleven populatie. Verder leeft hij vooral in heldere, onvervuilde laagveenwateren." }, wn:[
+      "Midden-Brabant, september. Een zonnige dag.",
+      "Een bosrijk landgoed op de zandgrond met een reeks vennen.",
+      "Een helder, voedselarm ven met een steile oever en spaarzame drijvende planten.",
+      "In het schepnet een glad, snel zwemmend diertje dat lucht onder zijn dekschilden bewaart.",
+      "Breed eivormig, 14 tot 16 mm; een brede gele band dwars over het halsschild, met een smalle zwarte voor- en achterrand."
+    ] },
+    { bron:"Natura 2000-profiel H1082", sl:{ i:3, t:"De larve verpopt op het land, in een holletje onder mos, takjes of steentjes. Na de verpopping blijft het volwassen dier nog een tijd in het holletje en komt pas aan het eind van de zomer naar buiten." }, wn:[
+      "Zuid-Holland, eind augustus. Een warme dag.",
+      "Een laagveenplassengebied met drijvende veenmatten en rietlanden.",
+      "Een oever langs een rietland, met mos, takjes en steentjes net boven de oeverlijn.",
+      "Onder een plukje mos zit in een holletje een pas uitgekomen, nog zacht diertje.",
+      "Gestroomlijnd en glad, 14 tot 16 mm, met een brede gele dwarsband over het halsschild."
+    ] }
+  ] },
 { id:"roodkopvuurkever", no:null, g:"K", n:"Roodkopvuurkever", s:"Pyrochroa serraticornis", r:"NB", l:1.2, zz:null, twin:null,
   h:["BOS","HALF"], a:["DAG"], v:["ONG","PLANT"], b:["BOOM"], w:["LARVE"] },
 { id:"klein-vliegend-hert", no:null, g:"K", n:"Klein vliegend hert", s:"Dorcus parallelipipedus", r:"NB", l:2.5, zz:null, twin:null,
