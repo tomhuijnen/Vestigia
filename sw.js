@@ -3,11 +3,11 @@
    Zo haalt een geïnstalleerde app na een update nooit een nieuwe pagina met oude scripts uit de cache. */
 const VERSION = "vestigia-202612021122";
 const STAMP = VERSION.slice("vestigia-".length);
-const ASSETS = ["css/vestigia.css", "css/nieuw.css", "js/fouten.js", "data/teksten.js", "data/soorten.js", "data/sporen.js", "data/dagschema.js", "data/veldweken.js", "data/toelichting.js", "data/weetjes.js", "data/zoekgroepen.js", "data/bronnen.js",
-  "js/kern.js", "js/spel.js", "js/veldboek.js", "js/melden.js", "js/kop.js", "js/spelen.js", "js/opening.js", "data/vesti.js", "js/uitleg.js", "js/online.js", "js/league.js", "data/avatars.js", "js/vleugels.js", "js/profiel.js", "data/advent.js", "js/wachtrij.js", "js/kerst.js", "data/dwaalgasten.js", "js/dwaalgast.js", "js/nieuw.js", "js/vesti.js", "js/levels.js", "js/boost.js", "js/statistiek.js", "js/duel.js", "js/spelerskaart.js", "js/qrcode.js", "js/apparaat.js", "js/push.js", "js/nachtegaal.js", "js/vals.js", "js/week.js", "js/wrapped.js", "js/uiterlijk.js", "js/app.js"];
+const ASSETS = ["css/vestigia.css", "css/nieuw.css", "js/fouten.js", "data/teksten.js", "data/soorten.js", "data/sporen.js", "data/dagschema.js", "data/veldweken.js", "data/toelichting.js", "data/weetjes.js", "data/zoekgroepen.js", "data/bronnen.js", "data/bibliotheek.js",
+  "js/kern.js", "js/spel.js", "js/veldboek.js", "js/melden.js", "js/kop.js", "js/spelen.js", "js/opening.js", "data/vesti.js", "js/uitleg.js", "js/online.js", "js/league.js", "data/avatars.js", "js/vleugels.js", "js/profiel.js", "data/advent.js", "js/wachtrij.js", "js/kerst.js", "data/dwaalgasten.js", "js/dwaalgast.js", "js/nieuw.js", "js/vesti.js", "js/levels.js", "js/boost.js", "js/statistiek.js", "js/duel.js", "js/spelerskaart.js", "js/qrcode.js", "js/apparaat.js", "js/push.js", "js/nachtegaal.js", "js/vals.js", "js/week.js", "js/wrapped.js", "js/bibliotheek.js", "js/uiterlijk.js", "js/app.js"];
 const SHELL = ["./", "index.html", "config.js", "app.webmanifest",
   "icons/app.svg", "icons/app-192.png", "icons/app-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"]
-  .concat(ASSETS.map(f => f + "?v=" + STAMP));
+  .concat(ASSETS.map(f => f + "?v=" + STAMP)).concat(["bibliotheek.html?v=" + STAMP]);   // update 50: de bibliotheek (iframe)
 
 self.addEventListener("install", e => {
   /* cache: "reload": altijd vers van de server, nooit uit de browsercache (anders kon een oud icoon of manifest
@@ -33,6 +33,11 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (url.origin !== location.origin) return;
+  /* update 50: de bibliotheek laadt als iframe (ook een ‘navigate’), maar mag nooit als index.html in de cache komen */
+  if (url.pathname.endsWith("/bibliotheek.html")){
+    e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
+    return;
+  }
   if (e.request.mode === "navigate"){
     // eerst netwerk (nieuwste versie), offline uit de cache. In het veld is het netwerk vaak traag: na 3 seconden
     // zonder antwoord nemen we de versie uit de cache, en het netwerk werkt de cache op de achtergrond nog bij.
