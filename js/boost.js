@@ -12,7 +12,7 @@
 "use strict";
 
 const Boost = (() => {
-  const K = { gezien: "vestigia:boostGezien" };
+  const K = { gezien: "vestigia:boostGezien", stand: "vestigia:boostStand" };
   const lees = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
   const zet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
   const rustig = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -49,8 +49,10 @@ const Boost = (() => {
   /* de stand van de server: { n: keer in één poging goed, k: aantal boosts, xp } (xp_boost, supabase-032) */
   async function haal(){
     const p = online.enabled && online.player(); if (!p) return null;
-    try { return await online.rpc("xp_boost", { p_id: p.id, p_key: p.key }); } catch(e){ return null; }
+    try { const b = await online.rpc("xp_boost", { p_id: p.id, p_key: p.key }); if (b) zet(K.stand, b); return b; } catch(e){ return null; }
   }
+  /* de laatst opgehaalde stand (voor Statistieken zonder verbinding) */
+  const bewaard = () => lees(K.stand);
   /* na een spel (js/levels.js), als de levels aan staan: nieuwe boosts tonen vóór de XP-vlucht */
   async function naSpel(){
     const b = await haal(); if (!b) return;
@@ -88,5 +90,5 @@ const Boost = (() => {
     }
   } catch(e){}
 
-  return { toon, naSpel, isBoost, boostsTot };
+  return { toon, naSpel, isBoost, boostsTot, haal, bewaard, DIAMANT };
 })();

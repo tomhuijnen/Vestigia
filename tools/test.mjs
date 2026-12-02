@@ -413,6 +413,28 @@ const TESTS = [
       await t.zie("#statsView", "de statistieken"); await t.beeld("statistieken");
   } },
 
+  /* update 150: ‘In één keer geraden’ in Statistieken. Zonder spelersnaam geen blok (geen XP); met spelersnaam het getal van
+     de server (hier nagebootst), en zonder verbinding een telling uit het logboek. */
+  { naam: "statistieken-een-keer-geraden", thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => { const st = store.get(), id = TARGETS[0].id; st.log = [];
+        for (let i = 0; i < 7; i++) st.log.push({ t: Date.now() - i * 864e5, m: i % 2 ? "free" : "daily", d: null, s: id, k: 0, x: i === 6, w: true, p: i < 4 ? 1 : 2, c: 1, tw: 0, f: [] });
+        st.log.push({ t: Date.now(), m: "duel", d: null, s: id, k: 0, x: false, w: true, p: 1, c: 1, tw: 0, f: [] });
+        store.set(st); Statistiek.toon(); });
+      await t.sluitPopups();
+      await t.nietZie("#stBoost", "‘In één keer geraden’ zonder spelersnaam");
+      /* zonder verbinding: 4 uit het logboek (expert, 2 pogingen en het duel tellen niet) */
+      await t.app(() => { online.player = () => ({ id: "x", key: "y", name: "Test" }); Boost.haal = async () => null; Boost.bewaard = () => null; Statistiek.toon(); });
+      await t.sluitPopups(); await t.zie("#stBoost", "‘In één keer geraden’");
+      let tekst = await t.page.locator("#stBoost").innerText();
+      t.klopt(/\b4\b[\s\S]*keer in één poging goed/.test(tekst) && /5e keer/.test(tekst) && /nog 1/.test(tekst), `logboektelling klopt niet: ${tekst}`);
+      /* met de server: 23 keer, 5 boosts, volgende bij de 25e */
+      await t.app(() => { Boost.haal = async () => ({ n: 23, k: 5, xp: 500 }); Statistiek.toon(); });
+      await t.wacht(300);
+      tekst = await t.page.locator("#stBoost").innerText();
+      t.klopt(/23/.test(tekst) && /500 XP/.test(tekst) && /25e keer/.test(tekst) && /nog 2/.test(tekst), `servercijfers kloppen niet: ${tekst}`);
+      await t.beeld("een-keer-geraden");
+  } },
+
   { naam: "spelregels", stappen: async t => {
       await t.klik("#menuBtn");
       const r = t.page.locator("#menu button, #menu a", { hasText: /Spelregels/ }).first();
