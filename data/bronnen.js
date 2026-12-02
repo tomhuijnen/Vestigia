@@ -38,6 +38,9 @@ const WAARNEMING = {
   "oeverzwaluw":155, "slechtvalk":325, "ransuil":310, "huismus":122, "oehoe":300, "buizerd":82, "havik":117, "sperwer":178,
   "wespendief":349, "boomvalk":74, "grote-gele-kwikstaart":756, "bosuil":77, "torenvalk":188, "boerenzwaluw":65, "huiszwaluw":123,
   "blauwe-reiger":64, "zwarte-specht":759, "groene-specht":40, "tapuit":46, "kievit":129, "scholekster":173, "spreeuw":180, "veldmuis":426, "dwergspitsmuis":386, "aal":2091,
+  /* update 139 + 142 (2 december 2026; grote vuurvlinder: de Nederlandse ondersoort batava) */
+  "kleine-dwergvleermuis":407, "vale-vleermuis":425, "sleedoornpage":679, "iepenpage":668, "bruine-eikenpage":685, "kommavlinder":691,
+  "spiegeldikkopje":692, "grote-vuurvlinder":79461, "groene-glazenmaker":1765, "gaffellibel":1366, "gestreepte-waterroofkever":22204,
   "gewone-baardvleermuis":373, "europese-steur":2120, "boomklever":70, "kauw":126, "zwarte-kraai":208, "grauwe-gans":104, "tuimelaar":422,
   "middelste-groene-kikker":2270, "witte-kwikstaart":202, "roodborsttapuit":45, "grutto":26, "merel":150, "houtduif":120, "patrijs":16,
   "witsnuitdolfijn":435, "wolf":70056, "zwarte-wouw":364, "bonte-vliegenvanger":69, "boomkruiper":71, "kortsnavelboomkruiper":337,
