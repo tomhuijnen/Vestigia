@@ -1590,7 +1590,7 @@ html.donker .lvcirkel::before{background:#24452f}
 .st-vb i{display:block; height:100%; background:var(--green); border-radius:99px}
 .st-vn{font-size:.88rem; color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap}
 .st-twee{display:grid; grid-template-columns:1fr 1fr; gap:18px}
-/* update 149: In één keer geraden (XP-boost) */
+/* update 150: In één keer geraden (XP-boost) */
 .st-bo{display:grid; grid-template-columns:auto 1fr 1fr; align-items:center; gap:16px; margin:6px 0 12px}
 .st-bosteen svg{width:40px; height:40px; display:block}
 .st-bocijfer{display:flex; flex-direction:column; line-height:1.15}

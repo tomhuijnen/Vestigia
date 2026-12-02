@@ -413,7 +413,7 @@ const TESTS = [
       await t.zie("#statsView", "de statistieken"); await t.beeld("statistieken");
   } },
 
-  /* update 149: ‘In één keer geraden’ in Statistieken. Zonder spelersnaam geen blok (geen XP); met spelersnaam het getal van
+  /* update 150: ‘In één keer geraden’ in Statistieken. Zonder spelersnaam geen blok (geen XP); met spelersnaam het getal van
      de server (hier nagebootst), en zonder verbinding een telling uit het logboek. */
   { naam: "statistieken-een-keer-geraden", thema: ["licht", "donker"], stappen: async t => {
       await t.app(() => { const st = store.get(), id = TARGETS[0].id; st.log = [];

@@ -8,7 +8,7 @@
    - Dwaalgasten: uit de verzameling die de server bijhoudt (één beurt per maand).
    - Actieve maanden: kalendermaanden waarin je minstens één casus afrondde.
    - Vaakst verward (update 19): paren die op elkaar lijken en die je door elkaar haalde, met ‘Oefen deze soorten’.
-   - In één keer geraden (update 149): wat telt voor de XP-boost, met de weg naar de volgende boost. */
+   - In één keer geraden (update 150): wat telt voor de XP-boost, met de weg naar de volgende boost. */
 "use strict";
 
 const Statistiek = (() => {
@@ -110,7 +110,7 @@ const Statistiek = (() => {
     $("stDuelIn").innerHTML = duelBinnen(c); bindDuel();
   }
 
-  /* In één keer geraden (update 149, 2 december 2026): hoe vaak je een casus in één poging goed had op de manier die
+  /* In één keer geraden (update 150, 2 december 2026): hoe vaak je een casus in één poging goed had op de manier die
      telt voor je XP-boost (js/boost.js): klassiek, dagcasus of oefenen, niet in een duel. Het getal komt van de server
      (xp_boost), net als de boost zelf; zonder verbinding de laatst bewaarde stand, en anders een telling uit je
      logboek. Met de weg naar de volgende boost (1e, 5e, 10e, 15e … keer). */
