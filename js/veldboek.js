@@ -3,6 +3,7 @@
 /* ---------- trofeeën ---------- */
 /* Titels, medailles en het bewaren ervan staan in js/kern.js (checkAwards). */
 function awardLabel(k){
+  if (k.startsWith("W:")) return awardLabel(k.slice(2));
   if (k === "T:ALL") return ["Titel", TITLE_ALL];
   if (k.startsWith("T:")) return ["Titel", TITLES[k.slice(2)]];
   const t = BY_ID.get(k.slice(2));
@@ -66,17 +67,23 @@ function medal(on, no, id){
     <circle cx="40" cy="52" r="17" fill="none" stroke="${on ? "#e8c06a" : "#d3d8cd"}" stroke-width="1.2"/>
     <text x="40" y="57" text-anchor="middle" font-family="Rubik, Arial, sans-serif" font-weight="600" font-size="13" fill="${on ? "#fbfaf4" : "#b9c0b1"}">${on ? "nº" + no : "?"}</text></svg>`;
 }
+/* update 144: tekst onder een gehaalde titel als er soorten bij kwamen (de titel blijft van jou) */
+function erbijTekst(nieuw, open){
+  nieuw = Math.max(nieuw, open);
+  return `<b class="erbijlabel">+${nieuw} nieuw</b> Nog ${open} te gaan om hem weer compleet te maken`;
+}
 function renderTrophies(st){
   const dex = st.dex || {}, got = id => dex[id] && dex[id].w > 0, have = earned(st);
   const cells = Object.entries(TITLES).map(([g, name]) => {
     const all = TARGETS.filter(t => t.g === g), f = all.filter(t => got(t.id)).length, on = have.includes("T:" + g);
-    return `<div class="award${on ? " got" : " locked"}" data-award="T:${g}">${rosette(`var(--g-${g})`, on, all.length, TITEL_DIER[g])}<span class="an">${name}</span>
-      <span class="ac">${on ? "Alle " + GROUPS[g].toLowerCase() + " gedetermineerd" : `${f} van ${all.length} ${GROUPS[g].toLowerCase()}`}</span>
+    const erbij = on && f < all.length;   // update 144: titel al gehaald, maar er kwamen soorten bij
+    return `<div class="award${on ? " got" : " locked"}${erbij ? " erbij" : ""}" data-award="T:${g}">${rosette(`var(--g-${g})`, on, all.length, TITEL_DIER[g])}<span class="an">${name}</span>
+      <span class="ac">${erbij ? erbijTekst(all.length - titelBasis(st, "T:" + g), all.length - f) : on ? "Alle " + GROUPS[g].toLowerCase() + " gedetermineerd" : `${f} van ${all.length} ${GROUPS[g].toLowerCase()}`}</span>
       <span class="ap"><i style="width:${100*f/all.length}%; background:var(--g-${g})"></i></span></div>`;
   });
-  const fAll = TARGETS.filter(t => got(t.id)).length, onAll = have.includes("T:ALL");
-  cells.push(`<div class="award${onAll ? " got" : " locked"}" data-award="T:ALL">${rosette("var(--ink)", onAll, TARGETS.length, "ALL")}<span class="an">${TITLE_ALL}</span>
-    <span class="ac">${onAll ? `Je ${NAAM.vestiarium} is compleet` : `${fAll} van ${TARGETS.length} soorten`}</span>
+  const fAll = TARGETS.filter(t => got(t.id)).length, onAll = have.includes("T:ALL"), erbijAll = onAll && fAll < TARGETS.length;
+  cells.push(`<div class="award${onAll ? " got" : " locked"}${erbijAll ? " erbij" : ""}" data-award="T:ALL">${rosette("var(--ink)", onAll, TARGETS.length, "ALL")}<span class="an">${TITLE_ALL}</span>
+    <span class="ac">${erbijAll ? erbijTekst(TARGETS.length - titelBasis(st, "T:ALL"), TARGETS.length - fAll) : onAll ? `Je ${NAAM.vestiarium} is compleet` : `${fAll} van ${TARGETS.length} soorten`}</span>
     <span class="ap"><i style="width:${100*fAll/TARGETS.length}%; background:var(--ink)"></i></span></div>`);
   $("titleRow").innerHTML = cells.join("");
   const medals = medalSpecies(st);
@@ -290,6 +297,14 @@ function nextAward(){
         ? `Je vindt hem in <button class="linklike" id="awardProf">Mijn profiel</button>.`
         : `Kies een spelersnaam om hem te gebruiken in de ranglijst.`}</p></div>`;
     }
+  } else if (k.startsWith("W:")){
+    /* update 144: titel al gehaald, nu ook alle soorten die er later bij kwamen. Geen eikels, wel een moment. */
+    const t = k.slice(2), g = t.slice(2), n = titelTotaal(t), nieuw = n - titelBasis(store.get(), t);
+    badge = t === "T:ALL" ? rosette("#2f3b40", true, n, "ALL") : rosette(`var(--g-${g})`, true, n, TITEL_DIER[g]);
+    kind = "Weer compleet!"; name = t === "T:ALL" ? TITLE_ALL : TITLES[g];
+    text = t === "T:ALL"
+      ? `Er kwamen ${nieuw} nieuwe soorten bij, en ook die heb je nu allemaal. Alle ${n} soorten staan weer in je ${NAAM.vestiarium}.`
+      : `Er kwamen ${nieuw} nieuwe ${GROUPS[g].toLowerCase()} bij, en ook die heb je nu allemaal. Je bent weer helemaal ${esc(TITLES[g])}.`;
   } else if (k === "T:ALL"){
     badge = rosette("#2f3b40", true, TARGETS.length, "ALL"); kind = "Eindtitel"; name = TITLE_ALL;
     text = `Alle ${TARGETS.length} soorten staan in je ${NAAM.vestiarium}. Een groter compliment heeft Vestigia niet.`;
@@ -313,7 +328,7 @@ function nextAward(){
   $("awardNext").onclick = nextAward;
   /* update 75: ‘Bekijk Vestiarium’ scrollt naar de titel of medaille die je net verdiende en licht hem uit */
   $("awardDex").onclick = () => { awardQueue = []; $("awardPop").hidden = true; showDex(); if ($("trofRij")) $("trofRij").open = true;
-    lichtUitEl(document.querySelector(`.trophies [data-award="${CSS.escape(k)}"]`)); };
+    lichtUitEl(document.querySelector(`.trophies [data-award="${CSS.escape(k.replace(/^W:/, ""))}"]`)); };
   if ($("awardProf")) $("awardProf").onclick = () => { awardQueue = []; $("awardPop").hidden = true; showProfiel(); };
 }
 $("awardPop").addEventListener("click", e => { if (e.target === $("awardPop")) nextAward(); });
