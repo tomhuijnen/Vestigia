@@ -1590,7 +1590,17 @@ html.donker .lvcirkel::before{background:#24452f}
 .st-vb i{display:block; height:100%; background:var(--green); border-radius:99px}
 .st-vn{font-size:.88rem; color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap}
 .st-twee{display:grid; grid-template-columns:1fr 1fr; gap:18px}
-@media (max-width:700px){ .st-twee{grid-template-columns:1fr} .st-verd{grid-template-columns:1fr auto; gap:6px 12px} .st-vb{grid-column:1 / -1; grid-row:2} }
+/* update 149: In één keer geraden (XP-boost) */
+.st-bo{display:grid; grid-template-columns:auto 1fr 1fr; align-items:center; gap:16px; margin:6px 0 12px}
+.st-bosteen svg{width:40px; height:40px; display:block}
+.st-bocijfer{display:flex; flex-direction:column; line-height:1.15}
+.st-bocijfer b{font-family:var(--display); font-size:1.7rem; font-variant-numeric:tabular-nums}
+.st-bocijfer span{font-size:.88rem; color:var(--ink-2)}
+.st-bovolg{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:6px 0 0; border-top:1px dashed var(--rule)}
+.st-bovl{font-weight:600}
+.st-bovn{font-size:.88rem; color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap}
+.st-boost .st-vb i{background:linear-gradient(90deg, #6fb0e0, #8fc6ef)}
+@media (max-width:700px){ .st-twee{grid-template-columns:1fr} .st-verd{grid-template-columns:1fr auto; gap:6px 12px} .st-vb{grid-column:1 / -1; grid-row:2} .st-bovolg{grid-template-columns:1fr auto; gap:6px 12px} }
 .st-top{list-style:none; margin:0; padding:0; counter-reset:st}
 .st-top li{counter-increment:st}
 .st-rij{width:100%; display:grid; grid-template-columns:1.4em minmax(0,1fr) 70px 2.6em; gap:10px; align-items:center; padding:7px 4px; border:0; border-bottom:1px solid var(--rule); background:none; color:inherit; font:inherit; text-align:left}
