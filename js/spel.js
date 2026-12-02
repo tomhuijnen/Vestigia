@@ -177,6 +177,9 @@ function submitGuess(id){
        Het voorbeeld (?duel=demo) verandert niets. Geen terugwerkende kracht voor duels van vóór deze update. */
     recordStats(); if (!(S.mode === "duel" && Duel.demo)){ recordDex(); recordLog(); } freshResult = true;
     if (S.status === "won") try { navigator.vibrate && navigator.vibrate([30, 50, 70]); } catch(e){}
+    /* fix 2 december: eerst bewaren, dan versturen. afterGame() leest de opslag meteen; stond de dagcasus daar nog als
+       ‘bezig’, dan ging hij niet mee naar Supabase en zag je andere apparaat ‘Nog te spelen’. */
+    saveDaily();
     if (S.mode === "duel") Duel.naCasus(); else online.afterGame();
   }
   saveDaily(); render();
@@ -884,8 +887,9 @@ function geefOp(){
   if (!S || S.mode !== "free" || S.status !== "playing") return;
   S.status = "lost"; S.opgegeven = true;
   recordStats(); recordDex(); recordLog(); freshResult = true;
+  saveDaily();                                       // fix 2 december: eerst bewaren, dan versturen
   online.afterGame();
-  saveDaily(); render();
+  render();
 }
 /* Bugjacht 24 november: bleef de app over middernacht open (laptop, of een telefoon die de app in het geheugen houdt), dan
    bleef de dagcasus van gisteren staan, ook na ‘Dagcasus’ of het seintje van 19:00. Was hij al gespeeld, dan leek het
