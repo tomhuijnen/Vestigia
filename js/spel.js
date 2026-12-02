@@ -61,7 +61,7 @@ function recordDex(){
     if (!e.f) e.f = isoDay(Date.now());
   }
   st.dex[S.target] = e;
-  S.newAwards = checkAwards(st);
+  S.newAwards = checkAwards(st).concat(weerCompleet(st));
   store.set(st);
 }
 function recordLog(){
@@ -547,7 +547,7 @@ function renderResult(){
       : curCase().sl ? `<div class="sleutelbox"><span class="caps">Typisch ${esc(lid)}</span><p>${esc(curCase().sl.t)}</p></div>` : ""}
     <div class="confuse"><span class="caps">Verwar niet met</span><p><b>${esc(xs.n)}.</b> ${S.guesses.includes(t.x) ? "Die soort heb je in deze casus ook geprobeerd. " : ""}${esc(t.t)}</p></div>
     ${bronRij(t)}
-    ${(S.newAwards || []).map(k => { const [kind, name] = awardLabel(k); return `<div class="awardnote"><span class="caps">Nieuwe ${kind.toLowerCase()}</span><b>${esc(name)}</b></div>`; }).join("")}
+    ${(S.newAwards || []).map(k => { const [kind, name] = awardLabel(k); return `<div class="awardnote"><span class="caps">${k.startsWith("W:") ? "Weer compleet" : "Nieuwe " + kind.toLowerCase()}</span><b>${esc(name)}</b></div>`; }).join("")}
     ${S.mode === "duel" ? `<section class="xpblok" id="xpBlok" aria-label="Ervaringspunten" hidden></section>${Duel.vervolg()}` : acties}
     ${S.mode === "duel" && Duel.demo ? `<p class="dexnote">In het voorbeeld komt een duelcasus niet in je ${NAAM.vestiarium}. <button class="linklike" id="toDex">Open het ${NAAM.vestiarium}</button></p>`
       : ontdek ? ontdekPlaat(t) : `<p class="dexnote">${won ? `Plaat <b>nº ${dexNo(t.id)}</b> staat nu in je ${NAAM.vestiarium}.` : `Genoteerd als waargenomen in je ${NAAM.vestiarium} (nº ${dexNo(t.id)}).`} <button class="linklike" id="toDex">Open het ${NAAM.vestiarium}</button></p>`}

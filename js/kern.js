@@ -359,6 +359,32 @@ function checkAwards(st, fromDex){
   return fresh;
 }
 const earned = st => Object.keys(st.awards || {});
+/* Update 144 (Tom, 16 november optie 3, gebouwd 2 december): komen er soorten bij nadat je een titel al had, dan houd je
+   hem (goud blijft goud), maar laat de trofee zien hoeveel er sindsdien bij kwamen. Heb je die ook allemaal, dan volgt één
+   keer ‘Weer compleet!’ (geen eikels). GROEI: het aantal soorten per titel tot een datum; een titel van vóór die datum is
+   gehaald met dat aantal. Komen er later weer soorten bij, zet dan hier een regel bij met de oude aantallen. */
+const GROEI = [{ tot: "2026-12-02", T: { Z: 52, R: 7, A: 16, F: 9, B: 60, V: 6, L: 5, K: 2, ALL: 157 } }];
+const titelTotaal = k => k === "T:ALL" ? TARGETS.length : TARGETS.filter(t => t.g === k.slice(2)).length;
+function titelBasis(st, k){
+  const datum = (st.awards || {})[k], nu = titelTotaal(k);
+  if (typeof datum !== "string") return nu;
+  const g = GROEI.find(x => datum < x.tot);
+  return g ? Math.min(nu, g.T[k.slice(2)] || nu) : nu;
+}
+/* titels die je al had en nu weer helemaal compleet zijn, met soorten erbij die je nog niet vierde */
+function weerCompleet(st){
+  const nu = new Set(earnedNow(st.dex || {})), uit = [];
+  for (const k of earned(st)){
+    if (!k.startsWith("T:") || !nu.has(k)) continue;
+    const tot = titelTotaal(k), sleutel = "vestigia:weercompleet:" + k;
+    if (titelBasis(st, k) >= tot) continue;
+    let gevierd = 0; try { gevierd = +localStorage.getItem(sleutel) || 0; } catch(e){}
+    if (gevierd >= tot) continue;
+    try { localStorage.setItem(sleutel, String(tot)); } catch(e){}
+    uit.push("W:" + k);
+  }
+  return uit;
+}
 
 /* ---------- logboek ----------
    Elk afgerond spel, in elke modus. Hieruit worden later de prestaties berekend (stap 6 van het plan).

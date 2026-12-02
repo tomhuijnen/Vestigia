@@ -604,6 +604,30 @@ const TESTS = [
       await t.beeld("melding-139-3");
   } },
 
+  /* update 144: Mart had alles vóór update 139. Zijn titels blijven goud, de trofee toont ‘+N nieuw’; als hij de nieuwe
+     soorten ook heeft, komt één keer ‘Weer compleet!’ (en daarna niet nog eens). */
+  { naam: "trofee-weer-compleet", thema: ["licht", "donker"], stappen: async t => {
+      await t.sluitPopups();
+      await t.app(() => { const st = store.get(), nieuw = new Set(SOORTEN139); st.dex = st.dex || {};
+        for (const x of TARGETS) if (!nieuw.has(x.id)) st.dex[x.id] = { w: 1, f: "2026-11-25" };
+        st.awards = {}; for (const k of ["T:Z","T:R","T:A","T:F","T:B","T:V","T:L","T:K","T:ALL"]) st.awards[k] = "2026-11-25";
+        store.set(st); });
+      await t.tab("dex"); await t.sluitPopups();
+      await t.app(() => { renderTrophies(store.get()); if ($("trofRij")) $("trofRij").open = true; document.querySelector(".trophies").scrollIntoView(); });
+      await t.wacht(300);
+      const st1 = await t.app(() => [...document.querySelectorAll(".award.erbij")].map(e => e.dataset.award + " " + e.querySelector(".ac").textContent));
+      t.klopt(st1.length === 5 && st1.some(x => x.startsWith("T:ALL") && x.includes("+14 nieuw")) && st1.some(x => x.startsWith("T:V") && x.includes("+8 nieuw")),
+        `verwacht 5 titels met ‘nieuw’ (zoogdieren, vlinders, libellen, kevers, alles): ${st1.join(" | ")}`);
+      t.klopt(await t.app(() => store.get().awards["T:ALL"] === "2026-11-25"), "de titel Veldheer van Vestigia is weggehaald");
+      await t.beeld("trofeeen-erbij");
+      const w = await t.app(() => { const st = store.get(); for (const id of SOORTEN139) st.dex[id] = { w: 1, f: "2026-12-02" }; const a = checkAwards(st).concat(weerCompleet(st)).filter(k => k.startsWith("W:")); store.set(st); return a; });
+      t.klopt(w.includes("W:T:ALL") && w.includes("W:T:V") && w.length === 5, `verwacht vijf keer ‘Weer compleet’, kreeg ${w}`);
+      t.klopt((await t.app(() => weerCompleet(store.get()))).length === 0, "‘Weer compleet’ komt een tweede keer");
+      await t.app(w => showAwards(w.filter(k => k === "W:T:V")), w); await t.wacht(500);
+      t.klopt(/weer compleet/i.test(await t.page.locator("#awardSheet").innerText()), "de pop-up ‘Weer compleet!’ verschijnt niet");
+      await t.beeld("weer-compleet");
+  } },
+
   { naam: "expert-verloren-namen", op: ["telefoon"], stappen: async t => {
       await t.klik("#modeExpert"); await t.sluitPopups();
       const a = await t.fout(0); await t.gok(a);

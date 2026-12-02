@@ -342,6 +342,9 @@ details.register[open] summary .caps::after{content:" ↑"}
 .award.locked .an{color:#8e978a}
 .award.got{box-shadow:0 0 0 1.5px var(--green) inset}
 .award.got .ac{color:var(--ink)}
+/* update 144: titel gehaald, maar er kwamen soorten bij */
+.award.erbij .ac{color:var(--ink-2)}
+.award .erbijlabel{display:block; width:max-content; margin:2px auto 3px; padding:1px 8px; border-radius:999px; background:#c62f2f; color:#fff; font-family:var(--sans); font-weight:700; font-size:.7rem; letter-spacing:.02em}
 .plate.rare{box-shadow:0 0 0 2px #c79a2e inset}
 .plate.rare .band span::after{content:"★"; margin-left:5px; color:var(--ochre-soft); font-size:.9rem; letter-spacing:0}
 .plate .band{position:relative}
