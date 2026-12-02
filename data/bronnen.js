@@ -59,7 +59,8 @@ const BRON_LOS = {
   "ruigpootuil":             { naam: "Sovon", url: "https://stats.sovon.nl/ruigpootuil" },  // niet in de vogelgids van Vogelbescherming
   /* kevers (update 14): EIS heeft alleen voor het vliegend hert een eigen pagina; voor de vermiljoenkever het artikel van EIS-medewerkers */
   "vliegend-hert":           { naam: "EIS Kenniscentrum Insecten", url: "https://www.eis-nederland.nl/vliegendhert" },
-  "vermiljoenkever":         { naam: "EIS Kenniscentrum Insecten", url: "https://natuurtijdschriften.nl/pub/1002849/NAHM2015104006004.pdf" }
+  "vermiljoenkever":         { naam: "EIS Kenniscentrum Insecten", url: "https://natuurtijdschriften.nl/pub/1002849/NAHM2015104006004.pdf" },
+  "gestreepte-waterroofkever": { naam: "EIS Kenniscentrum Insecten", url: "https://repository.naturalis.nl/pub/294420/grapbili_rapport2008_klein.pdf" }   // update 139 + 142
 };
 
 const slugVan = n => n.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

@@ -418,6 +418,12 @@ const TESTS = [
       const r = t.page.locator("#menu button, #menu a", { hasText: /Spelregels/ }).first();
       t.klopt(await r.count(), "geen knop ‘Spelregels’ in het menu");
       await r.click(); await t.wacht(300); await t.zie("#help", "de spelregels"); await t.beeld("spelregels");
+      /* Tom (19 november): wetenschappelijke namen lijnen uit, ook als de Nederlandse naam over twee regels loopt (nagekeken
+         bij update 139 + 142 met de lange namen van de nieuwe insecten) */
+      await t.app(() => { document.querySelector("details.register").open = true; }); await t.wacht(200);
+      const x = await t.app(() => [...document.querySelectorAll("#splist section")].filter(s => /Vlinders|Libellen|Kevers/.test(s.querySelector("h3").textContent))
+        .map(s => [...new Set([...s.querySelectorAll("i")].map(i => Math.round(i.getBoundingClientRect().left)))].filter(n => n > 0).length));
+      t.klopt(x.length === 3 && x.every(n => n === 1), `de wetenschappelijke namen lijnen niet uit bij vlinders, libellen en kevers (${x})`);
   } },
 
   /* elk voorbeeld uit de README moet zonder fouten openen */
@@ -573,6 +579,29 @@ const TESTS = [
       const tekst2 = await t.page.locator("#wachtBody").innerText();
       t.klopt(tekst2.includes("aal") && tekst2.includes("409"), "de tweede stap noemt de aal niet");
       await t.beeld("melding-2");
+  } },
+
+  /* update 139 + 142: veertien nieuwe soorten. Allemaal te gokken en speelbaar, met de juiste plaat; de melding noemt ze, en
+     ‘Oefen met alle soorten’ geeft nooit meteen een van de nieuwe soorten. Op laptop en in donker voor de opmaak. */
+  { naam: "nieuwe-soorten-139-142", thema: ["licht", "donker"], stappen: async t => {
+      const ids = await t.app(() => SOORTEN139.slice());
+      t.klopt(ids.length === 14, `er horen 14 nieuwe soorten te zijn (nu ${ids.length})`);
+      const k = await t.app(ids => ids.map(id => KIESBAAR.some(s => s.id === id) && TARGETS.some(s => s.id === id) && BY_ID.get(id).cs.length === 4), ids);
+      t.klopt(k.every(Boolean), "elke nieuwe soort hoort te gokken en speelbaar te zijn, met vier casussen");
+      await t.gok("Gaffellibel");
+      await t.sluitPopups();
+      await t.app(() => { Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "soorten139")); });
+      await t.zie("#wachtPop:not([hidden])", "de melding over de nieuwe soorten");
+      const tekst1 = await t.page.locator("#wachtBody").innerText();
+      t.klopt(tekst1.includes("kleine dwergvleermuis") && tekst1.includes("153"), "de eerste stap noemt de kleine dwergvleermuis niet");
+      await t.beeld("melding-139-1");
+      await t.klik("#nwVolg");
+      t.klopt((await t.page.locator("#wachtBody").innerText()).includes("614"), "de tweede stap noemt de vlinders niet");
+      await t.beeld("melding-139-2");
+      await t.klik("#nwVolg");
+      const tekst3 = await t.page.locator("#wachtBody").innerText();
+      t.klopt(tekst3.includes("803") && !/vandaag|morgen|dagcasus/i.test(tekst1 + tekst3), "de derde stap noemt de kever niet, of een tekst verraadt een dagcasus");
+      await t.beeld("melding-139-3");
   } },
 
   { naam: "expert-verloren-namen", op: ["telefoon"], stappen: async t => {
