@@ -54,9 +54,10 @@ const Nieuw = (() => {
     weetjes: "2026-11-17",             // update 37: ‘Wist je dat?’ (live 17 november 10:38)
     expert45: "2026-11-19",            // update 45: expert levert meer op; de dag van de livegang (zie EXPERT_VANAF)
     uitslagtabs: "2026-11-24", dexweergave: "2026-11-24",   // update 64: uitslag in tabbladen, compact Vestiarium (dag van de livegang)
+    bibliotheek: "2026-12-07",         // update 50: de bibliotheek (dag van de livegang; aanpassen als die later is)
     vleugels: "2026-12-03"             // update 49: vleugels in de shop; de lanceerdatum (gelijk houden met for_sale in shop_items)
   };
-  const WIJZIGING = new Set(["vleugels", "zoekgroepen", "bronnen", "statistiek-na-casus", "verward-statistiek", "soorten14", "grotebosmuis", "patrijs", "scholekster", "soorten68", "soorten139", "weetjes", "expert45", "uitslagtabs", "dexweergave"]);
+  const WIJZIGING = new Set(["bibliotheek", "vleugels", "zoekgroepen", "bronnen", "statistiek-na-casus", "verward-statistiek", "soorten14", "grotebosmuis", "patrijs", "scholekster", "soorten68", "soorten139", "weetjes", "expert45", "uitslagtabs", "dexweergave"]);
   /* speelde je al een dagcasus vóór die dag? (het logboek gaat via Supabase mee naar je andere apparaten) */
   function veteraan(id){
     const d = VANAF[id]; if (!d) return true;
@@ -101,6 +102,8 @@ const Nieuw = (() => {
     pop: `<span class="nw-ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3"/><path d="M12 5c2.6 0 4.1 3.1 4.1 7.2S14.2 21 12 21s-4.1-4.7-4.1-8.8S9.4 5 12 5Z"/><path d="M8.3 9.8h7.4M8 13.4h8M8.8 17h6.4"/></svg></span>`,
     /* update 45: een gloeilampje voor ‘Wist je dat?’ */
     lamp: `<span class="nw-ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z"/></svg></span>`,
+    boek: `<span class="nw-ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5h3.5v14H4.5zM9.5 5h3.5v14H9.5z"/><path d="M14.5 6l3.2-.9 3 13-3.2.9z"/><path d="M3 19.5h18"/></svg></span>`,
+    lade: `<span class="nw-ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 12h18M10 8.5h4M10 15.5h4"/></svg></span>`,
     kalender: `<span class="nw-ic kerst"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 14.5l2 2 4-4"/></svg></span>`
   };
 
@@ -148,6 +151,13 @@ const Nieuw = (() => {
     { id: "scholekster", titel: "Scholekster", actie: nieuwOefenen(["scholekster"]),
       stappen: [
         { ic: "veer", kop: "Nieuwe soort: de scholekster", tekst: `De scholekster staat nu in je ${NAAM.vestiarium}, als plaat nº 560. Hij heeft vier casussen, van het wad tot een plat dak in de stad. ${wanneer("scholekster")}` }
+      ] },
+    /* update 50: de bibliotheek (via de wachtrij, onderaan) */
+    { id: "bibliotheek", titel: "Bibliotheek", actie: { label: "Naar de bibliotheek", run: () => Bibliotheek.open() },
+      stappen: [
+        { ic: "boek", kop: "Nieuw: de bibliotheek", tekst: "In het menu staat nu een oude boekenkast met negen boeken, één per diergroep. Daarin staan alle beschermde diersoorten van Nederland, ook de soorten die niet in Vestigia zitten. Bij die soorten lees je waarom niet." },
+        { ic: "lamp", kop: "Lees tussen het spelen door", tekst: "Per soort lees je hoe je hem herkent, waar hij leeft, wat hij door het jaar heen doet en hoe hij beschermd wordt, met de bron erbij. Zolang je een casus speelt, zit de kast dicht." },
+        { ic: "lade", kop: "Twee lades", tekst: "Onder de kast zitten twee lades. Je mag er één keer één openen, en in een van de twee liggen 10 eikels. Daarvoor heb je wel een spelersnaam nodig." }
       ] },
     /* update 49: vleugels in de shop (via de wachtrij, onderaan) */
     { id: "vleugels", titel: "Vleugels", actie: { label: "Naar de shop", run: () => showShop("vleugels") },
@@ -397,4 +407,17 @@ Wachtrij.voeg({ id: "vleugels", prio: 2.63, combi: true, naam: "Vleugels",
   toon(){
     try { localStorage.setItem("vestigia:nieuw:vleugels", "1"); } catch(e){}
     return Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "vleugels"));
+  } });
+
+/* update 50: één keer ‘Nieuw: de bibliotheek’, in de combi-pop-up, na de vleugels. Alleen voor wie al een dagcasus
+   speelde vóór VANAF.bibliotheek, en hooguit 4 weken (Nieuw.vers). Nieuwe spelers vinden hem via de uitleg (menu). */
+Wachtrij.voeg({ id: "bibliotheek", prio: 2.64, combi: true, naam: "Bibliotheek",
+  kan(){
+    if (typeof Bibliotheek === "undefined") return false;
+    try { if (localStorage.getItem("vestigia:nieuw:bibliotheek")) return false; } catch(e){ return false; }
+    return Nieuw.vers("bibliotheek") && Nieuw.veteraan("bibliotheek");
+  },
+  toon(){
+    try { localStorage.setItem("vestigia:nieuw:bibliotheek", "1"); } catch(e){}
+    return Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "bibliotheek"));
   } });

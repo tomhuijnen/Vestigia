@@ -28,7 +28,7 @@ const Uitleg = (() => {
       tekst: () => (naam()
         ? `Rechtsboven staan je eikels en je avatar${levelsAan() ? ", met je level in de ring eromheen" : ""}. Eikels verdien je met spelen en besteed je in de shop.`
         : `Kies je straks een spelersnaam, dan verdien je met spelen eikels${levelsAan() ? " en ervaringspunten" : ""}, en verschijnt je saldo naast je avatar. Eikels besteed je in de shop.`)
-       + " Tik op je avatar voor je profiel, de shop, je statistieken en de spelregels, waar je deze uitleg terugvindt." }
+       + " Tik op je avatar voor je profiel, de shop, de bibliotheek, je statistieken en de spelregels, waar je deze uitleg terugvindt." }
   ];
   const NAV = "vestigia:nav-b";
   const gezien = () => { try { return !!localStorage.getItem(KEY); } catch(e){ return true; } };
