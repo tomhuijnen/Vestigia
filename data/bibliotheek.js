@@ -2942,5 +2942,21 @@ const BIEB_TEKST = {
     veld:["In voor- en najaar vang je hem het best, met een schepnet of een val met aas; in juli zie je hem zelden.",
           "Kroos, schaduw en troebel water maken een sloot ongeschikt.",
           "Weten waar hij overwintert, is nodig om goed te bepalen hoe en wanneer sloten geschoond kunnen worden."],
-    bronnen:"EIS Kenniscentrum Insecten, rapport gestreepte waterroofkever 2008" }
+    bronnen:"EIS Kenniscentrum Insecten, rapport gestreepte waterroofkever 2008" },
+  "vliegend-hert": { fam:"Vliegende herten",
+    maten:[["Lengte mannetje","tot 9 cm"],["Vliegtijd","eind mei – eind juli"]],
+    intro:"Geen Nederlandse kever wordt zo groot als het vliegend hert. Mannetjes dragen enorme kaken die op een hertengewei lijken; daar komt ook de naam vandaan, want Cervus is de geslachtsnaam van herten. Vrouwtjes zijn meestal kleiner en hebben geen gewei.",
+    herkenning:[
+      ["Gewei","De kaken van het mannetje zijn niet om te eten: hij gebruikt ze om rivalen en vrouwtjes te imponeren."],
+      ["Vrouwtje","Kleiner en zonder de opvallende kaken."]],
+    leefgebied:[
+      "Zijn larven groeien op in eikenhout dat door schimmels wordt afgebroken. Vroeger vond hij dat in oude eiken die langzaam wegkwijnden, maar zulke bomen zijn in Nederland al lang verdwenen.",
+      "De afgelopen twee eeuwen hield hij vooral stand waar hakhout werd gemaakt: daar rotten de oude stobben weg. Daardoor is zijn verspreiding hier beperkt."],
+    kal:[["Kevers vliegen","0000bbb00000"],["Larve in rottend eikenhout","jjjjjjjjjjjj"]],
+    na:"De larven leven verborgen in het rottende hout. Alleen in de vliegtijd, op zomeravonden, zie je de volwassen kevers.",
+    bescherming:["Nationaal beschermd onder de Omgevingswet (bijlage IX). Europees staat hij op bijlage II van de Habitatrichtlijn, zodat er Natura 2000-gebieden voor hem zijn, en op bijlage III van de Conventie van Bern."],
+    veld:["Laat oude eiken, stobben en ander rottend eikenhout liggen.",
+          "EIS werkt aan een landelijk net van telroutes: een half uur lopen, eens per week op een avond, van eind mei tot eind juli. Vrijwilligers kunnen meedoen.",
+          "Waarnemingen met een foto kun je doorgeven via waarneming.nl."],
+    bronnen:"EIS Kenniscentrum Insecten, soortpagina vliegend hert" }
 };
