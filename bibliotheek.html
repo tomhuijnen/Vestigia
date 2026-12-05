@@ -552,7 +552,7 @@ function soortPagina(s){
      <dl>${(t.herkenning || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
      <h4><span class="rom">II.</span> Leefgebied en het jaar rond</h4>${(t.leefgebied || []).map(p => `<p class="lees">${esc(p)}</p>`).join("")}
      ${kalHtml(t.kal)}${t.na ? `<p class="lees">${esc(t.na)}</p>` : ""}
-     <h4><span class="rom">III.</span> Bescherming en veldwerk</h4>${(t.bescherming || []).map(p => `<p class="lees">${esc(p)}</p>`).join("")}
+     <h4><span class="rom">III.</span> Bescherming en beheer</h4>${(t.bescherming || []).map(p => `<p class="lees">${esc(p)}</p>`).join("")}
      ${t.veld && t.veld.length ? `<div class="kader"><b>In het veld</b><ul>${t.veld.map(v => `<li>${esc(v)}</li>`).join("")}</ul></div>` : ""}
      ${kalHtml(t.kal2)}${t.bronnen ? `<div class="bron">Bronnen: ${esc(t.bronnen)}</div>` : ""}${heb ? "" : oefenKnop(s)}</article>`;
 }
