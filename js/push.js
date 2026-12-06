@@ -2,7 +2,7 @@
    Om 19:00 een seintje als je de dagcasus van vandaag nog niet speelde, op elk apparaat dat toestemming gaf.
    Het versturen gebeurt op de server (Edge Function ‘dagcasus-push’ en supabase-020); deze app meldt alleen het
    apparaat aan of af. Plan en besluiten: planning/pushmeldingen.md in het Project.
-   - De vraag komt via de wachtrij, na 3 gespeelde dagcasussen (geteld op de server, dus over al je apparaten).
+   - De vraag komt via de wachtrij, na je eerste gespeelde dagcasus (geteld op de server, dus over al je apparaten).
      Eerst onze eigen vraag; pas bij ‘Ja, graag’ de vraag van de browser (wie daar ‘nee’ zegt, krijgt hem nooit meer).
    - ‘Nee, liever niet’: de vraag komt niet terug. Aan- en uitzetten kan altijd met de schakelaar in het menu.
    - iPhone en iPad: alleen als Vestigia op het beginscherm staat (iOS 16.4 of nieuwer).
@@ -130,14 +130,14 @@ const Push = (() => {
       if (!online.enabled || !acc() || !kanHier()) return false;
       /* update 35: iPhone in Safari kan geen meldingen krijgen; één keer per apparaat melden dat de vraag hier niet kon komen */
       if (moetApp()){
-        if (!lees(K.alleenApp) && !demo){ const s0 = await haalStand(); if (s0 && s0.actief && !s0.aan && s0.dagen >= 3){ zet(K.alleenApp, todayIndex()); log("alleen_in_app"); } }
+        if (!lees(K.alleenApp) && !demo){ const s0 = await haalStand(); if (s0 && s0.actief && !s0.aan && s0.dagen >= 1){ zet(K.alleenApp, todayIndex()); log("alleen_in_app"); } }
         return false;
       }
       if (Notification.permission !== "default") return false;
       if (lees(K.gevraagd) && !demo) return false;
       const s = await haalStand();
       if (demo) return true;
-      return !!(s && s.actief && !s.aan && s.dagen >= 3);
+      return !!(s && s.actief && !s.aan && s.dagen >= 1);
     },
     toon(){
       /* pas als ‘gevraagd’ bewaren als je zelf kiest: verdwijnt de vraag door iets anders (zoals ‘Vernieuwen’),

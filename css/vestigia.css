@@ -33,7 +33,8 @@
 [hidden]{display:none!important}
 html,body{margin:0}
 /* update 117 (b): geen dubbeltik-zoom op de iPhone (bijv. twee keer op ‘Determineer’ na een foute gok, als de knop al uit staat); knijpen om te zoomen blijft werken */
-html{touch-action:manipulation}
+/* update 152 (b): ook knijpen om te zoomen staat uit (Tom, december); tekst blijft minstens 12 px */
+html{touch-action:pan-x pan-y}
 body{background:var(--paper); color:var(--ink); font-family:var(--body); font-size:17px; line-height:1.5;
   }
 button,input{font:inherit; color:inherit}
@@ -2443,6 +2444,9 @@ html.donker .lvklap > summary .lvvolg b{color:var(--green-d)}
 .opts li[role="option"]{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:14px; align-items:baseline}
 .splist div{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:10px; align-items:baseline}
 .splist div span, .opts li[role="option"] span{hyphens:auto; overflow-wrap:break-word}
+/* update 152 (d): ook een lange wetenschappelijke naam (Proserpinus proserpina) breekt af in plaats van uit het kader te lopen */
+.splist div i, .opts li[role="option"] i{min-width:0; overflow-wrap:anywhere}
+.opts li[role="option"] span{min-width:0}
 .plate .nm{min-height:2.2em}   /* update 82 (i): twee regels gereserveerd, zodat de wetenschappelijke naam in elke plaat op dezelfde hoogte staat */
 .ranklist .who span.xbadge{display:inline-block; width:max-content; margin-left:10px; padding:0 5px; background:none; border:1px solid var(--rule); color:var(--ink-2); font-size:var(--fs-xs); font-weight:500; letter-spacing:.04em; vertical-align:1px}   /* update 82 (d): klein label, niet een balk over de hele breedte */
 /* update 82 (f): op iPhones met iOS 26 kleurt de balk met klok en camera-eiland mee met wat er bovenaan het scherm vast
@@ -2938,7 +2942,9 @@ html.wr-open{overflow:hidden}
   filter:drop-shadow(0 1px 1.2px rgba(40,30,20,.28))}
 html.donker .vleugels > .vleugel-laag{filter:drop-shadow(0 0 .7px rgba(237,251,226,.45)) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .vleugels :is(.vl-schouder, .vl-pols){transform-origin:0 0; animation:10s linear infinite; animation-delay:var(--d, 0s)}
-.vleugels.klein :is(.vl-schouder, .vl-pols){animation:none}
+/* update 152 (a): ook in de ranglijst, league en duel bewegen de vleugels (alleen de slag zelf, geen details); de schaduw-filter valt daar weg, want die laat Safari elk beeldje opnieuw tekenen */
+.vleugels.klein > .vleugel-laag{filter:none}
+.vleugels.pauze :is(.vl-schouder, .vl-pols, .vl-p, .vl-glans, .vl-drup, .vl-dons){animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){ .vleugels :is(.vl-schouder, .vl-pols){animation:none} }
 /* groot (profielkaart, shopvoorbeeld): 72% */
 .vleugels.groot > .vleugel-laag{left:-54.4%; top:-4%; width:208.8%; height:108%}
