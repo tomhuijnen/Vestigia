@@ -660,8 +660,11 @@ function boekLijst(d){
 }
 function maakRegister(d){
   const dex = B.dex();
-  const li = e => e.niet ? `<li class="niet"><a href="#" data-soort="${esc(e.id)}"><span class="n">${esc(e.n)}</span><span class="stip"></span><span class="nr">${esc(e.niet.kort)}</span></a></li>`
-    : `<li class="${dex[e.id] && dex[e.id].w > 0 ? "" : "mis"}"><a href="#" data-soort="${esc(e.id)}"><span class="n">${esc(e.n)}</span><span class="stip"></span><span class="nr">${e.s.no}</span></a></li>`;
+  /* data-regel = de sleutel van de regel zelf. De verwijzing ‘Molmuis, zie woelrat’ linkt naar de woelrat (data-soort), maar is
+     niet de regel van de woelrat: bugjacht 6 december (2), anders sprong ‘Register’ vanaf de woelrat naar de molmuis */
+  const regel = e => esc(e.verwijs ? "zie:" + e.n : e.id);
+  const li = e => e.niet ? `<li class="niet" data-regel="${regel(e)}"><a href="#" data-soort="${esc(e.id)}"><span class="n">${esc(e.n)}</span><span class="stip"></span><span class="nr">${esc(e.niet.kort)}</span></a></li>`
+    : `<li class="${dex[e.id] && dex[e.id].w > 0 ? "" : "mis"}" data-regel="${regel(e)}"><a href="#" data-soort="${esc(e.id)}"><span class="n">${esc(e.n)}</span><span class="stip"></span><span class="nr">${e.s.no}</span></a></li>`;
   const kop = `<div class="reg"><h3>Register</h3><p class="uitleg">${d.m} beschermde soorten, met het plaatnummer als bladzijde</p>`;
   const legenda = `<p class="legenda">✦ nog niet in je Vestiarium<br><span style="font-family:var(--oudsc);color:var(--rood);font-style:normal">reden</span> niet in het spel: tik en lees waarom</p>`;
   const meet = document.createElement("div"); meet.className = "pagina rechts";
@@ -680,7 +683,9 @@ let regHtml = [];
 function bouwBoek(d){
   lijst = boekLijst(d); regHtml = maakRegister(d);
   pages = [{ t:"schut" }, { t:"titel" }].concat(regHtml.map((h, i) => ({ t:"reg", i })));
-  if (pages.length % 2 === 1) pages.push({ t:"wit" });
+  /* de lege bladzijde is er alleen om op de laptop de soorten op een nieuwe dubbele bladzijde te laten beginnen. Op de
+     telefoon (één bladzijde) was het een lege pagina waar je doorheen moest vegen (bugjacht 6 december, 2) */
+  if (pages.length % 2 === 1 && !mobiel()) pages.push({ t:"wit" });
   lijst.filter(e => !e.verwijs).forEach(e => pages.push({ t:"soort", e }));   // een verwijzing (molmuis → woelrat) heeft geen eigen pagina
 }
 const roman = ["i","ii","iii","iv","v","vi","vii","viii"];
@@ -689,7 +694,7 @@ function vouw(i){
   if (p.t === "schut") return `<div class="marmer" style="position:absolute;inset:0;display:flex">${schutblad()}</div>`;
   if (p.t === "titel") return titelblad(deel);
   if (p.t === "wit") return `<div style="margin:auto;font-family:var(--oud);font-style:italic;color:var(--inkt2)">— ✦ —</div>`;
-  if (p.t === "reg") return regHtml[p.i] + `<div class="folio">— ${roman[p.i] || p.i + 1} —</div>`;
+  if (p.t === "reg") return markeer(regHtml[p.i]) + `<div class="folio">— ${roman[p.i] || p.i + 1} —</div>`;
   const e = p.e;
   return (e.niet ? nietPagina(e.niet) : soortPagina(e.s)) + `<div class="folio">— ${e.niet ? "✦" : e.s.no} —</div>`;
 }
@@ -699,7 +704,7 @@ function vouw(i){
 function zetPagina(el, i){
   const n = document.createElement("div"); n.id = el.id; n.className = el.className; n.innerHTML = vouw(i); n.style.padding = i === 0 ? "0" : "";
   el.replaceWith(n); bindLinks(n);
-  if (hierId){ const a = n.querySelector(`[data-soort="${CSS.escape(hierId)}"]`); if (a) a.closest("li").classList.add("hier"); } n.addEventListener("scroll", () => vaag(n), { passive:true }); requestAnimationFrame(() => vaag(n)); return n;
+  n.addEventListener("scroll", () => vaag(n), { passive:true }); requestAnimationFrame(() => vaag(n)); return n;
 }
 function vaag(el){ const rest = el.scrollHeight - el.clientHeight - el.scrollTop;
   el.classList.toggle("vg-boven", el.scrollTop > 4); el.classList.toggle("vg-onder", rest > 4); }
@@ -714,16 +719,23 @@ function hoeken(){
   $("vorigM").hidden = !mobiel() || idx <= 1;
   /* knop ‘Register’: alleen als je niet al in het register (of ervoor) zit */
   document.body.classList.toggle("metreg", zichtbaar().some(p => p && (p.t === "soort" || p.t === "wit")));
+  if (!zichtbaar().some(p => p && p.t === "reg")) hierId = null;
 }
 const zichtbaar = () => { if (mobiel()) return [pages[idx]]; const l = idx % 2 === 0 ? idx : idx - 1; return [pages[l], pages[l + 1]]; };
 /* naar de registerbladzijde waar de soort van nu op staat, en die regel even markeren */
+/* bugjacht 6 december (2): de markering zit nu al in de tekst van de bladzijde (markeer), dus ook op het blad dat omslaat.
+   Eerst kwam hij er pas na het omslaan bij (een flitsje). Hij verdwijnt zodra je het register weer uit bladert. */
 let hierId = null;
+const markeer = h => hierId ? h.replace(`" data-regel="${esc(hierId)}"`, ` hier" data-regel="${esc(hierId)}"`) : h;
 function naarRegister(){
   if (opening || bezig) return;
   const s = zichtbaar().find(p => p && p.t === "soort"); hierId = s ? s.e.id : null;
-  const i = hierId ? Math.max(0, regHtml.findIndex(h => h.includes(`data-soort="${esc(hierId)}"`))) : 0;
+  const i = hierId ? Math.max(0, regHtml.findIndex(h => h.includes(`data-regel="${esc(hierId)}"`))) : 0;
   const doel = pages.findIndex(p => p.t === "reg" && p.i === i);
-  if (doel >= 0) slaOm(-1, doel);
+  if (doel < 0) return;
+  /* laptop: staat dat register al op deze dubbele bladzijde (register + lege bladzijde), dan niet omslaan naar dezelfde plek */
+  const sp = j => j % 2 === 0 ? j : j - 1;
+  if (!mobiel() && sp(doel) === sp(idx)) toon(); else slaOm(-1, doel);
 }
 $("regknop").onclick = naarRegister;
 /* ── omslaan met kromming ── */
@@ -915,7 +927,7 @@ async function openBoek(d, rug){
   if (opening) return;
   if (B.loopt()){ zetDicht(); return; }
   const mijn = ++ronde, weg = () => mijn !== ronde;
-  opening = true; deel = d;
+  opening = true; deel = d; hierId = null;
   rug.classList.add("gekozen");
   /* het register wordt gemeten: wacht (kort) op de oude letters, anders klopt de verdeling over de bladzijden niet */
   await Promise.all([wacht(650), Promise.race([document.fonts ? document.fonts.ready : null, new Promise(r => setTimeout(r, 1500))])]);
@@ -987,6 +999,7 @@ function herschik(){
   let n = -1;
   if (nu && nu.t === "soort") n = pages.findIndex(p => p.t === "soort" && p.e.id === nu.e.id);
   else if (nu && nu.t === "reg") n = pages.findIndex(p => p.t === "reg" && p.i === Math.min(nu.i, regHtml.length - 1));
+  else if (nu && nu.t === "wit") n = pages.findIndex(p => p.t === "reg" && p.i === regHtml.length - 1);
   else if (nu) n = pages.findIndex(p => p.t === nu.t);
   idx = n < 0 ? 1 : n;
   if (smal && idx === 0) idx = 1;   // het schutblad staat op de telefoon nooit los in beeld
