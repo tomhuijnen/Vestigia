@@ -175,7 +175,7 @@ const Duel = (() => {
   }
   /* een casus is klaar: versturen, en de knop in de uitslag bijwerken */
   let versturen = false;
-  async function naCasus(){
+  async function naCasus(stil){         // stil: opgegeven vanuit de bibliotheek terwijl hij niet in beeld was (6 december)
     if (!S || S.mode !== "duel") return;
     bewaar();
     const id = S.duel.id, r = S.duel.ronde, lok = spel(id);
@@ -184,9 +184,22 @@ const Duel = (() => {
     lok.klaar = r + 1;
     spelZet(id, lok);
     if (!demo) online.syncSoon();        // het logboek (statistieken) gaat mee naar je andere apparaten
-    tekenVervolg();
+    if (!stil) tekenVervolg();
     await stuur(id);
-    tekenVervolg();
+    if (!stil) tekenVervolg();
+  }
+  /* 6 december 2026: een duelcasus die nog openstaat maar niet in beeld is (half gespeeld en weggeklikt). Alleen bij een duel
+     dat volgens de laatst bekende lijst nog loopt, zodat een oud of verlopen duel de bibliotheek nooit blijft blokkeren. */
+  function lopendBewaard(){
+    if (demo || !p()) return [];
+    const a = spelAlle(), ls = cache();
+    return Object.keys(a).map(id => {
+      const lok = a[id], d = ls.find(x => x.id === id);
+      if (!lok || !lok.g || lok.g.status !== "playing" || !d || d.status !== "bezig") return null;
+      if (S && S.mode === "duel" && S.duel && S.duel.id === id) return null;      // die is in beeld
+      const ronde = (d.rondes || [])[lok.r];
+      return ronde && ronde.s === lok.g.s ? { id, d, lok, ronde } : null;
+    }).filter(Boolean);
   }
   /* wat nog niet bij de server is, op volgorde versturen; zonder verbinding de volgende keer */
   async function stuur(id){
@@ -882,5 +895,5 @@ const Duel = (() => {
   }
   const cijfersBewaard = () => p() ? lees(D + "duelcijfers") : null;
 
-  return { demo, zichtbaar, actief, aantal, open, render, speel, bewaar, naCasus, vervolg, bindVervolg, balk, onthul, verwerkLink, naNaam, welkomTekst, start, badge, cijfers, cijfersBewaard, _groepen: groepen };      // _groepen: alleen voor de tests (update 117 a)
+  return { demo, zichtbaar, actief, aantal, open, render, speel, bewaar, naCasus, lopendBewaard, vervolg, bindVervolg, balk, onthul, verwerkLink, naNaam, welkomTekst, start, badge, cijfers, cijfersBewaard, _groepen: groepen };      // _groepen: alleen voor de tests (update 117 a)
 })();

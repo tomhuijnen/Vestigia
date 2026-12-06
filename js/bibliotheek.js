@@ -7,6 +7,8 @@
    Afspraken (Tom, 1 december 2026):
    - Alle soorten zijn te lezen, maar de bibliotheek is dicht zolang er een casus loopt (dagcasus waaraan je begon,
      oefencasus of duelronde): anders zoek je het antwoord gewoon op.
+   - 6 december 2026: in dat slotscherm kun je je casus ook opgeven om de bibliotheek te openen. Opgeven telt als niet
+     gevonden (lopendeCasussen en geefLopendeOp in spel.js).
    - Onder de kast twee lades: één keer een la openen. De ene heeft 10 eikels, de andere is leeg; de server kiest welke
      (SQL 071, bieb_la_open), daarna zitten ze op slot.
    - Bij een soort die je nog niet hebt: ‘Oefen met …’ voor de hele oefengroep, nooit voor de soort zelf. */
@@ -19,20 +21,18 @@ const Bibliotheek = (() => {
   const args = extra => Object.assign({ p_id: online.player().id, p_key: online.player().key }, extra || {});
   const leesJson = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
 
-  /* loopt er een casus? Een dagcasus telt pas als je eraan begon (een gok of een extra waarneming). */
-  function loopt(){
-    if (typeof S === "undefined" || !S || S.status !== "playing") return lopendeOefencasus();
-    if (S.mode === "duel" || S.mode === "free") return true;
-    if (S.mode === "daily") return (S.guesses && S.guesses.length > 0) || S.revealed > 1;
-    return false;
-  }
-  /* de vaste oefencasus (update 82 b) staat ook in je opslag als hij niet in beeld is */
-  function lopendeOefencasus(){ try { const st = store.get(); return !!(st && st.oefen && st.oefen.target); } catch(e){ return false; } }
+  /* loopt er een casus? Een dagcasus telt pas als je eraan begon (een gok of een extra waarneming). Ook wat bewaard nog
+     openstaat telt mee: je vaste oefencasus (update 82 b), een begonnen dagcasus, een weggeklikte duelcasus. */
+  function lopend(){ try { return typeof lopendeCasussen === "function" ? lopendeCasussen() : []; } catch(e){ return []; } }
+  const loopt = () => lopend().length > 0;
+  /* welke soorten casus, voor de tekst in het slotscherm: ["dag", "oefen", "duel"] in die volgorde, elk één keer */
+  const soorten = () => { const s = new Set(lopend().map(c => c.soort)); return ["dag", "oefen", "duel"].filter(x => s.has(x)); };
+  function geefOp(){ try { geefLopendeOp(); } catch(e){ console.error(e); } return !loopt(); }
 
   const brug = {
     speler,
     dex: () => { try { return store.get().dex || {}; } catch(e){ return {}; } },
-    loopt,
+    loopt, soorten, geefOp,
     saldo: () => { if (!speler()) return null; const w = leesJson("vestigia:wallet"); return w ? w.saldo : null; },
     saldoVoor() { return this.saldo(); },
     ververs: () => { if (typeof Profiel !== "undefined" && Profiel.haalAlles) Profiel.haalAlles().then(() => Profiel.saldoInKop && Profiel.saldoInKop()).catch(() => {}); },

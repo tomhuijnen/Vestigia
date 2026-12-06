@@ -209,6 +209,25 @@ const TESTS = [
       await t.beeld("verloren");
   } },
 
+  /* 6 december 2026 (Tom): met een begonnen casus zit de bibliotheek op slot; ‘Geef op en open de bibliotheek’ geeft hem op
+     (telt als niet gevonden) en opent de kast. Ook een bewaarde oefencasus telt mee. */
+  { naam: "bibliotheek-casus-opgeven", thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => { startFree(); startDaily(); });
+      await t.gok(await t.fout(0));
+      await t.app(() => Bibliotheek.open()); await t.wacht(1200);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".dicht").waitFor({ state: "visible", timeout: 5000 }).catch(() => { throw new Fout("het slotscherm van de bibliotheek staat niet in beeld"); });
+      const tekst = await f.locator("#dichtTekst").innerText();
+      t.klopt(/dagcasus en een oefencasus/.test(tekst), `het slotscherm noemt de open casussen niet goed: ${tekst}`);
+      await t.beeld("slot");
+      await f.locator("#geefOpBieb").click(); await t.wacht(600);
+      t.klopt(!(await f.locator(".dicht").isVisible()), "na opgeven hoort de bibliotheek open te gaan");
+      const s = await t.app(() => ({ status: S.status, opgegeven: !!S.opgegeven, open: lopendeCasussen().length, oefen: !!store.get().oefen, reeks: (store.get().stats || {}).streak }));
+      t.klopt(s.status === "lost" && s.opgegeven, "de dagcasus hoort als opgegeven (niet gevonden) te tellen");
+      t.klopt(s.open === 0 && !s.oefen, "na opgeven mag er geen casus meer openstaan");
+      t.klopt(s.reeks === 0, "na opgeven hoort de reeks goed op rij opnieuw te beginnen");
+  } },
+
   { naam: "dagcasus-expert-vangnet", stappen: async t => {
       await t.klik("#modeExpert"); await t.sluitPopups();
       let s = await t.stand(); t.klopt(s.expert, "expert staat niet aan");
