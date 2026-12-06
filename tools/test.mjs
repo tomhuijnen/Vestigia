@@ -242,6 +242,32 @@ const TESTS = [
       t.klopt(/Deel V\b/.test(st.kop) && /Register/.test(st.kop), `het tweede boek (vogels) toont niet zijn register: ${st.kop.slice(0, 80)}`);
   } },
 
+  /* 6 december 2026 (Tom, schermopname iPhone): na een tik in het register bleef de nieuwe bladzijde leeg tot je verder
+     bladerde, en het omslaan was in ~0,4 s voorbij. Oorzaak: het scrollvak van de bladzijde zat in een 3D-ruimte
+     (preserve-3d op .boek/.spread) en de klok van het omslaan liep al terwijl het blad nog werd opgebouwd. */
+  { naam: "bibliotheek-register-bladzijde", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(2600); await t.beeld("omslag-gaat-open"); await t.wacht(6400);
+      const plat = await f.locator("body").evaluate(() => ["boek", "spread"].map(id => getComputedStyle(document.getElementById(id)).transformStyle));
+      t.klopt(plat.every(v => v === "flat"), `de leesbladzijde hoort niet in een 3D-ruimte te zitten (${plat})`);
+      for (let i = 0; i < 2; i++){ await f.locator("#volg").click(); await t.wacht(1600); }
+      const link = f.locator("#R [data-soort]").first(); const naam = (await link.innerText()).trim().split("\n")[0].trim();
+      const duur = f.locator("body").evaluate(() => new Promise(klaar => {
+        const leaf = document.getElementById("leaf"); let t0 = null;
+        const kijk = () => { const aan = leaf.classList.contains("aan");
+          if (aan && t0 === null) t0 = performance.now();
+          if (!aan && t0 !== null) return klaar(performance.now() - t0);
+          requestAnimationFrame(kijk); };
+        requestAnimationFrame(kijk); }));
+      await t.wacht(100); await link.click(); await t.wacht(450); await t.beeld("halverwege-omslaan");
+      const d = await duur;
+      t.klopt(d > 1000, `het omslaan duurde maar ${Math.round(d)} ms (hoort ~1,25 s te zijn)`);
+      const kop = await f.locator("#R").evaluate(el => el.innerText.trim());
+      t.klopt(kop.includes(naam), `na een tik op ‘${naam}’ staat die soort niet op de bladzijde: ${kop.slice(0, 60)}`);
+      await t.beeld("na-register");
+  } },
+
   /* bugjacht bibliotheek: een telefoon draaien met een open boek (smal → breed) liet de linkerbladzijde leeg */
   { naam: "bibliotheek-draaien", op: ["telefoon"], stappen: async t => {
       await t.app(() => Bibliotheek.open()); await t.wacht(1500);
