@@ -424,6 +424,23 @@ const TESTS = [
       t.klopt(/Register/.test(await f.locator("#L").innerText()), "het register staat niet meer links");
   } },
 
+  /* 6 december 2026 (Tom koos optie 2): een telefoon dwars (of tablet) houdt het opengeslagen boek, maar slaat om met een
+     2D-ezelsoor over twee bladzijden in plaats van het zware 3D-blad met twaalf strookjes */
+  { naam: "bibliotheek-ezelsoor-dwars", op: ["liggend"], thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(9000);
+      const voor = await f.locator("#R").innerText();
+      await f.locator("#volg").click(); await t.wacht(400);
+      t.klopt(await f.locator("#leaf.aan").count() === 0, "dwars hoort het oude 3D-blad niet meer te verschijnen");
+      t.klopt(await f.locator(".oor2 .zijde").count() === 2, "het ezelsoor over twee bladzijden verschijnt niet (met voor- en achterkant)");
+      await t.beeld("dwars-omslaan"); await t.wacht(1400);
+      t.klopt(await f.locator(".oor2").count() === 0, "na het omslaan hoort het ezelsoor weg te zijn");
+      const na = [await f.locator("#L").innerText(), await f.locator("#R").innerText()];
+      t.klopt(na[1] !== voor && na.every(x => x.trim().length > 10), "na omslaan kloppen de bladzijden niet");
+      await f.locator("#vorig").click(); await t.wacht(1800);
+      t.klopt((await f.locator("#R").innerText()) === voor, "terugbladeren dwars komt niet terug op de vorige bladzijde");
+  } },
   /* bugjacht bibliotheek: een telefoon draaien met een open boek (smal → breed) liet de linkerbladzijde leeg */
   { naam: "bibliotheek-draaien", op: ["telefoon"], stappen: async t => {
       await t.app(() => Bibliotheek.open()); await t.wacht(1500);
