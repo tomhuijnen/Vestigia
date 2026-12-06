@@ -54,7 +54,7 @@ const Nieuw = (() => {
     weetjes: "2026-11-17",             // update 37: ‘Wist je dat?’ (live 17 november 10:38)
     expert45: "2026-11-19",            // update 45: expert levert meer op; de dag van de livegang (zie EXPERT_VANAF)
     uitslagtabs: "2026-11-24", dexweergave: "2026-11-24",   // update 64: uitslag in tabbladen, compact Vestiarium (dag van de livegang)
-    bibliotheek: "2026-12-07",         // update 50: de bibliotheek (dag van de livegang; aanpassen als die later is)
+    bibliotheek: "2026-12-06",         // update 50: de bibliotheek (live op 6 dec)
     vleugels: "2026-12-03"             // update 49: vleugels in de shop; de lanceerdatum (gelijk houden met for_sale in shop_items)
   };
   const WIJZIGING = new Set(["bibliotheek", "vleugels", "zoekgroepen", "bronnen", "statistiek-na-casus", "verward-statistiek", "soorten14", "grotebosmuis", "patrijs", "scholekster", "soorten68", "soorten139", "weetjes", "expert45", "uitslagtabs", "dexweergave"]);
@@ -156,7 +156,7 @@ const Nieuw = (() => {
     { id: "bibliotheek", titel: "Bibliotheek", actie: { label: "Naar de bibliotheek", run: () => Bibliotheek.open() },
       stappen: [
         { ic: "boek", kop: "Nieuw: de bibliotheek", tekst: "In het menu staat nu een oude boekenkast met negen boeken, één per diergroep. Daarin staan alle beschermde diersoorten van Nederland, ook de soorten die niet in Vestigia zitten. Bij die soorten lees je waarom niet." },
-        { ic: "lamp", kop: "Lees tussen het spelen door", tekst: "Per soort lees je hoe je hem herkent, waar hij leeft, wat hij door het jaar heen doet en hoe hij beschermd wordt, met de bron erbij. Zolang je een casus speelt, zit de kast dicht." },
+        { ic: "lamp", kop: "Lees tussen het spelen door", tekst: "De kast is er om in je eigen tempo te lezen over de beschermde fauna van Nederland. Per soort lees je hoe je hem herkent, waar hij leeft, wat hij door het jaar heen doet en hoe hij beschermd wordt, met de bron erbij. Zolang je een casus speelt, zit de kast dicht." },
         { ic: "lade", kop: "Twee lades", tekst: "Onder de kast zitten twee lades. Je mag er één keer één openen, en in een van de twee liggen 10 eikels. Daarvoor heb je wel een spelersnaam nodig." }
       ] },
     /* update 49: vleugels in de shop (via de wachtrij, onderaan) */
@@ -414,6 +414,7 @@ Wachtrij.voeg({ id: "vleugels", prio: 2.63, combi: true, naam: "Vleugels",
 Wachtrij.voeg({ id: "bibliotheek", prio: 2.64, combi: true, naam: "Bibliotheek",
   kan(){
     if (typeof Bibliotheek === "undefined") return false;
+    if (Date.now() < Date.parse("2026-12-06T00:00:00+01:00")) return false;   // niet vóór de livegang (klok achter)
     try { if (localStorage.getItem("vestigia:nieuw:bibliotheek")) return false; } catch(e){ return false; }
     return Nieuw.vers("bibliotheek") && Nieuw.veteraan("bibliotheek");
   },
