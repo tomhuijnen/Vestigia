@@ -891,6 +891,57 @@ function geefOp(){
   online.afterGame();
   render();
 }
+/* 6 december 2026 (Tom): wil je de bibliotheek openen terwijl er nog een casus openstaat, dan kun je die in het slotscherm
+   van de bibliotheek opgeven. Opgeven telt als niet gevonden, net als bij de oefencasus (update 82 b): een dagcasus geeft
+   0 punten en je reeks goed op rij begint opnieuw, een duelcasus geeft in dat duel geen punten (de rest speel je verder).
+   Telt mee: de casus in beeld (een dagcasus pas als je eraan begon) en wat bewaard nog openstaat: je vaste oefencasus,
+   een begonnen dagcasus van vandaag en een duelcasus die je half speelde en wegklikte. */
+function lopendeCasussen(){
+  const uit = [];
+  if (S && S.status === "playing"){
+    if (S.mode === "duel") uit.push({ soort: "duel", inBeeld: true });
+    else if (S.mode === "free") uit.push({ soort: "oefen", inBeeld: true });
+    else if (S.mode === "daily" && (S.guesses.length > 0 || S.revealed > 1)) uit.push({ soort: "dag", inBeeld: true });
+  }
+  const o = openOefen();
+  if (o && !uit.some(c => c.soort === "oefen")) uit.push({ soort: "oefen", o });
+  const st = store.get(), i = todayIndex();
+  for (const x of [false, true]){
+    const g = (st.games || {})[dailyKey(i, x)];
+    if (!g || g.status !== "playing" || !((g.guesses || []).length || (g.revealed || 1) > 1)) continue;
+    if (S && S.mode === "daily" && S.caseNo - 1 === i && !!S.expert === x) continue;     // die is in beeld
+    uit.push({ soort: "dag", i, x, g });
+  }
+  if (typeof Duel !== "undefined" && Duel.lopendBewaard) for (const b of Duel.lopendBewaard()) uit.push({ soort: "duel", b });
+  return uit;
+}
+/* S is de casus die opgegeven wordt; stil = niet in beeld, dus geen uitslag tekenen */
+function opgevenAfronden(stil){
+  S.status = "lost"; S.opgegeven = true;
+  recordStats();
+  if (!(S.mode === "duel" && Duel.demo)){ recordDex(); recordLog(); }
+  saveDaily();                                       // eerst bewaren, dan versturen (fix 2 december)
+  if (S.mode === "duel") Duel.naCasus(stil); else online.afterGame();
+}
+function geefLopendeOp(){
+  const lijst = lopendeCasussen(); if (!lijst.length) return;
+  const vorige = S;
+  try {
+    for (const c of lijst){
+      if (c.inBeeld) continue;
+      if (c.o) S = Object.assign(newGame("free", c.o.expert, c.o.target, c.o.k, 0), { t: c.o.t, guesses: (c.o.guesses || []).slice(),
+        revealed: c.o.revealed || 1, groep: c.o.groep, nieuw: c.o.nieuw, ids: c.o.ids });
+      else if (c.g) S = Object.assign(newGame("daily", c.x, c.g.target, c.g.k, c.i + 1), { guesses: (c.g.guesses || []).slice(), revealed: c.g.revealed || 1 });
+      else if (c.b){
+        S = Object.assign(newGame("duel", !!c.b.d.expert, c.b.ronde.s, c.b.ronde.k, 0), { guesses: (c.b.lok.g.guesses || []).slice(), revealed: c.b.lok.g.revealed || 1 });
+        S.duel = { id: c.b.id, ronde: c.b.lok.r };
+      } else continue;
+      opgevenAfronden(true);
+    }
+  } finally { S = vorige; }
+  if (lijst.some(c => c.inBeeld)){ opgevenAfronden(false); freshResult = true; render(); }
+  else { renderTiles(); renderMenu(); }
+}
 /* Bugjacht 24 november: bleef de app over middernacht open (laptop, of een telefoon die de app in het geheugen houdt), dan
    bleef de dagcasus van gisteren staan, ook na ‘Dagcasus’ of het seintje van 19:00. Was hij al gespeeld, dan leek het
    alsof je vandaag al klaar was. Nu komt de casus van vandaag, behalve als je midden in die van gisteren zit: die mag je

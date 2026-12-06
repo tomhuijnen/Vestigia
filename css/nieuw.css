@@ -599,3 +599,6 @@ html.nieuw.donker #opening:has(.op-naam.naar){background-color:var(--paper)}
   html.nieuw.nw-toetsenbord .layout:not(.afgerond) .det{bottom:var(--nw-kb, 0px)}
   html.nieuw.nw-toetsenbord .tabbar{display:none}
 }
+
+/* 6 december: knoppen in de ‘Nieuw’-pop-up mogen twee regels hoog worden in plaats van afgeknipt */
+html.nieuw .nw-knoppen .btn{height:auto; min-height:48px; line-height:1.15; padding-top:8px; padding-bottom:8px}

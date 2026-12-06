@@ -156,8 +156,7 @@ const Nieuw = (() => {
     { id: "bibliotheek", titel: "Bibliotheek", actie: { label: "Naar de bibliotheek", run: () => Bibliotheek.open() },
       stappen: [
         { ic: "boek", kop: "Nieuw: de bibliotheek", tekst: "In het menu staat nu een oude boekenkast met negen boeken, één per diergroep. Daarin staan alle beschermde diersoorten van Nederland, ook de soorten die niet in Vestigia zitten. Bij die soorten lees je waarom niet." },
-        { ic: "lamp", kop: "Lees tussen het spelen door", tekst: "De kast is er om in je eigen tempo te lezen over de beschermde fauna van Nederland. Per soort lees je hoe je hem herkent, waar hij leeft, wat hij door het jaar heen doet en hoe hij beschermd wordt, met de bron erbij. Zolang je een casus speelt, zit de kast dicht." },
-        { ic: "lade", kop: "Twee lades", tekst: "Onder de kast zitten twee lades. Je mag er één keer één openen, en in een van de twee liggen 10 eikels. Daarvoor heb je wel een spelersnaam nodig." }
+        { ic: "lamp", kop: "Lees tussen het spelen door", tekst: "De kast is er om in je eigen tempo te lezen over de beschermde fauna van Nederland. Per soort lees je hoe je hem herkent, waar hij leeft, wat hij door het jaar heen doet en hoe hij beschermd wordt, met de bron erbij. Zolang je een casus speelt, zit de kast dicht, tenzij je die casus opgeeft." }
       ] },
     /* update 49: vleugels in de shop (via de wachtrij, onderaan) */
     { id: "vleugels", titel: "Vleugels", actie: { label: "Naar de shop", run: () => showShop("vleugels") },
