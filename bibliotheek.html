@@ -159,7 +159,9 @@ html.donker .intro h2{color:#eadcbc} html.donker .intro p{color:#a8977a}
 .eikelchip{display:inline-flex; align-items:center; gap:5px; margin-left:auto; padding:4px 10px 4px 7px; border-radius:999px; background:rgba(255,255,255,.14); font-weight:800; font-size:.86rem}
 .eikelchip svg{width:16px; height:18px} .eikelchip.bons{animation:bons .5s}
 @keyframes bons{40%{transform:scale(1.25)}}
-.melding{position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px); opacity:0; z-index:31; padding:10px 16px; border-radius:14px; background:#2b2015; color:#f6e7c4; font-weight:800; font-size:.9rem; transition:.4s; pointer-events:none; white-space:nowrap}
+/* bugjacht 6 december: een lange melding liep op een telefoon aan beide kanten van het scherm af; nu mag hij twee regels hoog */
+.melding{position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px); opacity:0; z-index:31; padding:10px 16px; border-radius:14px; background:#2b2015; color:#f6e7c4; font-weight:800; font-size:.9rem; transition:.4s; pointer-events:none;
+  width:max-content; max-width:calc(100vw - 32px); text-align:center; line-height:1.35}
 .melding.aan{opacity:1; transform:translate(-50%,0)}
 @media (max-width:760px){ .la{height:52px} .la .greep{top:18px; width:36px} .la .sleutel{top:5px} .la .hang{top:12px} }
 
@@ -439,10 +441,13 @@ const DELEN = BIEB_DELEN.map(d => Object.assign({}, d, {
 /* kast vullen */
 const plank = $("plank");
 plank.insertAdjacentHTML("beforeend", '<span class="liggend"><i style="width:84px"></i><i style="width:76px"></i><i style="width:88px"></i></span>');
+/* maat van een rug: smaller op de telefoon (ook opnieuw na het draaien van het scherm, zie herschik) */
+function rugMaat(b, d, i){ const smal = mobiel(), w = Math.round(smal ? 23 + Math.min(d.m,80)*.25 : 34 + Math.min(d.m,80)*.38);
+  b.style.cssText = `--w:${w}px;--h:${d.h - (smal?8:0)}px;--k:${d.k};--k2:${d.k2};--r:${d.r}deg;--sx:${20+i*9%60}%;--sy:${40+i*13%45}%`; }
+const ruggen = [];
 DELEN.forEach((d,i) => {
-  const smal = mobiel(), w = Math.round(smal ? 23 + Math.min(d.m,80)*.25 : 34 + Math.min(d.m,80)*.38);
   const b = document.createElement("button");
-  b.className = "rug"; b.style.cssText = `--w:${w}px;--h:${d.h - (smal?8:0)}px;--k:${d.k};--k2:${d.k2};--r:${d.r}deg;--sx:${20+i*9%60}%;--sy:${40+i*13%45}%`;
+  b.className = "rug"; rugMaat(b, d, i); ruggen.push([b, d, i]);
   b.setAttribute("aria-label", `Deel ${d.rom}: ${d.t}`);
   b.innerHTML = `<span class="band b1"></span><span class="band b2"></span><span class="deel">${d.rom}</span><span class="titel">${d.kort || d.t}</span><span class="band b4"></span><span class="band b3"></span><svg viewBox="0 0 24 22">${ICON[d.i]}</svg>`;
   b.onclick = () => openBoek(d, b);
@@ -509,20 +514,31 @@ function melding(t){ const m = document.createElement("div"); m.className = "mel
   requestAnimationFrame(() => m.classList.add("aan")); setTimeout(() => { m.classList.remove("aan"); setTimeout(() => m.remove(), 500); }, 2800); }
 const fmt = n => Number(n || 0).toLocaleString("nl-NL");
 function saldo(){ const n = B.saldo(); $("eikels").hidden = n == null; if (n != null) $("eikelN").textContent = fmt(n); }
-B.laStatus().then(s => { if (s) opSlot(); }).catch(() => {});
+/* bugjacht 6 december: de stand wordt bij elke keer openen opnieuw gevraagd (biebOpnieuw), want een la kan intussen op een
+   ander apparaat (gekoppeld) geopend zijn */
+function laStand(){ B.laStatus().then(s => { if (s) opSlot(); }).catch(() => {}); }
+laStand();
 let laBezig = false;
 lades.forEach(la => la.onclick = async () => {
   if (laBezig || la.classList.contains("opslot")) return;
   if (!B.speler()){ melding("Kies eerst een spelersnaam, dan kun je eikels verzamelen."); return; }
   laBezig = true;
+  /* bugjacht 6 december: de server geeft bij een tweede keer gewoon de eerdere uitkomst terug. Was dat dezelfde la (geopend op
+     een ander apparaat, of de stand kwam niet binnen), dan vlogen de eikels opnieuw over het scherm zonder dat er iets bij kwam.
+     Daarom eerst de stand vragen. */
+  let al = null; try { al = await B.laStatus(); } catch(e){}
+  if (al){ opSlot(); laBezig = false; melding("Je hebt al eens een la geopend."); return; }
   la.classList.add("open");
   let v = null;
   try { [v] = await Promise.all([B.laOpen(+la.dataset.la), new Promise(r => setTimeout(r, 600))]); }
   catch(e){ la.classList.remove("open"); laBezig = false; melding(e && e.message ? e.message : "De la klemt. Probeer het later nog eens."); return; }
-  if (v && +v.gekozen !== +la.dataset.la){ la.classList.remove("open"); opSlot(); laBezig = false; melding("Je hebt al eens een la geopend."); return; }
-  const raak = !!(v && v.vol), n = v ? v.eikels : 0;
+  /* geen antwoord (geen verbinding): niet ‘leeg’ zeggen, de la is nog niet echt open */
+  if (!v){ la.classList.remove("open"); laBezig = false; melding("De la klemt. Probeer het later nog eens."); return; }
+  if (+v.gekozen !== +la.dataset.la){ la.classList.remove("open"); opSlot(); laBezig = false; melding("Je hebt al eens een la geopend."); return; }
+  const raak = !!v.vol, n = v.eikels || 0;
   if (raak){
-    const r = la.getBoundingClientRect(), doel = $("eikels").getBoundingClientRect(); let tel = B.saldoVoor();
+    /* zonder bekend saldo staat het eikelvakje verborgen (rechthoek 0,0): dan naar de rechterbovenhoek vliegen */
+    const r = la.getBoundingClientRect(), chip = $("eikels").getBoundingClientRect(), doel = chip.width ? chip : { left: innerWidth - 40, top: 18 }; let tel = B.saldoVoor();
     for (let i = 0; i < n; i++){
       const e = document.createElement("div"); e.className = "eikel-vlieg"; e.innerHTML = EIKEL; document.body.appendChild(e);
       const x0 = r.left + r.width/2 - 11 + (i - 4.5) * 6, y0 = r.top - 20, x1 = doel.left + 6, y1 = doel.top + 2;
@@ -650,8 +666,11 @@ function hoeken(){
    van de bladzijde. Twaalf strookjes met voor- en achterkant waren op een iPhone te veel grafisch geheugen, waardoor het
    bladeren haperde en bladzijden soms leeg bleven. Op de telefoon nu zes strookjes (de achterkant is daar toch leeg), de
    schaduw via opacity in plaats van een nieuwe kleur per beeldje, en de papierkorrel als kant-en-klaar plaatje. */
-let N = 12, bezig = false, sla = null;
-function bouwLeaf(voor, achter){
+/* ronde: telt op bij elk boek dat opengaat en bij terug naar de kast; een animatie van een oudere ronde stopt dan vanzelf */
+let N = 12, bezig = false, sla = null, ronde = 0;
+/* bugjacht 6 december: rolVoor/rolAchter = hoe ver de bladzijde omlaag gescrold was. Het omslaande blad begon altijd bovenaan,
+   dus wie onderaan een lange soortpagina op ‘volgende’ tikte, zag de tekst eerst terugspringen naar boven */
+function bouwLeaf(voor, achter, rolVoor = 0, rolAchter = 0){
   N = mobiel() ? 6 : 12;
   const leaf = $("leaf"), R = $("pR"); const W = R.offsetWidth, H = R.offsetHeight, sw = W / N;
   leaf.style.left = R.offsetLeft + "px"; leaf.style.width = W + "px";
@@ -663,6 +682,8 @@ function bouwLeaf(voor, achter){
     sluit += `</div>`;
   }
   leaf.innerHTML = html + sluit; leaf.classList.add("aan");
+  if (rolVoor) leaf.querySelectorAll(".vlak.f > .binnen").forEach(z => z.scrollTop = rolVoor);
+  if (rolAchter) leaf.querySelectorAll(".vlak.b > .binnen").forEach(z => z.scrollTop = rolAchter);
   return [...leaf.querySelectorAll(".strook")];
 }
 const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
@@ -681,40 +702,51 @@ function draai(strips, t){
 function slaOm(richting, doel, duur = 1250){
   return new Promise(klaar => {
     if (bezig) return klaar(); bezig = true;
-    const m = mobiel(), spread = i => i % 2 === 0 ? i : i - 1;
-    let voor, achter;
+    const m = mobiel(), spread = i => i % 2 === 0 ? i : i - 1, mijn = ronde;
+    let voor, achter, rolV = 0, rolA = 0;
     if (richting > 0){
+      rolV = $("R").scrollTop;
       if (m){ voor = vouw(idx); achter = ""; zetPagina($("R"), doel); }
       else { const cur = spread(idx), nw = spread(doel); voor = vouw(cur+1); achter = vouw(nw); zetPagina($("R"), nw+1); }
     } else {
       if (m){ voor = vouw(doel); achter = ""; }
-      else { const cur = spread(idx), nw = spread(doel); voor = vouw(nw+1); achter = vouw(cur); zetPagina($("L"), nw); }
+      else { rolA = $("L").scrollTop; const cur = spread(idx), nw = spread(doel); voor = vouw(nw+1); achter = vouw(cur); zetPagina($("L"), nw); }
     }
-    const strips = bouwLeaf(voor, achter); const t0 = performance.now();
+    const strips = bouwLeaf(voor, achter, rolV, rolA); const t0 = performance.now();
     let af = false; sla = () => af = true;
     const stap = nu => {
       let t = Math.min(1, (nu - t0) / duur); if (af) t = 1;
+      /* bugjacht 6 december: intussen terug naar de kast of een ander boek gepakt? Dan dit blad stil opruimen en niets
+         meer aan de bladzijden veranderen (die horen nu bij het nieuwe boek) */
+      if (mijn !== ronde){ $("leaf").classList.remove("aan"); $("leaf").innerHTML = ""; $("sR").style.opacity = 0; $("sL").style.opacity = 0; bezig = false; sla = null; klaar(); return; }
       draai(strips, richting > 0 ? t : 1 - t);
       if (t < 1) return requestAnimationFrame(stap);
       idx = doel; if (!m && richting > 0) zetPagina($("L"), spread(doel)); if (richting < 0) zetPagina($("R"), m ? doel : spread(doel)+1);
       $("leaf").classList.remove("aan"); $("leaf").innerHTML = ""; $("sR").style.opacity = 0; $("sL").style.opacity = 0;
       bezig = false; sla = null; hoeken(); klaar();
+      if (herschikNodig && !opening) herschik();
     };
     requestAnimationFrame(stap);
   });
 }
 
-const volgende = () => { const s = mobiel() ? 1 : 2; if (!$("volg").hidden) slaOm(1, Math.min(pages.length - 1, idx + s)); };
-const vorige = () => { if (mobiel()){ if (idx > 1) slaOm(-1, idx - 1); } else if (idx > 1) slaOm(-1, Math.max(0, idx - 2)); };
+/* bugjacht 6 december: niet bladeren terwijl het boek nog opengaat (pijltjestoets of hoekje onder de omslag) */
+const volgende = () => { if (opening) return; const s = mobiel() ? 1 : 2; if (!$("volg").hidden) slaOm(1, Math.min(pages.length - 1, idx + s)); };
+const vorige = () => { if (opening) return; if (mobiel()){ if (idx > 1) slaOm(-1, idx - 1); } else if (idx > 1) slaOm(-1, Math.max(0, idx - 2)); };
 $("volg").onclick = e => { e.stopPropagation(); volgende(); };
 $("vorig").onclick = e => { e.stopPropagation(); vorige(); };
 addEventListener("keydown", e => {
   if (e.key === "Escape"){ terug(); return; }
   if (!document.body.classList.contains("open")) return;
   if (e.key === "ArrowRight") volgende(); if (e.key === "ArrowLeft") vorige(); });
-let sx = null; $("toneel").addEventListener("touchstart", e => sx = e.touches[0].clientX, { passive:true });
-$("toneel").addEventListener("touchend", e => { if (sx === null || opening) return; const dx = e.changedTouches[0].clientX - sx;
-  if (dx < -50) volgende(); if (dx > 50) (mobiel() && idx > 1 ? slaOm(-1, idx - 1) : vorige()); sx = null; });
+/* vegen om te bladeren. Bugjacht 6 december: alleen een echte zijwaartse veeg telt. Wie omlaag scrolde door een lange
+   soortpagina en daarbij een beetje opzij schoof, sloeg per ongeluk de bladzijde om */
+let sx = null, sy = null;
+$("toneel").addEventListener("touchstart", e => { if (e.touches.length > 1){ sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive:true });
+$("toneel").addEventListener("touchend", e => { if (sx === null || opening){ sx = null; return; }
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  if (dx < 0) volgende(); else vorige(); });
 function bindLinks(el){
   el.querySelectorAll("[data-soort]").forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation();
     const doel = pages.findIndex(p => p.t === "soort" && p.e.id === a.dataset.soort);
@@ -734,31 +766,42 @@ function maakOmslag(d){
   $("voor").innerHTML = `<div class="lijst"></div><p>Deel ${d.rom}</p><svg viewBox="0 0 24 22">${ICON[d.i]}</svg><h3>${esc(d.t)}</h3><p>van Nederland</p>`;
   const b = $("boek"); b.style.setProperty("--k", d.k); b.style.setProperty("--k2", d.k2);
 }
+/* bugjacht 6 december: wie tijdens het openen terugging naar de kast en een ander boek pakte, had twee openingen tegelijk
+   lopen; de eerste ging op de achtergrond door (omslag, bladeren) en zat de tweede in de weg. Elke stap kijkt nu of hij nog
+   bij de lopende ronde hoort. */
 async function openBoek(d, rug){
   if (opening) return;
   if (B.loopt()){ zetDicht(); return; }
+  const mijn = ++ronde, weg = () => mijn !== ronde;
   opening = true; deel = d;
-  rug.classList.add("gekozen"); await wacht(650);
+  rug.classList.add("gekozen");
+  /* het register wordt gemeten: wacht (kort) op de oude letters, anders klopt de verdeling over de bladzijden niet */
+  await Promise.all([wacht(650), Promise.race([document.fonts ? document.fonts.ready : null, new Promise(r => setTimeout(r, 1500))])]);
+  if (weg()) return rug.classList.remove("gekozen");
   maakOmslag(d); document.body.classList.add("open"); $("terug").textContent = "‹ Kast";
   const boek = $("boek"), om = $("omslag");
   om.classList.remove("plat"); boek.classList.remove("open"); boek.classList.add("binnen");
   bouwBoek(d); idx = 1; toon(); tip(true);
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-  boek.classList.remove("binnen"); await wacht(1300); boek.style.transition = "";
-  await wacht(500);
-  boek.classList.add("open"); await wacht(2250); om.classList.add("plat");
-  await wacht(1100);
-  await slaOm(1, mobiel() ? 2 : 3, rustig ? 1 : 1500);
+  if (weg()) return;
+  boek.classList.remove("binnen"); await wacht(1300); if (weg()) return; boek.style.transition = "";
+  await wacht(500); if (weg()) return;
+  boek.classList.add("open"); await wacht(2250); if (weg()) return; om.classList.add("plat");
+  await wacht(1100); if (weg()) return;
+  await slaOm(1, mobiel() ? 2 : 3, rustig ? 1 : 1500); if (weg()) return;
   tip(false); opening = false; skip = null;
   rug.classList.remove("gekozen");
+  if (herschikNodig) herschik();
 }
 $("toneel").addEventListener("click", () => {
   if (!opening) return; const boek = $("boek"), om = $("omslag");
   [boek, om].forEach(el => { el.style.transition = "none"; requestAnimationFrame(() => requestAnimationFrame(() => el.style.transition = "")); });
 }, true);
-function naarKast(){ document.body.classList.remove("open"); $("boek").classList.remove("open"); $("boek").classList.add("binnen"); $("omslag").classList.remove("plat");
+function naarKast(){ ronde++; if (sla) sla(); if (skip){ skip(); skip = null; } tip(false); document.body.classList.remove("open"); $("boek").classList.remove("open"); $("boek").classList.add("binnen"); $("omslag").classList.remove("plat");
   opening = false; $("terug").textContent = "‹ Vestigia"; document.querySelectorAll(".rug.gekozen").forEach(r => r.classList.remove("gekozen")); }
 function terug(){ if (document.body.classList.contains("open")) naarKast(); else B.sluit(); }
+/* de terugknop van de telefoon (js/bibliotheek.js): eerst het boek dicht, dan pas de bibliotheek. true = afgehandeld */
+window.biebTerug = () => { if (!document.body.classList.contains("open")) return false; naarKast(); return true; };
 $("terug").onclick = terug;
 $("naarCasus").onclick = () => B.sluit();
 /* 6 december (Tom): je casus opgeven om de bibliotheek te openen. Opgeven telt als niet gevonden (geefLopendeOp in spel.js) */
@@ -787,9 +830,34 @@ $("geefOpBieb").onclick = () => {
   if (open) melding("Opgegeven. De bibliotheek is open.");
 };
 
+/* bugjacht 6 december: een telefoon draaien (of een laptopvenster smaller maken) met een open boek wisselt tussen één
+   bladzijde en een opengeslagen boek. Dat werd niet opnieuw getekend: de linkerbladzijde bleef leeg en het register paste
+   niet meer. Nu wordt alles opnieuw opgebouwd en blijf je op dezelfde bladzijde. */
+let herschikNodig = false, herschikKlok = null, laatsteMaat = innerWidth + "x" + innerHeight, laatsteMobiel = mobiel();
+function herschik(){
+  if (opening || bezig){ herschikNodig = true; return; }
+  herschikNodig = false;
+  const smal = mobiel();
+  if (smal !== laatsteMobiel){ laatsteMobiel = smal; ruggen.forEach(([b, d, i]) => rugMaat(b, d, i)); }
+  if (!document.body.classList.contains("open") || !deel) return;
+  const nu = pages[idx], rol = $("R").scrollTop;
+  bouwBoek(deel);
+  let n = -1;
+  if (nu && nu.t === "soort") n = pages.findIndex(p => p.t === "soort" && p.e.id === nu.e.id);
+  else if (nu && nu.t === "reg") n = pages.findIndex(p => p.t === "reg" && p.i === Math.min(nu.i, regHtml.length - 1));
+  else if (nu) n = pages.findIndex(p => p.t === nu.t);
+  idx = n < 0 ? 1 : n;
+  if (smal && idx === 0) idx = 1;   // het schutblad staat op de telefoon nooit los in beeld
+  toon(); if (rol && smal) $("R").scrollTop = rol;
+}
+addEventListener("resize", () => {
+  const maat = innerWidth + "x" + innerHeight; if (maat === laatsteMaat) return; laatsteMaat = maat;
+  clearTimeout(herschikKlok); herschikKlok = setTimeout(herschik, 200);
+});
+
 /* bij elke keer openen (de app hergebruikt het iframe): stand opnieuw lezen */
 window.biebOpnieuw = () => {
-  naarKast(); saldo();
+  naarKast(); saldo(); laStand();
   zetDicht();
   document.documentElement.classList.toggle("donker", W.document.documentElement.classList.contains("donker"));
 };

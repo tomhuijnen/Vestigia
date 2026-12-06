@@ -50,6 +50,29 @@ const Bibliotheek = (() => {
     sluit: () => sluit()
   };
 
+  /* bugjacht 6 december: de terugknop van Android (of het veeggebaar) sloot de hele app, want de bibliotheek had geen eigen
+     stap in de geschiedenis. Nu: terug = eerst het boek dicht (naar de kast), nog eens terug = de bibliotheek dicht. Kwam je via
+     het menu, dan haalt dat menu eerst zijn eigen stap weg (history.back in kop.js); pas daarna zetten we die van ons. */
+  let wachtOpMenu = false;
+  const onzeStap = () => !!(history.state && history.state.vestigiaBieb);
+  function zetStap(){ try { if (!onzeStap()) history.pushState({ vestigiaBieb: true }, ""); } catch(e){} }
+  function stapErbij(){
+    if (history.state && history.state.vestigiaMenu){
+      wachtOpMenu = true;
+      const na = () => { wachtOpMenu = false; if (laag && !laag.hidden) zetStap(); };
+      window.addEventListener("popstate", na, { once: true });
+      setTimeout(() => { if (wachtOpMenu){ window.removeEventListener("popstate", na); na(); } }, 600);   // vangnet
+    } else zetStap();
+  }
+  /* terug: binnen de bibliotheek eerst het boek dicht; anders de bibliotheek dicht */
+  function terugStap(){
+    let binnen = false; try { binnen = !!(frame.contentWindow.biebTerug && frame.contentWindow.biebTerug()); } catch(e){}
+    if (binnen) zetStap(); else sluit(true);
+  }
+  window.addEventListener("popstate", () => { if (!wachtOpMenu && laag && !laag.hidden) terugStap(); });
+  /* Escape terwijl de focus nog in de app zelf staat (het iframe vangt hem anders zelf af) */
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && laag && !laag.hidden){ e.preventDefault(); if (onzeStap()) history.back(); else terugStap(); } });
+
   function open(){
     terugFocus = document.activeElement;
     if (!laag){
@@ -64,10 +87,13 @@ const Bibliotheek = (() => {
       try { frame.contentWindow.biebOpnieuw && frame.contentWindow.biebOpnieuw(); frame.contentWindow.focus(); } catch(e){}
     }
     document.documentElement.classList.add("bieb-open");
+    stapErbij();
   }
-  function sluit(){
-    if (!laag) return;
+  /* uitGeschiedenis = de terugknop deed het al; anders onze stap zelf weghalen */
+  function sluit(uitGeschiedenis){
+    if (!laag || laag.hidden) return;
     laag.hidden = true;
+    if (uitGeschiedenis !== true && onzeStap()) try { history.back(); } catch(e){}
     document.documentElement.classList.remove("bieb-open");
     if (typeof Profiel !== "undefined" && Profiel.saldoInKop) Profiel.saldoInKop();
     if (terugFocus && terugFocus.focus) terugFocus.focus({ preventScroll: true });

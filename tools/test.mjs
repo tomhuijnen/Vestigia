@@ -228,6 +228,70 @@ const TESTS = [
       t.klopt(s.reeks === 0, "na opgeven hoort de reeks goed op rij opnieuw te beginnen");
   } },
 
+  /* bugjacht bibliotheek 6 december 2026: snel terug naar de kast en een ander boek pakken terwijl het eerste nog opengaat.
+     Het eerste boek ging op de achtergrond door met openslaan en verstoorde het tweede (verkeerde bladzijde, haperend boek). */
+  { naam: "bibliotheek-snel-ander-boek", stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(900);
+      await f.locator("#terug").click(); await t.wacht(200);
+      await f.locator(".rug").nth(4).click(); await t.wacht(9000);
+      const st = await f.locator("body").evaluate(() => ({ open: document.body.classList.contains("open"), plat: document.getElementById("omslag").classList.contains("plat"),
+        kop: document.getElementById("R").innerText.slice(0, 200), leaf: document.getElementById("leaf").classList.contains("aan") }));
+      t.klopt(st.open && st.plat && !st.leaf, `het tweede boek staat niet netjes open (${JSON.stringify(st)})`);
+      t.klopt(/Deel V\b/.test(st.kop) && /Register/.test(st.kop), `het tweede boek (vogels) toont niet zijn register: ${st.kop.slice(0, 80)}`);
+  } },
+
+  /* bugjacht bibliotheek: een telefoon draaien met een open boek (smal → breed) liet de linkerbladzijde leeg */
+  { naam: "bibliotheek-draaien", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(9000);
+      await t.page.setViewportSize({ width: 844, height: 390 }); await t.wacht(800);
+      const links = await f.locator("#L").evaluate(el => el.innerText.trim().length);
+      t.klopt(links > 0, "na draaien is de linkerbladzijde leeg");
+      await t.beeld("liggend");
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.wacht(800);
+      const rechts = await f.locator("#R").evaluate(el => el.innerText.trim().length);
+      t.klopt(rechts > 0, "na terugdraaien is de bladzijde leeg");
+  } },
+
+  /* bugjacht bibliotheek: een melding (‘Kies eerst een spelersnaam …’) liep op een telefoon aan beide kanten van het scherm af */
+  { naam: "bibliotheek-melding-past", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".la").first().click(); await t.wacht(700);
+      const r = await f.locator(".melding").evaluate(el => { const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, w: innerWidth }; });
+      await t.beeld("melding");
+      t.klopt(r.l >= 0 && r.r <= r.w, `de melding past niet op het scherm (${Math.round(r.l)}–${Math.round(r.r)} van ${r.w} px)`);
+  } },
+
+  /* bugjacht bibliotheek: de terugknop van Android sloot de hele app in plaats van de bibliotheek */
+  { naam: "bibliotheek-terugknop", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(9000);
+      await t.page.goBack().catch(() => {}); await t.wacht(800);
+      t.klopt(await t.app(() => typeof S !== "undefined"), "de terugknop verliet de app");
+      const st = await f.locator("body").evaluate(() => document.body.classList.contains("open"));
+      t.klopt(!st, "na de terugknop hoort het boek dicht te gaan (terug naar de kast)");
+      t.klopt(await t.page.locator(".bieblaag").isVisible(), "na één keer terug hoort de kast nog open te staan");
+      await t.page.goBack().catch(() => {}); await t.wacht(800);
+      t.klopt(await t.app(() => typeof S !== "undefined"), "de tweede terugknop verliet de app");
+      t.klopt(!(await t.page.locator(".bieblaag").isVisible()), "na twee keer terug hoort de bibliotheek dicht te zijn");
+      /* via het menu: het menu haalt eerst zijn eigen stap weg, daarna hoort terug nog steeds alleen de bibliotheek te sluiten */
+      await t.klik("#menuBtn"); await t.klik("#menuBieb"); await t.wacht(1500);
+      t.klopt(await t.page.locator(".bieblaag").isVisible(), "de bibliotheek gaat niet open via het menu");
+      await t.page.goBack().catch(() => {}); await t.wacht(800);
+      t.klopt(await t.app(() => typeof S !== "undefined"), "terug na openen via het menu verliet de app");
+      t.klopt(!(await t.page.locator(".bieblaag").isVisible()), "terug na openen via het menu sluit de bibliotheek niet");
+      /* sluiten met de knop laat geen losse stap achter: daarna is de app gewoon de app */
+      await t.app(() => Bibliotheek.open()); await t.wacht(800);
+      await f.locator("#terug").click(); await t.wacht(600);
+      t.klopt(!(await t.page.locator(".bieblaag").isVisible()), "‘‹ Vestigia’ sluit de bibliotheek niet");
+      t.klopt(await t.app(() => !(history.state && history.state.vestigiaBieb)), "na sluiten met de knop blijft er een stap van de bibliotheek in de geschiedenis");
+  } },
+
   { naam: "dagcasus-expert-vangnet", stappen: async t => {
       await t.klik("#modeExpert"); await t.sluitPopups();
       let s = await t.stand(); t.klopt(s.expert, "expert staat niet aan");
