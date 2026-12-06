@@ -394,6 +394,53 @@ const TESTS = [
       await t.beeld("niet-in-het-spel");
   } },
 
+  /* bugjacht bibliotheek 6 december (2), na het ezelsoor: (1) op de telefoon zat in zes boeken een lege bladzijde ‘— ✦ —’
+     tussen het register en de eerste soort; (2) ‘Register’ vanaf de woelrat sprong naar de regel ‘Molmuis, zie woelrat’ */
+  { naam: "bibliotheek-register-telefoon", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(1).click(); await t.wacht(9000);   // reptielen: één registerbladzijde
+      await f.locator("#volg").click(); await t.wacht(1600);
+      t.klopt(await f.locator("#R article").count() === 1, `na het register hoort meteen de eerste soort te komen, niet een lege bladzijde: ${(await f.locator("#R").innerText()).trim().slice(0, 40)}`);
+      await f.locator("#terug").click(); await t.wacht(800);
+      await f.locator(".rug").nth(0).click(); await t.wacht(9000);
+      for (let i = 0; i < 6 && !(await f.locator('#R [data-soort="woelrat"]').count()); i++){ await f.locator("#volg").click(); await t.wacht(1600); }
+      await f.locator('#R [data-soort="woelrat"]').last().click(); await t.wacht(1800);
+      await f.locator("#regknop").click(); await t.wacht(1800);
+      const hier = await f.locator("#R li.hier").evaluateAll(a => a.map(x => x.innerText.replace(/\s+/g, " ").trim()));
+      t.klopt(hier.length === 1 && /^Woelrat/.test(hier[0]), `‘Register’ vanaf de woelrat markeert ${JSON.stringify(hier)} in plaats van de woelrat`);
+      await f.locator("#volg").click(); await t.wacht(1600); await f.locator("#vorigM").click(); await t.wacht(1600);
+      t.klopt(await f.locator("#R li.hier").count() === 0, "de markering hoort weg te zijn als je het register uit bent geweest");
+  } },
+  /* bugjacht bibliotheek 6 december (2): op de laptop stond ‘Register’ ook naast het register zelf (register + lege
+     bladzijde) en sloeg het blad dan om naar precies dezelfde dubbele bladzijde */
+  { naam: "bibliotheek-register-laptop", op: ["laptop"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(1).click(); await t.wacht(9000);
+      t.klopt(/✦/.test(await f.locator("#R").innerText()), "verwacht register + lege bladzijde op de eerste dubbele bladzijde");
+      await f.locator("#regknop").click(); await t.wacht(200);
+      t.klopt(await f.locator("#leaf.aan").count() === 0, "‘Register’ slaat om naar dezelfde dubbele bladzijde");
+      t.klopt(/Register/.test(await f.locator("#L").innerText()), "het register staat niet meer links");
+  } },
+
+  /* 6 december 2026 (Tom koos optie 2): een telefoon dwars (of tablet) houdt het opengeslagen boek, maar slaat om met een
+     2D-ezelsoor over twee bladzijden in plaats van het zware 3D-blad met twaalf strookjes */
+  { naam: "bibliotheek-ezelsoor-dwars", op: ["liggend"], thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(9000);
+      const voor = await f.locator("#R").innerText();
+      await f.locator("#volg").click(); await t.wacht(400);
+      t.klopt(await f.locator("#leaf.aan").count() === 0, "dwars hoort het oude 3D-blad niet meer te verschijnen");
+      t.klopt(await f.locator(".oor2 .zijde").count() === 2, "het ezelsoor over twee bladzijden verschijnt niet (met voor- en achterkant)");
+      await t.beeld("dwars-omslaan"); await t.wacht(1400);
+      t.klopt(await f.locator(".oor2").count() === 0, "na het omslaan hoort het ezelsoor weg te zijn");
+      const na = [await f.locator("#L").innerText(), await f.locator("#R").innerText()];
+      t.klopt(na[1] !== voor && na.every(x => x.trim().length > 10), "na omslaan kloppen de bladzijden niet");
+      await f.locator("#vorig").click(); await t.wacht(1800);
+      t.klopt((await f.locator("#R").innerText()) === voor, "terugbladeren dwars komt niet terug op de vorige bladzijde");
+  } },
   /* bugjacht bibliotheek: een telefoon draaien met een open boek (smal → breed) liet de linkerbladzijde leeg */
   { naam: "bibliotheek-draaien", op: ["telefoon"], stappen: async t => {
       await t.app(() => Bibliotheek.open()); await t.wacht(1500);
