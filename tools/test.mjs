@@ -268,6 +268,28 @@ const TESTS = [
       await t.beeld("na-register");
   } },
 
+  /* 6 december 2026 (video Tom): onderaan een lange soortpagina bladeren gaf op de iPhone ruim 2 s een lege bladzijde,
+     daarna schoof de nieuwe soort nog omhoog. Elke bladzijde hoort een vers scrollvak te krijgen dat bovenaan begint. */
+  { naam: "bibliotheek-onderaan-bladeren", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(1).click(); await t.wacht(9000);
+      const link = f.locator("#R [data-soort]").first();
+      for (let i = 0; i < 4 && !(await link.count()); i++){ await f.locator("#volg").click(); await t.wacht(1600); }
+      t.klopt(await link.count() > 0, "geen register met soorten gevonden");
+      await link.click(); await t.wacht(1600);
+      const oud = await f.locator("#R").evaluate(el => { el.scrollTop = el.scrollHeight; el.dataset.oud = "1"; return el.scrollTop; });
+      t.klopt(oud > 200, `de soortpagina is te kort om te scrollen (${oud})`);
+      await f.locator("#volg").click(); await t.wacht(1600);
+      const na = await f.locator("#R").evaluate(el => ({ vers: !el.dataset.oud, top: el.scrollTop, tekst: el.innerText.trim().length,
+        kop: el.querySelector(".kopregel") ? el.querySelector(".kopregel").getBoundingClientRect().top - el.getBoundingClientRect().top : -1 }));
+      t.klopt(na.vers, "de nieuwe bladzijde gebruikt nog het oude scrollvak");
+      t.klopt(na.top === 0 && na.kop >= 0 && na.kop < 60, `de nieuwe bladzijde begint niet bovenaan (scroll ${na.top}, kop op ${Math.round(na.kop)} px)`);
+      t.klopt(na.tekst > 20, "de nieuwe bladzijde is leeg");
+      const veer = await f.locator("#R").evaluate(el => getComputedStyle(el).overscrollBehaviorY);
+      t.klopt(veer === "none", `de bladzijde veert nog door (overscroll-behavior: ${veer})`);
+      await t.beeld("na-bladeren-vanaf-onderaan");
+  } },
   /* bugjacht bibliotheek: een telefoon draaien met een open boek (smal → breed) liet de linkerbladzijde leeg */
   { naam: "bibliotheek-draaien", op: ["telefoon"], stappen: async t => {
       await t.app(() => Bibliotheek.open()); await t.wacht(1500);

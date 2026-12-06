@@ -193,7 +193,7 @@ html.donker .leaf .vlak::after{content:""; position:absolute; inset:0; backgroun
 .pagina::after{content:""; position:absolute; top:3px; bottom:3px; width:7px; background:repeating-linear-gradient(90deg, var(--bladrand) 0 1px, var(--blad) 1px 2px); pointer-events:none}
 .pagina.rechts::after{right:0} .pagina.links::after{left:0}
 .schaduw{position:absolute; inset:0; pointer-events:none; opacity:0; background:linear-gradient(90deg, rgba(40,20,5,.45), transparent 60%); z-index:3}
-.zijde{position:absolute; inset:0; padding:30px 38px 44px; overflow:auto; scrollbar-width:none; display:flex; flex-direction:column}
+.zijde{position:absolute; inset:0; padding:30px 38px 44px; overflow:auto; scrollbar-width:none; display:flex; flex-direction:column; overscroll-behavior:none}
 .zijde::-webkit-scrollbar{display:none}
 .folio{margin-top:auto; padding-top:14px; text-align:center; font-family:var(--oud); font-size:.85rem; color:var(--inkt2)}
 
@@ -302,7 +302,7 @@ h3.hfd b{font-family:var(--oud); font-weight:400; font-size:1.7rem}
 .figuur{float:right; width:126px; margin:4px 0 8px 14px; text-align:center}
 .figuur svg{width:100%; height:auto} .figuur figcaption{font-family:var(--oud); font-style:italic; font-size:.78rem; color:var(--inkt2); line-height:1.25}
 .soort .stempel{top:8px; right:2px}
-.soort h2.naam{padding-right:86px}
+.soort h2.naam{padding-right:86px} .soort.niet h2.naam{padding-right:0}
 @media (max-width:760px){ .figuur{width:104px} .soort .stempel{top:4px; right:0} }
 
 .leeg{margin:20px 0; font-family:var(--oud); font-style:italic; color:var(--inkt2); text-align:center}
@@ -602,8 +602,7 @@ function soortPagina(s){
 const oefenKnop = s => `<div class="oefen"><button class="knop" data-oefen="${s.g}">${esc(B.oefenLabel ? B.oefenLabel(s.g) : "Oefen met " + (GROUPS[s.g] || "deze groep").toLowerCase())}</button></div>`;
 /* een beschermde soort die niet in het spel zit */
 function nietPagina(n){
-  return `${kopregel(esc(n.fam || "Beschermd in Nederland"), "Niet in het spel")}<article class="soort">
-    <div class="stempel niet"><span>Niet in<b>het spel</b></span></div>
+  return `${kopregel(esc(n.fam || "Beschermd in Nederland"), "Niet in het spel")}<article class="soort niet">
     <h2 class="naam">${esc(n.n)}</h2>${n.s ? `<p class="wet">${esc(n.s)}</p>` : ""}
     <div class="labels">${label(n.r)}${n.rl ? `<span>Rode Lijst: ${esc(n.rl)}</span>` : ""}</div>${matenHtml(n.maten)}
     <h4><span class="rom">✦</span> Waarom niet in Vestigia?</h4>
@@ -655,7 +654,13 @@ function vouw(i){
   const e = p.e;
   return (e.niet ? nietPagina(e.niet) : soortPagina(e.s)) + `<div class="folio">— ${e.niet ? "✦" : e.s.no} —</div>`;
 }
-function zetPagina(el, i){ el.innerHTML = vouw(i); el.scrollTop = 0; bindLinks(el); el.style.padding = i === 0 ? "0" : ""; }
+/* 6 december (video Tom, 12:54): na het omslaan van een lange soortpagina die nog naverende (onderaan ‘doorveren’ op de
+   iPhone) bleef de nieuwe bladzijde ruim 2 s leeg en schoof daarna nog omhoog. Safari laat het naveren van het oude scrollvak
+   doorlopen op de nieuwe inhoud. Nu krijgt elke bladzijde een vers scrollvak zonder beweging, en veert de bladzijde niet meer door. */
+function zetPagina(el, i){
+  const n = document.createElement("div"); n.id = el.id; n.className = el.className; n.innerHTML = vouw(i); n.style.padding = i === 0 ? "0" : "";
+  el.replaceWith(n); bindLinks(n); return n;
+}
 function toon(){
   if (mobiel()) zetPagina($("R"), idx);
   else { const l = idx % 2 === 0 ? idx : idx - 1; zetPagina($("L"), l); zetPagina($("R"), l + 1); }
