@@ -293,7 +293,7 @@ const TESTS = [
   /* 6 december 2026 (video Tom 14:06): bij het begin van het omslaan flitste de kleur, omdat het omslaande blad er anders
      uitzag dan de bladzijde (geen donkere randen, rugschaduw, bladranden en een donker laagje vanaf het eerste beeldje).
      Het blad wordt hier in de beginstand vastgezet en vergeleken met de bladzijde ervoor: dat hoort vrijwel gelijk te zijn. */
-  { naam: "bibliotheek-omslaan-zonder-flits", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+  { naam: "bibliotheek-omslaan-zonder-flits", op: ["telefoon", "laptop"], thema: ["licht", "donker"], stappen: async t => {
       await t.app(() => Bibliotheek.open()); await t.wacht(1500);
       const f = t.page.frameLocator(".bieblaag iframe");
       await f.locator(".rug").nth(0).click(); await t.wacht(9000);
