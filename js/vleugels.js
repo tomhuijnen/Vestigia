@@ -391,5 +391,12 @@ const Vleugels = (() => {
     const inst = maak(), d = (-Math.random() * 10).toFixed(2);
     return `<span class="vleugels ${maat || "groot"}" data-vl="${soort}" style="--d:${d}s"><svg class="vleugel-laag" viewBox="-95 -25 290 150" aria-hidden="true" focusable="false">${inst[soort]}</svg>${html}</span>`;
   }
+  /* update 152 (a): vleugels buiten beeld staan stil (scheelt tekenwerk op de iPhone, vooral in lange ranglijsten) */
+  if (typeof IntersectionObserver !== "undefined" && typeof document !== "undefined"){
+    const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("pauze", !e.isIntersecting)), { rootMargin: "80px" });
+    const kijk = () => document.querySelectorAll(".vleugels:not([data-ge])").forEach(el => { el.dataset.ge = "1"; io.observe(el); });
+    new MutationObserver(kijk).observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener("DOMContentLoaded", kijk);
+  }
   return { om, SOORTEN: SOORTEN_LIJST };
 })();
