@@ -211,11 +211,12 @@ html.donker .leaf .vlak::after{content:""; position:absolute; inset:0; backgroun
    bij de rug en de bladranden van de bladzijde, dus bij de start werd de pagina even lichter. Nu precies hetzelfde papier. */
 .vlak .binnen{background:var(--vlekjes), radial-gradient(130% 110% at 50% 50%, transparent 58%, rgba(150,105,40,.28)), var(--papierruis), linear-gradient(var(--blad), var(--blad2))}
 /* voorkant: het papier ligt los onder de tekst, zodat de tekst net als op de bladzijde zacht kan vervagen */
-.vlak.f > .binnen{background:none}
-.vlak.f > .papier{position:absolute; top:0; bottom:0; box-shadow:inset 30px 0 30px -24px rgba(70,40,10,.6);
+.vlak > .binnen{background:none}
+.vlak > .papier{position:absolute; top:0; bottom:0}
+.vlak.f > .papier{box-shadow:inset 30px 0 30px -24px rgba(70,40,10,.6);
   background:repeating-linear-gradient(90deg, var(--bladrand) 0 1px, var(--blad) 1px 2px) right 0 top 3px / 7px calc(100% - 6px) no-repeat,
    var(--vlekjes), radial-gradient(130% 110% at 50% 50%, transparent 58%, rgba(150,105,40,.28)), var(--papierruis), linear-gradient(var(--blad), var(--blad2))}
-.vlak.b .binnen{box-shadow:inset -30px 0 30px -24px rgba(70,40,10,.6);
+.vlak.b > .papier{box-shadow:inset -30px 0 30px -24px rgba(70,40,10,.6);
   background:repeating-linear-gradient(90deg, var(--bladrand) 0 1px, var(--blad) 1px 2px) left 0 top 3px / 7px calc(100% - 6px) no-repeat,
    var(--vlekjes), radial-gradient(130% 110% at 50% 50%, transparent 58%, rgba(150,105,40,.28)), var(--papierruis), linear-gradient(var(--blad), var(--blad2))}
 .vlak.b{transform:rotateY(180deg)}
@@ -704,13 +705,13 @@ function bouwLeaf(voor, achter, rolVoor = 0, rolAchter = 0){
   for (let i = 0; i < N; i++){
     html += `<div class="strook" style="left:${i?sw:0}px;width:${sw+.6}px" data-i="${i}">
       <div class="vlak f"><div class="papier" style="left:${-i*sw}px;width:${W}px"></div><div class="binnen zijde" style="left:${-i*sw}px;width:${W}px;position:absolute">${voor}</div><div class="tint"></div></div>
-      <div class="vlak b"><div class="binnen zijde" style="left:${-(W-(i+1)*sw)}px;width:${W}px;position:absolute">${achter}</div><div class="tint"></div></div>`;
+      <div class="vlak b"><div class="papier" style="left:${-(W-(i+1)*sw)}px;width:${W}px"></div><div class="binnen zijde" style="left:${-(W-(i+1)*sw)}px;width:${W}px;position:absolute">${achter}</div><div class="tint"></div></div>`;
     sluit += `</div>`;
   }
   leaf.innerHTML = html + sluit; leaf.classList.add("aan");
   if (rolVoor) leaf.querySelectorAll(".vlak.f > .binnen").forEach(z => z.scrollTop = rolVoor);
   if (rolAchter) leaf.querySelectorAll(".vlak.b > .binnen").forEach(z => z.scrollTop = rolAchter);
-  leaf.querySelectorAll(".vlak.f > .binnen").forEach(vaag);   // zelfde vervaging als de bladzijde, anders flitst die weg bij het omslaan
+  leaf.querySelectorAll(".vlak > .binnen").forEach(vaag);   // zelfde vervaging als de bladzijde (voor- en achterkant), anders flitst die weg bij het omslaan
   return [...leaf.querySelectorAll(".strook")];
 }
 const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
