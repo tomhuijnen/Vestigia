@@ -170,10 +170,14 @@ html.donker .intro h2{color:#eadcbc} html.donker .intro p{color:#a8977a}
   background:radial-gradient(80% 60% at 50% 35%, rgba(255,210,140,.22), transparent 70%), var(--grain), linear-gradient(#6b4527,#45291a)}
 html.donker .toneel{background:radial-gradient(60% 50% at 50% 30%, rgba(255,180,90,.2), transparent 70%), var(--grain), linear-gradient(#2a1a0d,#120b05)}
 body.open .toneel{display:flex}
-.boek{position:relative; width:min(94vw,1100px); height:min(calc(100% - 34px),760px); transform-style:preserve-3d;
+/* 6 december (Tom: ‘tekst verschijnt vaak pas na het swipen’): de bladzijde zelf (een scrollvak) zat midden in een 3D-ruimte
+   (preserve-3d op .boek en .spread). Safari op de iPhone tekent zo'n scrollvak dan na een nieuwe inhoud vaak niet opnieuw,
+   tot er weer iets beweegt. Nu zijn .boek en .spread plat; het boek geeft zelf de perspectief door aan de omslag en het
+   omslaande blad, die elk hun eigen 3D houden. Zelfde beeld, maar de leesbladzijde is weer gewoon een plat vlak. */
+.boek{position:relative; width:min(94vw,1100px); height:min(calc(100% - 34px),760px); perspective:2400px;
   transition:transform 1.3s cubic-bezier(.22,.8,.3,1), opacity .8s}
 .boek.binnen{transform:translateY(60px) scale(.5) rotateX(16deg); opacity:0}
-.spread{position:absolute; inset:0; display:flex; transform-style:preserve-3d}
+.spread{position:absolute; inset:0; display:flex; isolation:isolate}
 .spread::before{content:""; position:absolute; inset:-10px -11px; border-radius:10px; z-index:-1;
   background:radial-gradient(30% 30% at 0 0, rgba(255,220,170,.22), transparent), radial-gradient(30% 30% at 100% 100%, rgba(255,220,170,.18), transparent), var(--leer), linear-gradient(var(--k), var(--k2));
   box-shadow:0 34px 50px -22px rgba(0,0,0,.8), inset 0 0 0 2px rgba(0,0,0,.25)}
@@ -712,9 +716,13 @@ function slaOm(richting, doel, duur = 1250){
       if (m){ voor = vouw(doel); achter = ""; }
       else { rolA = $("L").scrollTop; const cur = spread(idx), nw = spread(doel); voor = vouw(nw+1); achter = vouw(cur); zetPagina($("L"), nw); }
     }
-    const strips = bouwLeaf(voor, achter, rolV, rolA); const t0 = performance.now();
+    const strips = bouwLeaf(voor, achter, rolV, rolA); let t0 = null;
     let af = false; sla = () => af = true;
+    /* 6 december (Tom: ‘voelt nog niet soepel’): het blad opbouwen kost op een iPhone een paar beeldjes. De klok liep al,
+       dus het blad sprong in één keer naar halverwege en was in ~0,4 s om. Nu begint de klok pas bij het eerste getekende
+       beeldje, zodat de hele beweging te zien is */
     const stap = nu => {
+      if (t0 === null){ t0 = nu; draai(strips, richting > 0 ? 0 : 1); return requestAnimationFrame(stap); }
       let t = Math.min(1, (nu - t0) / duur); if (af) t = 1;
       /* bugjacht 6 december: intussen terug naar de kast of een ander boek gepakt? Dan dit blad stil opruimen en niets
          meer aan de bladzijden veranderen (die horen nu bij het nieuwe boek) */
