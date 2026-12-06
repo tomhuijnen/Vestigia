@@ -302,7 +302,7 @@ h3.hfd b{font-family:var(--oud); font-weight:400; font-size:1.7rem}
 .figuur{float:right; width:126px; margin:4px 0 8px 14px; text-align:center}
 .figuur svg{width:100%; height:auto} .figuur figcaption{font-family:var(--oud); font-style:italic; font-size:.78rem; color:var(--inkt2); line-height:1.25}
 .soort .stempel{top:8px; right:2px}
-.soort h2.naam{padding-right:86px}
+.soort h2.naam{padding-right:86px} .soort.niet h2.naam{padding-right:0}
 @media (max-width:760px){ .figuur{width:104px} .soort .stempel{top:4px; right:0} }
 
 .leeg{margin:20px 0; font-family:var(--oud); font-style:italic; color:var(--inkt2); text-align:center}
@@ -602,8 +602,7 @@ function soortPagina(s){
 const oefenKnop = s => `<div class="oefen"><button class="knop" data-oefen="${s.g}">${esc(B.oefenLabel ? B.oefenLabel(s.g) : "Oefen met " + (GROUPS[s.g] || "deze groep").toLowerCase())}</button></div>`;
 /* een beschermde soort die niet in het spel zit */
 function nietPagina(n){
-  return `${kopregel(esc(n.fam || "Beschermd in Nederland"), "Niet in het spel")}<article class="soort">
-    <div class="stempel niet"><span>Niet in<b>het spel</b></span></div>
+  return `${kopregel(esc(n.fam || "Beschermd in Nederland"), "Niet in het spel")}<article class="soort niet">
     <h2 class="naam">${esc(n.n)}</h2>${n.s ? `<p class="wet">${esc(n.s)}</p>` : ""}
     <div class="labels">${label(n.r)}${n.rl ? `<span>Rode Lijst: ${esc(n.rl)}</span>` : ""}</div>${matenHtml(n.maten)}
     <h4><span class="rom">✦</span> Waarom niet in Vestigia?</h4>
