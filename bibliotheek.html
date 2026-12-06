@@ -193,7 +193,12 @@ html.donker .leaf .vlak::after{content:""; position:absolute; inset:0; backgroun
 .pagina::after{content:""; position:absolute; top:3px; bottom:3px; width:7px; background:repeating-linear-gradient(90deg, var(--bladrand) 0 1px, var(--blad) 1px 2px); pointer-events:none}
 .pagina.rechts::after{right:0} .pagina.links::after{left:0}
 .schaduw{position:absolute; inset:0; pointer-events:none; opacity:0; background:linear-gradient(90deg, rgba(40,20,5,.45), transparent 60%); z-index:3}
-.zijde{position:absolute; inset:0; padding:30px 38px 44px; overflow:auto; scrollbar-width:none; display:flex; flex-direction:column; overscroll-behavior:none}
+.zijde{position:absolute; inset:0; padding:30px 38px 44px; overflow:auto; scrollbar-width:none; display:flex; flex-direction:column; overscroll-behavior:none; touch-action:pan-y}
+/* 6 december (video Tom): geen hint dat een bladzijde langer is, en de tekst liep bij scrollen hard tegen de bovenrand.
+   Nu vervaagt de tekst zacht aan de kant waar nog meer staat (het papier eronder blijft gewoon zichtbaar). */
+.zijde.vg-onder{-webkit-mask-image:linear-gradient(#000 calc(100% - 56px), transparent); mask-image:linear-gradient(#000 calc(100% - 56px), transparent)}
+.zijde.vg-boven{-webkit-mask-image:linear-gradient(transparent, #000 34px); mask-image:linear-gradient(transparent, #000 34px)}
+.zijde.vg-boven.vg-onder{-webkit-mask-image:linear-gradient(transparent, #000 34px, #000 calc(100% - 56px), transparent); mask-image:linear-gradient(transparent, #000 34px, #000 calc(100% - 56px), transparent)}
 .zijde::-webkit-scrollbar{display:none}
 .folio{margin-top:auto; padding-top:14px; text-align:center; font-family:var(--oud); font-size:.85rem; color:var(--inkt2)}
 
@@ -202,7 +207,17 @@ html.donker .leaf .vlak::after{content:""; position:absolute; inset:0; backgroun
 .leaf.aan{display:block}
 .strook{position:absolute; top:0; height:100%; transform-origin:left center; transform-style:preserve-3d}
 .vlak{position:absolute; inset:0; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden}
-.vlak .binnen{background:var(--vlekjes), var(--papierruis), linear-gradient(var(--blad), var(--blad2))}
+/* 6 december (video Tom 14:06: ‘flikkering qua kleur bij omslaan’): het omslaande blad miste de donkere randen, de schaduw
+   bij de rug en de bladranden van de bladzijde, dus bij de start werd de pagina even lichter. Nu precies hetzelfde papier. */
+.vlak .binnen{background:var(--vlekjes), radial-gradient(130% 110% at 50% 50%, transparent 58%, rgba(150,105,40,.28)), var(--papierruis), linear-gradient(var(--blad), var(--blad2))}
+/* voorkant: het papier ligt los onder de tekst, zodat de tekst net als op de bladzijde zacht kan vervagen */
+.vlak.f > .binnen{background:none}
+.vlak.f > .papier{position:absolute; top:0; bottom:0; box-shadow:inset 30px 0 30px -24px rgba(70,40,10,.6);
+  background:repeating-linear-gradient(90deg, var(--bladrand) 0 1px, var(--blad) 1px 2px) right 0 top 3px / 7px calc(100% - 6px) no-repeat,
+   var(--vlekjes), radial-gradient(130% 110% at 50% 50%, transparent 58%, rgba(150,105,40,.28)), var(--papierruis), linear-gradient(var(--blad), var(--blad2))}
+.vlak.b .binnen{box-shadow:inset -30px 0 30px -24px rgba(70,40,10,.6);
+  background:repeating-linear-gradient(90deg, var(--bladrand) 0 1px, var(--blad) 1px 2px) left 0 top 3px / 7px calc(100% - 6px) no-repeat,
+   var(--vlekjes), radial-gradient(130% 110% at 50% 50%, transparent 58%, rgba(150,105,40,.28)), var(--papierruis), linear-gradient(var(--blad), var(--blad2))}
 .vlak.b{transform:rotateY(180deg)}
 .vlak .binnen{top:0; bottom:0}
 .vlak .tint{position:absolute; inset:0; pointer-events:none; background:rgb(60,35,10); opacity:0; will-change:opacity}
@@ -232,7 +247,7 @@ html.donker .leaf .vlak::after{content:""; position:absolute; inset:0; backgroun
 .kopregel span:last-child{text-align:right}
 h2.naam{font-family:var(--oud); font-weight:400; font-size:2.6rem; line-height:1; margin:0}
 .wet{font-family:var(--boek); font-style:italic; color:var(--inkt2); margin:3px 0 0}
-.labels{display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; margin:10px 0 0; font-weight:800; font-size:.76rem; color:var(--inkt2)}
+.labels{display:flex; flex-direction:column; align-items:flex-start; gap:6px; margin:10px 0 0; font-weight:800; font-size:.76rem; color:var(--inkt2)}
 .label{color:#fff; background:var(--rood); padding:3px 9px; border-radius:3px; font-size:.74rem}
 .label.eu{background:#5a2a6b}
 .stempel{position:absolute; top:62px; right:40px; transform:rotate(9deg); width:80px; height:80px; border-radius:50%; border:2px solid #2f6a46; color:#2f6a46; opacity:.7;
@@ -577,7 +592,7 @@ function titelblad(d){ return `<div class="titelblad"><div class="klein">Vestigi
 function schutblad(){ return `<div class="exlibris"><small>Ex libris</small><b>Vestigia</b><span>veldbibliotheek</span></div>`; }
 const TEKENING = { das: PRENT };
 const label = r => `<span class="label${r === "HR" || r === "BERN" ? " eu" : ""}">${esc(LBL[r] || BIEB_STATUS[r] || r)}</span>`;
-const matenHtml = m => m && m.length ? `<div class="maten">${m.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("")}</div>` : "";
+const matenHtml = m => m && m.length ? `<div class="maten" style="grid-template-columns:repeat(${Math.min(m.length, 3)},1fr)">${m.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("")}</div>` : "";
 const kalHtml = rijen => rijen && rijen.length ? `<div class="kal">${maanden}${rijen.map(([l, c]) => kal(esc(l), c)).join("")}</div>` : "";
 
 /* een soort uit het spel */
@@ -659,8 +674,10 @@ function vouw(i){
    doorlopen op de nieuwe inhoud. Nu krijgt elke bladzijde een vers scrollvak zonder beweging, en veert de bladzijde niet meer door. */
 function zetPagina(el, i){
   const n = document.createElement("div"); n.id = el.id; n.className = el.className; n.innerHTML = vouw(i); n.style.padding = i === 0 ? "0" : "";
-  el.replaceWith(n); bindLinks(n); return n;
+  el.replaceWith(n); bindLinks(n); n.addEventListener("scroll", () => vaag(n), { passive:true }); requestAnimationFrame(() => vaag(n)); return n;
 }
+function vaag(el){ const rest = el.scrollHeight - el.clientHeight - el.scrollTop;
+  el.classList.toggle("vg-boven", el.scrollTop > 4); el.classList.toggle("vg-onder", rest > 4); }
 function toon(){
   if (mobiel()) zetPagina($("R"), idx);
   else { const l = idx % 2 === 0 ? idx : idx - 1; zetPagina($("L"), l); zetPagina($("R"), l + 1); }
@@ -686,13 +703,14 @@ function bouwLeaf(voor, achter, rolVoor = 0, rolAchter = 0){
   let html = "", sluit = "";
   for (let i = 0; i < N; i++){
     html += `<div class="strook" style="left:${i?sw:0}px;width:${sw+.6}px" data-i="${i}">
-      <div class="vlak f"><div class="binnen zijde" style="left:${-i*sw}px;width:${W}px;position:absolute">${voor}</div><div class="tint"></div></div>
+      <div class="vlak f"><div class="papier" style="left:${-i*sw}px;width:${W}px"></div><div class="binnen zijde" style="left:${-i*sw}px;width:${W}px;position:absolute">${voor}</div><div class="tint"></div></div>
       <div class="vlak b"><div class="binnen zijde" style="left:${-(W-(i+1)*sw)}px;width:${W}px;position:absolute">${achter}</div><div class="tint"></div></div>`;
     sluit += `</div>`;
   }
   leaf.innerHTML = html + sluit; leaf.classList.add("aan");
   if (rolVoor) leaf.querySelectorAll(".vlak.f > .binnen").forEach(z => z.scrollTop = rolVoor);
   if (rolAchter) leaf.querySelectorAll(".vlak.b > .binnen").forEach(z => z.scrollTop = rolAchter);
+  leaf.querySelectorAll(".vlak.f > .binnen").forEach(vaag);   // zelfde vervaging als de bladzijde, anders flitst die weg bij het omslaan
   return [...leaf.querySelectorAll(".strook")];
 }
 const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
@@ -703,8 +721,8 @@ function draai(strips, t){
     s.style.transform = `rotateY(${a}deg)` + (i === 0 ? ` translateZ(${b*6}px)` : "");
     const cum = A - b * 34 * (i / N) * (i / N); const rad = Math.abs(cum) * Math.PI / 180;
     const [tf, tb] = s.querySelectorAll(":scope > .vlak > .tint");
-    tf.style.opacity = (.05 + .32 * Math.sin(rad) * (cum > -90 ? 1 : 0)).toFixed(3);
-    tb.style.opacity = (.05 + .26 * Math.sin(rad) * (cum <= -90 ? 1 : .3)).toFixed(3);
+    tf.style.opacity = (.05 * b + .32 * Math.sin(rad) * (cum > -90 ? 1 : 0)).toFixed(3);
+    tb.style.opacity = (.05 * b + .26 * Math.sin(rad) * (cum <= -90 ? 1 : .3)).toFixed(3);
   });
   $("sR").style.opacity = (b * .55 * (1 - e)).toFixed(3); $("sL").style.opacity = (b * .45 * e).toFixed(3);
 }
@@ -754,12 +772,18 @@ addEventListener("keydown", e => {
   if (e.key === "ArrowRight") volgende(); if (e.key === "ArrowLeft") vorige(); });
 /* vegen om te bladeren. Bugjacht 6 december: alleen een echte zijwaartse veeg telt. Wie omlaag scrolde door een lange
    soortpagina en daarbij een beetje opzij schoof, sloeg per ongeluk de bladzijde om */
-let sx = null, sy = null;
-$("toneel").addEventListener("touchstart", e => { if (e.touches.length > 1){ sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive:true });
-$("toneel").addEventListener("touchend", e => { if (sx === null || opening){ sx = null; return; }
-  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+/* 6 december (Tom: ‘je moet kunnen swipen nog voordat de pagina stilstaat’): terwijl een bladzijde nog naloopt, maakt iOS
+   van de aanraking een scrollbeweging en breekt hem af (touchcancel), dus touchend kwam nooit. Nu telt de laatst bekende
+   vingerpositie, ook bij een afgebroken aanraking. De bladzijde scrolt alleen nog omhoog/omlaag (touch-action: pan-y). */
+let sx = null, sy = null, lx = 0, ly = 0;
+$("toneel").addEventListener("touchstart", e => { if (e.touches.length > 1){ sx = null; return; } sx = lx = e.touches[0].clientX; sy = ly = e.touches[0].clientY; }, { passive:true });
+$("toneel").addEventListener("touchmove", e => { if (sx === null) return; if (e.touches.length > 1){ sx = null; return; } lx = e.touches[0].clientX; ly = e.touches[0].clientY; }, { passive:true });
+function veeg(x, y){ if (sx === null || opening){ sx = null; return; }
+  const dx = x - sx, dy = y - sy; sx = null;
   if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-  if (dx < 0) volgende(); else vorige(); });
+  if (dx < 0) volgende(); else vorige(); }
+$("toneel").addEventListener("touchend", e => veeg(e.changedTouches[0].clientX, e.changedTouches[0].clientY));
+$("toneel").addEventListener("touchcancel", () => veeg(lx, ly));
 function bindLinks(el){
   el.querySelectorAll("[data-soort]").forEach(a => a.onclick = e => { e.preventDefault(); e.stopPropagation();
     const doel = pages.findIndex(p => p.t === "soort" && p.e.id === a.dataset.soort);
