@@ -290,6 +290,63 @@ const TESTS = [
       t.klopt(veer === "none", `de bladzijde veert nog door (overscroll-behavior: ${veer})`);
       await t.beeld("na-bladeren-vanaf-onderaan");
   } },
+  /* 6 december 2026 (video Tom 14:06): bij het begin van het omslaan flitste de kleur, omdat het omslaande blad er anders
+     uitzag dan de bladzijde (geen donkere randen, rugschaduw, bladranden en een donker laagje vanaf het eerste beeldje).
+     Het blad wordt hier in de beginstand vastgezet en vergeleken met de bladzijde ervoor: dat hoort vrijwel gelijk te zijn. */
+  { naam: "bibliotheek-omslaan-zonder-flits", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(9000);
+      const link = f.locator("#R [data-soort]").first();
+      for (let i = 0; i < 4 && !(await link.count()); i++){ await f.locator("#volg").click(); await t.wacht(1600); }
+      await link.click(); await t.wacht(1800);
+      await f.locator("#R").evaluate(el => { el.scrollTop = 120; }); await t.wacht(600);
+      const vak = await f.locator("#pR").boundingBox();
+      const clip = { x: vak.x + 2, y: vak.y + 2, width: vak.width - 4, height: vak.height - 4 };
+      const voor = (await t.page.screenshot({ clip })).toString("base64");
+      /* klok stilzetten: het blad wordt opgebouwd maar beweegt niet (= beginstand) */
+      await f.locator("body").evaluate(() => { window.requestAnimationFrame = () => 0; });
+      await f.locator("#volg").click(); await t.wacht(400);
+      t.klopt(await f.locator("#leaf.aan").count() === 1, "het omslaande blad verschijnt niet");
+      const na = (await t.page.screenshot({ clip })).toString("base64");
+      const d = await t.page.evaluate(async ([a, b]) => {
+        const laad = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = "data:image/png;base64," + s; });
+        const [ia, ib] = await Promise.all([laad(a), laad(b)]);
+        const c = document.createElement("canvas"); c.width = ia.width; c.height = ia.height; const x = c.getContext("2d");
+        x.drawImage(ia, 0, 0); const da = x.getImageData(0, 0, c.width, c.height).data;
+        x.drawImage(ib, 0, 0); const db = x.getImageData(0, 0, c.width, c.height).data;
+        let som = 0, helder = 0;
+        for (let i = 0; i < da.length; i += 4){ for (let k = 0; k < 3; k++){ som += Math.abs(da[i+k] - db[i+k]); helder += db[i+k] - da[i+k]; } }
+        const n = da.length / 4 * 3; return { gem: som / n, helder: helder / n };
+      }, [voor, na]);
+      t.klopt(d.gem < 1.6 && Math.abs(d.helder) < 1, `het blad ziet er bij de start anders uit dan de bladzijde (gemiddeld verschil ${d.gem.toFixed(2)}, helderheid ${d.helder.toFixed(2)})`);
+  } },
+  /* 6 december 2026 (video Tom 14:06): (1) vegen naar de volgende bladzijde terwijl de pagina nog naloopt: iOS breekt de
+     aanraking dan af (touchcancel), die moet ook tellen; (2) de tekst vervaagt aan de kant waar nog meer staat. */
+  { naam: "bibliotheek-vegen-en-vervagen", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(9000);
+      const link = f.locator("#R [data-soort]").first();
+      for (let i = 0; i < 4 && !(await link.count()); i++){ await f.locator("#volg").click(); await t.wacht(1600); }
+      await link.click(); await t.wacht(1800);
+      const v1 = await f.locator("#R").evaluate(el => [el.classList.contains("vg-boven"), el.classList.contains("vg-onder")]);
+      t.klopt(!v1[0] && v1[1], `bovenaan een lange bladzijde hoort alleen de onderkant te vervagen (${v1})`);
+      const v2 = await f.locator("#R").evaluate(el => new Promise(r => { el.scrollTop = el.scrollHeight;
+        setTimeout(() => r([el.classList.contains("vg-boven"), el.classList.contains("vg-onder")]), 200); }));
+      t.klopt(v2[0] && !v2[1], `onderaan hoort alleen de bovenkant te vervagen (${v2})`);
+      const voor = await f.locator("#R h2").first().innerText();
+      await f.locator("#toneel").evaluate(el => {
+        const raak = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+        el.dispatchEvent(new TouchEvent("touchstart", { touches: [raak(320, 400)], changedTouches: [raak(320, 400)], bubbles: true }));
+        el.dispatchEvent(new TouchEvent("touchmove", { touches: [raak(200, 410)], changedTouches: [raak(200, 410)], bubbles: true }));
+        el.dispatchEvent(new TouchEvent("touchmove", { touches: [raak(110, 415)], changedTouches: [raak(110, 415)], bubbles: true }));
+        el.dispatchEvent(new TouchEvent("touchcancel", { touches: [], changedTouches: [raak(110, 415)], bubbles: true }));
+      });
+      await t.wacht(1800);
+      const na = await f.locator("#R h2").first().innerText();
+      t.klopt(na !== voor, `een veeg die iOS afbreekt (tijdens naloop) slaat de bladzijde niet om (bleef ${voor})`);
+  } },
   /* bugjacht bibliotheek: een telefoon draaien met een open boek (smal → breed) liet de linkerbladzijde leeg */
   { naam: "bibliotheek-draaien", op: ["telefoon"], stappen: async t => {
       await t.app(() => Bibliotheek.open()); await t.wacht(1500);
@@ -505,7 +562,7 @@ const TESTS = [
       await t.speelkring("oefen"); await t.wacht(400); await t.sluitPopups();
       await t.app(() => { const st = store.get(); st.log = (st.log || []).concat({ t: S.t - 2 * 864e5, m: "free", s: S.target, k: 0, x: false, w: true, p: 1, c: 1, tw: 0, f: [] }); store.set(st); });
       await t.gok(await t.doel()); await t.wacht(600); await t.sluitPopups();
-      await t.app(() => { const b = document.querySelector(".boostnee"); if (b) b.scrollIntoView({ block: "center" }); }); await t.wacht(2500);
+      await t.app(() => { const b = document.querySelector(".boostnee"); if (b) b.scrollIntoView({ block: "center" }); }); await t.wacht(600);
       await t.beeld("uitslag-boost-telt-niet");
       await t.zie(".boostnee", "de uitleg waarom de XP-boost niet telt");
   } },
