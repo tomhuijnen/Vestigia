@@ -255,14 +255,14 @@ const TESTS = [
       const link = f.locator("#R [data-soort]").first(); const naam = (await link.innerText()).trim().split("\n")[0].trim();
       const duur = f.locator("body").evaluate(() => new Promise(klaar => {
         const leaf = document.getElementById("leaf"); let t0 = null;
-        const kijk = () => { const aan = leaf.classList.contains("aan");
+        const kijk = () => { const aan = leaf.classList.contains("aan") || !!document.querySelector("#pR .oor");   // telefoon: ezelsoor
           if (aan && t0 === null) t0 = performance.now();
           if (!aan && t0 !== null) return klaar(performance.now() - t0);
           requestAnimationFrame(kijk); };
         requestAnimationFrame(kijk); }));
       await t.wacht(100); await link.click(); await t.wacht(450); await t.beeld("halverwege-omslaan");
       const d = await duur;
-      t.klopt(d > 1000, `het omslaan duurde maar ${Math.round(d)} ms (hoort ~1,25 s te zijn)`);
+      t.klopt(d > 900, `het omslaan duurde maar ${Math.round(d)} ms (hoort ~1,1 s te zijn)`);
       const kop = await f.locator("#R").evaluate(el => el.innerText.trim());
       t.klopt(kop.includes(naam), `na een tik op ‘${naam}’ staat die soort niet op de bladzijde: ${kop.slice(0, 60)}`);
       await t.beeld("na-register");
@@ -307,7 +307,7 @@ const TESTS = [
       /* klok stilzetten: het blad wordt opgebouwd maar beweegt niet (= beginstand) */
       await f.locator("body").evaluate(() => { window.requestAnimationFrame = () => 0; });
       await f.locator("#volg").click(); await t.wacht(400);
-      t.klopt(await f.locator("#leaf.aan").count() === 1, "het omslaande blad verschijnt niet");
+      t.klopt(await f.locator("#leaf.aan, #pR .oor").count() === 1, "het omslaande blad verschijnt niet");   // telefoon: ezelsoor (.oor), laptop: 3D-blad
       const na = (await t.page.screenshot({ clip })).toString("base64");
       const d = await t.page.evaluate(async ([a, b]) => {
         const laad = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = "data:image/png;base64," + s; });
@@ -347,6 +347,53 @@ const TESTS = [
       const na = await f.locator("#R h2").first().innerText();
       t.klopt(na !== voor, `een veeg die iOS afbreekt (tijdens naloop) slaat de bladzijde niet om (bleef ${voor})`);
   } },
+  /* 6 december 2026, 2e ronde (video Tom 15:22: omslaan op de iPhone nog steeds een leeg blad en een ‘deur’ die
+     dichtzwaait): op de telefoon slaat de bladzijde nu om als een ezelsoor in 2D. Eén kopie van de bladzijde (met tekst),
+     geen 3D-strookjes. Hier wordt de klok stap voor stap bediend, zodat we halverwege kunnen kijken. */
+  { naam: "bibliotheek-ezelsoor", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(9000);
+      const link = f.locator("#R [data-soort]").first();
+      for (let i = 0; i < 4 && !(await link.count()); i++){ await f.locator("#volg").click(); await t.wacht(1600); }
+      await link.click(); await t.wacht(1800);
+      const naam1 = (await f.locator("#R h2").first().innerText()).trim();
+      t.klopt(await f.locator("#vorigM").isVisible(), "op de telefoon hoort er een hoekje linksonder te zijn om terug te bladeren");
+      t.klopt(await f.locator("#regknop").isVisible(), "bij een soort hoort de knop ‘Register’ in de kopbalk te staan");
+      await t.beeld("soort");
+      /* klok stap voor stap */
+      await f.locator("body").evaluate(() => { window.__rij = []; window.requestAnimationFrame = cb => { window.__rij.push(cb); return 1; }; });
+      const stap = ms => f.locator("body").evaluate((el, ms) => { const nu = (window.__t = (window.__t || 1000) + ms); const r = window.__rij; window.__rij = []; r.forEach(cb => cb(nu)); }, ms);
+      await f.locator("#volg").click(); await t.wacht(100);
+      t.klopt(await f.locator("#leaf.aan").count() === 0, "op de telefoon hoort het oude 3D-blad niet meer te verschijnen");
+      t.klopt(await f.locator(".oor .kopie .zijde").count() === 1, "het omslaande blad hoort precies één kopie van de bladzijde te hebben");
+      await stap(0); await stap(16);
+      const tekst = await f.locator(".oor .kopie .zijde").innerText();
+      t.klopt(tekst.includes(naam1), "het omslaande blad is leeg (de tekst van de bladzijde ontbreekt)");
+      for (const [ms, naam] of [[250, "omslaan-1"], [250, "omslaan-2"], [250, "omslaan-3"], [250, "omslaan-4"]]){ await stap(ms); await t.page.waitForTimeout(80); await t.beeld(naam); }
+      await stap(400); await stap(16);
+      t.klopt(await f.locator(".oor").count() === 0, "na het omslaan hoort het ezelsoor weg te zijn");
+      const naam2 = (await f.locator("#R h2").first().innerText()).trim();
+      t.klopt(naam2 !== naam1, "de bladzijde is niet omgeslagen");
+      /* terug met het hoekje linksonder */
+      await f.locator("#vorigM").click(); await t.wacht(50); await stap(0);
+      for (const [ms, naam] of [[350, "terug-1"], [350, "terug-2"]]){ await stap(ms); await t.page.waitForTimeout(80); await t.beeld(naam); }
+      await stap(600); await stap(16);
+      t.klopt((await f.locator("#R h2").first().innerText()).trim() === naam1, "het hoekje linksonder bladert niet terug naar de vorige soort");
+      /* naar het register, met de soort gemarkeerd */
+      await f.locator("#regknop").click(); await t.wacht(50); await stap(0); await stap(2000); await stap(16);
+      t.klopt(await f.locator("#R .reg").count() === 1, "‘Register’ gaat niet naar het register");
+      t.klopt(await f.locator("#R li.hier").count() === 1, "in het register hoort de soort waar je vandaan kwam gemarkeerd te zijn");
+      t.klopt(!(await f.locator("#regknop").isVisible()), "in het register hoort de knop ‘Register’ weg te zijn");
+      await t.beeld("register");
+      /* een ‘niet in het spel’-pagina hoort nu compleet te zijn: wetenschappelijke naam, maten en ‘Waar en wanneer’ */
+      await f.locator('#R [data-soort="niet:Bosvleermuis"]').click(); await t.wacht(50); await stap(0); await stap(2000); await stap(16);
+      const niet = await f.locator("#R").evaluate(el => ({ wet: !!el.querySelector(".wet"), maten: !!el.querySelector(".maten"), koppen: [...el.querySelectorAll("h4")].map(h => h.innerText) }));
+      t.klopt(niet.wet && niet.maten, `de pagina van de bosvleermuis mist de wetenschappelijke naam of de maten (${JSON.stringify(niet)})`);
+      t.klopt(niet.koppen.length === 2 && !niet.koppen.some(k => /^I\./.test(k.trim())), `de koppen op een ‘niet in het spel’-pagina kloppen niet: ${niet.koppen}`);
+      await t.beeld("niet-in-het-spel");
+  } },
+
   /* bugjacht bibliotheek: een telefoon draaien met een open boek (smal → breed) liet de linkerbladzijde leeg */
   { naam: "bibliotheek-draaien", op: ["telefoon"], stappen: async t => {
       await t.app(() => Bibliotheek.open()); await t.wacht(1500);

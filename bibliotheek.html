@@ -331,6 +331,29 @@ h3.hfd b{font-family:var(--oud); font-weight:400; font-size:1.7rem}
 .hoek.vorig::before{left:0; border-width:0 26px 26px 0; border-color:transparent transparent var(--blad2) transparent; filter:drop-shadow(2px -2px 2px rgba(60,30,5,.35))}
 .hoek:hover::before{border-width:0 0 34px 34px} .hoek.vorig:hover::before{border-width:0 34px 34px 0}
 .hoek[hidden]{display:none}
+/* 6 december (2e ronde, Tom: ‘helemaal fixen’): op de telefoon ook een hoekje linksonder om terug te bladeren */
+.hoek.vorig.mob{left:0; right:auto}
+.hoek.vorig.mob::before{left:0; right:auto; border-width:0 26px 26px 0; border-color:transparent transparent var(--blad2) transparent; filter:drop-shadow(2px -2px 2px rgba(60,30,5,.35))}
+.hoek.vorig.mob:hover::before{border-width:0 34px 34px 0}
+@media (min-width:761px){ .hoek.vorig.mob{display:none} }
+/* knop naar het register in de kopbalk (alleen met een open boek en buiten het register) */
+.regknop{display:none; flex:none; border:0; border-radius:999px; padding:6px 12px; background:rgba(255,255,255,.15); color:#fff; font-weight:800; font-size:.86rem; white-space:nowrap}
+body.open.metreg .regknop{display:inline-flex}
+
+/* ── omslaan op de telefoon: een ezelsoor in 2D ──
+   6 december (2e ronde): het 3D-blad met zes kopieën van de bladzijde was op iPhones te zwaar (leeg blad, ‘deur’ die
+   dichtzwaait, randje dat bleef staan). Nu: één kopie van de bladzijde die wordt weggeknipt langs een schuine vouw, en een
+   omgeslagen flap (de achterkant: kaal papier) die over de vouw gespiegeld ligt. Alleen clip-path en een 2D-matrix: geen
+   3D, geen perspectief, dus iOS hoeft per beeldje niets opnieuw op te bouwen. */
+.oor{position:absolute; inset:0; z-index:6; pointer-events:none; overflow:hidden; border-radius:4px 6px 6px 4px}
+.oor .kopie{position:absolute; inset:0; flex:none}
+.oor .kopie .zijde{position:absolute; inset:0}
+.oor .slag{position:absolute; inset:0; pointer-events:none}
+.oor .flap{position:absolute; left:0; top:0; transform-origin:0 0;
+  background:var(--vlekjes), var(--papierruis), linear-gradient(var(--blad), var(--blad2))}
+.oor .flap i{position:absolute; inset:0}
+html.donker .oor .flap{filter:brightness(.9)}
+html.donker .oor .kopie{filter:none}   /* de kopie zit al in de (gedimde) bladzijde: niet twee keer dimmen */
 .tip{position:absolute; left:50%; bottom:10px; transform:translateX(-50%); z-index:9; padding:7px 14px; border-radius:999px; background:rgba(20,10,3,.6); color:#f3e3be; font-weight:800; font-size:.8rem; white-space:nowrap; transition:opacity .4s; pointer-events:none}
 .tip.weg{opacity:0}
 
@@ -380,7 +403,7 @@ body.casus .dicht{display:flex}
 </style>
 </head>
 <body>
-<header class="kop"><button class="terug" id="terug" aria-label="Terug">‹ Vestigia</button><h1>Bibliotheek</h1><span class="eikelchip" id="eikels"><svg viewBox="0 0 22 26"><path d="M11 9c5 0 8 3 8 8 0 5-4 8-8 8s-8-3-8-8c0-5 3-8 8-8z" fill="#b7782e"/><path d="M11 9c5 0 8 3 8 8 0 5-4 8-8 8" fill="#8a5418" opacity=".5"/><path d="M2 10c0-4 4-6 9-6s9 2 9 6c0 1-1 2-2 2H4c-1 0-2-1-2-2z" fill="#6b4a24"/><path d="M4 7h14M3.5 9.5h15" stroke="#4a3216" stroke-width=".7"/><path d="M11 4V1" stroke="#4a3216" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="8" cy="15" rx="1.6" ry="3" fill="#fff" opacity=".25"/></svg><b id="eikelN">0</b></span></header>
+<header class="kop"><button class="terug" id="terug" aria-label="Terug">‹ Vestigia</button><h1>Bibliotheek</h1><button class="regknop" id="regknop">Register</button><span class="eikelchip" id="eikels"><svg viewBox="0 0 22 26"><path d="M11 9c5 0 8 3 8 8 0 5-4 8-8 8s-8-3-8-8c0-5 3-8 8-8z" fill="#b7782e"/><path d="M11 9c5 0 8 3 8 8 0 5-4 8-8 8" fill="#8a5418" opacity=".5"/><path d="M2 10c0-4 4-6 9-6s9 2 9 6c0 1-1 2-2 2H4c-1 0-2-1-2-2z" fill="#6b4a24"/><path d="M4 7h14M3.5 9.5h15" stroke="#4a3216" stroke-width=".7"/><path d="M11 4V1" stroke="#4a3216" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="8" cy="15" rx="1.6" ry="3" fill="#fff" opacity=".25"/></svg><b id="eikelN">0</b></span></header>
 
 <main class="kamer" id="kamer">
   <div class="intro"><h2>De Vestigia-bibliotheek</h2>
@@ -401,7 +424,7 @@ body.casus .dicht{display:flex}
   <div class="boek binnen" id="boek">
     <div class="spread" id="spread">
       <div class="pagina links" id="pL"><div class="zijde" id="L"></div><div class="schaduw" id="sL"></div><button class="hoek vorig" id="vorig" aria-label="Vorige bladzijde"></button></div>
-      <div class="pagina rechts" id="pR"><div class="zijde" id="R"></div><div class="schaduw" id="sR"></div><button class="hoek volg" id="volg" aria-label="Volgende bladzijde"></button></div>
+      <div class="pagina rechts" id="pR"><div class="zijde" id="R"></div><div class="schaduw" id="sR"></div><button class="hoek vorig mob" id="vorigM" aria-label="Vorige bladzijde" hidden></button><button class="hoek volg" id="volg" aria-label="Volgende bladzijde"></button></div>
     </div>
     <div class="leaf" id="leaf"></div>
     <div class="omslag" id="omslag"><div class="voor" id="voor"></div><div class="achter marmer"></div></div>
@@ -623,7 +646,7 @@ function nietPagina(n){
     <div class="labels">${label(n.r)}${n.rl ? `<span>Rode Lijst: ${esc(n.rl)}</span>` : ""}</div>${matenHtml(n.maten)}
     <h4><span class="rom">✦</span> Waarom niet in Vestigia?</h4>
     ${n.reden ? `<p class="lees init">${esc(n.reden)}</p>` : `<p class="leeg">De reden volgt nog.</p>`}
-    ${(n.extra || []).length ? `<h4><span class="rom">I.</span> Waar en wanneer</h4>${n.extra.map(p => `<p class="lees">${esc(p)}</p>`).join("")}` : ""}
+    ${(n.extra || []).length ? `<h4><span class="rom">✦</span> Waar en wanneer</h4>${n.extra.map(p => `<p class="lees">${esc(p)}</p>`).join("")}` : ""}
     ${n.bron ? `<div class="bron">Bron: ${esc(n.bron)}</div>` : ""}</article>`;
 }
 
@@ -675,7 +698,8 @@ function vouw(i){
    doorlopen op de nieuwe inhoud. Nu krijgt elke bladzijde een vers scrollvak zonder beweging, en veert de bladzijde niet meer door. */
 function zetPagina(el, i){
   const n = document.createElement("div"); n.id = el.id; n.className = el.className; n.innerHTML = vouw(i); n.style.padding = i === 0 ? "0" : "";
-  el.replaceWith(n); bindLinks(n); n.addEventListener("scroll", () => vaag(n), { passive:true }); requestAnimationFrame(() => vaag(n)); return n;
+  el.replaceWith(n); bindLinks(n);
+  if (hierId){ const a = n.querySelector(`[data-soort="${CSS.escape(hierId)}"]`); if (a) a.closest("li").classList.add("hier"); } n.addEventListener("scroll", () => vaag(n), { passive:true }); requestAnimationFrame(() => vaag(n)); return n;
 }
 function vaag(el){ const rest = el.scrollHeight - el.clientHeight - el.scrollTop;
   el.classList.toggle("vg-boven", el.scrollTop > 4); el.classList.toggle("vg-onder", rest > 4); }
@@ -687,7 +711,21 @@ function toon(){
 function hoeken(){
   const eind = mobiel() ? pages.length - 1 : (pages.length % 2 ? pages.length - 1 : pages.length - 2);
   $("volg").hidden = idx >= eind; $("vorig").hidden = mobiel() ? true : idx <= 1;
+  $("vorigM").hidden = !mobiel() || idx <= 1;
+  /* knop ‘Register’: alleen als je niet al in het register (of ervoor) zit */
+  document.body.classList.toggle("metreg", zichtbaar().some(p => p && (p.t === "soort" || p.t === "wit")));
 }
+const zichtbaar = () => { if (mobiel()) return [pages[idx]]; const l = idx % 2 === 0 ? idx : idx - 1; return [pages[l], pages[l + 1]]; };
+/* naar de registerbladzijde waar de soort van nu op staat, en die regel even markeren */
+let hierId = null;
+function naarRegister(){
+  if (opening || bezig) return;
+  const s = zichtbaar().find(p => p && p.t === "soort"); hierId = s ? s.e.id : null;
+  const i = hierId ? Math.max(0, regHtml.findIndex(h => h.includes(`data-soort="${esc(hierId)}"`))) : 0;
+  const doel = pages.findIndex(p => p.t === "reg" && p.i === i);
+  if (doel >= 0) slaOm(-1, doel);
+}
+$("regknop").onclick = naarRegister;
 /* ── omslaan met kromming ── */
 /* 6 december (Tom: ‘hapert tijdens het bladeren’, ‘tekst laadt regelmatig niet’): elk strookje draagt een volledige kopie
    van de bladzijde. Twaalf strookjes met voor- en achterkant waren op een iPhone te veel grafisch geheugen, waardoor het
@@ -727,9 +765,74 @@ function draai(strips, t){
   });
   $("sR").style.opacity = (b * .55 * (1 - e)).toFixed(3); $("sL").style.opacity = (b * .45 * e).toFixed(3);
 }
+/* ── telefoon: ezelsoor (6 december, 2e ronde) ──
+   Eén kopie van de bladzijde die omslaat (.kopie), weggeknipt links van een schuine vouwlijn; rechts daarvan ligt al de
+   nieuwe bladzijde (#R). De flap is de achterkant van het stuk rechts van de vouw, gespiegeld over de vouwlijn.
+   p = 0: niets omgeslagen · p = 1: het blad is helemaal om (links van het scherm verdwenen). Terugbladeren is dezelfde
+   beweging achteruit, met de vorige bladzijde als het blad dat terugkomt. */
+const HOEK0 = 15 * Math.PI / 180;
+function bouwOor(voor, rol){
+  const pR = $("pR"); let o = pR.querySelector(".oor"); if (o) o.remove();
+  o = document.createElement("div"); o.className = "oor";
+  o.innerHTML = `<div class="kopie pagina rechts"><div class="zijde">${voor}</div></div><div class="slag"></div><div class="flap"><i></i></div>`;
+  pR.appendChild(o);
+  const z = o.querySelector(".zijde"); if (rol) z.scrollTop = rol; vaag(z);
+  const W = pR.offsetWidth, H = pR.offsetHeight, fl = o.querySelector(".flap");
+  fl.style.width = W + "px"; fl.style.height = H + "px";
+  return { o, W, H, kopie: o.querySelector(".kopie"), slag: o.querySelector(".slag"), flap: fl, glans: fl.firstChild };
+}
+/* verloop loodrecht op de vouw, met de stops in px vanaf de vouw (CSS meet een verloop vanaf de hoek van het vak) */
+function vouwVerloop(W, H, nx, ny, px, py, stops){
+  const hoek = Math.atan2(nx, -ny), L = Math.abs(W * Math.sin(hoek)) + Math.abs(H * Math.cos(hoek));
+  const sx = W / 2 - nx * L / 2, sy = H / 2 - ny * L / 2, d = (px - sx) * nx + (py - sy) * ny;
+  return `linear-gradient(${(hoek * 180 / Math.PI).toFixed(2)}deg, ${stops.map(([k, a]) => `${k} ${(d + a).toFixed(1)}px`).join(", ")})`;
+}
+function draaiOor(b, p){
+  const { W, H } = b, e = ease(p), golf = Math.sin(Math.PI * e);
+  const th = HOEK0 * (1 - e) * (.55 + .45 * golf + .45 * (1 - e));
+  const fb = -3 + (W + 6) * (1 - e), ft = fb + H * Math.tan(th);      // vouw: onderaan (fb) loopt voor, bovenaan (ft) volgt
+  const X = Math.max(W, ft) + 2;
+  b.kopie.style.clipPath = `polygon(-2px -2px, ${ft.toFixed(1)}px -2px, ${fb.toFixed(1)}px ${H + 2}px, -2px ${H + 2}px)`;
+  const rechts = `polygon(${ft.toFixed(1)}px -2px, ${X.toFixed(1)}px -2px, ${X.toFixed(1)}px ${H + 2}px, ${fb.toFixed(1)}px ${H + 2}px)`;
+  b.flap.style.clipPath = rechts; b.slag.style.clipPath = rechts;
+  /* spiegelen over de vouwlijn door B = (fb, H) met richting u */
+  const len = Math.hypot(ft - fb, H), ux = (ft - fb) / len, uy = -H / len;
+  const a = 2 * ux * ux - 1, bb = 2 * ux * uy, d = 2 * uy * uy - 1;
+  b.flap.style.transform = `matrix(${a.toFixed(5)}, ${bb.toFixed(5)}, ${bb.toFixed(5)}, ${d.toFixed(5)}, ${(fb - a * fb - bb * H).toFixed(2)}, ${(H - bb * fb - d * H).toFixed(2)})`;
+  const nx = H / len, ny = (ft - fb) / len, rest = Math.max(30, W - (fb + ft) / 2);
+  const donker = document.documentElement.classList.contains("donker");
+  /* flap: bij de vouw een ronde schaduw, dan licht, naar de buitenrand weer iets donkerder */
+  b.glans.style.background = vouwVerloop(W, H, nx, ny, fb, H, [
+    [`rgba(70,40,10,${(.34 + .1 * golf).toFixed(3)})`, 0], ["rgba(70,40,10,.08)", 14], [`rgba(255,248,230,${donker ? .06 : .22})`, rest * .45],
+    ["rgba(70,40,10,.04)", rest * .8], ["rgba(70,40,10,.16)", rest]]);
+  /* schaduw van het blad op de nieuwe bladzijde, net rechts van de vouw */
+  const sb = 18 + 46 * golf;
+  b.slag.style.background = vouwVerloop(W, H, nx, ny, fb, H, [[`rgba(40,20,5,${(.18 + .3 * golf).toFixed(3)})`, 0], ["rgba(40,20,5,0)", sb]]);
+}
+function slaOmMobiel(richting, doel, duur, klaar){
+  const mijn = ronde;
+  let voor, rol = 0;
+  if (richting > 0){ rol = $("R").scrollTop; voor = vouw(idx); zetPagina($("R"), doel); }
+  else voor = vouw(doel);
+  const b = bouwOor(voor, rol); draaiOor(b, richting > 0 ? 0 : 1);
+  let t0 = null, af = false; sla = () => af = true;
+  const op = () => { b.o.remove(); bezig = false; sla = null; };
+  const stap = nu => {
+    if (mijn !== ronde){ op(); klaar(); return; }
+    if (t0 === null){ t0 = nu; return requestAnimationFrame(stap); }
+    let t = Math.min(1, (nu - t0) / duur); if (af) t = 1;
+    draaiOor(b, richting > 0 ? t : 1 - t);
+    if (t < 1) return requestAnimationFrame(stap);
+    idx = doel; if (richting < 0) zetPagina($("R"), doel);
+    op(); hoeken(); klaar();
+    if (herschikNodig && !opening) herschik();
+  };
+  requestAnimationFrame(stap);
+}
 function slaOm(richting, doel, duur = 1250){
   return new Promise(klaar => {
     if (bezig) return klaar(); bezig = true;
+    if (mobiel()) return slaOmMobiel(richting, doel, rustig ? 1 : Math.min(duur, 1100), klaar);
     const m = mobiel(), spread = i => i % 2 === 0 ? i : i - 1, mijn = ronde;
     let voor, achter, rolV = 0, rolA = 0;
     if (richting > 0){
@@ -767,6 +870,7 @@ const volgende = () => { if (opening) return; const s = mobiel() ? 1 : 2; if (!$
 const vorige = () => { if (opening) return; if (mobiel()){ if (idx > 1) slaOm(-1, idx - 1); } else if (idx > 1) slaOm(-1, Math.max(0, idx - 2)); };
 $("volg").onclick = e => { e.stopPropagation(); volgende(); };
 $("vorig").onclick = e => { e.stopPropagation(); vorige(); };
+$("vorigM").onclick = e => { e.stopPropagation(); vorige(); };
 addEventListener("keydown", e => {
   if (e.key === "Escape"){ terug(); return; }
   if (!document.body.classList.contains("open")) return;
