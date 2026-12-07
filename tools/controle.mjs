@@ -136,6 +136,18 @@ else INFO(`Dagschema: ${V.DAGSCHEMA.length} dagen vast, tot en met ${tot} (${voo
   V.DAGSCHEMA.forEach((e, i) => { if (i >= 17 && laatst.has(e) && i - laatst.get(e) < 365) dubbel.push(`${new Date(V.START + i * V.DAY).toISOString().slice(0, 10)} ${e}`); laatst.set(e, i); });
   if (dubbel.length) LETOP(`Dagschema: ${dubbel.length}× dezelfde casus binnen een jaar, eerst ${dubbel.slice(0, 3).join(", ")}`);
 }
+/* Veldweek (7 december 2026): elke dag in een veldweek moet bij het thema passen. Dag 31 (scholekster, ma 7 december) viel
+   erbuiten omdat het schema daar al vaststond; gespeelde dagen veranderen nooit, dus die blijft als bekende uitzondering. */
+{
+  const BEKEND = new Set([31]), mis = [];
+  for (let i = 0; i < V.DAILY_FIXED; i++){
+    const w = V.veldweek(i); if (!w || BEKEND.has(i)) continue;
+    const id = V.DAGSCHEMA[i].split("#")[0];
+    if (!w.f(V.BY_ID.get(id))) mis.push(`${new Date(V.START + i * V.DAY).toISOString().slice(0, 10)} ${V.DAGSCHEMA[i]} (${w.titel})`);
+  }
+  if (mis.length) FOUT(`Dagschema: ${mis.length} dag(en) in een veldweek passen niet bij het thema: ${mis.slice(0, 5).join(", ")}`);
+  else INFO("Dagschema: alle veldweekdagen passen bij hun thema");
+}
 let buiten = 0;
 V.DAGSCHEMA.slice(0, V.DAILY_FIXED).forEach((e, i) => {
   const [id, k] = e.split("#"), m = V.caseMonth(BY_ID.get(id).cs[(+k || 1) - 1]), dm = new Date(V.START + i * V.DAY).getUTCMonth();
