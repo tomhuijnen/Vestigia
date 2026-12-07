@@ -982,6 +982,31 @@ const TESTS = [
       t.klopt(inv.bottom <= tab.top + 1 || url === "", "het invoerveld zit onder de tabbalk");
       t.klopt(tab.height <= 60, `de tabbalk is liggend ${Math.round(tab.height)} px hoog (hoort plat te zijn)`);
   } })),
+  /* update 126: meesterschap per plaat. Randen en stippen in het Vestiarium, het blok in een open plaat, en het grote
+     moment Laag 2 in vier stappen (ring, trofee, lijst, tellers) */
+  { naam: "meesterschap", url: "?meester=demo", thema: ["licht", "donker"], stappen: async t => {
+      await t.sluitPopups();
+      await t.app(() => { const st = store.get(); st.dex = {}; for (const x of TARGETS) st.dex[x.id] = { w: 2, f: "2026-11-25" }; store.set(st); });
+      await t.tab("dex"); await t.sluitPopups();
+      const n = await t.app(() => ({ b: document.querySelectorAll(".plate.m-b").length, g: document.querySelectorAll(".plate.m-g").length, sam: !!$("mSam") }));
+      t.klopt(n.b > 0 && n.g > 0 && n.sam, `randen of samenvatting ontbreken: ${JSON.stringify(n)}`);
+      await t.beeld("vestiarium");
+      await t.app(() => openPlate("das")); await t.wacht(300);
+      t.klopt(await t.app(() => !!document.querySelector("#plateSheet .mblok")), "het blok meesterschap staat niet in de plaat");
+      await t.app(() => closePlate());
+      await t.app(() => { Meester.laag2(true); }); await t.wacht(400);
+      await t.zie("#meesterPop .l2-ring", "de ring van Laag 2");
+      await t.page.locator("#meesterPop").click(); await t.wacht(900);
+      await t.page.locator("#meesterPop").click(); await t.wacht(500);
+      await t.zie("#meesterPop .l2-2 h2", "stap 2 van Laag 2");
+      t.klopt(await t.app(() => /Afgelopen week/.test($("meesterPop").textContent) && !!document.querySelector("#meesterPop .l2-trofee")), "stap 2: tekst voor wie al vol had of de trofee ontbreekt");
+      await t.beeld("laag2-stap2");
+      await t.klik("#l2Verder"); await t.zie("#meesterPop .l2-avatar", "de lijst in stap 3");
+      await t.klik("#l2Verder"); await t.zie("#meesterPop .mlaag", "de tellers in stap 4");
+      await t.beeld("laag2-stap4");
+      await t.klik("#l2Verder");
+      t.klopt(await t.app(() => !$("meesterPop")), "Laag 2 ging niet dicht");
+  } },
 ];
 
 /* ---------- draaien ---------- */

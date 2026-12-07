@@ -105,7 +105,7 @@ const online = (() => {
     } else klaar.push(uploadLog(account()));
     klaar.push(syncNu());
     /* Profiel.naSpel regelt ook de XP (Levels.naSpel), zodat XP, eikels en grote momenten na elkaar komen (update 13) */
-    Promise.all(klaar).then(() => Profiel.naSpel()).catch(() => {});
+    Promise.all(klaar).then(() => { if (typeof Meester !== "undefined") Meester.haal(); return Profiel.naSpel(); }).catch(() => {});
   }
   /* Wie de dagcasus speelde vóór het kiezen van een naam, krijgt die score alsnog in de ranglijst:
      de afgeronde dagcasussen van vandaag en gisteren (ouder neemt de server niet aan). */

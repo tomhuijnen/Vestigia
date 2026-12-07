@@ -78,6 +78,15 @@ const MEDAILLE_GLANS = id => `<defs><linearGradient id="${id}gl" x1="0" y1="0" x
    avatar (en om de levelring), in Mijn profiel, de ranglijst en op de profielkaart. Ze laten het levelbolletje
    linksonder en de sterretjes bovenin vrij, en komen in plaats van het oude embleem rechtsonder in de avatar.
    Een gekochte lijst blijft gewoon zichtbaar. Af en toe een fonkeling (niet bij ‘minder beweging’). */
+/* update 126: de lijst ‘Meester van het Vestiarium’ (alleen bij een vol Vestiarium, niet te koop): groen geëmailleerde band met gouden randen, een kring van kleine gouden platen en bovenaan een medaillon
+     met ster; af en toe glijdt er een glans rond (stopt bij ‘minder beweging’) */
+const MEESTER_PLAATJES = Array.from({ length: 14 }, (_, i) => {
+  const a = i * (360 / 14) + 360 / 28;
+  if (Math.abs(((a + 180) % 360) - 180) < 20) return "";
+  return `<g transform="rotate(${a.toFixed(1)} 50 50)"><rect x="47.6" y="0.6" width="4.8" height="5.8" rx=".6" fill="#f3d27a" stroke="#7a5512" stroke-width=".45"/><rect x="47.6" y="0.6" width="4.8" height="1.7" rx=".5" fill="#a5741f"/></g>`;
+  }).join("");
+LIJSTEN.meester = `<defs><linearGradient id="{id}mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".3" stop-color="#d9ad45"/><stop offset=".55" stop-color="#8f6418"/><stop offset=".8" stop-color="#f1cd6a"/><stop offset="1" stop-color="#b8862a"/></linearGradient><linearGradient id="{id}mb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#245c40"/><stop offset="1" stop-color="#0f3324"/></linearGradient><linearGradient id="{id}ms" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><circle cx="50" cy="50" r="46.6" fill="none" stroke="url(#{id}mb)" stroke-width="7.6"/><circle cx="50" cy="50" r="49.6" fill="none" stroke="url(#{id}mg)" stroke-width="1.4"/><circle cx="50" cy="50" r="42.9" fill="none" stroke="url(#{id}mg)" stroke-width="1.6"/>${MEESTER_PLAATJES}<g class="lj-draai lj-traag"><path d="M14 22A46.6 46.6 0 0 1 30 8" stroke="url(#{id}ms)" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/></g><circle cx="50" cy="4.2" r="6.2" fill="url(#{id}mg)" stroke="#6b4a12" stroke-width=".7"/><path d="M50 .6l1.15 2.35 2.6.38-1.88 1.83.44 2.58L50 6.52l-2.32 1.22.44-2.58-1.88-1.83 2.6-.38z" fill="#fff8dc" stroke="#7a5512" stroke-width=".3"/>`;
+
 function laurierTak(a0, a1, n, s){
   const r = 56, rad = a => a * Math.PI / 180, pt = (a, rr) => [50 + rr * Math.cos(rad(a)), 50 + rr * Math.sin(rad(a))];
   const dir = a1 > a0 ? 1 : -1, [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r), f = v => v.toFixed(2);
@@ -897,7 +906,7 @@ const Profiel = (() => {
     setTimeout(() => groteMomenten(nieuwBehaald(oud, nu, oudM, nuM), null).catch(() => {}), 1500);
   }
 
-  return { kiesTitel: t => kies("titel", t, null), kiesAvatar: a => kies("avatar", a, null), titelZet, bindTitelZet, mijlRij, mijlToast, vliegUit, mijlpalenKlaar: () => mijlBelofte || Promise.resolve(null), render, renderShop, naSpel, toonWinst, versier, saldoInKop, codeTip, start, mijn, inVestiarium, haalAlles, herteken: () => teken(),
+  return { kiesTitel: t => kies("titel", t, null), kiesAvatar: a => kies("avatar", a, null), kiesLijst: l => kies("lijst", l, null), titelZet, bindTitelZet, mijlRij, mijlToast, vliegUit, mijlpalenKlaar: () => mijlBelofte || Promise.resolve(null), render, renderShop, naSpel, toonWinst, versier, saldoInKop, codeTip, start, mijn, inVestiarium, haalAlles, herteken: () => teken(),
            naNaam(){ codeTip(); haalAlles(); } };
 })();
 
