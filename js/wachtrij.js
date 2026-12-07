@@ -31,6 +31,13 @@ const Wachtrij = (() => {
   /* Staat er een nieuwe versie klaar (melding ‘Vernieuwen’), dan geen pop-ups: die komen na het vernieuwen.
      Eerst even wachten tot de controle op een nieuwe versie klaar is (js/app.js, window.__swKlaar). */
   const update = () => !!window.__nieuweVersie;
+  /* Uitzondering (Tom, 7 december 2026): Mart.H kreeg de veldweekmelding pas na drie keer opnieuw opstarten, omdat de
+     wachtrij per keer openen maar één losse pop-up toont. Voor de spelers hieronder gaat de wachtrij vandaag (dag 31)
+     na het wegklikken door, zodat alles wat nog klaarstaat (veldweek, Laag 2, je week) in één keer na elkaar komt. */
+  const ALLES_DOOR = { "6765b02e-54f0-4075-ba01-db4e1af671a0": 31 };
+  function alles(){
+    try { const p = online.player(); return !!p && ALLES_DOOR[p.id] === todayIndex(); } catch(e){ return false; }
+  }
   async function start(){
     if (gedaan) return; gedaan = true;
     await ronde();
@@ -76,10 +83,16 @@ const Wachtrij = (() => {
         if (ietsOpen()) return;
         continue;
       }
-      try { k.toon(); } catch(e){}
+      let p; try { p = k.toon(); } catch(e){}
       /* update 81b: ook een losse melding met een wolkje (pushvraag, ‘De nachtegaal is van jou’); Vesti verdwijnt vanzelf als hij dichtgaat */
       if (typeof Vesti !== "undefined") requestAnimationFrame(() => Vesti.melding(k.id, $("wachtPop")));
-      return;                                   // nooit twee tegelijk
+      if (!alles()) return;                     // nooit twee tegelijk; de rest de volgende keer openen
+      /* uitzondering (zie ALLES_DOOR): eerst wegklikken, dan gaat de wachtrij door met de volgende */
+      try { await p; } catch(e){}
+      await wacht(400);
+      while (ietsOpen()) await wacht(400);
+      if (inCasus() || update()) return;
+      await wacht(350);
     }
   }
 
