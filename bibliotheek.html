@@ -238,6 +238,11 @@ html.donker .leaf .vlak::after{content:""; position:absolute; inset:0; backgroun
 .omslag .voor p{font-family:var(--oud); font-style:italic; margin:0; opacity:.82}
 .omslag .voor svg{width:56px; height:50px; fill:var(--goud); margin:16px 0; opacity:.8}
 .omslag .achter{transform:rotateY(180deg)}
+/* 7 december (Tom: ‘er verschijnt ineens tekst op de linkerbladzijde net nadat de omslag-animatie klaar is’): de binnenkant
+   van de kaft was alleen marmer. Zodra de kaft plat lag en wegging, kwam het ex-librislabel van de echte linkerbladzijde
+   ineens tevoorschijn. Nu zit het label al op de binnenkant van de kaft, op precies dezelfde plek (de kaft is 10 px hoger
+   en onder en boven, en 11 px breder aan de buitenkant; gespiegeld is dat hier rechts). */
+.omslag .achter{display:flex; padding:10px 11px 10px 0; box-sizing:border-box}
 .marmer{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='m'><feTurbulence type='turbulence' baseFrequency='.012 .03' numOctaves='4' seed='11'/><feColorMatrix values='0 0 0 .55 .08  0 0 0 .35 .1  0 0 0 .3 .18  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>"), #3b2c3a}
 .exlibris{margin:auto; width:62%; padding:16px 12px; text-align:center; background:var(--blad); border:1px solid var(--inkt2); box-shadow:inset 0 0 0 4px var(--blad), inset 0 0 0 5px rgba(93,74,53,.6), 0 2px 6px rgba(0,0,0,.3); color:var(--inkt)}
 .exlibris small{font-family:var(--oudsc); letter-spacing:.2em; color:var(--inkt2)} .exlibris b{display:block; font-family:var(--oud); font-weight:400; font-size:1.6rem; margin:4px 0}
@@ -436,7 +441,7 @@ body.casus .dicht{display:flex}
       <div class="pagina rechts" id="pR"><div class="zijde" id="R"></div><div class="schaduw" id="sR"></div><button class="hoek vorig mob" id="vorigM" aria-label="Vorige bladzijde" hidden></button><button class="hoek volg" id="volg" aria-label="Volgende bladzijde"></button></div>
     </div>
     <div class="leaf" id="leaf"></div>
-    <div class="omslag" id="omslag"><div class="voor" id="voor"></div><div class="achter marmer"></div></div>
+    <div class="omslag" id="omslag"><div class="voor" id="voor"></div><div class="achter marmer" id="achter"></div></div>
   </div>
   <div class="tip weg" id="tip">Tik om verder te bladeren</div>
 </section>
@@ -623,6 +628,7 @@ function titelblad(d){ return `<div class="titelblad"><div class="klein">Vestigi
   <div class="klein">${d.m} beschermde soorten · ${d.spel} in het spel</div>
   <div class="uitg">Samengesteld uit Zodion, RAVON, Sovon,<br>Vogelbescherming, BIJ12,<br>De Vlinderstichting en EIS</div></div>`; }
 function schutblad(){ return `<div class="exlibris"><small>Ex libris</small><b>Vestigia</b><span>veldbibliotheek</span></div>`; }
+$("achter").innerHTML = schutblad();   // binnenkant van de kaft = het schutblad (7 december)
 const TEKENING = { das: PRENT };
 const label = r => `<span class="label${r === "HR" || r === "BERN" ? " eu" : ""}">${esc(LBL[r] || BIEB_STATUS[r] || r)}</span>`;
 const matenHtml = m => m && m.length ? `<div class="maten" style="grid-template-columns:repeat(${Math.min(m.length, 3)},1fr)">${m.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("")}</div>` : "";
