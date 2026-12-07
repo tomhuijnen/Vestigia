@@ -418,6 +418,13 @@ body.casus .dicht{display:flex}
   .deur{height:70px} .deur::after{top:30px}
 }
 @media (prefers-reduced-motion:reduce){.omslag,.boek,.rug{transition:none!important}.lamp .vlam,.lamp .halo{animation:none}}
+/* 7 december: achterwand in de stijl van de Long Room (Trinity College, Dublin): getekend op canvas.wand (zie script onderaan) */
+.kamer{background:#2a1a0c}
+html.donker .kamer{background:#120b06}
+.kamer>canvas.wand{position:absolute; left:0; top:0; z-index:0; pointer-events:none}
+.intro, .meubel{position:relative; z-index:1}
+.intro h2, html.donker .intro h2{color:#f4e6c4; text-shadow:0 1px 2px rgba(0,0,0,.7), 0 0 18px rgba(0,0,0,.55)}
+.intro p, html.donker .intro p{color:#ead9b4; text-shadow:0 1px 2px rgba(0,0,0,.8), 0 0 14px rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
@@ -1130,6 +1137,171 @@ saldo(); zetDicht();
   idx = { register:2, das:zoek("das"), brandts:zoek("niet:Brandts vleermuis") }[st] ?? 1; toon();
 })();
 }
+</script>
+<script>
+/* 7 december (Tom: ‘de muur moet echt de feel krijgen van een oude bibliotheek, zoals de Long Room in Dublin’, optie 2 met bustes):
+   achter de kast een eikenhouten wand met boekenkasten, een galerij met balustrade, een ladder en marmeren dierenbustes.
+   Overdag een zachte lichtbundel, 's avonds lampjes. Eén stilstaande tekening op een canvas: alleen opnieuw getekend als de
+   kamer van maat verandert of licht/donker wisselt (geen animatie, dus niets extra's voor de iPhone). */
+(() => {
+const kamer = document.getElementById("kamer"), meubel = document.getElementById("meubel");
+const cv = document.createElement("canvas"); cv.className = "wand"; cv.setAttribute("aria-hidden", "true"); kamer.prepend(cv);
+const BUSTES = true;
+/* ── hulpjes ── */
+const rgb = h => { h = h.replace("#",""); return [0,2,4].map(i => parseInt(h.substr(i,2),16)); };
+const hex = a => "#" + a.map(v => Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,"0")).join("");
+const mix = (a, b, t) => { const A = rgb(a), B = rgb(b); return hex(A.map((v,i) => v + (B[i]-v)*t)); };
+const licht = (c, t) => t >= 0 ? mix(c, "#fff4e0", t) : mix(c, "#000000", -t);
+function rnd(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function poly(x, pts, fill, stroke, lw){ x.beginPath(); pts.forEach((p,i) => i ? x.lineTo(p[0],p[1]) : x.moveTo(p[0],p[1])); x.closePath();
+  if (fill){ x.fillStyle = fill; x.fill(); } if (stroke){ x.strokeStyle = stroke; x.lineWidth = lw || 1; x.stroke(); } }
+function lijn(x, a, b, c, w){ x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.strokeStyle = c; x.lineWidth = w; x.stroke(); }
+function ruis(x, W, H, sterkte, seed){
+  const t = document.createElement("canvas"); t.width = 160; t.height = 160; const c = t.getContext("2d"), im = c.createImageData(160,160), d = im.data, r = rnd(seed||3);
+  for (let i = 0; i < d.length; i += 4){ const v = r(); d[i] = d[i+1] = d[i+2] = v < .5 ? 0 : 255; d[i+3] = Math.abs(v - .5) * 2 * sterkte * 255; }
+  c.putImageData(im,0,0); x.save(); x.fillStyle = x.createPattern(t, "repeat"); x.fillRect(0,0,W,H); x.restore();
+}
+/* ── marmeren dierenbustes (2D, 100 eenheden breed, oorsprong onder de sokkel, y omhoog negatief) ── */
+const BUSTE = {
+  uil(x){ x.moveTo(-30,-16); x.bezierCurveTo(-40,-42,-35,-82,-26,-98); x.bezierCurveTo(-17,-114,17,-114,26,-98); x.bezierCurveTo(35,-82,40,-42,30,-16); x.closePath(); },
+  uilD(x){ x.moveTo(0,-62); x.bezierCurveTo(-10,-52,-25,-64,-23,-83); x.bezierCurveTo(-21,-99,-6,-101,0,-91); x.bezierCurveTo(6,-101,21,-99,23,-83); x.bezierCurveTo(25,-64,10,-52,0,-62); x.closePath();
+    x.moveTo(-9,-81); x.arc(-9,-81,2.6,0,7); x.moveTo(11.6,-81); x.arc(9,-81,2.6,0,7); x.moveTo(0,-76); x.lineTo(-2,-68); x.lineTo(2,-68); x.closePath();
+    x.moveTo(-27,-56); x.bezierCurveTo(-22,-40,-20,-30,-24,-18); x.moveTo(27,-56); x.bezierCurveTo(22,-40,20,-30,24,-18); x.moveTo(-8,-46); x.lineTo(-6,-40); x.moveTo(6,-46); x.lineTo(8,-40); x.moveTo(-1,-38); x.lineTo(1,-32); },
+  das(x){ x.moveTo(-34,-16); x.bezierCurveTo(-37,-36,-31,-50,-22,-58); x.lineTo(22,-58); x.bezierCurveTo(31,-50,37,-36,34,-16); x.closePath();
+    x.moveTo(-30,-92); x.bezierCurveTo(-31,-100,-24,-106,-15,-105); x.bezierCurveTo(-6,-110,6,-110,15,-105); x.bezierCurveTo(24,-106,31,-100,30,-92); x.bezierCurveTo(26,-74,12,-56,0,-48); x.bezierCurveTo(-12,-56,-26,-74,-30,-92); x.closePath();
+    x.moveTo(-30,-98); x.arc(-26,-99,6,0,7); x.moveTo(32,-99); x.arc(26,-99,6,0,7); },
+  dasD(x){ x.moveTo(-6,-104); x.bezierCurveTo(-10,-86,-7,-66,-3,-52); x.moveTo(6,-104); x.bezierCurveTo(10,-86,7,-66,3,-52); x.moveTo(-13,-80); x.arc(-15,-80,2,0,7); x.moveTo(17,-80); x.arc(15,-80,2,0,7);
+    x.moveTo(-4,-51); x.lineTo(4,-51); },
+  hert(x){ x.moveTo(-28,-16); x.bezierCurveTo(-31,-40,-21,-60,-13,-74); x.lineTo(13,-74); x.bezierCurveTo(21,-60,31,-40,28,-16); x.closePath();
+    x.moveTo(-6,-50); x.bezierCurveTo(-12,-60,-16,-84,-14,-98); x.bezierCurveTo(-12,-107,12,-107,14,-98); x.bezierCurveTo(16,-84,12,-60,6,-50); x.quadraticCurveTo(0,-45,-6,-50); x.closePath();
+    x.moveTo(-12,-98); x.bezierCurveTo(-26,-105,-35,-101,-38,-96); x.bezierCurveTo(-29,-91,-19,-91,-12,-93); x.closePath();
+    x.moveTo(12,-98); x.bezierCurveTo(26,-105,35,-101,38,-96); x.bezierCurveTo(29,-91,19,-91,12,-93); x.closePath(); },
+  hertG(x){ /* gewei: getekend als lijnen */
+    [[-1],[1]].forEach(([s]) => { x.moveTo(8*s,-104); x.bezierCurveTo(14*s,-122,26*s,-134,28*s,-156); x.moveTo(13*s,-118); x.lineTo(27*s,-117); x.moveTo(20*s,-130); x.lineTo(13*s,-144);
+      x.moveTo(26*s,-142); x.lineTo(38*s,-150); x.moveTo(28*s,-156); x.lineTo(22*s,-166); x.moveTo(28*s,-156); x.lineTo(36*s,-164); }); },
+  hertD(x){ x.moveTo(-8,-86); x.arc(-9,-86,2,0,7); x.moveTo(11,-86); x.arc(9,-86,2,0,7); x.moveTo(-4,-53); x.lineTo(4,-53); x.moveTo(-10,-70); x.bezierCurveTo(-6,-62,-6,-58,-5,-54); x.moveTo(10,-70); x.bezierCurveTo(6,-62,6,-58,5,-54); },
+  vos(x){ x.moveTo(-30,-16); x.bezierCurveTo(-35,-40,-29,-60,-20,-70); x.lineTo(20,-70); x.bezierCurveTo(29,-60,35,-40,30,-16); x.closePath();
+    x.moveTo(-25,-76); x.bezierCurveTo(-28,-88,-21,-96,-12,-97); x.lineTo(12,-97); x.bezierCurveTo(21,-96,28,-88,25,-76); x.bezierCurveTo(17,-65,7,-56,0,-52); x.bezierCurveTo(-7,-56,-17,-65,-25,-76); x.closePath();
+    x.moveTo(-21,-91); x.lineTo(-27,-122); x.lineTo(-6,-97); x.closePath(); x.moveTo(21,-91); x.lineTo(27,-122); x.lineTo(6,-97); x.closePath(); },
+  vosD(x){ x.moveTo(-20,-96); x.lineTo(-23,-113); x.moveTo(20,-96); x.lineTo(23,-113); x.moveTo(-10,-81); x.arc(-11,-81,2,0,7); x.moveTo(13,-81); x.arc(11,-81,2,0,7); x.moveTo(-3,-55); x.lineTo(3,-55);
+    x.moveTo(-26,-74); x.lineTo(-33,-68); x.lineTo(-24,-66); x.moveTo(26,-74); x.lineTo(33,-68); x.lineTo(24,-66); x.moveTo(-10,-46); x.lineTo(-4,-36); x.moveTo(10,-46); x.lineTo(4,-36); },
+  haas(x){ x.moveTo(-30,-16); x.bezierCurveTo(-36,-40,-30,-58,-21,-66); x.lineTo(21,-66); x.bezierCurveTo(30,-58,36,-40,30,-16); x.closePath();
+    x.moveTo(-20,-74); x.bezierCurveTo(-24,-90,-16,-100,0,-100); x.bezierCurveTo(16,-100,24,-90,20,-74); x.bezierCurveTo(14,-62,6,-56,0,-55); x.bezierCurveTo(-6,-56,-14,-62,-20,-74); x.closePath();
+    x.moveTo(-10,-98); x.bezierCurveTo(-20,-120,-20,-146,-14,-156); x.bezierCurveTo(-8,-150,-4,-124,-3,-100); x.closePath();
+    x.moveTo(10,-98); x.bezierCurveTo(20,-120,20,-146,14,-156); x.bezierCurveTo(8,-150,4,-124,3,-100); x.closePath(); },
+  haasD(x){ x.moveTo(-12,-110); x.bezierCurveTo(-15,-126,-15,-140,-13,-148); x.moveTo(12,-110); x.bezierCurveTo(15,-126,15,-140,13,-148); x.moveTo(-11,-83); x.arc(-12,-83,2.2,0,7); x.moveTo(14,-83); x.arc(12,-83,2.2,0,7); x.moveTo(-3,-60); x.lineTo(3,-60); x.moveTo(0,-60); x.lineTo(0,-57); }
+};
+const SOORTEN = ["uil","das","hert","vos","haas"];
+/* eén buste met sokkel (en eventueel houten voetstuk). (bx,by) = onderkant, s = px per eenheid, kant: -1 licht van rechts, 1 van links */
+function tekenBuste(x, soort, bx, by, s, kant, avond, voetstuk){
+  x.save(); x.translate(bx, by); x.scale(s, s);
+  if (voetstuk){ /* donker eiken voetstuk, 170 eenheden hoog */
+    const g = x.createLinearGradient(-30,0,30,0); g.addColorStop(0, kant > 0 ? "#6b4526" : "#2c1a0c"); g.addColorStop(1, kant > 0 ? "#2c1a0c" : "#6b4526");
+    x.fillStyle = g; x.fillRect(-34,-14,68,14); x.fillRect(-27,-158,54,144); x.fillRect(-34,-170,68,12);
+    x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(-27,-158,54,5); x.fillStyle = "rgba(255,225,180,.14)"; x.fillRect(-21,-140,42,108);
+    x.translate(0,-170);
+  }
+  const m = x.createLinearGradient(-40,0,40,0), hl = avond ? "#e6d2b4" : "#f7f3ea", sh = avond ? "#5e5246" : "#a9a296";
+  m.addColorStop(0, kant > 0 ? hl : sh); m.addColorStop(.55, avond ? "#bcae98" : "#ddd7cc"); m.addColorStop(1, kant > 0 ? sh : hl);
+  x.fillStyle = m; x.strokeStyle = "rgba(60,48,36,.55)"; x.lineWidth = 1.6; x.lineJoin = "round";
+  /* sokkel */
+  x.beginPath(); x.moveTo(-22,0); x.lineTo(22,0); x.lineTo(22,-6); x.lineTo(16,-8); x.bezierCurveTo(9,-10,9,-14,12,-17); x.lineTo(-12,-17); x.bezierCurveTo(-9,-14,-9,-10,-16,-8); x.lineTo(-22,-6); x.closePath(); x.fill(); x.stroke();
+  x.beginPath(); BUSTE[soort](x); x.fill(); x.stroke();
+  if (soort === "hert"){ x.beginPath(); BUSTE.hertG(x); x.lineCap = "round"; x.strokeStyle = m; x.lineWidth = 5; x.stroke(); x.strokeStyle = "rgba(60,48,36,.35)"; x.lineWidth = 1; x.stroke(); }
+  if (soort === "uil"){ x.beginPath(); BUSTE.uilD(x); x.fillStyle = "rgba(255,255,255,.14)"; x.fill(); }
+  x.beginPath(); BUSTE[soort + "D"](x); x.strokeStyle = "rgba(55,44,32,.6)"; x.lineWidth = 1.6; x.stroke();
+  x.restore();
+}
+
+/* ── VARIANT 2: een wand met kasten (recht van voren) ── */
+function wand(x, W, H, k, avond){
+  const r = rnd(5), vloerY = H - 70;
+  const bayW = W < 600 ? W / 3.2 : 170, pilW = Math.max(14, bayW * .1);
+  const gal = Math.max(150, k.top - 40);           /* galerij net boven de kast */
+  const boven = Math.max(30, gal - 300);            /* kroonlijst */
+  const hout = avond ? "#2a190c" : "#5a3a1e", houtL = avond ? "#3e2614" : "#7a5230";
+  x.fillStyle = avond ? "#0f0a06" : "#3a2412"; x.fillRect(0,0,W,H);
+  /* gewelf boven */
+  const gv = x.createLinearGradient(0,0,0,boven); gv.addColorStop(0, avond ? "#080504" : "#2a1a0c"); gv.addColorStop(1, avond ? "#1c120a" : "#5a3a1e");
+  x.fillStyle = gv; x.fillRect(0,0,W,boven);
+  for (let i = 0; i < 8; i++){ x.fillStyle = `rgba(255,220,170,${avond ? .02 : .05})`; x.fillRect(0, boven * i/8, W, 1); }
+  const BOEK = avond ? ["#3a1c12","#2e2414","#4a2e18","#2a2614","#3e2a1a"] : ["#7a4a28","#9a6a3a","#6a3a22","#8a5c32","#5a4026","#a87a46","#6e2a1c","#3e4a2a"];
+  const x0 = (W/2) % bayW - bayW;   /* midden van een pilaster valt in het midden van het scherm */
+  const vak = (bx, y0, y1, n) => {
+    x.fillStyle = "#140a04"; x.fillRect(bx, y0, bayW - pilW, y1 - y0);
+    const h = (y1 - y0) / n;
+    for (let i = 0; i < n; i++){ const a = y0 + i*h, b = a + h - 5; let xx = bx + 3;
+      while (xx < bx + bayW - pilW - 4){ const w = 5 + r()*7, top = a + 3 + r()*h*.16; x.fillStyle = licht(BOEK[(r()*BOEK.length)|0], (r()-.5)*.3);
+        x.fillRect(xx, top, w - .6, b - top); x.fillStyle = "rgba(255,220,150,.12)"; x.fillRect(xx, top + (b-top)*.15, w-.6, 1.2); x.fillRect(xx, top + (b-top)*.8, w-.6, 1.2); xx += w; }
+      x.fillStyle = houtL; x.fillRect(bx, b, bayW - pilW, 5); x.fillStyle = "rgba(0,0,0,.4)"; x.fillRect(bx, b+5, bayW-pilW, 3); }
+    const sg = x.createLinearGradient(0, y0, 0, y0 + 30); sg.addColorStop(0, "rgba(0,0,0,.6)"); sg.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = sg; x.fillRect(bx, y0, bayW-pilW, 30);
+  };
+  for (let bx = x0; bx < W; bx += bayW){
+    vak(bx + pilW, boven + 22, gal - 30, 5);
+    vak(bx + pilW, gal + 14, vloerY, 6);
+    /* pilaster */
+    for (const [a, b] of [[boven, gal - 30], [gal, vloerY]]){ const pg = x.createLinearGradient(bx,0,bx+pilW,0); pg.addColorStop(0, houtL); pg.addColorStop(.5, licht(houtL,.12)); pg.addColorStop(1, hout);
+      x.fillStyle = pg; x.fillRect(bx, a, pilW, b - a); x.fillStyle = avond ? "#6a5020" : "#b38f45"; x.fillRect(bx + pilW*.2, a + 10, pilW*.6, 6); }
+  }
+  /* kroonlijst */
+  x.fillStyle = hout; x.fillRect(0, boven, W, 22); x.fillStyle = houtL; x.fillRect(0, boven + 2, W, 4); x.fillStyle = "rgba(0,0,0,.45)"; x.fillRect(0, boven + 22, W, 6);
+  for (let i = 0; i < W; i += 9){ x.fillStyle = "rgba(0,0,0,.3)"; x.fillRect(i, boven + 10, 4, 7); }
+  /* galerij: vloer + balustrade */
+  x.fillStyle = hout; x.fillRect(0, gal - 30, W, 44); x.fillStyle = houtL; x.fillRect(0, gal + 4, W, 8);
+  x.fillStyle = licht(houtL, .1); x.fillRect(0, gal - 32, W, 7);
+  for (let i = 2; i < W; i += 11){ x.fillStyle = houtL; x.fillRect(i, gal - 26, 4, 28); x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(i + 4, gal - 26, 2, 28); }
+  x.fillStyle = "rgba(0,0,0,.45)"; x.fillRect(0, gal + 12, W, 10);
+  /* ladder tegen de bovenste kast */
+  const lx = x0 + bayW * 1.55; x.save(); x.translate(lx, gal - 30); x.rotate(-.13);
+  x.fillStyle = houtL; x.fillRect(0, -(gal - boven - 50), 5, gal - boven - 50); x.fillRect(34, -(gal - boven - 50), 5, gal - boven - 50);
+  for (let y = -18; y > -(gal - boven - 50); y -= 26) x.fillRect(0, y, 39, 4); x.restore();
+  /* bustes op de palen van de balustrade */
+  if (BUSTES){ let n = 0; for (let bx = x0; bx < W + bayW; bx += bayW){ const s = Math.min(.5, bayW / 290);
+    x.fillStyle = hout; x.fillRect(bx - 8, gal - 40, pilW + 16, 12);
+    const mx = bx + pilW/2, soort = SOORTEN[n++ % SOORTEN.length];
+    /* telefoon dwars: geen buste achter de titel en de uitleg */
+    if (k.intro && gal - 40 - 170*s < k.intro.bottom && mx > k.intro.left - 40*s && mx < k.intro.right + 40*s) continue;
+    tekenBuste(x, soort, mx, gal - 40, s, mx < W/2 ? -1 : 1, avond, false); } }
+  /* zachter maken: verder weg dan de kast */
+  x.save(); x.fillStyle = avond ? "rgba(10,6,3,.42)" : "rgba(40,24,10,.28)"; x.fillRect(0,0,W,vloerY); x.restore();
+  if (!avond){ x.save(); x.globalCompositeOperation = "screen";
+    const g = x.createLinearGradient(W*.05, 0, W*.55, H); g.addColorStop(0, "rgba(255,238,205,.14)"); g.addColorStop(.55, "rgba(255,238,205,0)");
+    poly(x, [[W*.05,0],[W*.3,0],[W*.75,H],[W*.35,H]], g); x.restore(); }
+  else { x.save(); x.globalCompositeOperation = "screen";
+    for (let bx = x0; bx < W + bayW; bx += bayW*2){ const lx2 = bx + pilW/2, ly = boven + 60, rr = 130; const g = x.createRadialGradient(lx2, ly, 0, lx2, ly, rr);
+      g.addColorStop(0, "rgba(255,180,100,.4)"); g.addColorStop(1, "rgba(255,150,70,0)"); x.fillStyle = g; x.fillRect(lx2-rr, ly-rr, rr*2, rr*2);
+    } x.restore(); }
+  vloer(x, W, H, avond); vignet(x, W, H, avond ? .7 : .45);
+}
+
+function vloer(x, W, H, avond){
+  const y = H - 70, g = x.createLinearGradient(0, y, 0, H); g.addColorStop(0, avond ? "#2e1f12" : "#6e4a2c"); g.addColorStop(1, avond ? "#1d130a" : "#4a2e18");
+  x.fillStyle = g; x.fillRect(0, y, W, 70); x.fillStyle = "rgba(0,0,0,.35)"; x.fillRect(0, y, W, 6);
+  for (let i = 0; i < 4; i++){ x.fillStyle = "rgba(0,0,0,.18)"; x.fillRect(0, y + 12 + i*15, W, 1); }
+}
+function vignet(x, W, H, s){
+  const g = x.createRadialGradient(W/2, H*.45, Math.min(W,H)*.35, W/2, H*.45, Math.max(W,H)*.8); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, `rgba(0,0,0,${s})`);
+  x.fillStyle = g; x.fillRect(0,0,W,H);
+}
+
+function teken(){
+  const W = kamer.clientWidth, H = Math.max(kamer.clientHeight, kamer.scrollHeight); if (!W || !H) return;
+  const dpr = Math.min(2, devicePixelRatio || 1) * .75;   /* iets onder de schermscherpte: de wand oogt verder weg dan de kast */
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px";
+  const x = cv.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0);
+  const kr = meubel.getBoundingClientRect(), kb = kamer.getBoundingClientRect();
+  const k = { top: kr.top - kb.top + kamer.scrollTop, left: kr.left - kb.left, width: kr.width };
+  const it = kamer.querySelector(".intro"); if (it){ const ir = it.getBoundingClientRect(), tk = [...it.children].map(c => c.getBoundingClientRect());
+    k.intro = { bottom: ir.bottom - kb.top + kamer.scrollTop, left: Math.min(...tk.map(r => r.left)) - kb.left, right: Math.max(...tk.map(r => r.right)) - kb.left }; }
+  wand(x, W, H, k, document.documentElement.classList.contains("donker"));
+  ruis(x, W, H, .05, 21);
+}
+let klok, maat = "";
+const later = () => { clearTimeout(klok); klok = setTimeout(() => { const m = kamer.clientWidth + "x" + kamer.clientHeight + (document.documentElement.classList.contains("donker") ? "d" : "l"); if (m === maat) return; maat = m; teken(); }, 120); };
+if (window.ResizeObserver) new ResizeObserver(later).observe(kamer); else addEventListener("resize", later);
+new MutationObserver(later).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(later);
+})();
 </script>
 </body>
 </html>
