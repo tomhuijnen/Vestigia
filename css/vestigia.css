@@ -1604,6 +1604,7 @@ html.donker .lvcirkel::before{background:#24452f}
 .st-bovolg{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:6px 0 0; border-top:1px dashed var(--rule)}
 .st-bovl{font-weight:600}
 .st-bovn{font-size:.88rem; color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap}
+.st-boniet{margin:8px 0 0; font-size:.82rem; color:var(--ink-2); line-height:1.4}
 .st-boost .st-vb i{background:linear-gradient(90deg, #6fb0e0, #8fc6ef)}
 @media (max-width:700px){ .st-twee{grid-template-columns:1fr} .st-verd{grid-template-columns:1fr auto; gap:6px 12px} .st-vb{grid-column:1 / -1; grid-row:2} .st-bovolg{grid-template-columns:1fr auto; gap:6px 12px} }
 .st-top{list-style:none; margin:0; padding:0; counter-reset:st}

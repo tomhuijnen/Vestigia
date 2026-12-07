@@ -113,26 +113,43 @@ const Statistiek = (() => {
   /* In één keer geraden (update 150, 2 december 2026): hoe vaak je een casus in één poging goed had op de manier die
      telt voor je XP-boost (js/boost.js): klassiek, dagcasus of oefenen, niet in een duel. Het getal komt van de server
      (xp_boost), net als de boost zelf; zonder verbinding de laatst bewaarde stand, en anders een telling uit je
-     logboek. Met de weg naar de volgende boost (1e, 5e, 10e, 15e … keer). */
+     logboek. Met de weg naar de volgende boost (1e, 5e, 10e, 15e … keer).
+     Fix 7 december 2026 (SQL 079): het getal is nu alleen wat ook echt meetelt. Oefencasussen boven de 30 per dag, of
+     van een soort die je de afgelopen 7 dagen al oefende, tellen niet mee (supabase 057); die staan er apart onder. */
   const boostAan = () => typeof Boost !== "undefined" && !!online.player();
+  /* zonder server: dezelfde grenzen als de server (en als boostNee in js/spel.js) */
   function eenKeerLokaal(){
-    return (store.get().log || []).filter(e => e && BY_ID.has(e.s) && e.w && !e.x && +e.p === 1 && (e.m === "daily" || e.m === "free")).length;
+    const log = (store.get().log || []).filter(e => e && (e.m === "daily" || e.m === "free")).slice().sort((a, b) => (a.t || 0) - (b.t || 0));
+    const dag = ms => new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" }), grens = Date.parse("2026-11-24T12:00:00+01:00");
+    const perDag = {}, laatst = {}; let n = 0, niet = 0;
+    for (const e of log){
+      let telt = true;
+      if (e.m === "free" && e.t){
+        const d = dag(e.t); perDag[d] = (perDag[d] || 0) + 1;
+        if (e.t >= grens) telt = perDag[d] <= 30 && !(laatst[e.s] && e.t - laatst[e.s] < 7 * 864e5);
+        laatst[e.s] = e.t;
+      }
+      if (BY_ID.has(e.s) && e.w && !e.x && +e.p === 1){ if (telt) n++; else niet++; }
+    }
+    return { n, niet };
   }
   function boostBinnen(b){
-    const n = b && Number.isFinite(+b.n) ? +b.n : eenKeerLokaal();
+    const lokaal = b && Number.isFinite(+b.n) ? null : eenKeerLokaal();
+    const n = lokaal ? lokaal.n : +b.n, niet = lokaal ? lokaal.niet : (Number.isFinite(+b.niet) ? +b.niet : 0);
     const k = b && Number.isFinite(+b.k) ? +b.k : Boost.boostsTot(n), xp = b && Number.isFinite(+b.xp) ? +b.xp : 100 * k;
     const volgende = n < 1 ? 1 : (Math.floor(n / 5) + 1) * 5, vorige = n < 1 ? 0 : n < 5 ? 1 : Math.floor(n / 5) * 5;
     const nog = volgende - n, f = Math.round(100 * (n - vorige) / (volgende - vorige));
     return `<div class="st-bo">
         <span class="st-bosteen">${Boost.DIAMANT}</span>
-        <div class="st-bocijfer"><b>${n}</b><span>keer in één poging goed</span></div>
+        <div class="st-bocijfer"><b>${n}</b><span>keer in één poging goed${niet > 0 ? " (meegeteld)" : ""}</span></div>
         <div class="st-bocijfer"><b>${k}</b><span>${k === 1 ? "XP-boost" : "XP-boosts"}${xp ? ` · ${xp.toLocaleString("nl-NL")} XP` : ""}</span></div>
       </div>
       <div class="st-bovolg">
         <span class="st-bovl">Volgende boost: ${volgende}e keer</span>
         <span class="st-vb" aria-hidden="true"><i style="width:${Math.max(f, n ? 4 : 0)}%"></i></span>
         <span class="st-bovn">nog ${nog} · +100 XP</span>
-      </div>`;
+      </div>${niet > 0 ? `
+      <p class="st-boniet">${niet} keer niet meegeteld: bij oefenen telt elke soort één keer per week mee, en per dag de eerste 30 casussen.</p>` : ""}`;
   }
   function boostBlok(){
     if (!boostAan()) return "";
