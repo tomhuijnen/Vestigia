@@ -281,10 +281,11 @@ $("codeLoad").addEventListener("click", async () => {
 
 /* ---------- felicitatie bij een nieuwe titel of medaille ---------- */
 let awardQueue = [];
-function showAwards(list){ awardQueue = list.slice(); nextAward(); }
+let awardGetoond = [];
+function showAwards(list){ awardQueue = list.slice(); awardGetoond = list.slice(); nextAward(); }
 function nextAward(){
   const k = awardQueue.shift();
-  if (!k){ $("awardPop").hidden = true; return; }
+  if (!k){ $("awardPop").hidden = true; naAwards(); return; }
   let badge, kind, name, text, extra = "";
   if (k.startsWith("M:")){
     const t = BY_ID.get(k.slice(2));
@@ -327,12 +328,17 @@ function nextAward(){
   $("awardNext").focus();
   $("awardNext").onclick = nextAward;
   /* update 75: ‘Bekijk Vestiarium’ scrollt naar de titel of medaille die je net verdiende en licht hem uit */
-  $("awardDex").onclick = () => { awardQueue = []; $("awardPop").hidden = true; showDex(); if ($("trofRij")) $("trofRij").open = true;
+  $("awardDex").onclick = () => { awardQueue = []; $("awardPop").hidden = true; naAwards(); showDex(); if ($("trofRij")) $("trofRij").open = true;
     lichtUitEl(document.querySelector(`.trophies [data-award="${CSS.escape(k.replace(/^W:/, ""))}"]`)); };
-  if ($("awardProf")) $("awardProf").onclick = () => { awardQueue = []; $("awardPop").hidden = true; showProfiel(); };
+  if ($("awardProf")) $("awardProf").onclick = () => { awardQueue = []; $("awardPop").hidden = true; naAwards(); showProfiel(); };
 }
 $("awardPop").addEventListener("click", e => { if (e.target === $("awardPop")) nextAward(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("awardPop").hidden){ awardQueue = []; $("awardPop").hidden = true; } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("awardPop").hidden){ awardQueue = []; $("awardPop").hidden = true; naAwards(); } });
+/* update 126: na de trofeeën het moment van meesterschap (een groep gaat open, of Laag 2 bij een vol Vestiarium) */
+function naAwards(){
+  const keys = awardGetoond; awardGetoond = [];
+  if (keys.length && typeof Meester !== "undefined") setTimeout(() => Meester.naTrofeeen(keys), 400);
+}
 
 /* ---------- veldboek ---------- */
 /* Platen in de volgorde van hun vaste nummer (veld no in de soortdata). */

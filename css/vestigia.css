@@ -3015,3 +3015,158 @@ html.donker .vleugels > .vleugel-laag{filter:drop-shadow(0 0 .7px rgba(237,251,2
 .bieblaag::before{content:""; position:absolute; left:0; right:0; top:0; height:env(safe-area-inset-top, 0px); background:#2c5c40}
 html.donker .bieblaag::before{background:#14241b}
 html.bieb-open, html.bieb-open body{overflow:hidden}
+
+/* ---------- update 126: meesterschap per plaat ---------- */
+:root{--m-b:#b0743f; --m-b2:#e0a774; --m-z:#8e9aa2; --m-z2:#dfe6ea; --m-g:#c79a2e; --m-g2:#f4dc8a; --m-los:var(--paper)}
+html.donker{--m-b:#c98a55; --m-z:#aab6bd; --m-g:#d9ad45}
+.plate.m-b{--mr:var(--m-b)} .plate.m-z{--mr:var(--m-z)} .plate.m-g{--mr:var(--m-g)}
+.dexgrid .plate:is(.m-b,.m-z,.m-g), .dexgrid .plate.rare:is(.m-b,.m-z,.m-g){box-shadow:0 0 0 2px var(--m-los), 0 0 0 5px var(--mr), 0 0 0 1px var(--rule) inset}
+.dexgrid .plate.m-g, .dexgrid .plate.rare.m-g{box-shadow:0 0 0 2px var(--m-los), 0 0 0 5px var(--mr), 0 0 0 1px var(--rule) inset, 0 8px 16px -8px rgba(199,154,46,.9)}
+html.nieuw .dexgrid .plate:is(.m-b,.m-z,.m-g){box-shadow:0 0 0 2px var(--m-los), 0 0 0 5px var(--mr), 0 0 0 1px var(--rule) inset, 0 7px 0 -2px var(--edge)}
+html.nieuw .dexgrid .plate.m-g{box-shadow:0 0 0 2px var(--m-los), 0 0 0 5px var(--mr), 0 0 0 1px var(--rule) inset, 0 7px 0 -2px var(--edge), 0 10px 18px -8px rgba(199,154,46,.9)}
+.dexgrid.klein .plate:is(.m-b,.m-z,.m-g), html.nieuw .dexgrid.klein .plate:is(.m-b,.m-z,.m-g){box-shadow:0 0 0 1.5px var(--m-los), 0 0 0 4px var(--mr)}
+.dexgrid:has(.plate.mopen){row-gap:16px; column-gap:16px}
+@media (max-width:560px){ .dexgrid:has(.plate.mopen){row-gap:14px; column-gap:12px} }
+.plate.mopen{grid-template-columns:minmax(0,1fr)}
+/* medaillesoorten: geen dunne goudrand meer (botst met goud-meesterschap), maar een ster naast het nummer in de band */
+.dexgrid .plate.rare{box-shadow:0 1px 0 var(--rule), 0 0 0 1px var(--rule) inset}
+html.nieuw .dexgrid .plate.rare:not(.m-b):not(.m-z):not(.m-g){box-shadow:0 0 0 1px var(--rule) inset, 0 3px 0 var(--edge)}
+.dexgrid .plate.rare .band span::after{content:none}
+.dexgrid .plate.rare .band b::before{content:"★"; margin-right:5px; font-size:1.05rem; color:#f4dc8a; text-shadow:0 0 6px rgba(244,220,138,.6); vertical-align:1px}
+html.nieuw .dexgrid .plate.rare .band b::before{color:#c79a2e; text-shadow:none}
+.dexgrid.klein .plate.rare .band b::before{font-size:.9rem; margin-right:3px}
+
+.mzegel{display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; flex:0 0 auto}
+.mzegel svg{width:14px; height:14px; fill:#fff}
+.mz-b{background:radial-gradient(circle at 35% 30%, var(--m-b2), var(--m-b) 70%)}
+.mz-z{background:radial-gradient(circle at 35% 30%, #fff, var(--m-z) 70%)}
+.mz-g{background:radial-gradient(circle at 35% 30%, var(--m-g2), var(--m-g) 70%)}
+/* stippen in de voet: 2 brons · 2 zilver · 3 goud */
+.mpips{display:inline-flex; align-items:center; gap:3px}
+.mpips i{width:7px; height:7px; border-radius:50%; background:transparent; box-shadow:0 0 0 1.2px var(--rule) inset}
+.mpips u{width:4px}
+.mpips i.aan.pb{background:var(--m-b); box-shadow:none}
+.mpips i.aan.pz{background:var(--m-z); box-shadow:none}
+.mpips i.aan.pg{background:var(--m-g); box-shadow:none}
+@media (max-width:560px){ .plate .mpips{gap:2px} .plate .mpips i{width:6px; height:6px} .plate .mpips u{width:3px} }
+.dexgrid.klein .plate .mpips{gap:1.5px} .dexgrid.klein .plate .mpips i{width:5px; height:5px} .dexgrid.klein .plate .mpips u{width:2px}
+/* samenvatting boven de platen */
+.msam{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 16px; margin:10px 0 12px; padding:10px 12px; border-radius:8px; background:#fff; box-shadow:0 0 0 1px var(--rule) inset}
+html.donker .msam{background:#1d2a22}
+html.nieuw .msam{background:var(--leaf); border-radius:14px}
+.msam-t{display:grid}
+.msam-t b{font-family:var(--display); font-size:1.05rem}
+.msam-t small{color:var(--ink-2); font-size:.8rem}
+.msam-n{display:flex; gap:14px; font-size:.85rem; color:var(--ink-2)}
+.msam-n span{display:inline-flex; align-items:center; gap:5px}
+.msam-n b{color:var(--ink); font-size:1rem}
+/* blok in een geopende plaat */
+.mblok{margin:10px 0 4px; padding:10px 12px; border-radius:8px; background:rgba(199,154,46,.08); box-shadow:0 0 0 1px var(--rule) inset}
+.mblok-k{display:flex; align-items:center; gap:10px}
+.mblok-k > div{display:grid; flex:1}
+.mblok-k .caps{font-size:.7rem; color:var(--ink-2)}
+.mblok-k b{font-family:var(--display); font-size:1.1rem}
+.mblok-k .mzegel{width:30px; height:30px}
+.mblok-k .mzegel svg{width:18px; height:18px}
+.mblok-k .mpips i{width:10px; height:10px}
+.mblok p{margin:8px 0 0; font-size:.92rem}
+.mblok p.fijn{margin-top:4px; font-size:.8rem; color:var(--ink-2)}
+/* moment: een groep gaat open */
+.mbadge{background:radial-gradient(circle at 50% 42%, #fff6d8 0, #f3e3b4 55%, #e9d39a 100%)}
+html.donker .mbadge{background:radial-gradient(circle at 50% 42%, #4a4128 0, #3a3320 60%, #2d2818 100%)}
+.mdrie{position:relative; width:84px; height:84px}
+.mmini{position:absolute; width:40px; height:52px; border-radius:4px; background:#fff; overflow:hidden; box-shadow:0 0 0 3px var(--m-b)}
+html.donker .mmini{background:#2a362e}
+.mmini i{display:block; height:12px}
+.mmini.m-b{left:2px; top:20px; transform:rotate(-12deg)}
+.mmini.m-z{left:22px; top:12px; box-shadow:0 0 0 3px var(--m-z); z-index:1}
+.mmini.m-g{left:42px; top:20px; transform:rotate(12deg); box-shadow:0 0 0 3px var(--m-g), 0 4px 10px -4px rgba(199,154,46,.9); z-index:2}
+.mregels{list-style:none; margin:6px 0 0; padding:0; display:grid; gap:6px; text-align:left; width:100%; max-width:320px}
+.mregels li{display:flex; align-items:center; gap:10px; font-size:.95rem}
+.mfijn{margin:4px 0 0; font-size:.85rem; color:var(--ink-2); max-width:340px}
+.mknoppen{display:flex; justify-content:center}
+
+/* het grote moment: Laag 2 (vier stappen) */
+html .overlay.l2pop, html.nieuw .overlay.l2pop{-webkit-backdrop-filter:none; backdrop-filter:none; position:fixed; inset:0; z-index:200; display:grid; place-items:center; padding:24px 18px; overflow:auto;
+  background:radial-gradient(120% 90% at 50% 30%, #1f5a3e 0, #0f3324 55%, #08200f 100%); color:#f6f1df; font-family:var(--display)}
+html .overlay.l2pop[data-stap="4"], html.nieuw .overlay.l2pop[data-stap="4"]{background:var(--paper); color:var(--ink)}
+.overlay.l2pop[data-stap="1"]{cursor:pointer}
+.l2{position:relative; z-index:1; width:100%; max-width:440px; display:grid; justify-items:center; gap:14px; text-align:center; animation:l2in .45s cubic-bezier(.2,.7,.3,1)}
+@keyframes l2in{from{opacity:0; transform:translateY(14px) scale(.97)}}
+.l2-label{font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; color:#f4dc8a; font-weight:800}
+.l2pop[data-stap="4"] .l2-label{color:var(--m-g)}
+.l2 h2{margin:0; font-size:1.9rem; line-height:1.1; font-weight:900; letter-spacing:-.01em; font-family:var(--display)}
+.l2 p{margin:0; font-size:1rem; line-height:1.45; font-weight:600; opacity:.92; max-width:360px}
+.l2-tekst{display:grid; gap:8px; justify-items:center}
+.l2-klein{font-size:.85rem !important; opacity:.7 !important}
+.l2 .btn{min-width:220px}
+.l2-knop{margin-top:6px}
+.l2pop:not([data-stap="4"]) .btn{background:linear-gradient(180deg, #f6d878, #d9ad45); color:#3a2a06; border:0; box-shadow:0 4px 0 #8f6418, 0 10px 24px -8px rgba(0,0,0,.5); font-weight:900}
+.l2pop:not([data-stap="4"]) .btn.ghost{background:transparent; color:#f6f1df; box-shadow:inset 0 0 0 2px rgba(246,241,223,.35)}
+.l2pop:not([data-stap="4"]) .btn:disabled{opacity:.85}
+.l2-melding{font-size:.9rem !important; color:#f4dc8a}
+.l2-melding:empty{display:none}
+/* stap 1: de ring */
+.l2-ringvak{position:relative; width:min(300px, 78vw); aspect-ratio:1}
+.l2-ring{position:absolute; inset:0; filter:drop-shadow(0 0 18px rgba(244,220,138,.25))}
+.l2-ring > div{position:absolute; inset:0; border-radius:50%;
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(84% - 1px), #000 84%); mask:radial-gradient(farthest-side, transparent calc(84% - 1px), #000 84%)}
+.l2-ringspoor{background:rgba(246,241,223,.12)}
+.l2-ringkleur{--tot:0deg;
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(84% - 1px), #000 84%), conic-gradient(#000 var(--tot), transparent 0) !important; -webkit-mask-composite:source-in !important;
+  mask:radial-gradient(farthest-side, transparent calc(84% - 1px), #000 84%), conic-gradient(#000 var(--tot), transparent 0) !important; mask-composite:intersect !important}
+.l2-kop{position:absolute; left:50%; top:50%; width:8%; aspect-ratio:1; margin:-4% 0 0 -4%; border-radius:50%;
+  transform:rotate(var(--hoek, 0deg)) translateY(-575%); background:#fff8dc; box-shadow:0 0 14px 6px rgba(244,220,138,.8)}
+.l2-ring.rond .l2-kop{transform:translateY(-575%); box-shadow:0 0 22px 10px rgba(255,248,220,.9); animation:l2vonk .6s ease-out}
+@keyframes l2vonk{0%{scale:1} 40%{scale:1.8} 100%{scale:1.2}}
+.l2-midden{position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:2px}
+.l2-midden span{font-size:.95rem; opacity:.8; font-weight:700}
+.l2-teller{font-size:3.4rem; font-weight:900; line-height:1; color:#f4dc8a; text-shadow:0 0 22px rgba(244,220,138,.5); font-variant-numeric:tabular-nums}
+.l2-teller small{font-size:1.6rem; color:#f6f1df; opacity:.7}
+.l2-sub{font-size:1.15rem !important; font-weight:800 !important}
+.l2-legenda{display:flex; flex-wrap:wrap; justify-content:center; gap:6px 12px; max-width:330px; font-size:.78rem; opacity:.85}
+.l2-legenda span{display:inline-flex; align-items:center; gap:5px}
+.l2-legenda i{width:10px; height:10px; border-radius:50%}
+/* stap 2: stralen, confetti en Vesti of de trofee */
+.l2-stralen{position:absolute; left:50%; top:30%; width:1300px; height:1300px; margin:-650px 0 0 -650px; z-index:-1;
+  background:repeating-conic-gradient(from 0deg, rgba(244,220,138,.16) 0 8deg, transparent 8deg 20deg);
+  -webkit-mask:radial-gradient(circle, #000 0, transparent 60%); mask:radial-gradient(circle, #000 0, transparent 60%); animation:l2draai 40s linear infinite}
+@keyframes l2draai{to{rotate:360deg}}
+.l2-stralen.zacht{top:26%; opacity:.6}
+.l2-confetti{position:absolute; inset:0; z-index:0; pointer-events:none}
+.l2-confetti i{position:absolute; left:var(--x); top:var(--y); width:8px; height:13px; border-radius:2px; transform:rotate(var(--r)); opacity:.9; animation:l2conf 1.1s var(--d) cubic-bezier(.2,.7,.3,1) both}
+.l2-confetti i:nth-child(3n){width:9px; height:9px; border-radius:50%}
+@keyframes l2conf{from{opacity:0; translate:0 -40px}}
+.l2-vesti{width:190px; filter:drop-shadow(0 10px 18px rgba(0,0,0,.35)); animation:l2pop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes l2pop{from{opacity:0; scale:.4}}
+.l2-vesti svg{width:100%; height:auto; display:block}
+.l2-trofee{width:150px !important; margin:0 auto}
+.l2-2 h2{font-size:2.2rem; color:#fff6d0; text-shadow:0 2px 0 #8f6418, 0 0 28px rgba(244,220,138,.45)}
+/* stap 3: de lijst */
+.l2-avatar{width:168px; height:168px; border-radius:50%; box-shadow:0 0 0 10px rgba(244,220,138,.12), 0 0 60px 10px rgba(244,220,138,.35); animation:l2pop .7s cubic-bezier(.3,1.5,.5,1) both}
+.l2-avatar svg{width:100%; height:100%; display:block}
+.l2-rij{display:grid; gap:8px; width:100%; max-width:340px}
+.l2-mini{display:flex; align-items:center; gap:12px; padding:8px 12px; border-radius:12px; background:rgba(246,241,223,.08); text-align:left}
+.l2-mini svg{width:44px; height:44px; flex:0 0 auto}
+.l2-mini span{display:grid}
+.l2-mini b{font-size:1rem}
+.l2-mini small{font-size:.8rem; opacity:.75}
+.l2-knoppen{display:grid; gap:8px; justify-items:center}
+/* stap 4: Laag 2 */
+.l2-drie{position:relative; width:110px; height:96px}
+.l2-plaat{position:absolute; top:14px; width:52px; height:68px; border-radius:5px; background:#fff; overflow:hidden; box-shadow:0 0 0 3px var(--m-b)}
+html.donker .l2-plaat{background:#2a362e}
+.l2-plaat i{display:block; height:16px; background:#4b7a5e}
+.l2-plaat.m-b{left:0; transform:rotate(-12deg)}
+.l2-plaat.m-z{left:29px; top:4px; box-shadow:0 0 0 3px var(--m-z); z-index:1}
+.l2-plaat.m-g{left:58px; transform:rotate(12deg); box-shadow:0 0 0 3px var(--m-g), 0 6px 14px -4px rgba(199,154,46,.9); z-index:2}
+.mlaag{display:flex; gap:10px; justify-content:center}
+.mlaag > div{display:grid; justify-items:center; gap:2px; min-width:80px; padding:10px 6px; border-radius:12px; box-shadow:0 0 0 1px var(--rule) inset; background:var(--leaf, #fff)}
+.mlaag .mzegel{width:30px; height:30px}
+.mlaag .mzegel svg{width:18px; height:18px}
+.mlaag b{font-size:1.5rem; line-height:1; font-weight:900}
+.mlaag small{font-size:.72rem; color:var(--ink-2); text-transform:uppercase; letter-spacing:.06em}
+.mbalk{width:100%; max-width:320px; height:10px; border-radius:5px; background:var(--rule); overflow:hidden}
+.mbalk i{display:block; height:100%; background:linear-gradient(90deg, var(--m-g), var(--m-g2))}
+@media (min-width:900px){ .l2{max-width:520px} .l2 h2{font-size:2.3rem} .l2-2 h2{font-size:2.6rem} .l2-vesti{width:220px} .l2-avatar{width:200px; height:200px} }
+@media (prefers-reduced-motion:reduce){ .l2, .l2-vesti, .l2-avatar, .l2-confetti i, .l2-stralen, .l2-ring.rond .l2-kop{animation:none} }
