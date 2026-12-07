@@ -8,6 +8,7 @@
    · Gemiste mijlpalen (wie er bij de livegang al voorbij was, of een boost op een ander apparaat): bij het openen
      van de app alle nog niet getoonde boosts in één banner (wachtrij, vóór de levels).
    · ‘Minder beweging’: niet draaien of schuiven, alleen in- en uitvagen.
+   Fix 7 december 2026 (SQL 079): n van de server is alleen wat meetelt, dus ‘al N keer’ in de banner klopt met de boosts.
    Voorbeeld: ?boost=demo (5e keer) of ?boost=demo&n=12 (gemiste mijlpalen 1, 5 en 10). */
 "use strict";
 
