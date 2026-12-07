@@ -8,6 +8,7 @@
 "use strict";
 const Vleugels = (() => {
   const SOORTEN_LIJST = ["kerkuil", "ijsvogel", "zeearend"];
+  const SLAG_START = { kerkuil: 6.2, ijsvogel: 6.3, zeearend: 5.3 };   // gelijk aan SOORT.*.start in beweging()
   let klaar = null;
 
   /* ---------- tekening (gelijk aan techniek/vleugels-49.mjs) ---------- */
@@ -388,7 +389,11 @@ const Vleugels = (() => {
   /* html (avatar met of zonder levelring) met vleugels erachter; onbekende of lege soort: html ongewijzigd */
   function om(html, soort, maat){
     if (!soort || !SOORTEN_LIJST.includes(soort) || typeof document === "undefined" || !document.body) return html;
-    const inst = maak(), d = (-Math.random() * 10).toFixed(2);
+    /* Tom (WhatsApp 7 dec, update 161): de vleugels begonnen op een willekeurig punt in de cyclus van 10 s, dus de eerste
+       slag liet soms ±10 s op zich wachten. Nu start elke vleugel 0,3–2 s vóór een slag (de slag begint op SLAG_START);
+       de spreiding houdt een ranglijst vol vleugels ongelijk, daarna blijft het een rustige slag af en toe. */
+    const fase = SLAG_START[soort] - (.3 + Math.random() * 1.7);
+    const inst = maak(), d = (-fase).toFixed(2);
     return `<span class="vleugels ${maat || "groot"}" data-vl="${soort}" style="--d:${d}s"><svg class="vleugel-laag" viewBox="-95 -25 290 150" aria-hidden="true" focusable="false">${inst[soort]}</svg>${html}</span>`;
   }
   /* update 152 (a): vleugels buiten beeld staan stil (scheelt tekenwerk op de iPhone, vooral in lange ranglijsten) */
