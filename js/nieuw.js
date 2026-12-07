@@ -421,3 +421,29 @@ Wachtrij.voeg({ id: "bibliotheek", prio: 2.64, combi: true, naam: "Bibliotheek",
     try { localStorage.setItem("vestigia:nieuw:bibliotheek", "1"); } catch(e){}
     return Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "bibliotheek"));
   } });
+
+/* Eenmalige melding (Tom, 7 december 2026): de eerste veldweek ‘Nachtdieren’ begon met een dagcasus die niet bij het thema
+   past (dag 31 stond al vast in data/dagschema.js voordat de veldweekregel meetelde). Alleen op maandag 7 december
+   (todayIndex() 31, Nederlandse tijd), één keer per apparaat. Los en vóór de adventkalender (1,2), na de dwaalgast (1),
+   zodat hij vandaag zo snel mogelijk in beeld komt. Bewust zonder Vesti. Voorbeeld: ?themafout=demo */
+Wachtrij.voeg({ id: "veldweekfout", prio: 1.1,
+  kan(){
+    if (/[?&]themafout=demo\b/.test(location.search)) return true;
+    if (todayIndex() !== 31) return false;
+    try { return !localStorage.getItem("vestigia:nieuw:veldweekfout"); } catch(e){ return false; }
+  },
+  toon(){
+    try { localStorage.setItem("vestigia:nieuw:veldweekfout", "1"); } catch(e){}
+    const pop = $("wachtPop");
+    const MAAN = `<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16.5 3.5v3M15 5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+    $("wachtBody").innerHTML = `
+      <div class="nw-stap"><span class="nw-ic">${MAAN}</span><h2 id="wachtH">De veldweek is begonnen</h2>
+        <p>Deze week zijn de dagcasussen (vooral) nachtactieve dieren. Door een fout in de code is de dagcasus van vandaag een dagactief dier.</p>
+        <p>In de toekomst passen alle dagcasussen van een veldweek bij het thema van die week, en komt deze fout niet meer voor. Veel raadplezier!</p></div>
+      <div class="nw-knoppen vals-knop"><button class="btn" id="vwFoutOk">Begrepen</button></div>
+      <p class="fine vals-fijn">De dagcasus van vandaag telt gewoon mee voor je stempelkaart.</p>`;
+    $("vwFoutOk").onclick = () => { pop.hidden = true; pop.classList.remove("nieuw"); };
+    pop.classList.add("nieuw");
+    pop.hidden = false;
+    $("vwFoutOk").focus();
+  } });
