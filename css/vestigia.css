@@ -3085,6 +3085,9 @@ html.donker .mmini{background:#2a362e}
 .mregels li{display:flex; align-items:center; gap:10px; font-size:.95rem}
 .mfijn{margin:4px 0 0; font-size:.85rem; color:var(--ink-2); max-width:340px}
 .mknoppen{display:flex; justify-content:center}
+.l2-regels{margin:0}
+.l2-regels .mzegel{width:26px; height:26px}
+.l2-regels .mzegel svg{width:16px; height:16px}
 
 /* het grote moment: Laag 2 (vier stappen) */
 html .overlay.l2pop, html.nieuw .overlay.l2pop{-webkit-backdrop-filter:none; backdrop-filter:none; position:fixed; inset:0; z-index:200; display:grid; place-items:center; padding:24px 18px; overflow:auto;

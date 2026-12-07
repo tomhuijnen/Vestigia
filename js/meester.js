@@ -252,7 +252,7 @@ const Meester = (() => {
               <p>Een kring van gouden platen om je avatar. Alleen voor wie het hele ${esc(NAAM_V())} vulde: <b>niet te koop</b>.</p></div>
             ${metNaam ? `<div class="l2-rij"><div class="l2-mini">${mini}<span><b>${esc(ik.name)}</b><small>Zo zien anderen je in de ranglijst</small></span></div></div>
             <p class="l2-melding" id="l2Mld" aria-live="polite"></p>
-            <div class="l2-knoppen"><button class="btn" id="l2Zet">Zet de lijst om</button><button class="btn ghost" id="l2Verder">Later</button></div>`
+            <div class="l2-knoppen"><button class="btn" id="l2Zet">Zet de lijst aan</button><button class="btn ghost" id="l2Verder">Later</button></div>`
             : `<p class="l2-klein">Kies een spelersnaam om de lijst te gebruiken. Hij wacht op je in Mijn profiel.</p><div class="l2-knoppen"><button class="btn" id="l2Verder">Verder</button></div>`}</div>`;
           const zk = $("l2Zet");
           if (zk) zk.onclick = async () => {
@@ -262,7 +262,7 @@ const Meester = (() => {
               ok = typeof Profiel !== "undefined" && Profiel.kiesLijst ? await Profiel.kiesLijst("meester") : false;
               if (!ok){ await haal(); await new Promise(r => setTimeout(r, 1200)); }
             }
-            if (ok){ zk.textContent = "✓ De lijst staat om"; $("l2Verder").textContent = "Verder"; }
+            if (ok){ zk.textContent = "✓ De lijst staat aan"; $("l2Verder").textContent = "Verder"; }
             else { zk.hidden = true; $("l2Mld").textContent = "Dat lukte nu niet. Je vindt de lijst in Mijn profiel."; $("l2Verder").textContent = "Verder"; }
           };
         }
@@ -271,10 +271,14 @@ const Meester = (() => {
           o.innerHTML = `<div class="l2 l2-4"><span class="caps l2-label">Laag 2</span>
             <div class="l2-drie" aria-hidden="true">${["b", "z", "g"].map(x => `<span class="l2-plaat m-${x}"><i></i></span>`).join("")}</div>
             <div class="l2-tekst"><h2 id="l2H">Nu begint het echte meesterschap</h2>
-              <p>Laag 1 was alles vinden. In laag 2 maak je elke plaat goud: een soort op 7 verschillende dagen goed gedetermineerd.</p></div>
+              <p>Laag 1 was alle dieren vinden. In laag 2 verdien je per plaat een rand, tot je elke plaat goud hebt:</p></div>
+            <ul class="mregels l2-regels">
+              <li>${zegel("b")}<span><b>Brons:</b> op 2 verschillende dagen goed gedetermineerd</span></li>
+              <li>${zegel("z")}<span><b>Zilver:</b> op 4 verschillende dagen goed gedetermineerd</span></li>
+              <li>${zegel("g")}<span><b>Goud:</b> op 7 verschillende dagen goed gedetermineerd</span></li></ul>
             <div class="mlaag">${["b", "z", "g"].map(x => `<div>${zegel(x)}<b>${tel[x]}</b><small>${NIV[x]}</small></div>`).join("")}</div>
             <div class="mbalk"><i style="width:${Math.max(tel.g ? 2 : 0, tel.g / N * 100).toFixed(1)}%"></i></div>
-            <p class="mfijn"><b>${tel.g} van ${N}</b> platen goud. Elke rand levert eikels op: brons 5, zilver 10, goud 25.</p>
+            <p class="mfijn"><b>${tel.g} van ${N}</b> platen goud. Elke dag telt één keer per soort: in de dagcasus, bij het oefenen of in een duel. Elke rand levert eikels op: brons 5, zilver 10, goud 25.</p>
             <button class="btn l2-knop" id="l2Verder">Naar mijn ${esc(NAAM_V())}</button></div>`;
         }
         const v = $("l2Verder");
