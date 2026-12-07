@@ -1162,51 +1162,14 @@ function ruis(x, W, H, sterkte, seed){
   c.putImageData(im,0,0); x.save(); x.fillStyle = x.createPattern(t, "repeat"); x.fillRect(0,0,W,H); x.restore();
 }
 /* ── marmeren dierenbustes ──
-   7 december (Tom: ‘de bustes mogen een stuk realistischer’): half van opzij (kijken naar het midden van de kamer), op een
+   7 december (Tom: ‘de bustes mogen een stuk realistischer’): recht van voren (Tom, 7 dec 10:59: ‘alle dieren naar voren laten kijken’), op een
    sokkel van donkergroen marmer, met licht en schaduw op het marmer, beitellijnen, vacht of veren en een slagschaduw op de wand.
-   Getekend in eenheden van ±100 breed; oorsprong = onderkant van de sokkel, y omhoog negatief. Rechtsom kijkend getekend. */
+   Getekend in eenheden van ±100 breed; oorsprong = onderkant van de sokkel, y omhoog negatief. */
 const BUSTE = {
-  hert: {
-    achter: ["M8,-110 C4,-122 0,-132 -4,-134 C-6,-124 -2,-114 2,-108 Z"],
-    romp: "M-30,-18 C-34,-44 -26,-70 -16,-90 C-12,-100 -6,-108 4,-112 C10,-114 15,-112 18,-108 C24,-100 32,-94 38,-90 C42,-88 44,-84 43,-80 C42,-77 38,-76 34,-77 C28,-78 22,-80 17,-82 C13,-80 11,-75 12,-68 C14,-58 22,-48 28,-38 C31,-31 32,-24 30,-18 Z",
-    voor: ["M2,-108 C-6,-116 -16,-124 -22,-122 C-18,-114 -8,-106 -2,-103 Z"],
-    gewei: [[4.6, "M12,-112 C14,-126 16,-140 14,-152 C13,-160 16,-168 20,-174"], [3, "M13,-120 C18,-124 24,-126 28,-130"], [3, "M15,-138 C20,-142 24,-148 26,-154"],
-            [5.2, "M6,-112 C0,-124 -8,-136 -10,-150 C-11,-160 -8,-168 -4,-176"], [3.2, "M3,-118 C8,-122 14,-126 18,-132"], [3.2, "M-6,-134 C0,-138 6,-142 10,-150"],
-            [3, "M-10,-152 C-16,-156 -20,-162 -22,-170"], [3, "M-8,-164 C-4,-170 0,-174 2,-182"]],
-    oog: "M18,-100 C20,-102.5 23,-102.5 25.5,-100 C23,-98.8 20,-98.8 18,-100 Z",
-    lijnen: ["M38,-84.5 C40,-85.5 41.4,-83.5 40.2,-82", "M34,-78 C30,-79 27,-80 24,-80.5", "M12,-68 C6,-80 0,-92 -6,-101", "M17,-82 C20,-88 25,-92 31,-93",
-             "M-1,-104 C-8,-110 -14,-116 -18,-119", "M-20,-30 C-8,-36 8,-36 22,-28", "M25,-99 C27,-97 29,-95 32,-93"],
-    vacht: [[8, 26, -74, -40, 7, .6], [-28, -14, -64, -30, 6, -.3]]
-  },
-  vos: {
-    achter: ["M9,-94 C11,-102 13,-110 15,-117 C19,-108 21,-100 20,-93 Z"],
-    romp: "M-30,-18 C-34,-40 -28,-60 -18,-76 C-12,-86 -4,-93 6,-95 C14,-96 21,-93 26,-89 C31,-85 37,-82 44,-80 C48,-79 49,-76 46,-75 C41,-73.5 35,-73.5 29,-73 C25,-71 21,-69 17,-67 C23,-64 25,-60 21,-58 C27,-55 28,-50 23,-48 C28,-44 31,-34 30,-18 Z",
-    voor: ["M0,-92 C-1,-100 -2,-108 -4,-117 C4,-112 11,-103 13,-95 Z"],
-    oog: "M21,-86.5 C23.5,-89 27,-89 29.5,-87 C26.5,-85.6 23.5,-85.6 21,-86.5 Z",
-    neus: [46.6, -77.6, 2],
-    lijnen: ["M2,-96 C2,-103 1,-109 -1,-113", "M45,-75.4 C39,-74.6 33,-74 29,-73.3", "M17,-67 C13,-74 12,-82 13,-89", "M29.5,-87 C33,-85 37,-83 41,-81.5",
-             "M6,-58 C2,-66 -2,-74 -8,-82"],
-    vacht: [[6, 28, -66, -24, 9, .9], [-28, -10, -74, -30, 6, -.5], [12, 24, -84, -70, 4, .2]]
-  },
-  haas: {
-    achter: ["M8,-92 C6,-108 4,-130 6,-148 C7,-156 12,-156 13,-150 C14,-132 14,-110 14,-92 Z"],
-    romp: "M-30,-18 C-34,-38 -28,-56 -18,-70 C-12,-80 -6,-88 4,-92 C14,-95 22,-92 28,-86 C33,-81 36,-76 37,-72 C38,-69 36,-67 33,-67 C30,-64 26,-62 22,-62 C16,-62 12,-60 10,-56 C16,-48 24,-38 28,-30 C30,-26 31,-22 30,-18 Z",
-    voor: ["M0,-90 C-8,-104 -18,-126 -22,-146 C-24,-154 -20,-158 -16,-154 C-8,-140 2,-116 8,-92 Z"],
-    oog: "M15.5,-82 C16,-85.5 19,-87 22,-86 C24.5,-85 25,-82 23.5,-79.5 C21.5,-77.6 17,-78 15.5,-82 Z",
-    lijnen: ["M-2,-96 C-8,-112 -14,-130 -18,-147", "M36,-70.5 C34.4,-68.4 33.4,-66.6 33,-64", "M10,-56 C8,-66 10,-74 14,-80.5", "M33,-67 C30,-68 27,-70 25,-73",
-             "M26,-84 C28,-82 30,-79 32,-77"],
-    vacht: [[-26, 24, -60, -24, 7, .4], [-12, 8, -86, -62, 5, -.2]]
-  },
-  das: {
-    achter: [],
-    romp: "M-32,-18 C-36,-38 -32,-56 -24,-68 C-16,-78 -4,-84 8,-84 C18,-84 26,-80 32,-74 C37,-69 41,-65 43,-62 C45,-60 45,-56 42,-55 C37,-54 32,-55 28,-55 C24,-53 20,-52 16,-52 C20,-46 26,-36 29,-28 C31,-24 32,-21 32,-18 Z",
-    voor: ["M-8,-74 C-13,-77 -14,-85 -9,-87 C-4,-88 0,-82 -1,-76 Z"],
-    streep: "M42,-62 C34,-66 24,-72 12,-76 C4,-78 -4,-78 -10,-76 L-9,-70 C-2,-72 6,-72 14,-70 C24,-66 34,-61 41,-58 Z",
-    oog: "M18,-71 C19.5,-72.8 22.5,-72.8 24,-71.1 C22.5,-70.1 19.5,-70.1 18,-71 Z",
-    neus: [43.6, -59, 2.6],
-    lijnen: ["M42,-55.5 C36,-55 31,-55.2 27,-55.5", "M16,-52 C14,-58 15,-63 19,-66", "M40,-66 C30,-72 18,-79 4,-82", "M-22,-66 C-12,-74 -2,-78 6,-79"],
-    vacht: [[-30, 24, -72, -26, 10, -.15], [-4, 34, -82, -70, 5, .1]]
-  },
+  hert: { frontaal: true, achter: [], romp: "M-30,-18 C-33,-40 -26,-62 -16,-80 C-12,-90 12,-90 16,-80 C26,-62 33,-40 30,-18 Z", voor: ["M-13,-104 C-22,-110 -33,-110 -38,-104 C-32,-98 -22,-97 -13,-98 Z", "M13,-104 C22,-110 33,-110 38,-104 C32,-98 22,-97 13,-98 Z", "M-15,-100 C-17,-108 -10,-114 0,-114 C10,-114 17,-108 15,-100 C14,-90 11,-80 9,-70 C8,-62 5,-56 0,-55 C-5,-56 -8,-62 -9,-70 C-11,-80 -14,-90 -15,-100 Z"], gewei: [[5.2, "M-7,-112 C-12,-126 -22,-136 -26,-152 C-28,-162 -26,-170 -22,-178"], [5.2, "M7,-112 C12,-126 22,-136 26,-152 C28,-162 26,-170 22,-178"], [3.2, "M-10,-120 C-18,-122 -24,-120 -30,-116"], [3.2, "M10,-120 C18,-122 24,-120 30,-116"], [3, "M-18,-134 C-14,-142 -12,-148 -12,-156"], [3, "M18,-134 C14,-142 12,-148 12,-156"], [3, "M-26,-154 C-32,-158 -36,-164 -38,-170"], [3, "M26,-154 C32,-158 36,-164 38,-170"], [3, "M-25,-166 C-22,-172 -18,-176 -16,-182"], [3, "M25,-166 C22,-172 18,-176 16,-182"]], ogen: ["M-14.5,-96 C-12.5,-98.4 -9.5,-98.4 -8,-95.6 C-10,-94.4 -12.8,-94.7 -14.5,-96 Z", "M14.5,-96 C12.5,-98.4 9.5,-98.4 8,-95.6 C10,-94.4 12.8,-94.7 14.5,-96 Z"], lijnen: ["M-4.2,-60.5 C-3.2,-62.4 -1.6,-61.6 -1.4,-59.8", "M4.2,-60.5 C3.2,-62.4 1.6,-61.6 1.4,-59.8", "M-6,-93 C-5,-82 -4,-71 -3,-64", "M6,-93 C5,-82 4,-71 3,-64", "M-20,-102 C-26,-104 -31,-104 -34,-103.5", "M20,-102 C26,-104 31,-104 34,-103.5", "M-15,-78 C-18,-70 -20,-62 -22,-50", "M15,-78 C18,-70 20,-62 22,-50", "M-3,-56.6 C-1,-55.7 1,-55.7 3,-56.6", "M-20,-30 C-8,-36 8,-36 20,-30"], vacht: [[-22, 22, -78, -34, 8, 0]] },
+  vos: { frontaal: true, achter: [], romp: "M-30,-18 C-34,-38 -30,-56 -22,-68 C-16,-76 16,-76 22,-68 C30,-56 34,-38 30,-18 Z", voor: ["M-21,-96 C-24,-108 -24,-120 -22,-129 C-14,-123 -8,-111 -7,-103 Z", "M21,-96 C24,-108 24,-120 22,-129 C14,-123 8,-111 7,-103 Z", "M-24,-92 C-22,-100 -12,-106 0,-106 C12,-106 22,-100 24,-92 C26,-86 28,-80 32,-74 C26,-74 22,-72 18,-70 C12,-66 6,-58 0,-54 C-6,-58 -12,-66 -18,-70 C-22,-72 -26,-74 -32,-74 C-28,-80 -26,-86 -24,-92 Z"], ogen: ["M-15,-88 C-12,-91.2 -8,-91.2 -5,-88.6 C-8,-87 -12,-87 -15,-88 Z", "M15,-88 C12,-91.2 8,-91.2 5,-88.6 C8,-87 12,-87 15,-88 Z"], neus: [0, -56.6, 2.6], lijnen: ["M-5,-86 C-4,-76 -3,-66 -2,-60", "M5,-86 C4,-76 3,-66 2,-60", "M-19.5,-101 C-20.5,-110 -20.5,-117 -19.5,-123", "M19.5,-101 C20.5,-110 20.5,-117 19.5,-123", "M-24,-80 C-26,-78 -28,-76 -31,-74.6", "M24,-80 C26,-78 28,-76 31,-74.6", "M-17,-72 C-19,-66 -20,-60 -22,-50", "M17,-72 C19,-66 20,-60 22,-50", "M-4,-54.4 C-2,-53 2,-53 4,-54.4"], vacht: [[-26, 26, -68, -24, 10, 0]] },
+  haas: { frontaal: true, achter: [], romp: "M-30,-18 C-34,-36 -30,-54 -22,-64 C-16,-70 16,-70 22,-64 C30,-54 34,-36 30,-18 Z", voor: ["M-10,-98 C-16,-114 -20,-136 -18,-156 C-17,-162 -11,-162 -9,-156 C-6,-136 -4,-114 -3,-100 Z", "M10,-98 C16,-114 20,-136 18,-156 C17,-162 11,-162 9,-156 C6,-136 4,-114 3,-100 Z", "M-20,-86 C-22,-96 -12,-102 0,-102 C12,-102 22,-96 20,-86 C22,-78 20,-70 14,-64 C9,-60 5,-58 0,-58 C-5,-58 -9,-60 -14,-64 C-20,-70 -22,-78 -20,-86 Z"], ogen: ["M-19.5,-86 C-17.5,-90.5 -12.5,-90.5 -11,-86 C-12.5,-82.6 -17.5,-82.6 -19.5,-86 Z", "M19.5,-86 C17.5,-90.5 12.5,-90.5 11,-86 C12.5,-82.6 17.5,-82.6 19.5,-86 Z"], lijnen: ["M-11,-104 C-14,-120 -15,-138 -14,-152", "M11,-104 C14,-120 15,-138 14,-152", "M0,-66 C0,-63 -2,-61 -4.5,-61", "M-0,-66 C-0,-63 2,-61 4.5,-61", "M-6,-64 C-10,-64.5 -14,-66 -17,-68", "M6,-64 C10,-64.5 14,-66 17,-68", "M-8,-90 C-6,-82 -4,-74 -3,-69", "M8,-90 C6,-82 4,-74 3,-69", "M-2.6,-68.4 C-1,-66.8 1,-66.8 2.6,-68.4"], vacht: [[-26, 26, -64, -24, 8, 0]] },
+  das: { frontaal: true, achter: [], romp: "M-32,-18 C-36,-36 -32,-52 -24,-62 C-18,-68 18,-68 24,-62 C32,-52 36,-36 32,-18 Z", voor: ["M-27,-90 C-32,-92 -33,-99 -28.5,-101 C-24.5,-102 -21.5,-98 -22.5,-94 Z", "M27,-90 C32,-92 33,-99 28.5,-101 C24.5,-102 21.5,-98 22.5,-94 Z", "M-28,-86 C-28,-96 -16,-102 0,-102 C16,-102 28,-96 28,-86 C28,-78 20,-70 12,-64 C8,-60 4,-56 0,-55 C-4,-56 -8,-60 -12,-64 C-20,-70 -28,-78 -28,-86 Z"], streep: ["M-3.5,-59 C-6,-70 -11,-86 -19,-99 L-26,-96 C-18,-84 -12,-70 -7.5,-59.5 Z", "M3.5,-59 C6,-70 11,-86 19,-99 L26,-96 C18,-84 12,-70 7.5,-59.5 Z"], ogen: ["M-14,-79 C-12.4,-81 -9.6,-81 -8.4,-79 C-10,-78 -12.4,-78 -14,-79 Z", "M14,-79 C12.4,-81 9.6,-81 8.4,-79 C10,-78 12.4,-78 14,-79 Z"], neus: [0, -57.4, 3.4], lijnen: ["M-3.5,-61 C-5.5,-72 -10,-86 -17.5,-98.6", "M3.5,-61 C5.5,-72 10,-86 17.5,-98.6", "M-8,-61 C-12,-70 -18,-82 -25,-94", "M8,-61 C12,-70 18,-82 25,-94", "M-14,-64 C-18,-60 -22,-54 -26,-46", "M14,-64 C18,-60 22,-54 26,-46", "M-4,-55.2 C-2,-54 2,-54 4,-55.2"], vacht: [[-28, 28, -64, -24, 10, 0]] },
   uil: {
     achter: [], frontaal: true,
     romp: "M-30,-18 C-38,-40 -36,-76 -28,-94 C-22,-108 -10,-114 0,-114 C10,-114 22,-108 28,-94 C36,-76 38,-40 30,-18 Z",
@@ -1219,7 +1182,7 @@ const BUSTE = {
   }
 };
 const SOORTEN = ["uil", "das", "hert", "vos", "haas"];
-const HOOGTE = { hert: 232, haas: 212, vos: 172, uil: 170, das: 140 };   /* tot de bovenkant, in eenheden */
+const HOOGTE = { hert: 235, haas: 210, vos: 172, uil: 170, das: 140 };   /* tot de bovenkant, in eenheden */
 const PAD = {}; const pad = d => PAD[d] || (PAD[d] = new Path2D(d));
 
 /* marmer: (L = -1 licht van links, 1 van rechts, in eigen coördinaten) */
@@ -1274,10 +1237,9 @@ function tekenBuste(x, soort, bx, by, s, spiegel, avond){
   const Lb = B.frontaal ? L : -1;   /* na spiegelen komt het licht in eigen coördinaten altijd van links */
   /* delen achter de kop (verre oor, verre gewei) iets donkerder */
   for (const d of B.achter) marmerVlak(x, pad(d), Lb, { ...M, hi: M.mid, mid: M.sh }, .4);
-  if (B.gewei) B.gewei.slice(0, 3).forEach(([w, d]) => gewei(x, d, w, M, true));
   marmerVlak(x, pad(B.romp), Lb, M, 1);
   for (const d of B.voor) marmerVlak(x, pad(d), Lb, M, .8);
-  if (B.gewei) B.gewei.slice(3).forEach(([w, d]) => gewei(x, d, w, M, false));
+
   /* vacht: korte gebeitelde haren in de richting van de vacht */
   if (B.vacht){ x.save(); x.clip(pad(B.romp)); x.lineCap = "round";
     for (const [x0, x1, y0, y1, n, hoek] of B.vacht) for (let i = 0; i < n * 6; i++){
@@ -1286,11 +1248,12 @@ function tekenBuste(x, soort, bx, by, s, spiegel, avond){
       x.lineWidth = .7; x.strokeStyle = "rgba(60,50,40,.22)"; x.beginPath(); x.moveTo(px, py); x.lineTo(px + dx, py + dy); x.stroke();
       x.strokeStyle = "rgba(255,250,240,.28)"; x.beginPath(); x.moveTo(px + Lb * .8, py); x.lineTo(px + dx + Lb * .8, py + dy); x.stroke(); }
     x.restore(); }
-  if (B.streep){ x.save(); x.clip(pad(B.romp)); x.fillStyle = "rgba(60,50,40,.16)"; x.fill(pad(B.streep)); x.lineWidth = .8; x.strokeStyle = "rgba(60,50,40,.35)"; x.stroke(pad(B.streep)); x.restore(); }
+  if (B.streep){ const kop = pad(B.voor[B.voor.length - 1]); x.save(); x.clip(kop);
+    for (const d of B.streep){ x.fillStyle = "rgba(60,50,40,.17)"; x.fill(pad(d)); } x.restore(); }
+  if (B.gewei) B.gewei.forEach(([w, d]) => gewei(x, d, w, M, false));
   if (B.sluier){ /* gezichtssluier van de kerkuil: iets verdiept, met een kraag */
     const p = pad(B.sluier); x.save(); x.clip(p); const g = x.createRadialGradient(0, -80, 4, 0, -80, 30); g.addColorStop(0, "rgba(255,255,255,.25)"); g.addColorStop(1, "rgba(60,50,40,.18)");
     x.fillStyle = g; x.fillRect(-30, -110, 60, 60); x.restore(); x.lineWidth = 2.2; x.strokeStyle = "rgba(60,50,40,.35)"; x.stroke(p); x.lineWidth = 1; x.strokeStyle = "rgba(255,250,240,.5)"; x.save(); x.translate(-.8, -.8); x.stroke(p); x.restore();
-    for (const d of B.ogen){ x.fillStyle = "rgba(50,40,30,.55)"; x.fill(pad(d)); }
     x.fillStyle = "rgba(80,66,52,.45)"; x.fill(pad(B.snavel)); }
   if (B.veren){ /* veren op vleugels en borst */
     x.save(); x.clip(pad(B.romp)); x.lineWidth = .8;
@@ -1298,6 +1261,7 @@ function tekenBuste(x, soort, bx, by, s, spiegel, avond){
       const fx = s2 * (24 + c * 5 - row * .6), fy = -86 + row * 9 + c * 4; x.strokeStyle = "rgba(60,50,40,.3)"; x.beginPath(); x.arc(fx, fy, 4, .2, Math.PI - .2); x.stroke(); }
     for (let i = 0; i < 26; i++){ const fx = (r() - .5) * 32, fy = -54 + r() * 32; x.fillStyle = "rgba(60,50,40,.22)"; x.beginPath(); x.arc(fx, fy, .9, 0, 7); x.fill(); }
     x.restore(); }
+  for (const d of B.ogen || []){ x.fillStyle = "rgba(45,36,28,.62)"; x.fill(pad(d)); x.lineWidth = .7; x.strokeStyle = "rgba(255,250,240,.35)"; x.save(); x.translate(0, 1); x.stroke(pad(d)); x.restore(); }
   if (B.oog){ x.fillStyle = "rgba(45,36,28,.62)"; x.fill(pad(B.oog)); x.lineWidth = .8; x.strokeStyle = "rgba(255,250,240,.35)"; x.save(); x.translate(0, 1); x.stroke(pad(B.oog)); x.restore(); }
   if (B.neus){ x.fillStyle = "rgba(60,50,40,.5)"; x.beginPath(); x.arc(B.neus[0], B.neus[1], B.neus[2], 0, 7); x.fill(); }
   for (const d of B.lijnen) beitel(x, d, Lb, 1.2);
@@ -1369,12 +1333,22 @@ function wand(x, W, H, k, avond){
   /* zachter maken: verder weg dan de kast (de bustes komen er daarna overheen, zodat het marmer helder blijft) */
   x.save(); x.fillStyle = avond ? "rgba(10,6,3,.42)" : "rgba(40,24,10,.28)"; x.fillRect(0,0,W,vloerY); x.restore();
   /* bustes op de palen van de balustrade */
-  if (BUSTES){ let n = 0; for (let bx = x0; bx < W + bayW; bx += bayW){ const s = Math.min(.6, bayW / 250);
+  if (BUSTES){
+    /* telefoon: op elke paal; laptop (7 december): vijf bustes over de ruimte, uil in het midden, das en vos ernaast, hert en haas buiten */
+    const palen = []; for (let bx = x0; bx < W + bayW; bx += bayW) palen.push(bx);
+    let plek;
+    if (W >= 600){ const zicht = palen.filter(bx => bx + pilW/2 > 30 && bx + pilW/2 < W - 30), c = zicht.reduce((a, bx, i) => Math.abs(bx + pilW/2 - W/2) < Math.abs(zicht[a] + pilW/2 - W/2) ? i : a, 0);
+      const ver = Math.min(c, zicht.length - 1 - c), dicht = Math.max(1, Math.round(ver * .6));
+      plek = [[c - ver, "hert"], [c - dicht, "das"], [c, "uil"], [c + dicht, "vos"], [c + ver, "haas"]].filter(([i]) => zicht[i] !== undefined).map(([i, so]) => [zicht[i], so]); }
+    else plek = palen.map((bx, i) => [bx, SOORTEN[i % SOORTEN.length]]);
+    const s = Math.min(.6, bayW / 250);
+    for (const [bx, soort] of plek){
     x.fillStyle = hout; x.fillRect(bx - 8, gal - 40, pilW + 16, 12); x.fillStyle = houtL; x.fillRect(bx - 8, gal - 40, pilW + 16, 3);
-    const mx = bx + pilW/2, soort = SOORTEN[n++ % SOORTEN.length];
+    const mx = bx + pilW/2;
     /* telefoon dwars: geen buste achter de titel en de uitleg */
-    if (k.intro && gal - 40 - HOOGTE[soort]*s < k.intro.bottom && mx > k.intro.left - 50*s && mx < k.intro.right + 50*s) continue;
-    tekenBuste(x, soort, mx, gal - 40, s, mx > W/2, avond); } }
+    const sb = Math.min(s, (gal - 46) / HOOGTE[soort]);   /* altijd helemaal in beeld (telefoon dwars) */
+    if (k.intro && gal - 40 - HOOGTE[soort]*sb < k.intro.bottom && mx > k.intro.left - 50*sb && mx < k.intro.right + 50*sb) continue;
+    tekenBuste(x, soort, mx, gal - 40, sb, false, avond); } }
   if (!avond){ x.save(); x.globalCompositeOperation = "screen";
     const g = x.createLinearGradient(W*.05, 0, W*.55, H); g.addColorStop(0, "rgba(255,238,205,.14)"); g.addColorStop(.55, "rgba(255,238,205,0)");
     poly(x, [[W*.05,0],[W*.3,0],[W*.75,H],[W*.35,H]], g); x.restore(); }
