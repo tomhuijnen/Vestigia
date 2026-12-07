@@ -67,7 +67,7 @@ const DAGSCHEMA = [
   "gewone-baardvleermuis#4"         , //  62 · do 7 jan 2027
   "pimpelmees#1"                    , //  63 · vr 8 jan 2027
   "vos#3"                           , //  64 · za 9 jan 2027
-  "aal#4"                           , //  65 · zo 10 jan 2027
+  "gewone-dwergvleermuis#4"         , //  65 · zo 10 jan 2027
   "zwarte-mees#2"                   , //  66 · ma 11 jan 2027
   "hermelijn#3"                     , //  67 · di 12 jan 2027
   "gestreepte-waterroofkever#1"     , //  68 · wo 13 jan 2027
@@ -158,7 +158,7 @@ const DAGSCHEMA = [
   "konijn#1"                        , // 153 · do 8 apr 2027
   "vinpootsalamander#3"             , // 154 · vr 9 apr 2027
   "hop#1"                           , // 155 · za 10 apr 2027
-  "aal#1"                           , // 156 · zo 11 apr 2027
+  "zandhagedis#4"                   , // 156 · zo 11 apr 2027
   "grote-vos#4"                     , // 157 · ma 12 apr 2027
   "merel#2"                         , // 158 · di 13 apr 2027
   "grijze-zeehond#4"                , // 159 · wo 14 apr 2027
@@ -220,7 +220,7 @@ const DAGSCHEMA = [
   "grote-vos#2"                     , // 215 · wo 9 jun 2027
   "gewone-baardvleermuis#3"         , // 216 · do 10 jun 2027
   "ruigpootuil#2"                   , // 217 · vr 11 jun 2027
-  "scholekster#4"                   , // 218 · za 12 jun 2027
+  "zwarte-specht#2"                 , // 218 · za 12 jun 2027
   "gewone-pad#3"                    , // 219 · zo 13 jun 2027
   "konijn#3"                        , // 220 · ma 14 jun 2027
   "geelbuikvuurpad#1"               , // 221 · di 15 jun 2027
@@ -243,13 +243,13 @@ const DAGSCHEMA = [
   "gladde-slang#2"                  , // 238 · vr 2 jul 2027
   "koolmees#2"                      , // 239 · za 3 jul 2027
   "hazelmuis#2"                     , // 240 · zo 4 jul 2027
-  "eikelmuis#1"                     , // 241 · ma 5 jul 2027
-  "pimpernelblauwtje#3"             , // 242 · di 6 jul 2027
-  "woelrat#3"                       , // 243 · wo 7 jul 2027
+  "europese-steur#3"                , // 241 · ma 5 jul 2027
+  "zandhagedis#2"                   , // 242 · di 6 jul 2027
+  "grijze-zeehond#2"                , // 243 · wo 7 jul 2027
   "aal#2"                           , // 244 · do 8 jul 2027
-  "watervleermuis#1"                , // 245 · vr 9 jul 2027
-  "ooievaar#2"                      , // 246 · za 10 jul 2027
-  "pimpelmees#4"                    , // 247 · zo 11 jul 2027
+  "bruinvis#4"                      , // 245 · vr 9 jul 2027
+  "eidereend#2"                     , // 246 · za 10 jul 2027
+  "bruine-eikenpage#2"              , // 247 · zo 11 jul 2027
   "kerkuil#1"                       , // 248 · ma 12 jul 2027
   "torenvalk#3"                     , // 249 · di 13 jul 2027
   "kievit#2"                        , // 250 · wo 14 jul 2027
