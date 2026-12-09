@@ -11,6 +11,9 @@
 //   { soort: "duel-bijna", test? }    → door pg_cron elk kwartier (supabase-050, update 113): nog 12 uur voor je duel en je
 //                                       speelde je casussen nog niet (allemaal). Eén keer per duel per speler; ’s nachts
 //                                       niet (dan vanaf 08:00, met de echte resterende tijd). Met test: true alleen kijken.
+//   { soort: "beheer", test? }        → door pg_cron dagelijks (9 dec 2026): alleen als opvallend gedrag, waarschuwingen of
+//                                       appfouten iets nieuws laten zien, een seintje naar Tom (_vestigia_beheer_check).
+//                                       Met test: true alleen kijken.
 // verify_jwt staat uit: de nieuwe publishable key is geen JWT. Deze functie controleert zelf (geheim of spelerscode).
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -65,7 +68,7 @@ function bijnaTekst(o: Ontvanger) {
 }
 
 type Ontvanger = { endpoint: string; p256dh: string; auth: string; reeks?: number; uitdager?: string; expert?: boolean; code?: string; open_n?: number;
-                   tegen?: string; gespeeld?: number; minuten?: number };
+                   tegen?: string; gespeeld?: number; minuten?: number; tekst?: string };
 type Opties = { tag?: string; url?: (o: Ontvanger) => string; klaar?: string; badge?: (o: Ontvanger) => number };
 async function verstuur(lijst: Ontvanger[], maak: (o: Ontvanger, i: number) => string, markeer: boolean, opt: Opties = {}) {
   const k = await sleutels();
@@ -132,6 +135,16 @@ Deno.serve(async (req) => {
       if (test) return antwoord({ test: true, apparaten: lijst.length, teksten: lijst.map(bijnaTekst) });
       return antwoord(await verstuur(lijst, (o) => bijnaTekst(o), false,
         { tag: "duel-bijna", url: (o) => `./?duel=${encodeURIComponent(o.code || "")}`, klaar: "_vestigia_push_duel_verstuurd" }));
+    }
+    if (body.soort === "beheer") {
+      const { data: goed } = await db.rpc("_vestigia_push_geheim_ok", { p_geheim: req.headers.get("x-vestigia-geheim") || "" });
+      if (goed !== true) return antwoord({ fout: "Geen toegang" }, 403);
+      const { data, error } = await db.rpc("_vestigia_beheer_check");
+      if (error) throw error;
+      const lijst = (data || []) as Ontvanger[];
+      if (!lijst.length) return antwoord({ niets: true });
+      if (body.test === true) return antwoord({ test: true, apparaten: lijst.length, tekst: lijst[0].tekst });
+      return antwoord(await verstuur(lijst, (o) => o.tekst || "Beheercheck: er is iets nieuws. Open een chat voor de uitleg.", false, { tag: "beheer" }));
     }
     return antwoord({ fout: "Onbekende soort" }, 400);
   } catch (e) {
