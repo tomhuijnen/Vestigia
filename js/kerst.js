@@ -115,7 +115,7 @@ const Kerst = (() => {
     if (isXp(item)) return `<span class="avk-xp${groot ? " groot" : ""}">${XPSTER}<b>${esc(v)}${groot ? " XP" : ""}</b></span>`;
     if (item === "token:herstel") return herstelMunt(groot ? 104 : 40, "avk-munt");
     if (item.startsWith("titel:")) return `<span class="avk-lint">${esc(v)}</span>`;
-    return avatarSVG(Object.assign({}, me, item.startsWith("kleur:") ? { color: v } : item.startsWith("avatar:") ? { avatar: v } : { frame: v }), "avk-av");
+    return avatarSVG(Object.assign({}, me, item.startsWith("kleur:") ? { color: v } : item.startsWith("avatar:") ? { avatar: v, niveau: 1 } : { frame: v }), "avk-av");
   }
   function klein(v){       // wat er in een geopend vakje in het rooster staat
     if (v.item && !v.item.startsWith("titel:")) return `<span class="avk-item">${itemBeeld(v.item)}</span>`;

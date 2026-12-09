@@ -94,8 +94,8 @@ html.opent body>:not(#opening){visibility:hidden}
 #opening{position:fixed;inset:0;z-index:60;background:#4b7a5e}
 html.donker #opening{background:#7fb894}
 </style>
-<link rel="stylesheet" href="css/vestigia.css?v=202612071651">
-<link rel="stylesheet" href="css/nieuw.css?v=202612071651">
+<link rel="stylesheet" href="css/vestigia.css?v=202612091435">
+<link rel="stylesheet" href="css/nieuw.css?v=202612091435">
 </head>
 <body>
 <div class="statusband" aria-hidden="true"></div>
@@ -522,6 +522,18 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
     <div class="shoppop-knoppen"><button class="btn" id="shopPopKoop" type="button"></button><button class="btn line" id="shopPopSluit" type="button">Sluiten</button></div>
   </div>
 </div>
+<div class="overlay shoppop n2pop" id="n2Pop" hidden role="dialog" aria-modal="true" aria-labelledby="n2PopH">
+  <div class="sheet">
+    <span class="caps" id="n2PopSoort"></span>
+    <div id="n2PopBeeld" class="shoppop-beeld"></div>
+    <h2 id="n2PopH"></h2>
+    <p id="n2PopTekst"></p>
+    <div id="n2PopStand" class="n2stand"></div>
+    <div id="n2PopPrijs" class="shoppop-prijs"></div>
+    <p id="n2PopMsg" class="shoppop-msg" aria-live="polite"></p>
+    <div class="shoppop-knoppen"><button class="btn" id="n2PopKoop" type="button"></button><button class="btn" id="n2PopDraag" type="button" hidden>Nu activeren</button><button class="btn line" id="n2PopSluit" type="button">Sluiten</button></div>
+  </div>
+</div>
 <div class="overlay bottom" id="tweelingPop" hidden role="dialog" aria-modal="true" aria-labelledby="tweelingH">
   <div class="sheet modesheet">
     <div class="top"><h2 id="tweelingH">Wat is een tweelingsoort?</h2><button class="iconbtn" id="tweelingClose" aria-label="Sluiten"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
@@ -533,53 +545,54 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
 </div>
 
 <script src="config.js"></script>
-<script src="js/fouten.js?v=202612071651"></script>
-<script src="data/teksten.js?v=202612071651"></script>
-<script src="data/soorten.js?v=202612071651"></script>
-<script src="data/sporen.js?v=202612071651"></script>
-<script src="data/dagschema.js?v=202612071651"></script>
-<script src="data/veldweken.js?v=202612071651"></script>
-<script src="data/toelichting.js?v=202612071651"></script>
-<script src="data/weetjes.js?v=202612071651"></script>
-<script src="data/zoekgroepen.js?v=202612071651"></script>
-<script src="data/bronnen.js?v=202612071651"></script>
-<script src="data/bibliotheek.js?v=202612071651"></script>
-<script src="js/kern.js?v=202612071651"></script>
-<script src="js/spel.js?v=202612071651"></script>
-<script src="js/veldboek.js?v=202612071651"></script>
-<script src="js/melden.js?v=202612071651"></script>
-<script src="js/kop.js?v=202612071651"></script>
-<script src="js/spelen.js?v=202612071651"></script>
-<script src="js/opening.js?v=202612071651"></script>
-<script src="data/vesti.js?v=202612071651"></script>
-<script src="js/uitleg.js?v=202612071651"></script>
-<script src="js/online.js?v=202612071651"></script>
-<script src="js/league.js?v=202612071651"></script>
-<script src="data/avatars.js?v=202612071651"></script>
-<script src="js/vleugels.js?v=202612071651"></script>
-<script src="js/profiel.js?v=202612071651"></script>
-<script src="data/advent.js?v=202612071651"></script>
-<script src="js/wachtrij.js?v=202612071651"></script>
-<script src="js/kerst.js?v=202612071651"></script>
-<script src="data/dwaalgasten.js?v=202612071651"></script>
-<script src="js/dwaalgast.js?v=202612071651"></script>
-<script src="js/nieuw.js?v=202612071651"></script>
-<script src="js/vesti.js?v=202612071651"></script>
-<script src="js/levels.js?v=202612071651"></script>
-<script src="js/boost.js?v=202612071651"></script>
-<script src="js/statistiek.js?v=202612071651"></script>
-<script src="js/duel.js?v=202612071651"></script>
-<script src="js/spelerskaart.js?v=202612071651"></script>
-<script src="js/qrcode.js?v=202612071651"></script>
-<script src="js/apparaat.js?v=202612071651"></script>
-<script src="js/push.js?v=202612071651"></script>
-<script src="js/nachtegaal.js?v=202612071651"></script>
-<script src="js/meester.js?v=202612071651"></script>
-<script src="js/vals.js?v=202612071651"></script>
-<script src="js/week.js?v=202612071651"></script>
-<script src="js/wrapped.js?v=202612071651"></script>
-<script src="js/bibliotheek.js?v=202612071651"></script>
-<script src="js/uiterlijk.js?v=202612071651"></script>
-<script src="js/app.js?v=202612071651"></script>
+<script src="js/fouten.js?v=202612091435"></script>
+<script src="data/teksten.js?v=202612091435"></script>
+<script src="data/soorten.js?v=202612091435"></script>
+<script src="data/sporen.js?v=202612091435"></script>
+<script src="data/dagschema.js?v=202612091435"></script>
+<script src="data/veldweken.js?v=202612091435"></script>
+<script src="data/toelichting.js?v=202612091435"></script>
+<script src="data/weetjes.js?v=202612091435"></script>
+<script src="data/zoekgroepen.js?v=202612091435"></script>
+<script src="data/bronnen.js?v=202612091435"></script>
+<script src="data/bibliotheek.js?v=202612091435"></script>
+<script src="js/kern.js?v=202612091435"></script>
+<script src="js/spel.js?v=202612091435"></script>
+<script src="js/veldboek.js?v=202612091435"></script>
+<script src="js/melden.js?v=202612091435"></script>
+<script src="js/kop.js?v=202612091435"></script>
+<script src="js/spelen.js?v=202612091435"></script>
+<script src="js/opening.js?v=202612091435"></script>
+<script src="data/vesti.js?v=202612091435"></script>
+<script src="js/uitleg.js?v=202612091435"></script>
+<script src="js/online.js?v=202612091435"></script>
+<script src="js/league.js?v=202612091435"></script>
+<script src="data/avatars.js?v=202612091435"></script>
+<script src="data/avatars-niveau2.js?v=202612091435"></script>
+<script src="js/vleugels.js?v=202612091435"></script>
+<script src="js/profiel.js?v=202612091435"></script>
+<script src="data/advent.js?v=202612091435"></script>
+<script src="js/wachtrij.js?v=202612091435"></script>
+<script src="js/kerst.js?v=202612091435"></script>
+<script src="data/dwaalgasten.js?v=202612091435"></script>
+<script src="js/dwaalgast.js?v=202612091435"></script>
+<script src="js/nieuw.js?v=202612091435"></script>
+<script src="js/vesti.js?v=202612091435"></script>
+<script src="js/levels.js?v=202612091435"></script>
+<script src="js/boost.js?v=202612091435"></script>
+<script src="js/statistiek.js?v=202612091435"></script>
+<script src="js/duel.js?v=202612091435"></script>
+<script src="js/spelerskaart.js?v=202612091435"></script>
+<script src="js/qrcode.js?v=202612091435"></script>
+<script src="js/apparaat.js?v=202612091435"></script>
+<script src="js/push.js?v=202612091435"></script>
+<script src="js/nachtegaal.js?v=202612091435"></script>
+<script src="js/meester.js?v=202612091435"></script>
+<script src="js/vals.js?v=202612091435"></script>
+<script src="js/week.js?v=202612091435"></script>
+<script src="js/wrapped.js?v=202612091435"></script>
+<script src="js/bibliotheek.js?v=202612091435"></script>
+<script src="js/uiterlijk.js?v=202612091435"></script>
+<script src="js/app.js?v=202612091435"></script>
 </body>
 </html>

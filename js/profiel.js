@@ -126,8 +126,10 @@ let avNr = 0;
             uilenoog op Mint. De tekening komt dan twee keer in beeld; een masker kiest per plek de juiste laag.
    Nameten met: node tools/avatarcontrast.mjs --html overzicht.html */
 const AV_DETAIL = "#1f3428";
-function avatarTekening(avatar, k, id){
-  const src = AVATARS[avatar].replaceAll("{id}", id), donker = k.det || AV_DETAIL;
+/* update 151: niveau 2 ‘in topvorm’ (data/avatars-niveau2.js); n2 = true tekent die versie als hij er is */
+const heeftN2 = avatar => typeof AVATARS_N2 !== "undefined" && !!AVATARS_N2[avatar];
+function avatarTekening(avatar, k, id, n2){
+  const src = (n2 && heeftN2(avatar) ? AVATARS_N2[avatar] : AVATARS[avatar]).replaceAll("{id}", id), donker = k.det || AV_DETAIL;
   const met = c => c === AV_DETAIL ? src : src.replaceAll(AV_DETAIL, c);
   if (!k.licht || !src.includes(AV_DETAIL)) return `<g clip-path="url(#${id})" color="${k.fg}">${met(donker)}</g>`;
   /* masker: de tekening zonder details op de achtergrond, omgezet naar ‘donkerder dan de grens’ (wit) of niet (leeg) */
@@ -136,7 +138,20 @@ function avatarTekening(avatar, k, id){
     <mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style="mask-type:alpha"><g filter="url(#${id}f)"><circle cx="50" cy="50" r="50" fill="${k.bg}"/><g color="${k.fg}">${met("none")}</g></g></mask></defs>
     <g clip-path="url(#${id})" color="${k.fg}">${met(donker)}<g mask="url(#${id}m)">${met(k.licht)}</g></g>`;
 }
-/* p = { avatar, frame, color, name }; medaille-avatars krijgen het medaille-embleem rechtsonder, behalve waar de
+/* update 151: zolang je niveau 2 nog niet hebt, blijft die tekening een verrassing. Een echt silhouet kan niet bij alle
+   avatars (veel niveau-2-tekeningen zijn hele taferelen in natuurlijke kleuren), dus je ziet hem verhuld: sterk vervaagd,
+   zonder kleur en gedimd, met een vraagteken. Zo zie je dat er iets nieuws achter zit, maar niet wat. */
+function avatarVerhuld(avatar, k, id){
+  const donker = lumVan(k.bg) > .35;
+  return `<defs><filter id="${id}s" x="-10" y="-10" width="120" height="120" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="4.2"/><feColorMatrix type="saturate" values=".15"/></filter></defs>
+    <g clip-path="url(#${id})"><g filter="url(#${id}s)" opacity=".75">${avatarTekening(avatar, k, id, true)}</g>
+      <circle cx="50" cy="50" r="50" fill="${donker ? "#fff" : "#000"}" fill-opacity="${donker ? .22 : .28}"/>
+      <text x="50" y="50" dy=".36em" text-anchor="middle" font-size="44" font-family="Rubik, sans-serif" font-weight="700" fill="${k.fg}" fill-opacity=".9">?</text></g>`;
+}
+const lumVan = hex => { const n = parseInt(hex.slice(1), 16), c = v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+  return .2126 * c(n >> 16) + .7152 * c((n >> 8) & 255) + .0722 * c(n & 255); };
+/* p = { avatar, frame, color, name, niveau, silhouet }; niveau 2 = de tekening ‘in topvorm’ (update 151); medaille-avatars krijgen het medaille-embleem rechtsonder, behalve waar de
    lauriertakken eromheen komen (laurier = true; update 57) */
 function avatarSVG(p, cls, laurier){
   p = p || {};
@@ -144,7 +159,7 @@ function avatarSVG(p, cls, laurier){
   const medaille = teken && MEDALS.some(t => t.id === p.avatar);
   const glans = medaille || !!k.edel || (teken && typeof PRESTIGE_AVATARS !== "undefined" && PRESTIGE_AVATARS.has(p.avatar));
   const binnen = teken
-    ? avatarTekening(p.avatar, k, id)
+    ? (p.silhouet && heeftN2(p.avatar) ? avatarVerhuld(p.avatar, k, id) : avatarTekening(p.avatar, k, id, p.niveau === 2))
     : `<text x="50" y="50" dy=".35em" text-anchor="middle" font-size="46" font-family="Rubik, sans-serif" font-weight="600" fill="${k.fg}">${esc(((p.name || "?").trim()[0] || "?").toUpperCase())}</text>`;
   return `<svg class="${cls || "avatar"}" viewBox="0 0 100 100" aria-hidden="true" style="--av-bg:${k.bg}"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs>
     <circle cx="50" cy="50" r="50" fill="${k.bg}"/>${k.edel ? edelLaag(k.edel, id) : ""}${binnen}${glans ? MEDAILLE_GLANS(id) : ""}${p.frame && LIJSTEN[p.frame] ? LIJSTEN[p.frame].replaceAll("{id}", id) : ""}${medaille && !laurier ? MEDAILLE_EMBLEEM : ""}</svg>`;
@@ -225,7 +240,8 @@ const Profiel = (() => {
       const oudPrest = lees(K.prest);
       const [w, pr, items, prof, shop] = await Promise.all([
         haalWallet(), haalPrestaties(), online.rpc("my_items", args()),
-        online.rpc("player_profiles", { p_names: [p().name] }), winkel ? Promise.resolve(winkel) : online.rpc("shop")
+        online.rpc("player_profiles", { p_names: [p().name] }), winkel ? Promise.resolve(winkel) : online.rpc("shop"),
+        haalNiveaus()
       ]);
       onthoudGemist(oudPrest, pr);
       zet(K.items, items || []); winkel = (shop || []).slice().sort((a, b) => (a.for_sale === b.for_sale ? 0 : a.for_sale ? -1 : 1) || a.price - b.price || a.sort - b.sort);
@@ -237,7 +253,7 @@ const Profiel = (() => {
         .then(r => { zet(K.beloning, r || []); inVestiarium(); if (VIEW === "profiel") teken(); }).catch(() => {});
       mijlBelofte = haalMijlpalen(true);
       Levels.haal().catch(() => {});
-      const me = (prof || [])[0]; if (me) { zet(K.mij, { avatar: me.avatar, subtitle: me.subtitle, frame: me.frame, color: me.color, vleugels: me.vleugels || null }); anderen.set(me.name.toLowerCase(), Object.assign(me, { t: Date.now() })); }
+      const me = (prof || [])[0]; if (me) { zet(K.mij, { avatar: me.avatar, subtitle: me.subtitle, frame: me.frame, color: me.color, vleugels: me.vleugels || null, niveau: me.niveau || 1 }); anderen.set(me.name.toLowerCase(), Object.assign(me, { t: Date.now() })); }
       saldoInKop(); renderMenu();
       return true;
     } catch(e){
@@ -535,7 +551,9 @@ const Profiel = (() => {
   /* medaille-avatars ook hier met lauriertakken in plaats van het medaille-embleem */
   const metKrans = (q, cls, maat, vlMaat) => metLaurier(avatarSVG(q, cls, isMedaille(q)), q, maat, vlMaat);
   /* vleugels alleen in de voorbeeldjes van het tabblad Vleugels; op de andere kaartjes is er te weinig ruimte */
-  const voorbeeld = (soort, v) => { const me = mijn(); return soort === "titel" ? "" : metKrans(Object.assign({}, me, soort === "vleugels" ? {} : { vleugels: null }, { [VELD[soort]]: v }), "avatar mid", "klein", "mid"); };
+  const voorbeeld = (soort, v) => { const me = mijn(); return soort === "titel" ? "" : metKrans(Object.assign({}, me, soort === "vleugels" ? {} : { vleugels: null }, { [VELD[soort]]: v }, soort === "avatar" ? { niveau: v === me.avatar ? me.niveau : niveauVan(v) } : {}), "avatar mid", "klein", "mid"); };
+  /* update 151: het niveau dat je van een avatar draagt als je hem kiest (het hoogste dat je hebt) */
+  const niveauVan = a => a && bezit().has(`avatar:${a}:2`) ? 2 : 1;
   function teken(){
     const body = $("profielBody"), me = mijn(), w = wallet();
     $("pfSaldo").innerHTML = saldoHtml(w);
@@ -548,6 +566,7 @@ const Profiel = (() => {
       ${Levels.kaartHtml()}
       <section class="pfsec" aria-labelledby="pfUitH"><h3 id="pfUitH">Uiterlijk</h3>
         <div class="dexfilters" id="pfTabs">${tabs().map(([k, l]) => `<button class="chipbtn" data-t="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>
+        ${tab === "avatar" && w ? n2ProfielBlok() : ""}
         <div id="pfOpties" class="pfopties${tab === "titel" ? " pftitels" : ""}${tab === "vleugels" ? " vltab" : ""}">${w ? opties() : `<p class="fine">Laden…</p>`}</div>
         <span class="msg" id="pfMsg"></span>
       </section>
@@ -575,6 +594,7 @@ const Profiel = (() => {
       $("pfTabs").querySelectorAll(".chipbtn").forEach(b => b.onclick = () => { tab = b.dataset.t; teken(); });
       $("pfNaarShop").onclick = () => showShop(tab);
       if ($("pfKaart")) $("pfKaart").onclick = () => Spelerskaart.open(mijn().name, $("pfKaart"), { eigen: true });   // update 75
+      n2ProfielBind();
       $("pfOpties").querySelectorAll("button.pfopt").forEach(b => b.onclick = () => b.dataset.shop ? showShop(tab) : kies(tab, b.dataset.v || null, $("pfMsg")));
     }
   }
@@ -628,7 +648,9 @@ const Profiel = (() => {
       /* update 49: vleugels via een eigen functie, zodat set_profile (ook van oudere versies) ze nooit uitzet */
       if (soort === "vleugels") await online.rpc("set_vleugels", args({ p_vleugels: nieuw.vleugels || null }));
       else await online.rpc("set_profile", args({ p_avatar: nieuw.avatar || null, p_subtitle: nieuw.subtitle || null, p_frame: nieuw.frame || null, p_color: nieuw.color || null }));
-      zet(K.mij, { avatar: nieuw.avatar || null, subtitle: nieuw.subtitle || null, frame: nieuw.frame || null, color: nieuw.color || null, vleugels: nieuw.vleugels || null });
+      /* update 151: bij een andere avatar kiest de server vanzelf het hoogste niveau dat je ervan hebt */
+      const niveau = soort !== "avatar" ? me.niveau || 1 : niveauVan(nieuw.avatar);
+      zet(K.mij, { avatar: nieuw.avatar || null, subtitle: nieuw.subtitle || null, frame: nieuw.frame || null, color: nieuw.color || null, vleugels: nieuw.vleugels || null, niveau });
       anderen.delete(me.name.toLowerCase());
       if (VIEW === "profiel") teken(); else tekenShop();
       renderMenu();
@@ -709,7 +731,7 @@ const Profiel = (() => {
     /* update 54: de standaardkeuze (groen, geen lijst, geen ondertitel) staat ook in de shop, zodat je na een aankoop
        terug kunt; hij bestaat niet als product, dus zonder data-item (koop() zet hem dan meteen in gebruik) */
     const standaard = shopTab === "avatar" ? "" : knop("", voorbeeld(shopTab, null), shopTab === "kleur" ? "Groen" : shopTab === "lijst" ? "Geen lijst" : shopTab === "vleugels" ? "Geen vleugels" : "Geen ondertitel", me[VELD[shopTab]] ? "gratis" : "aan");
-    let html = standaard + gratis.map(i => knop(waardeVan(i), voorbeeld(shopTab, waardeVan(i)), i.label, me[VELD[shopTab]] === waardeVan(i) ? "aan" : "gratis", i)).join("")
+    let html = (shopTab === "avatar" ? n2ShopRij() : "") + standaard + gratis.map(i => knop(waardeVan(i), voorbeeld(shopTab, waardeVan(i)), i.label, me[VELD[shopTab]] === waardeVan(i) ? "aan" : "gratis", i)).join("")
              + koopGroepen(koopbaar)
              /* update 76 (16 november): wat je al hebt onder een eigen kop, zodat het niet onder ‘Prestige’ lijkt te vallen */
              + (gekocht.length ? `<h4 class="shopkop">In bezit</h4>` : "")
@@ -764,6 +786,7 @@ const Profiel = (() => {
   let popItem = null, popTerug = null;
   async function koop(b){
     const item = b.dataset.item, prijs = +b.dataset.prijs || 0;
+    if (b.dataset.n2) return n2Open(b.dataset.n2, b);                                                  // update 151
     if (prijs === 0 || bezit().has(item)) return kies(shopTab, b.dataset.v || null, $("shopMsg"));     // gratis of al in bezit: meteen gebruiken
     popOpen(b);
   }
@@ -812,6 +835,131 @@ const Profiel = (() => {
     $("shopPopSluit").addEventListener("click", popSluit);
     $("shopPop").addEventListener("click", e => { if (e.target === $("shopPop")) popSluit(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("shopPop").hidden) popSluit(); });
+  }
+
+  /* ---------- update 151: avatar-upgrades, niveau 2 ‘in topvorm’ ----------
+     Per avatar telt de server de dagcasussen die je ermee op speelt (vanaf de lancering). Bij 20 kun je hem upgraden
+     voor 750 eikels (prestige-avatars 1.500). Tot je hem koopt, blijft niveau 2 verhuld; bij de aankoop volgt het
+     onthulmoment. Terug naar niveau 1 kan altijd, in Mijn profiel. Alles wat telt of kost, rekent de server uit
+     (avatar_niveaus, koop_avatar_niveau, set_avatar_niveau; supabase 081). */
+  let niv = null;              // { actief, nodig, niveau, avatars: { id: { dagen, prijs, heb } } }; null = onbekend of nog niet in de database
+  async function haalNiveaus(){
+    try { niv = await online.rpc("avatar_niveaus", args()); } catch(e){ niv = null; }
+    /* voor de lanceerpop-up (js/nieuw.js): onthoud dat de upgrades er zijn, en sinds wanneer dit apparaat dat weet */
+    try { if (niv && niv.actief){ localStorage.setItem("vestigia:n2:actief", "1"); if (!localStorage.getItem("vestigia:n2:sinds")) localStorage.setItem("vestigia:n2:sinds", String(Date.now())); } } catch(e){}
+    return niv;
+  }
+  const n2Aan = () => !!(niv && niv.actief && niv.avatars && typeof AVATARS_N2 !== "undefined");
+  const n2Van = a => n2Aan() && a && heeftN2(a) ? niv.avatars[a] || null : null;
+  const n2Klaar = s => s.dagen >= niv.nodig;
+  const avNaam = a => { const i = (winkel || []).find(x => x.item === "avatar:" + a); return i ? i.label : a; };
+  const lidwoord = a => `de ${avNaam(a).toLowerCase()}`;
+  const n2Balk = s => `<span class="n2balk" aria-hidden="true"><i style="width:${Math.min(100, Math.round(100 * s.dagen / niv.nodig))}%"></i></span>`;
+  const n2Teller = s => `${Math.min(s.dagen, niv.nodig)} van ${niv.nodig} dagcasussen`;
+  const n2Beeld = (a, cls, open) => metKrans(Object.assign({}, mijn(), { avatar: a, vleugels: null }, open ? { niveau: 2 } : { niveau: 1, silhouet: true }), cls, "klein", "mid");
+  /* shop, tab Avatars: bovenaan je upgrades; je huidige avatar eerst, dan wat je kunt kopen, dan wie het verst is */
+  function n2ShopRij(){
+    if (!n2Aan()) return "";
+    /* alleen je huidige avatar en avatars waarmee je al dagcasussen speelde of die je al hebt; anders wordt de rij te lang */
+    const me = mijn(), ids = Object.keys(niv.avatars).filter(a => heeftN2(a) && (a === me.avatar || niv.avatars[a].dagen > 0 || niv.avatars[a].heb));
+    if (!ids.length) return "";
+    const rang = a => { const s = niv.avatars[a]; return (a === me.avatar ? 0 : 1e4) + (s.heb ? 5e3 : n2Klaar(s) ? 0 : 1e3 - s.dagen); };
+    ids.sort((a, b) => rang(a) - rang(b) || avNaam(a).localeCompare(avNaam(b), "nl"));
+    return `<h4 class="shopkop">Upgrades · niveau 2</h4>
+      <p class="fine pfnoot shopnoot">Speel ${niv.nodig} dagcasussen met een avatar, dan kun je hem upgraden naar niveau 2: je dier in topvorm. Hoe hij eruitziet, blijft een verrassing tot je hem koopt. Hier staan je huidige avatar en de avatars waarmee je al speelde.</p>`
+      + ids.map(a => { const s = niv.avatars[a], aan = s.heb && a === me.avatar && me.niveau === 2;
+          return `<button class="pfopt n2opt${aan ? " aan" : ""}${s.prijs >= PRESTIGE ? " prestige" : ""}${!s.heb && n2Klaar(s) ? " n2klaar" : ""}" data-n2="${esc(a)}" type="button">
+            ${n2Beeld(a, "avatar mid", s.heb)}<span class="pl">${esc(avNaam(a))}</span>
+            <span class="ps">${aan ? "in gebruik" : s.heb ? "in bezit" : n2Klaar(s) ? `${EIKEL} ${prijsTekst(s.prijs)}` : n2Teller(s)}</span>${!s.heb && !n2Klaar(s) ? n2Balk(s) : ""}</button>`; }).join("")
+      + `<h4 class="shopkop">Avatars</h4>`;
+  }
+  /* Mijn profiel, tab Avatar: het niveau van de avatar die je nu draagt */
+  function n2ProfielBlok(){
+    const me = mijn(), s = n2Van(me.avatar);
+    if (!s) return "";
+    if (s.heb) return `<div class="n2blok heb"><span class="n2kop">Niveau van ${esc(lidwoord(me.avatar))}</span>
+      <div class="n2kies" role="group" aria-label="Niveau">${[1, 2].map(n => `<button class="n2niv" type="button" data-niv="${n}" aria-pressed="${(me.niveau || 1) === n}">${metKrans(Object.assign({}, me, { niveau: n, vleugels: null }), "avatar mid", "klein", "mid")}<span>Niveau ${n}</span></button>`).join("")}</div>
+      <span class="msg" id="pfN2Msg"></span></div>`;
+    const klaar = n2Klaar(s);
+    return `<div class="n2blok"><div class="n2pijl">${metKrans(Object.assign({}, me, { vleugels: null }), "avatar mid", "klein", "mid")}<span aria-hidden="true">→</span>${n2Beeld(me.avatar, "avatar mid", false)}</div>
+      <div class="n2tekst"><b>Niveau 2 van ${esc(lidwoord(me.avatar))}</b>
+        <span>${klaar ? `Je kunt hem upgraden voor ${EIKEL} ${prijsTekst(s.prijs)}.` : `${n2Teller(s)} met deze avatar.`}</span>${klaar ? "" : n2Balk(s)}
+        <button class="btn${klaar ? "" : " line"} klein" id="pfN2Open" type="button">${klaar ? "Bekijk de upgrade" : "Hoe werkt het?"}</button></div></div>`;
+  }
+  function n2ProfielBind(){
+    const me = mijn();
+    if ($("pfN2Open")) $("pfN2Open").onclick = () => n2Open(me.avatar, $("pfN2Open"));
+    document.querySelectorAll("#profielBody .n2niv").forEach(b => b.onclick = () => zetNiveau(+b.dataset.niv, $("pfN2Msg")));
+  }
+  async function zetNiveau(n, msg){
+    const me = mijn(); if ((me.niveau || 1) === n) return;
+    try { await online.rpc("set_avatar_niveau", args({ p_niveau: n })); }
+    catch(e){ if (msg) msg.textContent = foutTekst(e, "Wisselen lukte niet."); return; }
+    zet(K.mij, Object.assign({}, lees(K.mij) || {}, { niveau: n }));
+    anderen.delete(me.name.toLowerCase());
+    if (VIEW === "profiel") teken(); else tekenShop();
+    renderMenu();
+  }
+  /* de pop-up: eerst uitleg en kopen, na de aankoop het onthulmoment */
+  let n2Item = null, n2Terug = null;
+  function n2Open(a, terug){
+    const s = n2Van(a); if (!s) return;
+    if (s.heb){ const me = mijn(); return a === me.avatar ? zetNiveau(2, $("shopMsg")) : kies("avatar", a, $("shopMsg")); }   // al in bezit: dragen
+    n2Item = a; n2Terug = terug;
+    const w = wallet() || { saldo: 0 }, klaar = n2Klaar(s), tekort = s.prijs - (w.saldo || 0);
+    const pop = $("n2Pop"); pop.classList.remove("onthul"); pop.classList.toggle("prestige", s.prijs >= PRESTIGE);
+    $("n2PopSoort").textContent = "Upgrade · niveau 2";
+    $("n2PopBeeld").innerHTML = `<div class="n2pijl groot">${metKrans(Object.assign({}, mijn(), { avatar: a, niveau: 1, vleugels: null }), "avatar n2mid", "klein", "mid")}<span aria-hidden="true">→</span>${n2Beeld(a, "avatar n2mid", false)}</div>`;
+    $("n2PopH").textContent = `${avNaam(a)} in topvorm`;
+    $("n2PopTekst").textContent = klaar
+      ? `Je hebt ${niv.nodig} dagcasussen met ${lidwoord(a)} gespeeld. Upgrade hem naar niveau 2. Terug naar niveau 1 kan altijd.`
+      : `Speel ${niv.nodig} dagcasussen met ${lidwoord(a)} als avatar, dan kun je hem upgraden naar niveau 2. Elke dag dat je de dagcasus speelt, telt één keer.`;
+    $("n2PopStand").innerHTML = `<span>${n2Teller(s)}</span>${n2Balk(s)}`;
+    $("n2PopStand").hidden = false;
+    $("n2PopPrijs").innerHTML = `${EIKEL} ${prijsTekst(s.prijs)}`; $("n2PopPrijs").hidden = false;
+    const knop = $("n2PopKoop"), msg = $("n2PopMsg");
+    knop.hidden = false; knop.disabled = !klaar || tekort > 0;
+    knop.textContent = !klaar ? `Nog ${niv.nodig - s.dagen} ${niv.nodig - s.dagen === 1 ? "dagcasus" : "dagcasussen"}` : tekort > 0 ? "Nog niet genoeg eikels" : `Upgraden voor ${prijsTekst(s.prijs)}`;
+    msg.textContent = klaar && tekort > 0 ? `Je hebt nog ${prijsTekst(tekort)} eikels nodig.` : ""; msg.classList.toggle("tekort", klaar && tekort > 0);
+    $("n2PopDraag").hidden = true; $("n2PopSluit").textContent = "Sluiten";
+    pop.hidden = false;
+    (knop.disabled ? $("n2PopSluit") : knop).focus({ preventScroll: true });
+  }
+  function n2Sluit(){
+    $("n2Pop").hidden = true; n2Item = null;
+    if (n2Terug && n2Terug.isConnected) n2Terug.focus({ preventScroll: true }); n2Terug = null;
+    if (VIEW === "profiel") teken(); else if (VIEW === "shop") tekenShop();
+  }
+  async function n2Koop(){
+    const a = n2Item; if (!a) return;
+    const knop = $("n2PopKoop"), msg = $("n2PopMsg");
+    knop.disabled = true; msg.classList.remove("tekort"); msg.textContent = "Even geduld…";
+    try { await online.rpc("koop_avatar_niveau", args({ p_avatar: a })); }
+    catch(e){ knop.disabled = false; msg.textContent = foutTekst(e, "Upgraden lukte niet."); return; }
+    await haalAlles();
+    n2Onthul(a);
+  }
+  /* het onthulmoment: het verhulde beeld lost op en het dier in topvorm verschijnt met een lichtflits */
+  function n2Onthul(a){
+    const me = mijn(), draagt = me.avatar === a, pop = $("n2Pop");
+    pop.classList.add("onthul");
+    $("n2PopSoort").textContent = "Niveau 2 ontgrendeld";
+    $("n2PopBeeld").innerHTML = `<div class="n2onthul"><span class="n2flits" aria-hidden="true"></span>
+      <span class="n2oud">${n2Beeld(a, "avatar shopgroot", false)}</span><span class="n2nieuw">${n2Beeld(a, "avatar shopgroot", true)}</span></div>`;
+    $("n2PopH").textContent = `${avNaam(a)} in topvorm`;
+    $("n2PopTekst").textContent = draagt ? "Je draagt je niveau 2 avatar meteen. Iedereen ziet hem zo in de ranglijst, je league en op je profielkaart. Terug naar niveau 1 kan altijd in Mijn profiel."
+                                         : "Je hebt je niveau 2 avatar nu in bezit. Kies hem als avatar om hem in topvorm te dragen; terug naar niveau 1 kan altijd in Mijn profiel.";
+    $("n2PopStand").hidden = true; $("n2PopPrijs").hidden = true; $("n2PopMsg").textContent = "";
+    $("n2PopKoop").hidden = true;
+    $("n2PopDraag").hidden = draagt; $("n2PopSluit").textContent = draagt ? "Mooi!" : "Later";
+    ($("n2PopDraag").hidden ? $("n2PopSluit") : $("n2PopDraag")).focus({ preventScroll: true });
+  }
+  if ($("n2Pop")){
+    $("n2PopKoop").addEventListener("click", n2Koop);
+    $("n2PopSluit").addEventListener("click", n2Sluit);
+    $("n2PopDraag").addEventListener("click", async () => { const a = n2Item; if (a && await kies("avatar", a, $("n2PopMsg"))) n2Sluit(); });
+    $("n2Pop").addEventListener("click", e => { if (e.target === $("n2Pop")) n2Sluit(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("n2Pop").hidden) n2Sluit(); });
   }
   /* eikels per niveau [brons, zilver, goud] van een prestatie, of null zolang supabase-003 er nog niet is */
   function beloning(id){ const r = (lees(K.beloning) || []).find(x => x.id === id); return r ? [r.brons, r.zilver, r.goud] : null; }
