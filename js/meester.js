@@ -194,7 +194,7 @@ const Meester = (() => {
     zet(K.laag2, 1);
     Object.keys(GROUPS).forEach(g => zet(K.groep + g, 1));   // Laag 2 zet alle groepen open; geen losse groepsmomenten meer
     const N = TARGETS.length, me = typeof Profiel !== "undefined" ? Profiel.mijn() : {};
-    const ik = { avatar: me.avatar, color: me.color, name: me.name || (acc() && acc().name) || "?" };
+    const ik = { avatar: me.avatar, color: me.color, niveau: me.niveau, name: me.name || (acc() && acc().name) || "?" };
     const metNaam = !!acc();
     return new Promise(klaar => {
       const o = document.createElement("div");

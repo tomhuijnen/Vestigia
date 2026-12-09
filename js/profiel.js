@@ -126,8 +126,10 @@ let avNr = 0;
             uilenoog op Mint. De tekening komt dan twee keer in beeld; een masker kiest per plek de juiste laag.
    Nameten met: node tools/avatarcontrast.mjs --html overzicht.html */
 const AV_DETAIL = "#1f3428";
-function avatarTekening(avatar, k, id){
-  const src = AVATARS[avatar].replaceAll("{id}", id), donker = k.det || AV_DETAIL;
+/* update 151: niveau 2 ‘in topvorm’ (data/avatars-niveau2.js); n2 = true tekent die versie als hij er is */
+const heeftN2 = avatar => typeof AVATARS_N2 !== "undefined" && !!AVATARS_N2[avatar];
+function avatarTekening(avatar, k, id, n2){
+  const src = (n2 && heeftN2(avatar) ? AVATARS_N2[avatar] : AVATARS[avatar]).replaceAll("{id}", id), donker = k.det || AV_DETAIL;
   const met = c => c === AV_DETAIL ? src : src.replaceAll(AV_DETAIL, c);
   if (!k.licht || !src.includes(AV_DETAIL)) return `<g clip-path="url(#${id})" color="${k.fg}">${met(donker)}</g>`;
   /* masker: de tekening zonder details op de achtergrond, omgezet naar ‘donkerder dan de grens’ (wit) of niet (leeg) */
@@ -136,7 +138,20 @@ function avatarTekening(avatar, k, id){
     <mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style="mask-type:alpha"><g filter="url(#${id}f)"><circle cx="50" cy="50" r="50" fill="${k.bg}"/><g color="${k.fg}">${met("none")}</g></g></mask></defs>
     <g clip-path="url(#${id})" color="${k.fg}">${met(donker)}<g mask="url(#${id}m)">${met(k.licht)}</g></g>`;
 }
-/* p = { avatar, frame, color, name }; medaille-avatars krijgen het medaille-embleem rechtsonder, behalve waar de
+/* update 151: zolang je niveau 2 nog niet hebt, blijft die tekening een verrassing. Een echt silhouet kan niet bij alle
+   avatars (veel niveau-2-tekeningen zijn hele taferelen in natuurlijke kleuren), dus je ziet hem verhuld: sterk vervaagd,
+   zonder kleur en gedimd, met een vraagteken. Zo zie je dat er iets nieuws achter zit, maar niet wat. */
+function avatarVerhuld(avatar, k, id){
+  const donker = lumVan(k.bg) > .35;
+  return `<defs><filter id="${id}s" x="-10" y="-10" width="120" height="120" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="4.2"/><feColorMatrix type="saturate" values=".15"/></filter></defs>
+    <g clip-path="url(#${id})"><g filter="url(#${id}s)" opacity=".75">${avatarTekening(avatar, k, id, true)}</g>
+      <circle cx="50" cy="50" r="50" fill="${donker ? "#fff" : "#000"}" fill-opacity="${donker ? .22 : .28}"/>
+      <text x="50" y="50" dy=".36em" text-anchor="middle" font-size="44" font-family="Rubik, sans-serif" font-weight="700" fill="${k.fg}" fill-opacity=".9">?</text></g>`;
+}
+const lumVan = hex => { const n = parseInt(hex.slice(1), 16), c = v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+  return .2126 * c(n >> 16) + .7152 * c((n >> 8) & 255) + .0722 * c(n & 255); };
+/* p = { avatar, frame, color, name, niveau, silhouet }; niveau 2 = de tekening ‘in topvorm’ (update 151); medaille-avatars krijgen het medaille-embleem rechtsonder, behalve waar de
    lauriertakken eromheen komen (laurier = true; update 57) */
 function avatarSVG(p, cls, laurier){
   p = p || {};
@@ -144,7 +159,7 @@ function avatarSVG(p, cls, laurier){
   const medaille = teken && MEDALS.some(t => t.id === p.avatar);
   const glans = medaille || !!k.edel || (teken && typeof PRESTIGE_AVATARS !== "undefined" && PRESTIGE_AVATARS.has(p.avatar));
   const binnen = teken
-    ? avatarTekening(p.avatar, k, id)
+    ? (p.silhouet && heeftN2(p.avatar) ? avatarVerhuld(p.avatar, k, id) : avatarTekening(p.avatar, k, id, p.niveau === 2))
     : `<text x="50" y="50" dy=".35em" text-anchor="middle" font-size="46" font-family="Rubik, sans-serif" font-weight="600" fill="${k.fg}">${esc(((p.name || "?").trim()[0] || "?").toUpperCase())}</text>`;
   return `<svg class="${cls || "avatar"}" viewBox="0 0 100 100" aria-hidden="true" style="--av-bg:${k.bg}"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs>
     <circle cx="50" cy="50" r="50" fill="${k.bg}"/>${k.edel ? edelLaag(k.edel, id) : ""}${binnen}${glans ? MEDAILLE_GLANS(id) : ""}${p.frame && LIJSTEN[p.frame] ? LIJSTEN[p.frame].replaceAll("{id}", id) : ""}${medaille && !laurier ? MEDAILLE_EMBLEEM : ""}</svg>`;
@@ -237,7 +252,7 @@ const Profiel = (() => {
         .then(r => { zet(K.beloning, r || []); inVestiarium(); if (VIEW === "profiel") teken(); }).catch(() => {});
       mijlBelofte = haalMijlpalen(true);
       Levels.haal().catch(() => {});
-      const me = (prof || [])[0]; if (me) { zet(K.mij, { avatar: me.avatar, subtitle: me.subtitle, frame: me.frame, color: me.color, vleugels: me.vleugels || null }); anderen.set(me.name.toLowerCase(), Object.assign(me, { t: Date.now() })); }
+      const me = (prof || [])[0]; if (me) { zet(K.mij, { avatar: me.avatar, subtitle: me.subtitle, frame: me.frame, color: me.color, vleugels: me.vleugels || null, niveau: me.niveau || 1 }); anderen.set(me.name.toLowerCase(), Object.assign(me, { t: Date.now() })); }
       saldoInKop(); renderMenu();
       return true;
     } catch(e){
@@ -535,7 +550,9 @@ const Profiel = (() => {
   /* medaille-avatars ook hier met lauriertakken in plaats van het medaille-embleem */
   const metKrans = (q, cls, maat, vlMaat) => metLaurier(avatarSVG(q, cls, isMedaille(q)), q, maat, vlMaat);
   /* vleugels alleen in de voorbeeldjes van het tabblad Vleugels; op de andere kaartjes is er te weinig ruimte */
-  const voorbeeld = (soort, v) => { const me = mijn(); return soort === "titel" ? "" : metKrans(Object.assign({}, me, soort === "vleugels" ? {} : { vleugels: null }, { [VELD[soort]]: v }), "avatar mid", "klein", "mid"); };
+  const voorbeeld = (soort, v) => { const me = mijn(); return soort === "titel" ? "" : metKrans(Object.assign({}, me, soort === "vleugels" ? {} : { vleugels: null }, { [VELD[soort]]: v }, soort === "avatar" ? { niveau: v === me.avatar ? me.niveau : niveauVan(v) } : {}), "avatar mid", "klein", "mid"); };
+  /* update 151: het niveau dat je van een avatar draagt als je hem kiest (het hoogste dat je hebt) */
+  const niveauVan = a => a && bezit().has(`avatar:${a}:2`) ? 2 : 1;
   function teken(){
     const body = $("profielBody"), me = mijn(), w = wallet();
     $("pfSaldo").innerHTML = saldoHtml(w);
@@ -628,7 +645,9 @@ const Profiel = (() => {
       /* update 49: vleugels via een eigen functie, zodat set_profile (ook van oudere versies) ze nooit uitzet */
       if (soort === "vleugels") await online.rpc("set_vleugels", args({ p_vleugels: nieuw.vleugels || null }));
       else await online.rpc("set_profile", args({ p_avatar: nieuw.avatar || null, p_subtitle: nieuw.subtitle || null, p_frame: nieuw.frame || null, p_color: nieuw.color || null }));
-      zet(K.mij, { avatar: nieuw.avatar || null, subtitle: nieuw.subtitle || null, frame: nieuw.frame || null, color: nieuw.color || null, vleugels: nieuw.vleugels || null });
+      /* update 151: bij een andere avatar kiest de server vanzelf het hoogste niveau dat je ervan hebt */
+      const niveau = soort !== "avatar" ? me.niveau || 1 : niveauVan(nieuw.avatar);
+      zet(K.mij, { avatar: nieuw.avatar || null, subtitle: nieuw.subtitle || null, frame: nieuw.frame || null, color: nieuw.color || null, vleugels: nieuw.vleugels || null, niveau });
       anderen.delete(me.name.toLowerCase());
       if (VIEW === "profiel") teken(); else tekenShop();
       renderMenu();
