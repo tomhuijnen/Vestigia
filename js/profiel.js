@@ -843,7 +843,12 @@ const Profiel = (() => {
      onthulmoment. Terug naar niveau 1 kan altijd, in Mijn profiel. Alles wat telt of kost, rekent de server uit
      (avatar_niveaus, koop_avatar_niveau, set_avatar_niveau; supabase 081). */
   let niv = null;              // { actief, nodig, niveau, avatars: { id: { dagen, prijs, heb } } }; null = onbekend of nog niet in de database
-  async function haalNiveaus(){ try { niv = await online.rpc("avatar_niveaus", args()); } catch(e){ niv = null; } return niv; }
+  async function haalNiveaus(){
+    try { niv = await online.rpc("avatar_niveaus", args()); } catch(e){ niv = null; }
+    /* voor de lanceerpop-up (js/nieuw.js): onthoud dat de upgrades er zijn, en sinds wanneer dit apparaat dat weet */
+    try { if (niv && niv.actief){ localStorage.setItem("vestigia:n2:actief", "1"); if (!localStorage.getItem("vestigia:n2:sinds")) localStorage.setItem("vestigia:n2:sinds", String(Date.now())); } } catch(e){}
+    return niv;
+  }
   const n2Aan = () => !!(niv && niv.actief && niv.avatars && typeof AVATARS_N2 !== "undefined");
   const n2Van = a => n2Aan() && a && heeftN2(a) ? niv.avatars[a] || null : null;
   const n2Klaar = s => s.dagen >= niv.nodig;

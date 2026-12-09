@@ -3216,3 +3216,4 @@ html.donker .l2-plaat{background:#2a362e}
 html.donker .n2blok, html.donker .n2niv{background:#1d2a22}
 html.donker .n2niv[aria-pressed="true"]{background:var(--mint)}
 html.donker .pfopt.n2klaar{box-shadow:0 0 0 2px rgba(127,199,154,.25)}
+.wachtrij-av.n2nw{align-items:center; color:var(--ink-2); font-weight:700; font-size:1.2rem}

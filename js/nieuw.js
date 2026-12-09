@@ -29,6 +29,12 @@ function nieuwOefenen(ids){
   const label = g ? `Oefen met ${OEFENGROEPEN[g].naam.toLowerCase()}` : "Oefen met alle soorten";
   return { label, run: () => startFree({ g, nieuw: false, niet: ids }) };
 }
+/* update 151: beeld bij de lanceerpop-up: je eigen avatar (of de das) op niveau 1 → verhuld niveau 2 */
+function N2ICOON(standaard){
+  const me = (typeof Profiel !== "undefined" && Profiel.mijn()) || {}, a = me.avatar || standaard || "das";
+  const p = Object.assign({ color: "groen" }, me, { avatar: a, vleugels: null });
+  return `<div class="wachtrij-av n2nw">${avatarSVG(Object.assign({}, p, { niveau: 1 }), "wachtav")}<span aria-hidden="true">→</span>${avatarSVG(Object.assign({}, p, { silhouet: true }), "wachtav")}</div>`;
+}
 const Nieuw = (() => {
   const KEY = id => "vestigia:nieuw:" + id;
   const gezien = id => { try { return !!localStorage.getItem(KEY(id)); } catch(e){ return true; } };
@@ -158,6 +164,18 @@ const Nieuw = (() => {
         { ic: "boek", kop: "Nieuw: de bibliotheek", tekst: "In het menu staat nu een oude boekenkast met negen boeken, één per diergroep. Daarin staan alle beschermde diersoorten van Nederland, ook de soorten die niet in Vestigia zitten. Bij die soorten lees je waarom niet." },
         { ic: "lamp", kop: "Lees tussen het spelen door", tekst: "De kast is er om in je eigen tempo te lezen over de beschermde fauna van Nederland. Per soort lees je hoe je hem herkent, waar hij leeft, wat hij door het jaar heen doet en hoe hij beschermd wordt, met de bron erbij. Zolang je een casus speelt, zit de kast dicht, tenzij je die casus opgeeft." }
       ] },
+    /* update 151: avatar-upgrades (via de wachtrij, onderaan); bewust zonder Vesti */
+    { id: "avatarniveau", titel: "Avatar-upgrades", verborgen: () => { try { return localStorage.getItem("vestigia:n2:actief") !== "1"; } catch(e){ return true; } }, actie: { label: "Naar de shop", run: () => showShop("avatar") },
+      stappen: [
+        { icoon: () => N2ICOON(), kop: "Nieuw: je avatar in topvorm", tekst: "Elke avatar heeft nu een niveau 2: hetzelfde dier, op zijn mooiste moment. Speel 20 dagcasussen met een avatar op, dan kun je hem in de shop upgraden voor 750 eikels (prestige-avatars 1.500). Hoe hij eruitziet, blijft een verrassing tot je hem koopt." },
+        { ic: "lamp", kop: "Je teller loopt al", tekst: "Elke dag dat je de dagcasus speelt, telt één keer voor de avatar die je dan draagt. Wissel je van avatar, dan blijft de teller van de vorige bewaard. In Mijn profiel zie je hoe ver je bent, en terug naar niveau 1 kan altijd." }
+      ] },
+    /* update 151: spelers zonder avatar krijgen bij de lancering één gecombineerde pop-up (kies een avatar + de upgrades) */
+    { id: "avatarniveau-kies", titel: "Kies je avatar", verborgen: () => true, actie: { label: "Avatar kiezen", run: () => showProfiel() },
+      stappen: [
+        { icoon: () => `<div class="wachtrij-av">${["das", "egel", "eekhoorn"].map((a, i) => avatarSVG({ avatar: a, color: ["groen", "mint", "oker"][i] }, "wachtav")).join("")}</div>`, kop: "Kies je avatar", tekst: "Met een avatar zien andere spelers je dier naast je naam in de ranglijst, je league en op je profielkaart. Vier avatars zijn gratis; in de shop staan er meer." },
+        { icoon: () => N2ICOON("das"), kop: "Nieuw: je avatar in topvorm", tekst: "Elke avatar heeft nu een niveau 2: hetzelfde dier, op zijn mooiste moment. Speel 20 dagcasussen met je avatar op, dan kun je hem upgraden voor 750 eikels. Hoe hij eruitziet, blijft een verrassing tot je hem koopt. Kies dus snel een avatar, dan begint je teller te lopen." }
+      ] },
     /* update 49: vleugels in de shop (via de wachtrij, onderaan) */
     { id: "vleugels", titel: "Vleugels", actie: { label: "Naar de shop", run: () => showShop("vleugels") },
       stappen: [
@@ -205,7 +223,7 @@ const Nieuw = (() => {
         const s = o.stappen[i], laatste = i === o.stappen.length - 1;
         body.innerHTML = `
           <div class="nw-kop"><span class="caps">${i === 0 ? (nieuw ? "Nieuw in Vestigia" : o.tip ? "Tip" : "Zo werkt het") : esc(o.titel)}</span><span class="nw-stip">${o.stappen.map((_, k) => `<i class="${k === i ? "nu" : k < i ? "klaar" : ""}"></i>`).join("")}</span></div>
-          <div class="nw-stap">${s.icoon || ICOON[s.ic] || ""}<h2 id="wachtH">${esc(nieuw ? s.kop : zonderNieuw(s.kop))}</h2><p>${esc(s.tekst)}</p></div>
+          <div class="nw-stap">${(typeof s.icoon === "function" ? s.icoon() : s.icoon) || ICOON[s.ic] || ""}<h2 id="wachtH">${esc(nieuw ? s.kop : zonderNieuw(s.kop))}</h2><p>${esc(s.tekst)}</p></div>
           <div class="nw-knoppen">${laatste ? (o.actie ? `<button class="btn line" id="nwActie">${esc(o.actie.label)}</button>` : "") : `<button class="linklike" id="nwSkip">Overslaan</button>`}<button class="btn" id="nwVolg">${laatste ? "Begrepen" : "Volgende"}</button></div>`;
         $("nwVolg").onclick = () => { if (laatste) dicht(); else { i++; stap(); } };
         if (laatste && o.actie) $("nwActie").onclick = () => { dicht(); o.actie.run(); };
@@ -406,6 +424,26 @@ Wachtrij.voeg({ id: "vleugels", prio: 2.63, combi: true, naam: "Vleugels",
   toon(){
     try { localStorage.setItem("vestigia:nieuw:vleugels", "1"); } catch(e){}
     return Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "vleugels"));
+  } });
+
+/* update 151: één keer de avatar-upgrades, in de combi-pop-up, zodra de server zegt dat ze er zijn (avatar_n2_start,
+   onthouden in js/profiel.js). Alleen voor wie al een dagcasus speelde vóór dit apparaat dat hoorde, en hooguit 4 weken.
+   Zonder gekozen avatar: de gecombineerde pop-up ‘Kies je avatar’ + upgrades (dan geen losse avatarherinnering die dag).
+   Nieuwe spelers vinden het in de shop en Mijn profiel. Bewust zonder Vesti. */
+Wachtrij.voeg({ id: "avatarniveau", prio: 2.62, combi: true, naam: "Avatar-upgrades",
+  kan(){
+    if (!online.enabled || !online.player() || typeof AVATARS_N2 === "undefined") return false;
+    let sinds = 0;
+    try { if (localStorage.getItem("vestigia:nieuw:avatarniveau") || localStorage.getItem("vestigia:n2:actief") !== "1") return false;
+          sinds = +localStorage.getItem("vestigia:n2:sinds") || 0; } catch(e){ return false; }
+    if (!sinds || Date.now() > sinds + 28 * DAY) return false;
+    return (store.get().log || []).some(e => e && e.m === "daily" && e.t && e.t < sinds);
+  },
+  toon(){
+    try { localStorage.setItem("vestigia:nieuw:avatarniveau", "1"); } catch(e){}
+    const zonder = !Profiel.mijn().avatar;
+    if (zonder) try { localStorage.setItem("vestigia:avatarHerinnering", JSON.stringify({ n: 1, dag: todayIndex() })); } catch(e){}
+    return Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === (zonder ? "avatarniveau-kies" : "avatarniveau")));
   } });
 
 /* update 50: één keer ‘Nieuw: de bibliotheek’, in de combi-pop-up, na de vleugels. Alleen voor wie al een dagcasus
