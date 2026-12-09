@@ -866,7 +866,7 @@ const Profiel = (() => {
     const rang = a => { const s = niv.avatars[a]; return (a === me.avatar ? 0 : 1e4) + (s.heb ? 5e3 : n2Klaar(s) ? 0 : 1e3 - s.dagen); };
     ids.sort((a, b) => rang(a) - rang(b) || avNaam(a).localeCompare(avNaam(b), "nl"));
     return `<h4 class="shopkop">Upgrades · niveau 2</h4>
-      <p class="fine pfnoot shopnoot">Speel ${niv.nodig} dagcasussen met een avatar op, dan kun je hem upgraden naar niveau 2: je dier in topvorm. Hoe hij eruitziet, blijft een verrassing tot je hem koopt. Hier staan je huidige avatar en de avatars waarmee je al speelde.</p>`
+      <p class="fine pfnoot shopnoot">Speel ${niv.nodig} dagcasussen met een avatar, dan kun je hem upgraden naar niveau 2: je dier in topvorm. Hoe hij eruitziet, blijft een verrassing tot je hem koopt. Hier staan je huidige avatar en de avatars waarmee je al speelde.</p>`
       + ids.map(a => { const s = niv.avatars[a], aan = s.heb && a === me.avatar && me.niveau === 2;
           return `<button class="pfopt n2opt${aan ? " aan" : ""}${s.prijs >= PRESTIGE ? " prestige" : ""}${!s.heb && n2Klaar(s) ? " n2klaar" : ""}" data-n2="${esc(a)}" type="button">
             ${n2Beeld(a, "avatar mid", s.heb)}<span class="pl">${esc(avNaam(a))}</span>
@@ -883,7 +883,7 @@ const Profiel = (() => {
     const klaar = n2Klaar(s);
     return `<div class="n2blok"><div class="n2pijl">${metKrans(Object.assign({}, me, { vleugels: null }), "avatar mid", "klein", "mid")}<span aria-hidden="true">→</span>${n2Beeld(me.avatar, "avatar mid", false)}</div>
       <div class="n2tekst"><b>Niveau 2 van ${esc(lidwoord(me.avatar))}</b>
-        <span>${klaar ? `Je kunt hem upgraden voor ${EIKEL} ${prijsTekst(s.prijs)}.` : `${n2Teller(s)} met deze avatar op.`}</span>${klaar ? "" : n2Balk(s)}
+        <span>${klaar ? `Je kunt hem upgraden voor ${EIKEL} ${prijsTekst(s.prijs)}.` : `${n2Teller(s)} met deze avatar.`}</span>${klaar ? "" : n2Balk(s)}
         <button class="btn${klaar ? "" : " line"} klein" id="pfN2Open" type="button">${klaar ? "Bekijk de upgrade" : "Hoe werkt het?"}</button></div></div>`;
   }
   function n2ProfielBind(){
@@ -912,7 +912,7 @@ const Profiel = (() => {
     $("n2PopBeeld").innerHTML = `<div class="n2pijl groot">${metKrans(Object.assign({}, mijn(), { avatar: a, niveau: 1, vleugels: null }), "avatar n2mid", "klein", "mid")}<span aria-hidden="true">→</span>${n2Beeld(a, "avatar n2mid", false)}</div>`;
     $("n2PopH").textContent = `${avNaam(a)} in topvorm`;
     $("n2PopTekst").textContent = klaar
-      ? `Je hebt ${niv.nodig} dagcasussen met ${lidwoord(a)} gespeeld. Upgrade hem naar niveau 2: hetzelfde dier, op zijn mooiste moment. Hoe hij eruitziet, zie je pas als je hem hebt. Terug naar niveau 1 kan altijd.`
+      ? `Je hebt ${niv.nodig} dagcasussen met ${lidwoord(a)} gespeeld. Upgrade hem naar niveau 2: hetzelfde dier, op zijn mooiste moment. Terug naar niveau 1 kan altijd.`
       : `Speel ${niv.nodig} dagcasussen met ${lidwoord(a)} als avatar, dan kun je hem upgraden naar niveau 2: hetzelfde dier, op zijn mooiste moment. Elke dag dat je de dagcasus speelt, telt één keer.`;
     $("n2PopStand").innerHTML = `<span>${n2Teller(s)}</span>${n2Balk(s)}`;
     $("n2PopStand").hidden = false;
@@ -947,8 +947,8 @@ const Profiel = (() => {
     $("n2PopBeeld").innerHTML = `<div class="n2onthul"><span class="n2flits" aria-hidden="true"></span>
       <span class="n2oud">${n2Beeld(a, "avatar shopgroot", false)}</span><span class="n2nieuw">${n2Beeld(a, "avatar shopgroot", true)}</span></div>`;
     $("n2PopH").textContent = `${avNaam(a)} in topvorm`;
-    $("n2PopTekst").textContent = draagt ? "Je draagt hem meteen. Iedereen ziet hem zo in de ranglijst, je league en op je profielkaart. Terug naar niveau 1 kan altijd in Mijn profiel."
-                                         : "Je hebt hem nu in bezit. Kies hem als avatar om hem in topvorm te dragen; terug naar niveau 1 kan altijd in Mijn profiel.";
+    $("n2PopTekst").textContent = draagt ? "Je draagt je niveau 2 avatar meteen. Iedereen ziet hem zo in de ranglijst, je league en op je profielkaart. Terug naar niveau 1 kan altijd in Mijn profiel."
+                                         : "Je hebt je niveau 2 avatar nu in bezit. Kies hem als avatar om hem in topvorm te dragen; terug naar niveau 1 kan altijd in Mijn profiel.";
     $("n2PopStand").hidden = true; $("n2PopPrijs").hidden = true; $("n2PopMsg").textContent = "";
     $("n2PopKoop").hidden = true;
     $("n2PopDraag").hidden = draagt; $("n2PopSluit").textContent = draagt ? "Mooi!" : "Later";
