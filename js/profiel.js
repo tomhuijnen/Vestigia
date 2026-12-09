@@ -912,8 +912,8 @@ const Profiel = (() => {
     $("n2PopBeeld").innerHTML = `<div class="n2pijl groot">${metKrans(Object.assign({}, mijn(), { avatar: a, niveau: 1, vleugels: null }), "avatar n2mid", "klein", "mid")}<span aria-hidden="true">→</span>${n2Beeld(a, "avatar n2mid", false)}</div>`;
     $("n2PopH").textContent = `${avNaam(a)} in topvorm`;
     $("n2PopTekst").textContent = klaar
-      ? `Je hebt ${niv.nodig} dagcasussen met ${lidwoord(a)} gespeeld. Upgrade hem naar niveau 2: hetzelfde dier, op zijn mooiste moment. Terug naar niveau 1 kan altijd.`
-      : `Speel ${niv.nodig} dagcasussen met ${lidwoord(a)} als avatar, dan kun je hem upgraden naar niveau 2: hetzelfde dier, op zijn mooiste moment. Elke dag dat je de dagcasus speelt, telt één keer.`;
+      ? `Je hebt ${niv.nodig} dagcasussen met ${lidwoord(a)} gespeeld. Upgrade hem naar niveau 2. Terug naar niveau 1 kan altijd.`
+      : `Speel ${niv.nodig} dagcasussen met ${lidwoord(a)} als avatar, dan kun je hem upgraden naar niveau 2. Elke dag dat je de dagcasus speelt, telt één keer.`;
     $("n2PopStand").innerHTML = `<span>${n2Teller(s)}</span>${n2Balk(s)}`;
     $("n2PopStand").hidden = false;
     $("n2PopPrijs").innerHTML = `${EIKEL} ${prijsTekst(s.prijs)}`; $("n2PopPrijs").hidden = false;

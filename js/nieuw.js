@@ -167,14 +167,14 @@ const Nieuw = (() => {
     /* update 151: avatar-upgrades (via de wachtrij, onderaan); bewust zonder Vesti */
     { id: "avatarniveau", titel: "Avatar-upgrades", verborgen: () => { try { return localStorage.getItem("vestigia:n2:actief") !== "1"; } catch(e){ return true; } }, actie: { label: "Naar de shop", run: () => showShop("avatar") },
       stappen: [
-        { icoon: () => N2ICOON(), kop: "Nieuw: je avatar in topvorm", tekst: "Het is nu mogelijk om je avatar te upgraden naar niveau 2: hetzelfde dier, op zijn mooiste moment. Hiervoor moet je echter wel aan een voorwaarde voldoen. Speel 20 dagcasussen met een avatar, dan kun je hem in de shop upgraden voor 750 eikels (prestige-avatars 1.500). Hoe je upgrade eruitziet, wordt geheim gehouden tot je hem koopt." },
+        { icoon: () => N2ICOON(), kop: "Nieuw: je avatar in topvorm", tekst: "Het is nu mogelijk om je avatar te upgraden naar niveau 2. Hiervoor moet je echter wel aan een voorwaarde voldoen. Speel 20 dagcasussen met een avatar, dan kun je hem in de shop upgraden voor 750 eikels (prestige-avatars 1.500). Hoe je upgrade eruitziet, wordt geheim gehouden tot je hem koopt." },
         { ic: "lamp", kop: "Je teller loopt al", tekst: "Elke dag dat je de dagcasus speelt, telt één keer voor de avatar die je dan draagt. Wissel je van avatar, dan blijft de teller van de vorige bewaard. In Mijn profiel zie je hoe ver je bent, en terug naar niveau 1 kan altijd." }
       ] },
     /* update 151: spelers zonder avatar krijgen bij de lancering één gecombineerde pop-up (kies een avatar + de upgrades) */
     { id: "avatarniveau-kies", titel: "Kies je avatar", verborgen: () => true, actie: { label: "Avatar kiezen", run: () => showProfiel() },
       stappen: [
         { icoon: () => `<div class="wachtrij-av">${["das", "egel", "eekhoorn"].map((a, i) => avatarSVG({ avatar: a, color: ["groen", "mint", "oker"][i] }, "wachtav")).join("")}</div>`, kop: "Kies je avatar", tekst: "Met een avatar zien andere spelers je dier naast je naam in de ranglijst, je league en op je profielkaart. Vier avatars zijn gratis; in de shop staan er meer." },
-        { icoon: () => N2ICOON("das"), kop: "Nieuw: je avatar in topvorm", tekst: "Het is nu mogelijk om je avatar te upgraden naar niveau 2: hetzelfde dier, op zijn mooiste moment. Hiervoor moet je echter wel aan een voorwaarde voldoen. Speel 20 dagcasussen met een avatar, dan kun je hem in de shop upgraden voor 750 eikels. Kies dus snel een avatar, dan begint je teller te lopen. Hoe je upgrade eruitziet, wordt geheim gehouden tot je hem koopt." }
+        { icoon: () => N2ICOON("das"), kop: "Nieuw: je avatar in topvorm", tekst: "Het is nu mogelijk om je avatar te upgraden naar niveau 2. Hiervoor moet je echter wel aan een voorwaarde voldoen. Speel 20 dagcasussen met een avatar, dan kun je hem in de shop upgraden voor 750 eikels. Kies dus snel een avatar, dan begint je teller te lopen. Hoe je upgrade eruitziet, wordt geheim gehouden tot je hem koopt." }
       ] },
     /* update 49: vleugels in de shop (via de wachtrij, onderaan) */
     { id: "vleugels", titel: "Vleugels", actie: { label: "Naar de shop", run: () => showShop("vleugels") },
