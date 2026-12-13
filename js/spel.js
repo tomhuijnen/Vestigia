@@ -876,10 +876,11 @@ function startFree(keuze){
   bewaarOefen();
   showGame(); inBeeld($("gameView")); window.scrollTo({ top:0, behavior:"auto" });
   if (f.alles) {
-    const og = oefengroep(keuze.g), wat = og ? OEFENGROEPEN[og].naam.toLowerCase() : "soorten";
+    /* update 180 (Tom, 13 december): de melding noemt de soortgroep niet meer; die zin verraadde al half het antwoord */
+    const og = oefengroep(keuze.g);
     const dex = store.get().dex || {}, wacht = TARGETS.filter(t => !oefenbaar(t.id) && inOefengroep(t, og) && !(dex[t.id] && dex[t.id].w > 0));
-    toast(wacht.length ? `De rest van de ${wat} heb je al. ${wacht.map(t => t.n.charAt(0).toUpperCase() + t.n.slice(1)).join(" en ")} kun je pas oefenen na ${wacht.length > 1 ? "hun" : "zijn"} eerste dagcasus.`
-      : `Je hebt alle ${wat} al in je ${NAAM.vestiarium}. Deze ken je dus al.`);
+    toast(wacht.length ? `De rest van deze keuze heb je al. ${wacht.map(t => t.n.charAt(0).toUpperCase() + t.n.slice(1)).join(" en ")} kun je pas oefenen na ${wacht.length > 1 ? "hun" : "zijn"} eerste dagcasus.`
+      : `Je hebt alles uit deze keuze al in je ${NAAM.vestiarium}. Je oefent nu met soorten die je al kent.`);
   }
 }
 /* update 82 (b): opgeven telt als niet gevonden */
