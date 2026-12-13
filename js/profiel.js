@@ -544,8 +544,18 @@ const Profiel = (() => {
   const PRESTIGE = 1000;     // vanaf zoveel eikels krijgt een item in de shop een gouden prestige-kaart
   const BIJZONDER = 300;     // update 39: ondertitels van 300 tot 1000 eikels staan in een eigen groep ‘Bijzonder’
   const prijsTekst = n => Number(n).toLocaleString("nl-NL");
+  /* update 178: lange namen breken alleen op de woordgrens. Vleugels altijd in twee regels (vogelnaam / ‘vleugels’);
+     bij andere lange namen een zacht afbreekstreepje (|) dat alleen zichtbaar wordt als de naam niet past. */
+  const BREUK = ["Beek|donder|pad", "Levend|barende", "modder|kruiper", "Vuur|salamander", "Oleander|pijlstaart", "groot|oor|vleer|muis",
+    "vleer|muis", "Vliegen|vanger", "vliegen|vanger", "Leder|schild|pad", "Zand|hagedis", "Bosbeek|juffer", "Knoflook|pad", "Lammer|gier",
+    "Ruigpoot|uil", "woel|muis", "Sneeuw|vlokken", "Berken|schors", "Vuur|vliegjes", "Noorder|licht", "Vesti|arium", "Twee|kleurige"];
+  const naamHTML = (label, item) => {
+    const vl = item && item.kind === "vleugels" && /^(.+)(vleugels)$/.exec(label);
+    if (vl) return `${esc(vl[1])}<br>${vl[2]}`;
+    return BREUK.reduce((t, w) => t.split(w.replace(/\|/g, "")).join(w.replace(/\|/g, "&shy;")), esc(label));
+  };
   const knop = (waarde, inhoud, label, staat, item) => `<button class="pfopt${staat === "aan" ? " aan" : ""}${staat === "dicht" ? " dicht" : ""}${item && item.price >= PRESTIGE ? " prestige" : ""}" data-v="${esc(waarde)}"${item ? ` data-item="${esc(item.item)}" data-prijs="${item.price}"` : ""}${staat === "dicht" ? " disabled" : ""}>
-      ${inhoud}<span class="pl">${esc(label)}</span><span class="ps">${staat === "aan" ? "in gebruik" : staat === "koop" ? `${EIKEL} ${prijsTekst(item.price)}` : staat === "heb" ? "in bezit" : staat === "verdiend" ? "verdiend" : staat === "gratis" ? "gratis" : staat === "dicht" ? "te verdienen" : ""}</span></button>`;
+      ${inhoud}<span class="pl">${naamHTML(label, item)}</span><span class="ps">${staat === "aan" ? "in gebruik" : staat === "koop" ? `${EIKEL} ${prijsTekst(item.price)}` : staat === "heb" ? "in bezit" : staat === "verdiend" ? "verdiend" : staat === "gratis" ? "gratis" : staat === "dicht" ? "te verdienen" : ""}</span></button>`;
   const heeft = (own, i) => own.has(i.item) || (i.price === 0 && i.for_sale);
   const waardeVan = i => i.item.slice(i.item.indexOf(":") + 1);
   /* medaille-avatars ook hier met lauriertakken in plaats van het medaille-embleem */
