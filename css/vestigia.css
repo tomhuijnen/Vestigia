@@ -626,7 +626,7 @@ svg.avatar.groot{width:104px; height:104px; flex:0 0 104px}
 .pfopt.aan{border-color:var(--green); background:var(--mint)}
 .pfopt.dicht{opacity:.55; cursor:default}
 .pfopt{min-width:0}
-.pfopt .pl{font-weight:700; font-size:.85rem; line-height:1.2; max-width:100%; hyphens:auto; -webkit-hyphens:auto; overflow-wrap:anywhere}
+.pfopt .pl{font-weight:700; font-size:.85rem; line-height:1.2; max-width:100%; hyphens:manual; -webkit-hyphens:manual; overflow-wrap:anywhere}
 .pfopt .ps{font-size:.75rem; color:var(--ink-2); display:flex; align-items:center; gap:4px; min-height:1em}
 .pfopt[data-zeker] .ps{color:var(--green-d); font-weight:700}
 .pfgeheim{width:64px; height:64px; border-radius:50%; display:grid; place-items:center; background:#e9ece6; color:var(--ink-2); font-family:var(--display); font-weight:700; font-size:1.6rem; border:2px dashed #c7cfc8}
