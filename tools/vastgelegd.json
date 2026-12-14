@@ -1,6 +1,6 @@
 {
  "uitleg": "Wat live staat. Het controlescript bewaakt dat id's, platennummers, casussen en het dagschema nooit verschuiven. Bijwerken met: node tools/controle.mjs --vastleggen",
- "vastgelegd": "2026-12-13",
+ "vastgelegd": "2026-12-14",
  "soorten": {
   "das": {
    "n": "Das",
