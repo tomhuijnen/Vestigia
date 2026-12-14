@@ -8,13 +8,13 @@ def schuif(pts, dx, dy): return [(x + dx, y + dy) for x, y in pts]
 # ---------------- vos ----------------
 # gestrekte duik: rechte, licht gebogen rug van heup (linksboven) naar schouder, kop van opzij gedraaid naar de sneeuw
 KOP = '''<path fill="#3a2219" d="M-.4 -6C.4 -10.6 2 -14 4 -16C5 -12.6 5.4 -9.4 5 -6.4Z"/>
-<path fill="url(#{id}v)" d="M-7 -4C-4 -8.4 3 -8.6 7.4 -5.6C10.6 -3.8 14.6 -2.6 18.4 -1.6C20 -1.1 20.2 .8 18.8 1.5C15 2.8 11 3.6 7 4.4C3 6.6 -3 7.6 -7 5.2C-9.2 2.2 -9.2 -1.6 -7 -4Z"/>
-<path fill="#f8f0e6" d="M18.8 1.5C15 2.8 11 3.6 7 4.4C3 6.6 -3 7.6 -7 5.2C-4 5.2 0 4.4 3.4 3.6C8 2.8 14 2.2 18.8 1.5Z"/>
+<path fill="url(#{id}v)" d="M-7 -4C-4 -8.4 3 -8.6 7.4 -5.6C10.6 -4 14 -3.4 16.8 -2.8C18.8 -2.4 19.8 -.8 19.6 .8C19.4 2.4 18 3 16.4 3.2C13 3.8 10 4.2 7 4.6C3 6.6 -3 7.6 -7 5.2C-9.2 2.2 -9.2 -1.6 -7 -4Z"/>
+<path fill="#f8f0e6" d="M17.4 3C14 3.8 10.6 4.2 7 4.6C3 6.6 -3 7.6 -7 5.2C-4 5.2 0 4.4 3.4 3.8C8 3.2 13 3 17.4 3Z"/>
 <path fill="#d4642a" d="M-6.6 -4.6C-7 -10.6 -4.6 -15.4 -1.6 -18.4C.6 -14.4 1.6 -10.2 1.2 -6.2Z"/><path fill="#3a2219" d="M-2.6 -17.2L-1.6 -18.4C-.8 -17 -.2 -15.4 .2 -14Z"/><path fill="#f3d9c2" d="M-4.6 -6.4C-4.6 -10 -3.4 -13 -1.8 -15C-.6 -12.4 -.2 -9.4 -.6 -6.6Z"/>
 <path d="M10 -2.4C7.6 -2.8 5.6 -3 3.6 -2.6" fill="none" stroke="#7a3412" stroke-width=".7" stroke-linecap="round"/>
 <path fill="#f6bb33" d="M2.6 -3.4C3.6 -4.8 5.6 -5 7 -4C5.8 -2.8 4 -2.4 2.6 -3.4Z"/><path fill="#1a120d" d="M4.2 -3.2C4.6 -4.2 5.4 -4.4 5.8 -4C5.6 -3.4 5 -3 4.2 -3.2Z"/>
-<ellipse cx="18.8" cy="-.1" rx="1.7" ry="1.4" fill="#1a120d"/>
-<path d="M18 1.6C14 2.4 10 3 7 3.6" fill="none" stroke="#2b1d17" stroke-width=".6" stroke-linecap="round"/>
+<ellipse cx="18.6" cy="-.4" rx="1.9" ry="1.7" fill="#1a120d"/>
+<path d="M17.6 2.2C14 3 10 3.4 7 3.9" fill="none" stroke="#2b1d17" stroke-width=".6" stroke-linecap="round"/>
 <path fill="#f8f0e6" d="M-6.4 4.4L-9.6 7.4L-6.4 6.8L-8 9.4L-4.4 7.4L-4.4 9.4L-2 6.6Z"/>'''
 vos = f'''<defs><linearGradient id="{{id}}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e49b98"/><stop offset=".5" stop-color="#f4c3a4"/><stop offset=".68" stop-color="#fde3c4"/></linearGradient>
 <radialGradient id="{{id}}z" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6dc"/><stop offset=".35" stop-color="#ffe9bd" stop-opacity=".9"/><stop offset="1" stop-color="#ffe2b0" stop-opacity="0"/></radialGradient>
