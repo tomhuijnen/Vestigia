@@ -860,7 +860,7 @@ const Profiel = (() => {
   const n2Aan = () => !!(niv && niv.actief && niv.avatars && typeof AVATARS_N2 !== "undefined");
   const n2Van = a => n2Aan() && a && heeftN2(a) ? niv.avatars[a] || null : null;
   const n2Klaar = s => s.dagen >= niv.nodig;
-  const avNaam = a => { const i = (winkel || []).find(x => x.item === "avatar:" + a); return i ? i.label : a; };
+  const avNaam = a => { const i = (winkel || []).find(x => x.item === "avatar:" + a); if (i) return i.label; const n = String(a).replace(/^dg-/, "").replace(/-/g, " "); return n.charAt(0).toUpperCase() + n.slice(1); };
   const lidwoord = a => `de ${avNaam(a).toLowerCase()}`;
   const n2Balk = s => `<span class="n2balk" aria-hidden="true"><i style="width:${Math.min(100, Math.round(100 * s.dagen / niv.nodig))}%"></i></span>`;
   const n2Teller = s => `${Math.min(s.dagen, niv.nodig)} van ${niv.nodig} dagcasussen`;
@@ -915,7 +915,7 @@ const Profiel = (() => {
     if (s.heb){ const me = mijn(); return a === me.avatar ? zetNiveau(2, $("shopMsg")) : kies("avatar", a, $("shopMsg")); }   // al in bezit: dragen
     n2Item = a; n2Terug = terug;
     const w = wallet() || { saldo: 0 }, klaar = n2Klaar(s), tekort = s.prijs - (w.saldo || 0);
-    const pop = $("n2Pop"); pop.classList.remove("onthul"); pop.classList.toggle("prestige", s.prijs >= PRESTIGE);
+    const pop = $("n2Pop"); pop.classList.remove("onthul", "n2bezig", "n2klaar"); pop.classList.toggle("prestige", s.prijs >= PRESTIGE);
     $("n2PopSoort").textContent = "Upgrade · niveau 2";
     $("n2PopBeeld").innerHTML = `<div class="n2pijl groot">${metKrans(Object.assign({}, mijn(), { avatar: a, niveau: 1, vleugels: null }), "avatar n2mid", "klein", "mid")}<span aria-hidden="true">→</span>${n2Beeld(a, "avatar n2mid", false)}</div>`;
     $("n2PopH").textContent = `${avNaam(a)} in topvorm`;
@@ -934,7 +934,8 @@ const Profiel = (() => {
     (knop.disabled ? $("n2PopSluit") : knop).focus({ preventScroll: true });
   }
   function n2Sluit(){
-    $("n2Pop").hidden = true; n2Item = null;
+    n2Klok.forEach(clearTimeout); n2Klok = [];
+    $("n2Pop").hidden = true; $("n2Pop").classList.remove("n2bezig", "n2klaar"); n2Item = null;
     if (n2Terug && n2Terug.isConnected) n2Terug.focus({ preventScroll: true }); n2Terug = null;
     if (VIEW === "profiel") teken(); else if (VIEW === "shop") tekenShop();
   }
@@ -947,27 +948,60 @@ const Profiel = (() => {
     await haalAlles();
     n2Onthul(a);
   }
-  /* het onthulmoment: het verhulde beeld lost op en het dier in topvorm verschijnt met een lichtflits */
+  /* het onthulmoment (update 177, vorm A ‘kaart omdraaien’): je avatar ligt als verhulde kaart klaar, gloeit steeds feller
+     op, draait om en toont het dier in topvorm met een lichtflits, stralen en eikeltjes. Duurt ±3,5 s; een tik op de kaart
+     (of Enter/spatie) slaat het over. Met ‘minder beweging’ verschijnt de voorkant meteen, zonder draaien. Geen Vesti. */
+  let n2Klok = [];
+  function n2KlaarZet(){
+    n2Klok.forEach(clearTimeout); n2Klok = [];
+    const pop = $("n2Pop"); if (!pop.classList.contains("onthul")) return;
+    pop.classList.add("n2klaar"); pop.classList.remove("n2bezig");
+    const k = $("n2Kaart"); if (k){ k.removeAttribute("role"); k.removeAttribute("tabindex"); k.removeAttribute("aria-label"); }
+  }
   function n2Onthul(a){
     const me = mijn(), draagt = me.avatar === a, pop = $("n2Pop");
-    pop.classList.add("onthul");
+    const rustig = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    pop.classList.remove("n2klaar"); pop.classList.add("onthul", "n2bezig");
     $("n2PopSoort").textContent = "Niveau 2 ontgrendeld";
-    $("n2PopBeeld").innerHTML = `<div class="n2onthul"><span class="n2flits" aria-hidden="true"></span>
-      <span class="n2oud">${n2Beeld(a, "avatar shopgroot", false)}</span><span class="n2nieuw">${n2Beeld(a, "avatar shopgroot", true)}</span></div>`;
+    const eikels = Array.from({ length: 12 }, (_, i) => `<span style="--h:${i * 30 + (i % 2 ? 9 : -6)}deg; --r:${i % 3 === 0 ? 140 : i % 3 === 1 ? 118 : 162}px; --d:${(i % 4) * 40}ms">${EIKEL}</span>`).join("");
+    $("n2PopBeeld").innerHTML = `<div class="n2onthul" id="n2Kaart" role="button" tabindex="0" aria-label="Overslaan">
+      <span class="n2stralen" aria-hidden="true"></span>
+      <div class="n2kaart"><div class="n2zijde n2achter">${n2Beeld(a, "avatar shopgroot", false)}<span class="n2glans" aria-hidden="true"></span></div>
+        <div class="n2zijde n2voor">${n2Beeld(a, "avatar shopgroot", true)}</div></div>
+      <span class="n2flits" aria-hidden="true"></span><span class="n2eikels" aria-hidden="true">${eikels}</span></div>
+      <span class="n2overslaan" aria-hidden="true">Tik om over te slaan</span>`;
     $("n2PopH").textContent = `${avNaam(a)} in topvorm`;
     $("n2PopTekst").textContent = draagt ? "Je draagt je niveau 2 avatar meteen. Iedereen ziet hem zo in de ranglijst, je league en op je profielkaart. Terug naar niveau 1 kan altijd in Mijn profiel."
                                          : "Je hebt je niveau 2 avatar nu in bezit. Kies hem als avatar om hem in topvorm te dragen; terug naar niveau 1 kan altijd in Mijn profiel.";
     $("n2PopStand").hidden = true; $("n2PopPrijs").hidden = true; $("n2PopMsg").textContent = "";
     $("n2PopKoop").hidden = true;
     $("n2PopDraag").hidden = draagt; $("n2PopSluit").textContent = draagt ? "Mooi!" : "Later";
-    ($("n2PopDraag").hidden ? $("n2PopSluit") : $("n2PopDraag")).focus({ preventScroll: true });
+    const kaart = $("n2Kaart");
+    kaart.onclick = n2KlaarZet;
+    kaart.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); n2KlaarZet(); } };
+    n2Klok.forEach(clearTimeout); n2Klok = [];
+    if (rustig) n2KlaarZet();
+    else {
+      /* Android: even trillen op het moment dat de kaart omdraait (iPhone kent geen trillen in de browser) */
+      n2Klok.push(setTimeout(() => { try { navigator.vibrate && navigator.vibrate([18, 40, 30]); } catch(e){} }, 2750));
+      n2Klok.push(setTimeout(n2KlaarZet, 3900));
+    }
+    kaart.focus({ preventScroll: true });
+    n2Klok.push(setTimeout(() => { if (pop.hidden) return; ($("n2PopDraag").hidden ? $("n2PopSluit") : $("n2PopDraag")).focus({ preventScroll: true }); }, rustig ? 0 : 3900));
+  }
+  /* voorbeeld zonder te kopen: ?onthul=demo (je eigen avatar), &avatar=walrus, &prestige=1 */
+  function demoOnthul(){
+    const m = /[?&]onthul=demo/.exec(location.search); if (!m) return;
+    const q = new URLSearchParams(location.search), a = q.get("avatar") || mijn().avatar || "das";
+    const pop = $("n2Pop"); n2Item = a; pop.classList.toggle("prestige", q.get("prestige") === "1");
+    setTimeout(() => { document.querySelectorAll(".overlay:not(#n2Pop)").forEach(o => o.hidden = true); pop.hidden = false; n2Onthul(a); }, 3500);
   }
   if ($("n2Pop")){
     $("n2PopKoop").addEventListener("click", n2Koop);
     $("n2PopSluit").addEventListener("click", n2Sluit);
     $("n2PopDraag").addEventListener("click", async () => { const a = n2Item; if (a && await kies("avatar", a, $("n2PopMsg"))) n2Sluit(); });
-    $("n2Pop").addEventListener("click", e => { if (e.target === $("n2Pop")) n2Sluit(); });
-    document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("n2Pop").hidden) n2Sluit(); });
+    $("n2Pop").addEventListener("click", e => { if (e.target === $("n2Pop")) ($("n2Pop").classList.contains("n2bezig") ? n2KlaarZet() : n2Sluit()); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("n2Pop").hidden) ($("n2Pop").classList.contains("n2bezig") ? n2KlaarZet() : n2Sluit()); });
   }
   /* eikels per niveau [brons, zilver, goud] van een prestatie, of null zolang supabase-003 er nog niet is */
   function beloning(id){ const r = (lees(K.beloning) || []).find(x => x.id === id); return r ? [r.brons, r.zilver, r.goud] : null; }
@@ -1050,7 +1084,7 @@ const Profiel = (() => {
   }
 
   /* bij het opstarten: saldo en profiel ophalen (stil als het niet lukt) */
-  function start(){ saldoInKop(); codeTip(); wachtrijPrestaties(); if (p()) startBelofte = haalAlles().then(() => { codeTip(); inVestiarium(); }); demoMomenten(); }
+  function start(){ saldoInKop(); codeTip(); wachtrijPrestaties(); if (p()) startBelofte = haalAlles().then(() => { codeTip(); inVestiarium(); }); demoMomenten(); demoOnthul(); }
   /* voorbeeld van de pop-up (update 32): ?prestatie=demo (één prestatie) of ?prestatie=demo2 (meerdere doelen) */
   function demoMomenten(){
     const m = /[?&]prestatie=(demo2?)/.exec(location.search); if (!m) return;

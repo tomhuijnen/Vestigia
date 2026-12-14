@@ -735,6 +735,18 @@ const TESTS = [
     datum: d === "kerst" ? "2026-12-12T10:00:00" : undefined,
     stappen: async t => { await t.wacht(1200); await t.beeld("voorbeeld"); await t.sluitPopups(); } })),
 
+  /* update 177: onthulling niveau 2 (kaart omdraaien). Een tik slaat over: meteen de eindstand met tekst en knoppen. */
+  { naam: "onthulling-niveau2", url: "?onthul=demo&avatar=dg-walrus", thema: ["licht", "donker"], stappen: async t => {
+      await t.wacht(2600);
+      await t.zie("#n2Kaart", "de verhulde kaart");
+      t.klopt(await t.app(() => document.getElementById("n2Pop").classList.contains("n2bezig")), "de onthulling loopt niet");
+      await t.beeld("kaart");
+      await t.klik("#n2Kaart");
+      t.klopt(await t.app(() => document.getElementById("n2Pop").classList.contains("n2klaar")), "een tik slaat de onthulling niet over");
+      t.klopt(await t.app(() => getComputedStyle(document.getElementById("n2PopSluit")).opacity === "1"), "na overslaan zijn de knoppen niet zichtbaar");
+      await t.beeld("klaar");
+  } },
+
   /* het voorbeeld-duel (nepserver in de browser): via de speelkring naar het duelscherm, uitdaging aannemen, casus spelen */
   { naam: "duel-voorbeeld-spelen", url: "?duel=demo", thema: ["licht", "donker"], stappen: async t => {
       await t.speelkring("spelersduel"); await t.sluitPopups();       // eerst de uitleg bij het duel
