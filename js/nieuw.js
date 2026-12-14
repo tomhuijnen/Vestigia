@@ -33,7 +33,9 @@ function nieuwOefenen(ids){
 function N2ICOON(standaard){
   const me = (typeof Profiel !== "undefined" && Profiel.mijn()) || {}, a = me.avatar || standaard || "das";
   const p = Object.assign({ color: "groen" }, me, { avatar: a, vleugels: null });
-  return `<div class="wachtrij-av n2nw">${avatarSVG(Object.assign({}, p, { niveau: 1 }), "wachtav")}<span aria-hidden="true">→</span>${avatarSVG(Object.assign({}, p, { silhouet: true }), "wachtav")}</div>`;
+  /* update 173: bij een medaille-avatar de lauriertakken eromheen, zoals in de ranglijst (geen embleem in de tekening) */
+  const av = q => typeof metLaurier === "function" ? metLaurier(avatarSVG(q, "wachtav"), q, "klein") : avatarSVG(q, "wachtav");
+  return `<div class="wachtrij-av n2nw">${av(Object.assign({}, p, { niveau: 1 }))}<span aria-hidden="true">→</span>${av(Object.assign({}, p, { silhouet: true }))}</div>`;
 }
 const Nieuw = (() => {
   const KEY = id => "vestigia:nieuw:" + id;
