@@ -1,5 +1,6 @@
 import sys; sys.path.insert(0, __import__("os").path.dirname(__file__))
-from poot import poot as P
+from poot import poot as P, rand
+VR=[(31.4,36.8),(38,35.2),(46,36.8),(54,40.4),(61,44.8),(65.4,48.6)]; VB=[12,14.6,12.6,12.2,14,11]
 import json, pathlib
 
 def schuif(pts, dx, dy): return [(x + dx, y + dy) for x, y in pts]
@@ -13,11 +14,13 @@ KOP = '''<path fill="#3a2219" d="M-.4 -6C.4 -10.6 2 -14 4 -16C5 -12.6 5.4 -9.4 5
 <path d="M10 -2.4C7.6 -2.8 5.6 -3 3.6 -2.6" fill="none" stroke="#7a3412" stroke-width=".7" stroke-linecap="round"/>
 <path fill="#f6bb33" d="M2.6 -3.4C3.6 -4.8 5.6 -5 7 -4C5.8 -2.8 4 -2.4 2.6 -3.4Z"/><path fill="#1a120d" d="M4.2 -3.2C4.6 -4.2 5.4 -4.4 5.8 -4C5.6 -3.4 5 -3 4.2 -3.2Z"/>
 <ellipse cx="18.8" cy="-.1" rx="1.7" ry="1.4" fill="#1a120d"/>
-<path d="M18 1.6C14 2.4 10 3 7 3.6" fill="none" stroke="#2b1d17" stroke-width=".6" stroke-linecap="round"/>'''
+<path d="M18 1.6C14 2.4 10 3 7 3.6" fill="none" stroke="#2b1d17" stroke-width=".6" stroke-linecap="round"/>
+<path fill="#f8f0e6" d="M-6.4 4.4L-9.6 7.4L-6.4 6.8L-8 9.4L-4.4 7.4L-4.4 9.4L-2 6.6Z"/>'''
 vos = f'''<defs><linearGradient id="{{id}}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e49b98"/><stop offset=".5" stop-color="#f4c3a4"/><stop offset=".68" stop-color="#fde3c4"/></linearGradient>
 <radialGradient id="{{id}}z" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6dc"/><stop offset=".35" stop-color="#ffe9bd" stop-opacity=".9"/><stop offset="1" stop-color="#ffe2b0" stop-opacity="0"/></radialGradient>
 <linearGradient id="{{id}}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf4ef"/><stop offset="1" stop-color="#dccbe0"/></linearGradient>
-<linearGradient id="{{id}}v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ea8a40"/><stop offset=".55" stop-color="#d4642a"/><stop offset="1" stop-color="#b24c1e"/></linearGradient></defs>
+<linearGradient id="{{id}}v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ea8a40"/><stop offset=".55" stop-color="#d4642a"/><stop offset="1" stop-color="#b24c1e"/></linearGradient>
+<linearGradient id="{{id}}r" gradientUnits="userSpaceOnUse" x1="48" y1="29" x2="42" y2="49"><stop offset="0" stop-color="#bd4f1d"/><stop offset=".45" stop-color="#df7432"/><stop offset=".8" stop-color="#ee9a56"/><stop offset="1" stop-color="#f6c08c"/></linearGradient></defs>
 <path fill="url(#{{id}}l)" d="M0 0H100V70H0Z"/>
 <circle cx="46" cy="67" r="24" fill="url(#{{id}}z)"/><circle cx="46" cy="67" r="7.5" fill="#fff7e2"/>
 <path fill="#b6a0bb" opacity=".75" d="M-2 68C6 66 10 63 14 64C18 61 22 64 26 63C30 65 36 65 40 66H60C64 65 70 64 74 64.6C78 62 83 64.6 87 63.6C92 64.6 96 66.6 102 67V72H-2Z"/>
@@ -26,11 +29,13 @@ vos = f'''<defs><linearGradient id="{{id}}l" x1="0" y1="0" x2="0" y2="1"><stop o
 <path fill="#b8a1c4" opacity=".5" d="M58 77C66 75 76 75 86 77.6C76 79.2 66 79 58 77Z"/>
 <path fill="#a8471b" d="{P([(38,38),(34.4,44),(30.6,49),(27,53.6),(24.6,56.4)],[3,8,4.4,2.6,2.4])}"/>
 <path fill="#2b1d17" d="{P([(30.6,49),(27,53.6),(24.6,56.4)],[3.4,2.6,2.4])}"/>
-<path fill="url(#{{id}}v)" d="{P([(34,37.6),(28,32.4),(22,28.6),(16.4,26.6)],[6.4,9.6,8.2,2.6],kap0=False)}"/>
-<path fill="#f8f0e6" d="{P([(21.6,28.4),(19,27.2),(15.8,26.4)],[7.4,5,2.2],kap0=False)}"/>
+<path fill="url(#{{id}}v)" d="{P([(33,37.6),(27.6,32.4),(22,28.8),(16.4,26.8)],[6.4,9.8,8.4,2.4],kap0=False)}"/>
+<path fill="#f8f0e6" d="{P([(21.6,28.6),(19,27.4),(15.8,26.6)],[7.4,5,2.2],kap0=False)}"/>
+
 <path fill="#3a2219" d="{P([(62,46),(65.6,52.4),(69,58),(71.4,62)],[3,4.6,2.8,2.4])}"/>
-<path fill="url(#{{id}}v)" d="M30 35.6C34 29.6 42 28.6 49.6 31.6C56 34 61.6 38.4 66 43.4C68 45.8 68.6 48.6 67.2 51C66 52.4 64.4 52.6 63 51.8C58 48.6 52 46.6 46 45.4C40 44.2 34 43 31 40.6C29.4 39.2 29.2 37.2 30 35.6Z"/>
-<path fill="#f3e4d6" d="M67 50.6C64.6 48.4 60.4 46.2 56.4 45.4C59.6 47.6 62.4 50 64.2 52.6C65.4 52.6 66.4 51.8 67 50.6Z"/>
+<path fill="url(#{{id}}r)" d="{P(VR,VB)}"/>
+<path fill="#eab387" opacity=".55" d="M40 43.6C44 45.4 48 46.2 52 47.6C49 45.4 45 43.4 41 42.4Z"/>
+<path fill="#f3e4d6" d="M67.6 50.4C65 48.2 61 46.2 57 45.6C59.4 48 62 50.6 63.6 53.4C65.6 53.4 67 52.2 67.6 50.4Z"/>
 <path fill="#c2561f" d="{P([(40,33.6),(37,40),(33,45.6),(29,50.6),(25.4,55),(23,57.6)],[3,11,7,3.6,2.6,2.4])}"/>
 <path fill="#2b1d17" d="{P([(29.4,50),(25.4,55),(23,57.6)],[3.6,2.6,2.4])}"/>
 <path fill="#c2561f" d="{P([(58,41),(61,46.4),(62.4,50)],[2,7,5])}"/>
@@ -89,10 +94,10 @@ lynx = f'''<defs><linearGradient id="{{id}}l" x1="0" y1="0" x2="0" y2="1"><stop 
 <ellipse cx="74.4" cy="71.8" rx="3.6" ry="1.9" fill="#c9ad86"/>
 <path fill="#c8a578" d="{P([(72,46.4),(77,46.6),(80.6,48)],[5.4,5,3.8],kap0=False)}"/>
 <path fill="#16120f" d="{P([(78.8,47.2),(80.6,48.1)],[3.8,3.2],kap0=False)}"/>
-<path fill="url(#{{id}}v)" d="M34 50C35 43 39 39.6 44 39.8C48 40.2 51 43 55 43C60 43 63 39.4 67.6 39.8C72.6 40.2 75 44.6 74 50C73.2 54.6 70 57.6 65 58.2C58 59 50 59.4 44 58.8C38.6 58.4 33.6 55.6 34 50Z"/>
+<path fill="url(#{{id}}v)" d="M34 50C35 43 39 39.6 44 39.6C49 39.6 52.6 41.4 56.6 41.4C60.6 41.4 63.6 39.6 67.6 39.8C72.6 40.2 75 44.6 74 50C73.2 54.6 70 57.6 65 58.2C58 59 50 59.4 44 58.8C38.6 58.4 33.6 55.6 34 50Z"/>
 <path fill="url(#{{id}}p)" d="{P([(64,43),(67.6,48.6),(67.4,56),(63.8,62.4),(66.4,71)],[3,13,8,5.2,5])}"/>
 <ellipse cx="67.4" cy="71.8" rx="4" ry="2.1" fill="#e0caa6"/>
-<path fill="url(#{{id}}p)" d="{P([(43,44),(41,50.4),(40.4,60),(39.4,67.6),(38.8,71.4)],[3,10,6.4,5.4,5.2])}"/>
+<path fill="url(#{{id}}p)" d="{P([(44,47),(41.4,51.4),(40.4,60),(39.4,67.6),(38.8,71.4)],[3,10,6.4,5.4,5.2])}"/>
 <ellipse cx="37.8" cy="72" rx="4.4" ry="2.2" fill="#e0caa6"/>
 <g fill="#5e4129" opacity=".75"><ellipse cx="46" cy="44.6" rx="1.2" ry=".9"/><ellipse cx="51" cy="47" rx="1.1" ry=".8"/><ellipse cx="56.6" cy="46.4" rx="1.2" ry=".9"/><ellipse cx="62" cy="44.4" rx="1.1" ry=".8"/><ellipse cx="68" cy="43.4" rx="1.2" ry=".9"/><ellipse cx="71.4" cy="48" rx="1" ry=".8"/><ellipse cx="53.6" cy="51.6" rx="1.1" ry=".8"/><ellipse cx="59" cy="51" rx="1.2" ry=".8"/><ellipse cx="48" cy="51.6" rx="1.1" ry=".8"/><ellipse cx="42" cy="46.4" rx="1" ry=".8"/><ellipse cx="56" cy="55.4" rx=".9" ry=".6"/><ellipse cx="66" cy="60" rx=".9" ry=".6"/></g>
 <g transform="translate(37 52) scale(.9) translate(-33 -52)">
@@ -106,8 +111,10 @@ lynx = f'''<defs><linearGradient id="{{id}}l" x1="0" y1="0" x2="0" y2="1"><stop 
 <path d="M16.4 52.8C16.2 54.8 17 56.6 18.8 57.6M21.8 50.6L25.6 49.4M22 53.4L26 55" fill="none" stroke="#3a2a1d" stroke-width=".7" stroke-linecap="round"/>
 <path fill="#8e5a4a" d="M13.2 53.2C14.2 52.4 15.6 52.4 16 53.4C15.2 54.4 14 54.4 13.2 53.2Z"/>
 <path d="M17 56L10.6 54.4M17.2 56.8L11.2 58" stroke="#f6f0e6" stroke-width=".45" stroke-linecap="round" opacity=".85"/></g>
-<path fill="url(#{{id}}p)" d="{P([(36,52),(33.4,57.6),(29.6,61.4)],[3,6,4.8])}"/>
-<ellipse cx="28.6" cy="62" rx="3.4" ry="2.2" fill="#d7bf99" transform="rotate(-15 28.6 62)"/>
+<path fill="url(#{{id}}p)" d="{P([(41,50),(37.4,56.6),(34.4,61.6),(32,65.4)],[4,8,5.6,5])}"/>
+<path d="M40.6 53C38.8 56.6 36.6 60 34.6 62.6" fill="none" stroke="#8a6a48" stroke-width=".6" stroke-linecap="round" opacity=".6"/>
+
+<ellipse cx="31" cy="66.6" rx="3.8" ry="2.3" fill="#e4cfae" transform="rotate(-25 31 66.6)"/><path d="M28.4 67.8l.8 -1.2M30.4 68.6l.6 -1.2M32.4 68.4l.4 -1.2" stroke="#9a7a58" stroke-width=".5" stroke-linecap="round"/>
 </g>
 <path fill="#eef2fa" d="M28 72C31 70.4 36 70 40 71.6C42 71 45 71.4 47 72.6C42 73.8 32 73.8 28 72ZM62 72C65 70.6 69 70.4 73 71.4C76 70.8 79 71.6 82 72.8C76 73.8 66 73.8 62 72Z"/>
 <g fill="#fff" opacity=".9"><circle cx="30" cy="14" r=".9"/><circle cx="46" cy="10" r=".7"/><circle cx="62" cy="18" r="1"/><circle cx="78" cy="14" r=".8"/><circle cx="40" cy="26" r=".7"/><circle cx="54" cy="30" r=".9"/><circle cx="24" cy="24" r=".7"/><circle cx="72" cy="32" r=".7"/><circle cx="48" cy="36" r=".6"/><circle cx="84" cy="26" r=".6"/><circle cx="18" cy="40" r=".6"/></g>'''

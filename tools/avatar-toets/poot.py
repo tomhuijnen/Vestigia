@@ -47,3 +47,16 @@ def poot(pts, br, n=6, kap=True, kap0=None):
         dx, dy = sx - qx, sy - qy; d = math.hypot(dx, dy) or 1; ux, uy = dx / d * h * 1.3, dy / d * h * 1.3
         pad += f"C{_f(R[0][0]+ux)} {_f(R[0][1]+uy)} {_f(L[0][0]+ux)} {_f(L[0][1]+uy)} {_f(L[0][0])} {_f(L[0][1])}"
     return pad + "Z"
+
+def rand(pts, br, inset=1.0, kant=1, n=6):
+    """lijn langs één kant van een poot()-vorm (kant 1 = rechts van de looprichting), inset naar binnen; voor strijklicht"""
+    w = _catmull([(b, 0) for b in br], n); w = [x[0] for x in w]
+    c = _catmull(pts, n)
+    if len(w) != len(c): w = [br[0] + (br[-1] - br[0]) * i / (len(c) - 1) for i in range(len(c))]
+    uit = []
+    for i, (x, y) in enumerate(c):
+        a = c[max(i - 1, 0)]; b = c[min(i + 1, len(c) - 1)]
+        dx, dy = b[0] - a[0], b[1] - a[1]; d = math.hypot(dx, dy) or 1
+        nx, ny = dy / d * kant, -dx / d * kant; h = w[i] / 2 - inset
+        uit.append((x + nx * h, y + ny * h))
+    return "M" + " ".join(f"{_f(x)} {_f(y)}" for x, y in uit[:1]) + "L" + " ".join(f"{_f(x)} {_f(y)}" for x, y in uit[1:])
