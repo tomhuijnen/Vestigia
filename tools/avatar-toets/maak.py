@@ -5,34 +5,39 @@ import json, pathlib
 def schuif(pts, dx, dy): return [(x + dx, y + dy) for x, y in pts]
 
 # ---------------- vos ----------------
+# gestrekte duik: rechte, licht gebogen rug van heup (linksboven) naar schouder, kop van opzij gedraaid naar de sneeuw
+KOP = '''<path fill="#3a2219" d="M-.4 -6C.4 -10.6 2 -14 4 -16C5 -12.6 5.4 -9.4 5 -6.4Z"/>
+<path fill="url(#{id}v)" d="M-7 -4C-4 -8.4 3 -8.6 7.4 -5.6C10.6 -3.8 14.6 -2.6 18.4 -1.6C20 -1.1 20.2 .8 18.8 1.5C15 2.8 11 3.6 7 4.4C3 6.6 -3 7.6 -7 5.2C-9.2 2.2 -9.2 -1.6 -7 -4Z"/>
+<path fill="#f8f0e6" d="M18.8 1.5C15 2.8 11 3.6 7 4.4C3 6.6 -3 7.6 -7 5.2C-4 5.2 0 4.4 3.4 3.6C8 2.8 14 2.2 18.8 1.5Z"/>
+<path fill="#d4642a" d="M-6.6 -4.6C-7 -10.6 -4.6 -15.4 -1.6 -18.4C.6 -14.4 1.6 -10.2 1.2 -6.2Z"/><path fill="#3a2219" d="M-2.6 -17.2L-1.6 -18.4C-.8 -17 -.2 -15.4 .2 -14Z"/><path fill="#f3d9c2" d="M-4.6 -6.4C-4.6 -10 -3.4 -13 -1.8 -15C-.6 -12.4 -.2 -9.4 -.6 -6.6Z"/>
+<path d="M10 -2.4C7.6 -2.8 5.6 -3 3.6 -2.6" fill="none" stroke="#7a3412" stroke-width=".7" stroke-linecap="round"/>
+<path fill="#f6bb33" d="M2.6 -3.4C3.6 -4.8 5.6 -5 7 -4C5.8 -2.8 4 -2.4 2.6 -3.4Z"/><path fill="#1a120d" d="M4.2 -3.2C4.6 -4.2 5.4 -4.4 5.8 -4C5.6 -3.4 5 -3 4.2 -3.2Z"/>
+<ellipse cx="18.8" cy="-.1" rx="1.7" ry="1.4" fill="#1a120d"/>
+<path d="M18 1.6C14 2.4 10 3 7 3.6" fill="none" stroke="#2b1d17" stroke-width=".6" stroke-linecap="round"/>'''
 vos = f'''<defs><linearGradient id="{{id}}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e49b98"/><stop offset=".5" stop-color="#f4c3a4"/><stop offset=".68" stop-color="#fde3c4"/></linearGradient>
 <radialGradient id="{{id}}z" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6dc"/><stop offset=".35" stop-color="#ffe9bd" stop-opacity=".9"/><stop offset="1" stop-color="#ffe2b0" stop-opacity="0"/></radialGradient>
 <linearGradient id="{{id}}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf4ef"/><stop offset="1" stop-color="#dccbe0"/></linearGradient>
 <linearGradient id="{{id}}v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ea8a40"/><stop offset=".55" stop-color="#d4642a"/><stop offset="1" stop-color="#b24c1e"/></linearGradient></defs>
 <path fill="url(#{{id}}l)" d="M0 0H100V70H0Z"/>
-<circle cx="50" cy="67" r="24" fill="url(#{{id}}z)"/><circle cx="50" cy="67" r="7.5" fill="#fff7e2"/>
+<circle cx="46" cy="67" r="24" fill="url(#{{id}}z)"/><circle cx="46" cy="67" r="7.5" fill="#fff7e2"/>
 <path fill="#b6a0bb" opacity=".75" d="M-2 68C6 66 10 63 14 64C18 61 22 64 26 63C30 65 36 65 40 66H60C64 65 70 64 74 64.6C78 62 83 64.6 87 63.6C92 64.6 96 66.6 102 67V72H-2Z"/>
 <path fill="url(#{{id}}s)" d="M-2 70C20 67 40 69.6 60 68.6C76 67.8 90 68.4 102 70V102H-2Z"/>
 <g fill="none" stroke="#c9b5d4" stroke-linecap="round" opacity=".7"><path d="M8 80C20 78 30 79 40 81M56 86C68 84 80 84 92 86M20 92C30 90.6 40 91 48 92.6" stroke-width="1"/></g>
-<path fill="#b8a1c4" opacity=".5" d="M56 76.4C64 74.4 74 74.4 84 77C74 78.6 64 78.4 56 76.4Z"/>
-<path fill="#a8471b" d="{P([(42,40),(35.4,46.6),(32,51.6),(29,56.4),(27.2,59)],[8,5.4,3.2,2.4,2.4],kap0=False)}"/>
-<path fill="#2b1d17" d="{P([(32.4,51),(29,56.4),(27.2,59)],[3.2,2.4,2.4])}"/>
-<path fill="url(#{{id}}v)" d="{P([(38,37.6),(31,31),(25,27.4),(19,25.4)],[6.4,9.6,8.4,2.6],kap0=False)}"/>
-<path fill="#f8f0e6" d="{P([(24.6,27.2),(21.6,26),(18.4,25.2)],[7.4,5,2.2],kap0=False)}"/>
-<path fill="#3a2219" d="{P([(64,48.6),(66.2,55.4),(67.8,61.6),(68.6,64.6)],[4.2,2.8,2.4,2.4])}"/>
-<path fill="url(#{{id}}v)" d="M33 40C33 32 40 27 48 27C56 27 62 31 65 37C67 40 68 43 69 46L63 52.6C58 47.4 52 44.4 45 44.2C40 44 36 45 33 40Z"/>
-<path fill="#c2561f" d="{P([(41,35),(38,41),(33,45.6),(29,50.6),(25.4,55.6),(23,58.6)],[3,11,7,3.6,2.6,2.6])}"/>
-<path fill="#2b1d17" d="{P([(29.4,50),(25.4,55.6),(23,58.6)],[3.6,2.6,2.6])}"/>
-<path fill="#f3e4d6" d="M63 52.6C60 49.6 56 47.4 52.6 46.2C55.6 48.8 58.4 52 60.4 55.4Z"/>
-<path fill="#c2561f" d="{P([(58,42),(60,47),(61,51.6)],[2,6.4,4.6])}"/>
-<path fill="#2b1d17" d="{P([(61,51),(62.6,57),(64.2,62.6),(65.2,65.4)],[4.4,3,2.6,2.6])}"/>
-<path fill="#3a2219" d="M66.4 43.2L71.6 33.6L71.4 43.4Z"/>
-<path fill="url(#{{id}}v)" d="M64 44C68 41 73 41 75.5 44.5C77.5 50 78.6 58 78.4 64C78.2 66.6 76.6 67.4 75.4 66C72 62 67 57 63.6 53Z"/>
-<path fill="#f8f0e6" d="M63.6 53C67 57 72 62 75.4 66C76.2 66.8 77 66.8 77.6 66.2C75 62 72.4 57 70.6 53.4C68.4 54 65.6 53.8 63.6 53Z"/>
-<path fill="#d4642a" d="M70.4 42.4L80 33.4L76.6 45.4Z"/><path fill="#3a2219" d="M77.4 35.8L80 33.4L79 37.6Z"/><path fill="#f3d9c2" d="M73 42.8L78 37.6L76.2 43.8Z"/>
-<ellipse cx="73.6" cy="49.4" rx="2.1" ry="1.25" transform="rotate(68 73.6 49.4)" fill="#f6bb33"/><ellipse cx="73.7" cy="49.5" rx="1.4" ry=".38" transform="rotate(68 73.7 49.5)" fill="#1a120d"/>
-<circle cx="77.2" cy="66.4" r="1.4" fill="#1a120d"/>
-<g fill="#fffaf6"><circle cx="72" cy="69.6" r="1.6"/><circle cx="80" cy="69" r="1.3"/><circle cx="83" cy="66.4" r=".9"/><circle cx="69" cy="66.8" r=".9"/><circle cx="76" cy="71.4" r="2"/></g>'''
+<path fill="#b8a1c4" opacity=".5" d="M58 77C66 75 76 75 86 77.6C76 79.2 66 79 58 77Z"/>
+<path fill="#a8471b" d="{P([(38,38),(34.4,44),(30.6,49),(27,53.6),(24.6,56.4)],[3,8,4.4,2.6,2.4])}"/>
+<path fill="#2b1d17" d="{P([(30.6,49),(27,53.6),(24.6,56.4)],[3.4,2.6,2.4])}"/>
+<path fill="url(#{{id}}v)" d="{P([(34,37.6),(28,32.4),(22,28.6),(16.4,26.6)],[6.4,9.6,8.2,2.6],kap0=False)}"/>
+<path fill="#f8f0e6" d="{P([(21.6,28.4),(19,27.2),(15.8,26.4)],[7.4,5,2.2],kap0=False)}"/>
+<path fill="#3a2219" d="{P([(62,46),(65.6,52.4),(69,58),(71.4,62)],[3,4.6,2.8,2.4])}"/>
+<path fill="url(#{{id}}v)" d="M30 35.6C34 29.6 42 28.6 49.6 31.6C56 34 61.6 38.4 66 43.4C68 45.8 68.6 48.6 67.2 51C66 52.4 64.4 52.6 63 51.8C58 48.6 52 46.6 46 45.4C40 44.2 34 43 31 40.6C29.4 39.2 29.2 37.2 30 35.6Z"/>
+<path fill="#f3e4d6" d="M67 50.6C64.6 48.4 60.4 46.2 56.4 45.4C59.6 47.6 62.4 50 64.2 52.6C65.4 52.6 66.4 51.8 67 50.6Z"/>
+<path fill="#c2561f" d="{P([(40,33.6),(37,40),(33,45.6),(29,50.6),(25.4,55),(23,57.6)],[3,11,7,3.6,2.6,2.4])}"/>
+<path fill="#2b1d17" d="{P([(29.4,50),(25.4,55),(23,57.6)],[3.6,2.6,2.4])}"/>
+<path fill="#c2561f" d="{P([(58,41),(61,46.4),(62.4,50)],[2,7,5])}"/>
+<path fill="#2b1d17" d="{P([(62,49),(64.6,55),(67.4,60.6),(69.4,64)],[4.6,3,2.6,2.4])}"/>
+<path fill="url(#{{id}}v)" d="{P([(60,40.4),(65,44.4),(69,48.4)],[4,10.6,9.6])}"/>
+<g transform="translate(70.4 50.6) rotate(58)">{KOP}</g>
+<g fill="#fffaf6"><circle cx="77" cy="70.4" r="1.8"/><circle cx="83.6" cy="68.4" r="1.3"/><circle cx="86" cy="65.4" r=".9"/><circle cx="73" cy="67.4" r=".9"/><circle cx="80.6" cy="72" r="2"/></g>'''
 
 # ---------------- ree ----------------
 rv = [(43,52.4),(39,56.6),(36,60.4),(38.6,63.6),(41.2,66.2)]; rvb = [5.2,3.4,2.6,2,2]
@@ -78,57 +83,59 @@ lynx = f'''<defs><linearGradient id="{{id}}l" x1="0" y1="0" x2="0" y2="1"><stop 
 <g fill="#1d2945"><path d="M8 68V62L1 62L6 55L2 55L7 46L4 46L9 35L14 46L11 46L16 55L12 55L17 62L10 62V68Z"/><path d="M90 68V61L84 61L89 53L86 53L90 44L87 44L91.6 33L96 44L93 44L97 53L94 53L99 61L92 61V68Z"/></g>
 <g fill="#34446e"><path d="M60 64V60L55 60L58.6 54.6L56 54.6L60 47L64 54.6L61.4 54.6L65 60L61.4 60V64Z"/><path d="M42 64V61L38.4 61L41 57L39 57L42.4 51L45.8 57L43.8 57L46.4 61L43 61V64Z"/></g>
 <path fill="url(#{{id}}s)" d="M-2 65C20 62.6 40 64.6 60 63.6C76 62.6 90 64 102 65.6V102H-2Z"/>
-<path fill="#a9b6d4" opacity=".55" d="M26 73.4C40 71.4 64 71.4 82 73.6C64 75.4 40 75.4 26 73.4Z"/>
-<g transform="translate(52 72) scale(1.13) translate(-52 -72)">
-<path fill="#a07c55" d="{P([(77,48),(77.6,52),(78.6,59.6),(75.8,65),(78.2,71.4)],[11,10,6.4,4.6,4.4],kap0=False)}"/>
-<ellipse cx="79" cy="72" rx="3.6" ry="1.9" fill="#c9ad86"/>
-<path fill="#c8a578" d="{P([(78,49),(84,50),(88,51.4)],[5.4,5,3.8],kap0=False)}"/>
-<path fill="#16120f" d="{P([(86,50.6),(87.8,51.3)],[3.8,3.2],kap0=False)}"/>
-<path fill="url(#{{id}}v)" d="M30 52C31 45 35 41 40 41C45 41.4 49 44.6 55 44.8C62 44.6 67 40.4 73 41C79 41.6 82 46.4 81 52.6C80 57.6 76 61 70 61.6C61 62.6 49 63 41 62.4C35 62 29.6 58.4 30 52Z"/>
-<path fill="url(#{{id}}p)" d="{P([(68,45),(71,50),(69.6,59),(66,64.6),(68.4,71.4)],[3,14,8,5.2,5])}"/>
-<ellipse cx="69.4" cy="72" rx="4" ry="2.1" fill="#e0caa6"/>
-<path fill="url(#{{id}}p)" d="{P([(40,46),(38.6,52),(38,62),(36.8,68.6),(36,71.6)],[3,10,6.4,5.4,5.2])}"/>
-<ellipse cx="35" cy="72.2" rx="4.4" ry="2.2" fill="#e0caa6"/>
-<g fill="#5e4129" opacity=".75"><ellipse cx="44" cy="47" rx="1.2" ry=".9"/><ellipse cx="49.6" cy="49.4" rx="1.1" ry=".8"/><ellipse cx="56" cy="48.6" rx="1.2" ry=".9"/><ellipse cx="62.4" cy="46.4" rx="1.1" ry=".8"/><ellipse cx="68" cy="45.4" rx="1.2" ry=".9"/><ellipse cx="74" cy="46" rx="1.1" ry=".8"/><ellipse cx="76" cy="51" rx="1" ry=".8"/><ellipse cx="53" cy="53.6" rx="1.1" ry=".8"/><ellipse cx="59.4" cy="53.4" rx="1.2" ry=".8"/><ellipse cx="65.6" cy="52" rx="1.1" ry=".8"/><ellipse cx="47" cy="53.6" rx="1.1" ry=".8"/><ellipse cx="40" cy="47.6" rx="1" ry=".8"/><ellipse cx="72" cy="56" rx="1" ry=".7"/><ellipse cx="38.6" cy="58" rx=".9" ry=".7"/><ellipse cx="68.4" cy="62" rx=".9" ry=".6"/></g>
-<g transform="translate(31 54) scale(1.13) translate(-31 -54)">
+<path fill="#a9b6d4" opacity=".55" d="M24 73.4C40 71.4 64 71.4 80 73.6C64 75.4 40 75.4 24 73.4Z"/>
+<g transform="translate(52 72) scale(1.14) translate(-52 -72)">
+<path fill="#a07c55" d="{P([(70,44),(72,49),(73.4,57),(70.6,63.6),(73.4,71)],[3,10.4,6.6,4.8,4.6])}"/>
+<ellipse cx="74.4" cy="71.8" rx="3.6" ry="1.9" fill="#c9ad86"/>
+<path fill="#c8a578" d="{P([(72,46.4),(77,46.6),(80.6,48)],[5.4,5,3.8],kap0=False)}"/>
+<path fill="#16120f" d="{P([(78.8,47.2),(80.6,48.1)],[3.8,3.2],kap0=False)}"/>
+<path fill="url(#{{id}}v)" d="M34 50C35 43 39 39.6 44 39.8C48 40.2 51 43 55 43C60 43 63 39.4 67.6 39.8C72.6 40.2 75 44.6 74 50C73.2 54.6 70 57.6 65 58.2C58 59 50 59.4 44 58.8C38.6 58.4 33.6 55.6 34 50Z"/>
+<path fill="url(#{{id}}p)" d="{P([(64,43),(67.6,48.6),(67.4,56),(63.8,62.4),(66.4,71)],[3,13,8,5.2,5])}"/>
+<ellipse cx="67.4" cy="71.8" rx="4" ry="2.1" fill="#e0caa6"/>
+<path fill="url(#{{id}}p)" d="{P([(43,44),(41,50.4),(40.4,60),(39.4,67.6),(38.8,71.4)],[3,10,6.4,5.4,5.2])}"/>
+<ellipse cx="37.8" cy="72" rx="4.4" ry="2.2" fill="#e0caa6"/>
+<g fill="#5e4129" opacity=".75"><ellipse cx="46" cy="44.6" rx="1.2" ry=".9"/><ellipse cx="51" cy="47" rx="1.1" ry=".8"/><ellipse cx="56.6" cy="46.4" rx="1.2" ry=".9"/><ellipse cx="62" cy="44.4" rx="1.1" ry=".8"/><ellipse cx="68" cy="43.4" rx="1.2" ry=".9"/><ellipse cx="71.4" cy="48" rx="1" ry=".8"/><ellipse cx="53.6" cy="51.6" rx="1.1" ry=".8"/><ellipse cx="59" cy="51" rx="1.2" ry=".8"/><ellipse cx="48" cy="51.6" rx="1.1" ry=".8"/><ellipse cx="42" cy="46.4" rx="1" ry=".8"/><ellipse cx="56" cy="55.4" rx=".9" ry=".6"/><ellipse cx="66" cy="60" rx=".9" ry=".6"/></g>
+<g transform="translate(37 52) scale(.9) translate(-33 -52)">
 <path fill="#9a7650" d="M25.6 44.6L29.4 36.4L31.4 45.6Z"/><path d="M29.4 37L30.6 31.4" stroke="#14110e" stroke-width="1.2" stroke-linecap="round"/>
 <path fill="#eddcc0" d="M21.6 59.4L19 67.4L23.4 62.6L25.4 68L27.6 62L30 66L31 58.6Z"/>
 <path fill="url(#{{id}}v)" d="M33 47.6C29 44 24 43.4 19.6 45C15.4 46.6 13 50.4 13.2 54.4C13.4 58.4 16 61.4 20 62C25 62.8 30 60.6 33.6 57.4Z"/>
 <path fill="#b48c60" d="M18.6 45.8L20.6 35.8L26 44.6Z"/><path fill="#16120f" d="M20.4 37L20.6 35.8L22.6 40Z"/><path d="M20.6 36.4L19.8 30.4" stroke="#14110e" stroke-width="1.2" stroke-linecap="round"/>
 <path fill="#f6eedf" d="M13.2 54.4C13.4 58.4 16 61.4 20 62C22.6 62.4 25 62 27.2 61C23.4 60.2 19.6 58.2 17.4 55C16 54.4 14.4 54.2 13.2 54.4Z"/>
 <path fill="#f6eedf" d="M16.6 50.4C17.6 49 19.6 48.6 21 49.4C19.6 50.4 18 50.8 16.6 50.4Z"/>
-<ellipse cx="19.4" cy="51.6" rx="2.4" ry="1.55" fill="#dcd650"/><ellipse cx="19.2" cy="51.6" rx=".65" ry="1.35" fill="#14110e"/><circle cx="19.9" cy="51" r=".45" fill="#fff"/>
+<ellipse cx="19.4" cy="51.6" rx="2.5" ry="1.6" fill="#dcd650"/><ellipse cx="19.2" cy="51.6" rx=".7" ry="1.4" fill="#14110e"/><circle cx="19.9" cy="51" r=".45" fill="#fff"/>
 <path d="M16.4 52.8C16.2 54.8 17 56.6 18.8 57.6M21.8 50.6L25.6 49.4M22 53.4L26 55" fill="none" stroke="#3a2a1d" stroke-width=".7" stroke-linecap="round"/>
 <path fill="#8e5a4a" d="M13.2 53.2C14.2 52.4 15.6 52.4 16 53.4C15.2 54.4 14 54.4 13.2 53.2Z"/>
-<path d="M17 56L10.6 54.4M17.2 56.8L11.2 58" stroke="#f6f0e6" stroke-width=".45" stroke-linecap="round" opacity=".85"/>
-<path fill="url(#{{id}}p)" d="{P([(32,54),(29.4,59),(25.4,64)],[3,6,4.8])}"/>
-<ellipse cx="24.2" cy="64.4" rx="3.4" ry="2.2" fill="#d7bf99" transform="rotate(-15 24.2 64.4)"/>
-</g></g>
+<path d="M17 56L10.6 54.4M17.2 56.8L11.2 58" stroke="#f6f0e6" stroke-width=".45" stroke-linecap="round" opacity=".85"/></g>
+<path fill="url(#{{id}}p)" d="{P([(36,52),(33.4,57.6),(29.6,61.4)],[3,6,4.8])}"/>
+<ellipse cx="28.6" cy="62" rx="3.4" ry="2.2" fill="#d7bf99" transform="rotate(-15 28.6 62)"/>
+</g>
 <path fill="#eef2fa" d="M28 72C31 70.4 36 70 40 71.6C42 71 45 71.4 47 72.6C42 73.8 32 73.8 28 72ZM62 72C65 70.6 69 70.4 73 71.4C76 70.8 79 71.6 82 72.8C76 73.8 66 73.8 62 72Z"/>
-<g fill="#fff" opacity=".9"><circle cx="30" cy="14" r=".9"/><circle cx="46" cy="10" r=".7"/><circle cx="62" cy="18" r="1"/><circle cx="78" cy="14" r=".8"/><circle cx="40" cy="26" r=".7"/><circle cx="54" cy="30" r=".9"/><circle cx="24" cy="24" r=".7"/><circle cx="72" cy="32" r=".7"/><circle cx="48" cy="38" r=".6"/><circle cx="84" cy="26" r=".6"/><circle cx="18" cy="40" r=".6"/></g>'''
+<g fill="#fff" opacity=".9"><circle cx="30" cy="14" r=".9"/><circle cx="46" cy="10" r=".7"/><circle cx="62" cy="18" r="1"/><circle cx="78" cy="14" r=".8"/><circle cx="40" cy="26" r=".7"/><circle cx="54" cy="30" r=".9"/><circle cx="24" cy="24" r=".7"/><circle cx="72" cy="32" r=".7"/><circle cx="48" cy="36" r=".6"/><circle cx="84" cy="26" r=".6"/><circle cx="18" cy="40" r=".6"/></g>'''
 
 # ---------------- kleine vliegenvanger ----------------
+# kleine ronde kop, compact lijf; één vleugel in opslag, aan de rug vast; slanke handpennen
 kv = f'''<defs><linearGradient id="{{id}}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d3ea"/><stop offset=".7" stop-color="#d9ecec"/><stop offset="1" stop-color="#e8f2df"/></linearGradient>
 <linearGradient id="{{id}}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#978a7d"/><stop offset=".45" stop-color="#b3a798"/><stop offset=".75" stop-color="#e6dfd2"/><stop offset="1" stop-color="#f3eee5"/></linearGradient>
 <radialGradient id="{{id}}t" cx=".6" cy=".3" r=".8"><stop offset="0" stop-color="#f6a05a"/><stop offset="1" stop-color="#dc5a2a"/></radialGradient>
-<linearGradient id="{{id}}w" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8f8173"/><stop offset="1" stop-color="#63594f"/></linearGradient></defs>
+<linearGradient id="{{id}}w" x1="1" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#93857a"/><stop offset="1" stop-color="#6c6157"/></linearGradient></defs>
 <path fill="url(#{{id}}l)" d="M0 0H100V100H0Z"/>
 <g fill="#b9dc8c" opacity=".45"><circle cx="86" cy="62" r="9"/><circle cx="14" cy="46" r="6"/><circle cx="68" cy="88" r="8"/><circle cx="90" cy="42" r="4.6"/></g>
 <g fill="#d6eeb2" opacity=".55"><circle cx="80" cy="74" r="5"/><circle cx="24" cy="90" r="6"/><circle cx="10" cy="62" r="4"/></g>
 <path d="M58 99C66 90 76 84 96 80" fill="none" stroke="#6d5442" stroke-width="2.6" stroke-linecap="round"/>
 <path fill="#9fc46e" d="M74 85C76 79 82 77 86 78C84 83 79 86 74 85Z"/><path fill="#b4d483" d="M86 81C90 76 96 76 98 78C95 82 90 83 86 81Z"/>
-<path fill="#4f4842" d="M60 46C66 50 72 54 77 59.4C72 61 66 60 61 56Z"/>
-<path fill="#1f1f1f" d="M34.6 58L18 67C16.4 71.6 18.4 76.6 23 78.6L38.6 63.4Z"/>
-<path fill="#f6f6f1" d="M33.2 58.8L23.2 64.4L24.8 67.4L35.4 61.2ZM37 62.4L27.4 73.2L30.2 74.6L38.6 64.2Z"/>
-<path fill="url(#{{id}}w)" d="M54 34C52 26 48 19 42 14.6C39 12.6 35.6 12.4 33 13.6C32 16 33.6 18 35.6 18.6C33.6 20.6 34 23 36.4 23.8C34.8 26 35.6 28.6 38.4 29.2C37.6 31.6 39 34 42 34.4C42.4 37 44.6 39 47.6 39Z"/>
-<g fill="none" stroke="#d9cdb9" stroke-width=".7" stroke-linecap="round" opacity=".85"><path d="M47 32C44 26 40 20 35 15.4M48.4 35C44.6 31 40.6 27 36.6 22.6M49.6 37.4C46 35 42 32.4 39 29"/></g>
-<path fill="#cfc4b2" opacity=".7" d="M44 31C47 28 50 27 52.6 28.4C51 31.6 48 34 45 34Z"/>
-<path fill="url(#{{id}}b)" d="M48 26C56 21 66 23 70 30C72.6 35 71 41 66 45C62 52 55 58 46 61.4C40 63.4 34 63 31.6 59.6C33 54 37 48 42 43C43.6 36 44 30 48 26Z"/>
-<path fill="url(#{{id}}t)" d="M70 31.6C71.6 36.6 69.6 42 65.2 45.6C61.6 48 58 47.6 56.6 45.4C60.6 42.6 64 38.4 65.6 32.6Z"/>
-<path fill="#2a2420" d="M69.4 27.8L79 25.6L70.4 30.6Z"/><path fill="#2a2420" d="M70.4 31.4L78 32L70 33.2Z"/>
-<circle cx="64" cy="28" r="3.7" fill="#f4f1e8"/><circle cx="64.2" cy="28" r="2.4" fill="#121212"/><circle cx="64.9" cy="27.3" r=".75" fill="#fff"/>
-<path d="M45 61L44 63.6M48 60L47.4 62.6" stroke="#3a302a" stroke-width="1.2" stroke-linecap="round"/>
-<g transform="translate(83 26.6)"><ellipse cx="0" cy="0" rx="2.2" ry="1.3" fill="#2b2a26"/><ellipse cx="-.6" cy="-2" rx="2.4" ry="1.2" fill="#fff" opacity=".8" transform="rotate(-25)"/><ellipse cx="1.2" cy="-1.8" rx="2" ry="1" fill="#fff" opacity=".65" transform="rotate(20)"/></g>'''
+<path fill="#1f1f1f" d="M36 56.4L19 65.6C17.4 70.2 19.4 75.2 24 77.2L40 61.6Z"/>
+<path fill="#f6f6f1" d="M34.6 57.2L24.2 63L25.8 66L36.8 59.6ZM38.4 60.6L28.4 71.8L31.2 73.2L40 62.4Z"/>
+<path fill="#5d544b" d="M53 33C49.6 27.4 46 22.4 41.6 18.4C38.6 15.8 35.4 14.2 32.4 13.8C31 13.6 30.6 14.8 31.4 15.8C31 17.6 30.4 19.6 31.2 21C30.2 22.8 30.4 25 31.6 26.4C31.2 28.4 32 30.4 33.8 31.6C34 33.6 35.6 35.4 38 36.2C38.8 38 40.6 39.2 43 39.4C45.6 40.6 48.2 41 50.6 40.6Z"/>
+<path fill="url(#{{id}}w)" d="M53 33C50 28.6 46.4 24.6 42.4 21.6C40.8 24.6 40.6 28.6 42 32.6C43.6 36.6 47 39.6 50.6 40.6Z"/>
+<path fill="#d8ccb8" opacity=".75" d="M42.4 21.6C44.8 23.4 47.4 25.8 49.6 28.4C47 28 44.4 27.4 42 26.4C41.8 24.8 42 23.2 42.4 21.6Z"/>
+<g fill="none" stroke="#3f3832" stroke-width=".55" stroke-linecap="round" opacity=".7"><path d="M41 21C37.6 19 34.6 18 31.4 17.8M40.8 25C37.4 23.6 34.4 22.8 31.4 22.6M41.2 29.4C38.4 28.6 35.6 28.2 32.6 28.4M42.6 33.6C40.4 33.6 38 33.8 35.6 34.6M45 37.4C43.4 37.8 41.8 38.4 40.4 39"/></g>
+<path fill="url(#{{id}}b)" d="M55 27C51 30 47.6 35 44.6 40C40.6 46 36 52 33 57.6C35.6 61.6 41 62 47 59.6C55 56.4 62 50 66 43C68.4 39 69.8 35 69.4 31C69 25.6 65.6 22.4 61.6 22.4C58.6 22.4 56.4 24.4 55 27Z"/>
+<path fill="url(#{{id}}t)" d="M69.4 32.4C69.6 37 68 41 65 44.4C62.6 46.6 60 46.8 58.8 45.2C61.6 42.6 64 38.6 65.2 33.8Z"/>
+<path fill="#2a2420" d="M68.4 27.4L75.8 25.8L69.2 29.8Z"/><path fill="#2a2420" d="M69.2 30.6L75.2 31.4L69 31.9Z"/>
+<circle cx="64.2" cy="28.6" r="2.9" fill="#f4f1e8"/><circle cx="64.4" cy="28.6" r="1.9" fill="#121212"/><circle cx="64.9" cy="28" r=".6" fill="#fff"/>
+<path d="M47 59.8L46 62.4M50 58.6L49.4 61.2" stroke="#3a302a" stroke-width="1.2" stroke-linecap="round"/>
+<g transform="translate(81.6 26.4)"><ellipse cx="0" cy="0" rx="2" ry="1.2" fill="#2b2a26"/><ellipse cx="-.6" cy="-1.9" rx="2.2" ry="1.1" fill="#fff" opacity=".8" transform="rotate(-25)"/><ellipse cx="1.1" cy="-1.7" rx="1.9" ry=".95" fill="#fff" opacity=".65" transform="rotate(20)"/></g>'''
+
 
 uit = "/* Update 173, groep 4 */\nObject.assign(AVATARS_N2, " + json.dumps({"kleine-vliegenvanger": kv, "dg-lynx": lynx, "vos": vos, "ree": ree}, ensure_ascii=False, indent=1) + ");\n"
 pathlib.Path('/home/claude/werk/groep4.js').write_text(uit)
