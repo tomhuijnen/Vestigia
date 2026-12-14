@@ -823,6 +823,30 @@ const TESTS = [
       await t.beeld("zonder-internet");
   } },
 
+  /* update 160: per keer openen hooguit twee pop-ups, eerst één losse en dan meteen de combi. Een tweede losse komt de
+     volgende keer en zijn kan() wordt niet eens aangeroepen (advent bewaart daar al dat je iets zag). */
+  { naam: "wachtrij-los-en-combi-na-elkaar", op: ["telefoon"], stappen: async t => {
+      await t.app(() => {
+        window.__wlog = [];
+        const pop = id => new Promise(res => {
+          const p = document.getElementById("wachtPop");
+          document.getElementById("wachtBody").innerHTML = `<h2 id="wachtH">${id}</h2><button class="btn" id="tstOk">ok</button>`;
+          p.hidden = false; window.__wlog.push(id);
+          document.getElementById("tstOk").onclick = () => { p.hidden = true; res(); };
+        });
+        Wachtrij.voeg({ id: "t-los1", prio: 0.01, kan: () => true, toon: () => pop("los1") });
+        Wachtrij.voeg({ id: "t-los2", prio: 0.02, kan: () => { window.__wlog.push("kan-los2"); return true; }, toon: () => pop("los2") });
+        Wachtrij.voeg({ id: "t-combi", prio: 1.99, combi: true, naam: "Combi", kan: () => true, toon: () => pop("combi") });
+        Wachtrij.opnieuw();
+      });
+      await t.zie("#wachtH:has-text('los1')", "de eerste losse pop-up");
+      await t.klik("#tstOk");
+      await t.zie("#wachtH:has-text('combi')", "de combi-pop-up meteen na het wegklikken");
+      await t.klik("#tstOk"); await t.wacht(1500);
+      const log = await t.app(() => window.__wlog);
+      t.klopt(JSON.stringify(log) === JSON.stringify(["los1", "combi"]), "er kwamen precies twee pop-ups, de tweede losse niet: " + JSON.stringify(log));
+  } },
+
   { naam: "advent-december", datum: "2026-12-05T10:00:00", stappen: async t => {
       await t.wacht(800); await t.beeld("december"); await t.sluitPopups();
   } },

@@ -504,17 +504,22 @@ const Kerst = (() => {
   MENU_GO.advent = () => { closeMenu(true); open(); };
 
   /* in de wachtrij: het vakje van vandaag is nog dicht; hooguit één keer per dag vanzelf */
+  async function klaarVoorPop(){
+    if (!kalenderDag()) return false;
+    if (!demo() && !speler()) return false;
+    await haal();
+    if (!vandaagDicht()) return false;
+    const k = "vestigia:adventGetoond"; let g = null; try { g = localStorage.getItem(k); } catch(e){}
+    return !(g === String(todayIndex()) && !demo());
+  }
   Wachtrij.voeg({ id: "advent", prio: 1.2,      // update 79: vóór duel en weekpop-up, want een gemist vakje is weg
     async kan(){
-      if (!kalenderDag()) return false;
-      if (!demo() && !speler()) return false;
-      await haal();
-      if (!vandaagDicht()) return false;
-      const k = "vestigia:adventGetoond"; let g = null; try { g = localStorage.getItem(k); } catch(e){}
-      if (g === String(todayIndex()) && !demo()) return false;
-      try { localStorage.setItem(k, String(todayIndex())); } catch(e){}
+      if (!(await klaarVoorPop())) return false;
+      try { localStorage.setItem("vestigia:adventGetoond", String(todayIndex())); } catch(e){}
       return true;
     },
+    /* update 160: kwam de pop-up niet aan bod (er ging een andere los voor), dan een korte melding; zonder bijwerkingen */
+    async rest(){ return (await klaarVoorPop()) ? "Het adventvakje van vandaag is nog dicht." : null; },
     toon: open });
 
   versier();

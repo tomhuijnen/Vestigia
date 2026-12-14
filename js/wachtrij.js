@@ -1,7 +1,8 @@
 /* Vestigia – wachtrij voor pop-ups (update 8)
-   Er staat nooit meer dan één pop-up tegelijk in beeld. Bij het openen van de app (na de openingsanimatie, de uitleg,
+   Er staat nooit meer dan één pop-up tegelijk in beeld. Update 160 (14 december 2026): per keer openen hooguit twee
+   pop-ups na elkaar, eerst één losse en dan de combi-pop-up; een tweede losse komt de volgende keer. Bij het openen van de app (na de openingsanimatie, de uitleg,
    de vraag om een naam en een leaguelink) kijkt de wachtrij welke pop-ups nu iets te melden hebben, en toont alleen
-   de belangrijkste. De rest schuift door naar de volgende keer dat je de app opent.
+   de belangrijkste. De rest van de losse pop-ups schuift door naar de volgende keer dat je de app opent.
    Volgorde (laag = eerst): 0,8 Vestigia Wrapped (update 29, 1 t/m 15 januari 2027), 0,9 Vesti stelt zich voor, 1 dwaalgast (update 9), 1,2 adventkalender (een gemist vakje is weg), 1,4 gemiste XP-boosts
    (update 48, daarna gaat de wachtrij door), 1,5 spelersduel (update 16: een uitslag die binnen is, of een nieuwe uitdaging),
    1,6 je week in Vestigia (update 25, alleen maandag en dinsdag), 1,7 levels (update 10), 3 herinnering om een avatar te kiezen.
@@ -9,7 +10,7 @@
    gingen eerder pas na de levels; nu gaan ze vóór alles wat niet verloopt. Meldingen over iets nieuws (‘Nieuw: libellen en
    kevers’, ‘Nieuwe soorten’) komen na 4 weken niet meer vanzelf (Nieuw.vers); terugkijken via Spelregels blijft.
    Een dwaalgast gaat dus altijd vóór een duel-uitnodiging. Uitzondering: wie de app opent via een duellink, ziet die
-   uitdaging meteen (daar kwam je voor); de dwaalgast komt dan de volgende keer.
+   uitdaging meteen (daar kwam je voor); de rest komt dan de volgende keer.
    Uitleg bij een nieuw onderdeel (js/nieuw.js) komt net vóór dat onderdeel; daarna gaat de wachtrij door.
    Staat er al iets open (uitleg, een league-vraag, een melding), dan wacht alles tot de volgende keer.
    Update 60 (16 november 2026): ook terugkomen in een app die al openstaat telt als openen, als je minstens
@@ -21,7 +22,8 @@
 const Wachtrij = (() => {
   const kandidaten = [];
   let gedaan = false;
-  /** k = { id, prio, kan: () => boolean | Promise<boolean>, toon: () => void | Promise, doorgaan?: true } */
+  /** k = { id, prio, kan: () => boolean | Promise<boolean>, toon: () => void | Promise, doorgaan?: true, combi?: true, naam?: string,
+      rest?: () => string | null | Promise (zin voor een korte melding als dit vandaag verloopt en niet aan bod kwam; geen bijwerkingen) } */
   const voeg = k => { kandidaten.push(k); };
   const ietsOpen = () => !!document.querySelector(".uitleg") || !!document.querySelector("#opening")
     || [...document.querySelectorAll(".overlay, #speelKring, #wrapped")].some(el => !el.hidden);   // #wrapped: update 29
@@ -31,13 +33,6 @@ const Wachtrij = (() => {
   /* Staat er een nieuwe versie klaar (melding ‘Vernieuwen’), dan geen pop-ups: die komen na het vernieuwen.
      Eerst even wachten tot de controle op een nieuwe versie klaar is (js/app.js, window.__swKlaar). */
   const update = () => !!window.__nieuweVersie;
-  /* Uitzondering (Tom, 7 december 2026): Mart.H kreeg de veldweekmelding pas na drie keer opnieuw opstarten, omdat de
-     wachtrij per keer openen maar één losse pop-up toont. Voor de spelers hieronder gaat de wachtrij vandaag (dag 31)
-     na het wegklikken door, zodat alles wat nog klaarstaat (veldweek, Laag 2, je week) in één keer na elkaar komt. */
-  const ALLES_DOOR = { "6765b02e-54f0-4075-ba01-db4e1af671a0": 31 };
-  function alles(){
-    try { const p = online.player(); return !!p && ALLES_DOOR[p.id] === todayIndex(); } catch(e){ return false; }
-  }
   async function start(){
     if (gedaan) return; gedaan = true;
     await ronde();
@@ -55,45 +50,78 @@ const Wachtrij = (() => {
     /* update 86 (Tom, 22 november): de uitleg voor nieuwe spelers komt altijd eerst. js/app.js start de wachtrij pas na
        Uitleg.automatisch(); staat de uitleg toch nog niet als gezien bewaard, dan nu geen pop-ups. */
     try { if (!localStorage.getItem("vestigia:tutorial")) return; } catch(e){}
-    /* Komt er een losse melding (dwaalgast, advent, duel), dan wacht de combi-pop-up tot de volgende keer openen:
-       nooit twee pop-ups direct na elkaar bij het opstarten, en wie via een duel een casus begint, wordt niet gestoord. */
+    /* Wie via een duellink binnenkomt, ziet die uitdaging meteen (er staat dan al iets open) en krijgt geen vervolg-pop-up. */
     /* update 86: wat verloopt en los blijft (dwaalgast, advent, duel) eerst, dan de rest op prio */
     const los = k => !k.combi && k.prio < 2;
     const lijst = kandidaten.slice().sort((a, b) => (los(b) - los(a)) || (a.prio - b.prio));
-    for (let n = 0; n < lijst.length; n++){
-      const k = lijst[n];
-      let ok = false;
-      try { ok = await k.kan(); } catch(e){ ok = false; }
-      if (!ok) continue;
-      if (ietsOpen() || update()) return;      // er kwam intussen iets anders in beeld: volgende keer
-      if (k.combi){                             // update 86: alle meldingen zonder keuze samen, na elkaar
-        const rij = [k];
-        for (const j of lijst.slice(n + 1)){
-          if (!j.combi) continue;
-          let ja = false; try { ja = await j.kan(); } catch(e){}
-          if (ja) rij.push(j);
+    /* update 160 (Tom, 14 december 2026): hooguit twee pop-ups per keer openen, en nooit meer wachten tot de volgende keer.
+       Eerst één losse pop-up (dwaalgast, advent, duel, …); na wegklikken en een korte pauze meteen de combi-pop-up
+       (‘2 van 3’). Een tweede losse pop-up komt de volgende keer (kan() wordt dan niet eens aangeroepen, want sommige
+       kan()-functies bewaren al dat je iets zag). Wat zo vandaag verloopt en niet aan bod kwam, krijgt een korte melding. */
+    let losGetoond = false;
+    const overgeslagen = [];
+    try {
+      for (let n = 0; n < lijst.length; n++){
+        const k = lijst[n];
+        if (losGetoond && !k.combi){ overgeslagen.push(k); continue; }
+        let ok = false;
+        try { ok = await k.kan(); } catch(e){ ok = false; }
+        if (!ok) continue;
+        if (ietsOpen() || update()) return;      // er kwam intussen iets anders in beeld: volgende keer
+        if (k.combi){                             // update 86: alle meldingen zonder keuze samen, na elkaar
+          const rij = [k];
+          for (const j of lijst.slice(n + 1)){
+            if (!j.combi) continue;
+            let ja = false; try { ja = await j.kan(); } catch(e){}
+            if (ja) rij.push(j);
+          }
+          if (ietsOpen() || update()) return;
+          await reeks(rij);
+          return;
         }
-        if (ietsOpen() || update()) return;
-        await reeks(rij);
-        return;
-      }
-      if (k.doorgaan){                          // uitleg bij iets nieuws: eerst wegklikken, dan gaat de wachtrij door
-        try { await k.toon(); } catch(e){}
+        if (k.doorgaan){                          // uitleg bij iets nieuws: eerst wegklikken, dan gaat de wachtrij door
+          try { await k.toon(); } catch(e){}
+          losGetoond = true;
+          await wacht(350);
+          if (ietsOpen()) return;
+          continue;
+        }
+        let p; try { p = k.toon(); } catch(e){}
+        /* update 81b: ook een losse melding met een wolkje (pushvraag, ‘De nachtegaal is van jou’); Vesti verdwijnt vanzelf als hij dichtgaat */
+        if (typeof Vesti !== "undefined") requestAnimationFrame(() => Vesti.melding(k.id, $("wachtPop")));
+        losGetoond = true;
+        /* eerst wegklikken, dan na een korte pauze door met de combi-pop-up */
+        try { await p; } catch(e){}
+        await wacht(400);
+        const t0 = Date.now();
+        while (ietsOpen() && document.visibilityState === "visible" && Date.now() - t0 < 120000) await wacht(400);
+        /* geen vervolg als je intussen iets anders deed: een casus begon (ook via een duellink), een overlay openging,
+           of je de app verliet */
+        if (ietsOpen() || inCasus() || update() || document.visibilityState !== "visible"
+          || (typeof S !== "undefined" && S && S.mode === "duel")) return;
         await wacht(350);
-        if (ietsOpen()) return;
-        continue;
       }
-      let p; try { p = k.toon(); } catch(e){}
-      /* update 81b: ook een losse melding met een wolkje (pushvraag, ‘De nachtegaal is van jou’); Vesti verdwijnt vanzelf als hij dichtgaat */
-      if (typeof Vesti !== "undefined") requestAnimationFrame(() => Vesti.melding(k.id, $("wachtPop")));
-      if (!alles()) return;                     // nooit twee tegelijk; de rest de volgende keer openen
-      /* uitzondering (zie ALLES_DOOR): eerst wegklikken, dan gaat de wachtrij door met de volgende */
-      try { await p; } catch(e){}
-      await wacht(400);
-      while (ietsOpen()) await wacht(400);
-      if (inCasus() || update()) return;
-      await wacht(350);
+    } finally {
+      if (overgeslagen.length) await restMelden(overgeslagen);
     }
+  }
+
+  /* update 160: een losse pop-up die niet aan bod kwam en vandaag verloopt, krijgt een korte melding onderin (zoals bij
+     mijlpalen, js/week.js). Een kandidaat kan daarvoor rest() meegeven: zonder bijwerkingen, geeft een zin of null.
+     Per kandidaat hooguit één keer per dag. */
+  async function restMelden(lijst){
+    if (update() || document.visibilityState !== "visible") return;
+    const zinnen = [];
+    for (const k of lijst){
+      if (typeof k.rest !== "function") continue;
+      const sleutel = "vestigia:wachtRest:" + k.id;
+      try { if (localStorage.getItem(sleutel) === String(todayIndex())) continue; } catch(e){ continue; }
+      let z = null; try { z = await k.rest(); } catch(e){}
+      if (!z) continue;
+      try { localStorage.setItem(sleutel, String(todayIndex())); } catch(e){}
+      zinnen.push(z);
+    }
+    if (zinnen.length && typeof toast === "function") toast(zinnen.join(" "), { duur: 6000 });
   }
 
   /* ---------- update 86: combi-pop-up ‘Nieuw in Vestigia’ ----------
@@ -226,5 +254,5 @@ const Wachtrij = (() => {
       $("piKies").focus();
     } });
 
-  return { voeg, start, ietsOpen, reeks };
+  return { voeg, start, ietsOpen, reeks, opnieuw: ronde };   // opnieuw: voor de tests (tools/test.mjs)
 })();

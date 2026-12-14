@@ -669,6 +669,8 @@ const Duel = (() => {
   /* ---------- wachtrij bij het openen: een uitslag die binnen is, of een nieuwe uitdaging ---------- */
   let kandidaat = null;
   const wachtDuel = { id: "duel", prio: 1.5,
+    /* update 160: kwam de duelpop-up niet aan bod, dan een korte melding (een uitdaging vervalt na 48 uur) */
+    async rest(){ return (await wachtDuel.kan()) ? "Er staat een duel voor je klaar." : null; },
     async kan(){
       kandidaat = null;
       if (!p() || lees(K.link) || (S && S.mode === "duel")) return false;     // niet midden in een duel
