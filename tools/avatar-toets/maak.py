@@ -16,32 +16,54 @@ KOP = '''<path fill="#3a2219" d="M-.4 -6C.4 -10.6 2 -14 4 -16C5 -12.6 5.4 -9.4 5
 <ellipse cx="18.6" cy="-.4" rx="1.9" ry="1.7" fill="#1a120d"/>
 <path d="M17.6 2.2C14 3 10 3.4 7 3.9" fill="none" stroke="#2b1d17" stroke-width=".6" stroke-linecap="round"/>
 <path fill="#f8f0e6" d="M-6.4 4.4L-9.6 7.4L-6.4 6.8L-8 9.4L-4.4 7.4L-4.4 9.4L-2 6.6Z"/>'''
+T = 'translate(70.4 50.6) rotate(58)'
+KOPV = 'M-7 -4C-4 -8.4 3 -8.6 7.4 -5.6C10.6 -4 14 -3.4 16.8 -2.8C18.8 -2.4 19.8 -.8 19.6 .8C19.4 2.4 18 3 16.4 3.2C13 3.8 10 4.2 7 4.6C3 6.6 -3 7.6 -7 5.2C-9.2 2.2 -9.2 -1.6 -7 -4Z'
+OORV = 'M-6.6 -4.6C-7 -10.6 -4.6 -15.4 -1.6 -18.4C.6 -14.4 1.6 -10.2 1.2 -6.2Z'
+VR=[(31.4,36.8),(38,34.6),(46,35.8),(54,39.6),(61,44.6),(65.4,48.6)]; VB=[12,14.6,12.6,12.2,14,11]
+STA=[(34,37),(27.4,31.6),(21.6,28.8),(15.6,27.8)]; STB=[6.6,10,8.6,2.6]
+ACH=[(40,33.6),(37,40),(33,45.6),(29,50.6),(25.4,55),(23,57.6)]; ACB=[3,11,7,3.6,2.6,2.4]
+VOO=[(58,41),(61,46.4),(63,52),(65.4,57),(67.6,61),(69.4,64)]; VOB=[3,7.4,4.6,3,2.6,2.4]
+NEK=[(59,40),(64.6,44.4),(69,48.4)]; NEB=[5,11,10]
 vos = f'''<defs><linearGradient id="{{id}}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e49b98"/><stop offset=".5" stop-color="#f4c3a4"/><stop offset=".68" stop-color="#fde3c4"/></linearGradient>
 <radialGradient id="{{id}}z" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6dc"/><stop offset=".35" stop-color="#ffe9bd" stop-opacity=".9"/><stop offset="1" stop-color="#ffe2b0" stop-opacity="0"/></radialGradient>
 <linearGradient id="{{id}}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf4ef"/><stop offset="1" stop-color="#dccbe0"/></linearGradient>
-<linearGradient id="{{id}}v" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ea8a40"/><stop offset=".55" stop-color="#d4642a"/><stop offset="1" stop-color="#b24c1e"/></linearGradient>
-<linearGradient id="{{id}}r" gradientUnits="userSpaceOnUse" x1="48" y1="29" x2="42" y2="49"><stop offset="0" stop-color="#bd4f1d"/><stop offset=".45" stop-color="#df7432"/><stop offset=".8" stop-color="#ee9a56"/><stop offset="1" stop-color="#f6c08c"/></linearGradient></defs>
+<filter id="{{id}}b2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.8"/></filter>
+<filter id="{{id}}b1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".7"/></filter>
+<clipPath id="{{id}}fx"><path d="{P(STA,STB,kap0=False)}"/><path d="{P(VR,VB)}"/><path d="{P(ACH,ACB)}"/><path d="{P(VOO,VOB)}"/><path d="{P(NEK,NEB)}"/><path transform="{T}" d="{KOPV}"/><path transform="{T}" d="{OORV}"/></clipPath><clipPath id="{{id}}kp"><path d="{KOPV}"/><path d="{OORV}"/></clipPath></defs>
 <path fill="url(#{{id}}l)" d="M0 0H100V70H0Z"/>
 <circle cx="46" cy="67" r="24" fill="url(#{{id}}z)"/><circle cx="46" cy="67" r="7.5" fill="#fff7e2"/>
 <path fill="#b6a0bb" opacity=".75" d="M-2 68C6 66 10 63 14 64C18 61 22 64 26 63C30 65 36 65 40 66H60C64 65 70 64 74 64.6C78 62 83 64.6 87 63.6C92 64.6 96 66.6 102 67V72H-2Z"/>
 <path fill="url(#{{id}}s)" d="M-2 70C20 67 40 69.6 60 68.6C76 67.8 90 68.4 102 70V102H-2Z"/>
 <g fill="none" stroke="#c9b5d4" stroke-linecap="round" opacity=".7"><path d="M8 80C20 78 30 79 40 81M56 86C68 84 80 84 92 86M20 92C30 90.6 40 91 48 92.6" stroke-width="1"/></g>
 <path fill="#b8a1c4" opacity=".5" d="M58 77C66 75 76 75 86 77.6C76 79.2 66 79 58 77Z"/>
-<path fill="#a8471b" d="{P([(38,38),(34.4,44),(30.6,49),(27,53.6),(24.6,56.4)],[3,8,4.4,2.6,2.4])}"/>
-<path fill="#2b1d17" d="{P([(30.6,49),(27,53.6),(24.6,56.4)],[3.4,2.6,2.4])}"/>
-<path fill="url(#{{id}}v)" d="{P([(33,37.6),(27.6,32.4),(22,28.8),(16.4,26.8)],[6.4,9.8,8.4,2.4],kap0=False)}"/>
-<path fill="#f8f0e6" d="{P([(21.6,28.6),(19,27.4),(15.8,26.6)],[7.4,5,2.2],kap0=False)}"/>
-
-<path fill="#3a2219" d="{P([(62,46),(65.6,52.4),(69,58),(71.4,62)],[3,4.6,2.8,2.4])}"/>
-<path fill="url(#{{id}}r)" d="{P(VR,VB)}"/>
-<path fill="#eab387" opacity=".55" d="M40 43.6C44 45.4 48 46.2 52 47.6C49 45.4 45 43.4 41 42.4Z"/>
-<path fill="#f3e4d6" d="M67.6 50.4C65 48.2 61 46.2 57 45.6C59.4 48 62 50.6 63.6 53.4C65.6 53.4 67 52.2 67.6 50.4Z"/>
-<path fill="#c2561f" d="{P([(40,33.6),(37,40),(33,45.6),(29,50.6),(25.4,55),(23,57.6)],[3,11,7,3.6,2.6,2.4])}"/>
-<path fill="#2b1d17" d="{P([(29.4,50),(25.4,55),(23,57.6)],[3.6,2.6,2.4])}"/>
-<path fill="#c2561f" d="{P([(58,41),(61,46.4),(62.4,50)],[2,7,5])}"/>
-<path fill="#2b1d17" d="{P([(62,49),(64.6,55),(67.4,60.6),(69.4,64)],[4.6,3,2.6,2.4])}"/>
-<path fill="url(#{{id}}v)" d="{P([(60,40.4),(65,44.4),(69,48.4)],[4,10.6,9.6])}"/>
-<g transform="translate(70.4 50.6) rotate(58)">{KOP}</g>
+<path fill="#8f3a16" d="{P([(38,38),(34.4,44),(30.6,49),(27,53.6),(24.6,56.4)],[3,8,4.4,2.6,2.4])}"/>
+<path fill="#2b1d17" d="{P([(31.6,48),(27,53.6),(24.6,56.4)],[3.6,2.6,2.4])}"/>
+<path fill="#2e1e17" d="{P([(61,44),(64.6,51),(68,57.4),(71.4,62)],[3,4.6,2.8,2.4])}"/>
+<path fill="#3a2219" transform="{T}" d="M-.4 -6C.4 -10.6 2 -14 4 -16C5 -12.6 5.4 -9.4 5 -6.4Z"/>
+<g clip-path="url(#{{id}}fx)">
+<path fill="#d9692c" d="M0 0H100V100H0Z"/>
+<g filter="url(#{{id}}b2)" fill="none" stroke-linecap="round">
+<path d="M14 25C20 25 26 27 31 30.4C37 28 45 29 52 32.6C58 35.6 63 39.6 67 43.4" stroke="#a03d14" stroke-width="7" opacity=".55"/>
+<path d="M33 44.4C40 47.6 48 48.6 55 50C60 51 63 52.6 65 54" stroke="#f7b67e" stroke-width="6" opacity=".85"/>
+<path d="M22 33C26 35 30 37.6 33 40.6" stroke="#f3a76a" stroke-width="4" opacity=".6"/>
+<path d="M42.6 33.6C39.4 37.6 37.4 41.6 36.6 46" stroke="#a8441a" stroke-width="2.6" opacity=".55"/>
+<path d="M57.4 38.4C57 42 58 45.6 60.4 48.6" stroke="#a8441a" stroke-width="2.4" opacity=".45"/>
+<path d="M63.6 44.6C66 45.6 68 47.2 69.4 49.4" stroke="#fbeee2" stroke-width="3.4" opacity=".9"/>
+</g>
+<circle cx="15.6" cy="27.8" r="4.6" fill="#fbf3ea" filter="url(#{{id}}b1)"/>
+<g filter="url(#{{id}}b1)" fill="none" stroke="#25160f" stroke-linecap="round"><path d="M30.4 49.2L21.6 59" stroke-width="7"/><path d="M63.6 54L71.6 67" stroke-width="7"/></g>
+<g transform="{T}"><g clip-path="url(#{{id}}kp)">
+<path d="M-5 -6.6C1 -8.4 8 -6.4 17 -3.4" fill="none" stroke="#a8441a" stroke-width="3" opacity=".45" filter="url(#{{id}}b1)"/>
+<path fill="#fbf3ea" filter="url(#{{id}}b1)" d="M-9 3.4C-4 3.6 2 3.6 7.6 3.4C12 3.2 16 2.6 20 2L21 8L-9 9Z"/>
+<path d="M-6.6 -9C-5.4 -13 -3.6 -16 -1.6 -18.4" fill="none" stroke="#2b1a12" stroke-width="3.6" stroke-linecap="round" filter="url(#{{id}}b1)"/>
+</g></g></g>
+<g transform="{T}">
+<path fill="#f3d9c2" d="M-4.6 -6.4C-4.6 -10 -3.4 -13 -1.8 -15C-.6 -12.4 -.2 -9.4 -.6 -6.6Z" opacity=".85"/>
+<path d="M10 -2.6C7.6 -3 5.6 -3.2 3.6 -2.8" fill="none" stroke="#7a3412" stroke-width=".7" stroke-linecap="round"/>
+<path fill="#f6bb33" d="M2.6 -3.4C3.6 -4.8 5.6 -5 7 -4C5.8 -2.8 4 -2.4 2.6 -3.4Z"/><path fill="#1a120d" d="M4.2 -3.2C4.6 -4.2 5.4 -4.4 5.8 -4C5.6 -3.4 5 -3 4.2 -3.2Z"/>
+<ellipse cx="18.6" cy="-.4" rx="1.9" ry="1.7" fill="#1a120d"/>
+<path d="M17.6 2.2C14 3 10 3.4 7 3.9" fill="none" stroke="#2b1d17" stroke-width=".6" stroke-linecap="round"/>
+<path fill="#f8f0e6" d="M-6.4 4.4L-9.6 7.4L-6.4 6.8L-8 9.4L-4.4 7.4L-4.4 9.4L-2 6.6Z"/></g>
 <g fill="#fffaf6"><circle cx="77" cy="70.4" r="1.8"/><circle cx="83.6" cy="68.4" r="1.3"/><circle cx="86" cy="65.4" r=".9"/><circle cx="73" cy="67.4" r=".9"/><circle cx="80.6" cy="72" r="2"/></g>'''
 
 # ---------------- ree ----------------
