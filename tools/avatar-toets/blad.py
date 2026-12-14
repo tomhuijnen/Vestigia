@@ -5,8 +5,8 @@ from playwright.sync_api import sync_playwright
 R = pathlib.Path('/home/claude/vestigia')
 uit, lijst = sys.argv[1], sys.argv[2].split(',')
 kleuren = sys.argv[3].split('+') if len(sys.argv) > 3 and sys.argv[3] else ['groen']
-extra = pathlib.Path(sys.argv[4]).read_text() if len(sys.argv) > 4 else ''
-prof = '\n'.join((R/'js/profiel.js').read_text().split('\n')[:166])
+extra = pathlib.Path(sys.argv[4]).read_text() if len(sys.argv) > 4 and sys.argv[4] else ''
+prof = (R/'js/profiel.js').read_text().split('\nconst Profiel = (() =>')[0]   # alles vóór de Profiel-module
 med = ["europese-steur","gestippelde-alver","grijze-grootoorvleermuis","hop","kleine-vliegenvanger","knoflookpad","noordse-woelmuis","ruigpootuil","tweekleurige-vleermuis"]
 js = (R/'data/avatars.js').read_text() + '\n' + (R/'data/avatars-niveau2.js').read_text().replace('const AVATARS_N2','var AVATARS_N2') + '\n' + extra + \
   f'\nconst esc=s=>s; const MEDALS={json.dumps([{"id":m} for m in med])};\n' + prof
