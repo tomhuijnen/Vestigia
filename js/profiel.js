@@ -129,15 +129,20 @@ const heeftN2 = avatar => typeof AVATARS_N2 !== "undefined" && !!AVATARS_N2[avat
    lucht mee: over de luchtlaag ({id}l) komt de spelerskleur met mix-blend-mode color (licht en donker van de lucht blijven,
    de tint wordt die van de speler); bij een edelsteenkleur glanzen de facetten door de lucht. Het dier zelf blijft natuurlijk. */
 const N2_TINT = .55;
-function n2Lucht(src, k, id){
+/* welke laag meekleurt als het niet de lucht ({id}l) is, en hoe sterk: alver = het water, kerkuil = de nacht in de
+   boomholte, ruigpootuil = de stam (de lucht is daar maar een randje) */
+const N2_LAAG = { "gestippelde-alver": ["w"], kerkuil: ["gt"], ruigpootuil: ["s", .3] };
+function n2Lucht(src, k, id, avatar){
   if (src.includes("currentColor")) return src;
-  return src.replace(/<path fill="url\(#[^)]*l\)" d="([^"]+)"\/>/, (heel, d) => heel
-    + `<path fill="${k.bg}" d="${d}" opacity="${N2_TINT}" style="mix-blend-mode:color"/>`
+  const [s, sterkte] = N2_LAAG[avatar] || ["l"];
+  const laag = new RegExp(`<path fill="url\\(#${id}${s}\\)"(?: fill-opacity="[^"]*")? d="([^"]+)"\\/>`);
+  return src.replace(laag, (heel, d) => heel
+    + `<path fill="${k.bg}" d="${d}" opacity="${sterkte || N2_TINT}" style="mix-blend-mode:color"/>`
     + (k.edel ? `<g clip-path="url(#${id}lc)" opacity=".5">${edelLaag(k.edel, id)}</g><clipPath id="${id}lc"><path d="${d}"/></clipPath>` : ""));
 }
 function avatarTekening(avatar, k, id, n2){
   const ruw = (n2 && heeftN2(avatar) ? AVATARS_N2[avatar] : AVATARS[avatar]).replaceAll("{id}", id), donker = k.det || AV_DETAIL;
-  const src = n2 && heeftN2(avatar) ? n2Lucht(ruw, k, id) : ruw;
+  const src = n2 && heeftN2(avatar) ? n2Lucht(ruw, k, id, avatar) : ruw;
   const met = c => c === AV_DETAIL ? src : src.replaceAll(AV_DETAIL, c);
   if (!k.licht || !src.includes(AV_DETAIL)) return `<g clip-path="url(#${id})" color="${k.fg}">${met(donker)}</g>`;
   /* masker: de tekening zonder details op de achtergrond, omgezet naar ‘donkerder dan de grens’ (wit) of niet (leeg) */
