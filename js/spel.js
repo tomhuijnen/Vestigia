@@ -879,7 +879,8 @@ function startFree(keuze){
     /* update 180 (Tom, 13 december): de melding noemt de soortgroep niet meer; die zin verraadde al half het antwoord */
     const og = oefengroep(keuze.g);
     const dex = store.get().dex || {}, wacht = TARGETS.filter(t => !oefenbaar(t.id) && inOefengroep(t, og) && !(dex[t.id] && dex[t.id].w > 0));
-    toast(wacht.length ? `De rest van deze keuze heb je al. ${wacht.map(t => t.n.charAt(0).toUpperCase() + t.n.slice(1)).join(" en ")} kun je pas oefenen na ${wacht.length > 1 ? "hun" : "zijn"} eerste dagcasus.`
+    /* bugcheck 15 december (C5): geen soortnamen meer; een kortere wachtlijst verraadde welke soort binnenkort dagcasus wordt */
+    toast(wacht.length ? `De rest van deze keuze heb je al. ${wacht.length > 1 ? "Een paar soorten" : "Eén soort"} uit deze keuze kun je pas oefenen na ${wacht.length > 1 ? "hun" : "zijn"} eerste dagcasus.`
       : `Je hebt alles uit deze keuze al in je ${NAAM.vestiarium}. Je oefent nu met soorten die je al kent.`);
   }
 }
