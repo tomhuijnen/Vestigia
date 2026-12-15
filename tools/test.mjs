@@ -181,6 +181,40 @@ const TESTS = [
       t.klopt(await t.app(() => localStorage.getItem("vestigia:tutorial")), "de uitleg is niet als gezien bewaard");
       await t.sluitPopups();
       await t.zie("#gInput", "het invoerveld na de uitleg");
+      /* update 179: daarna eerst ‘Ben je al speler?’ (uitgelogd of ander apparaat), dan pas de naam voor nieuwe spelers */
+      await t.zie("#welcome", "de welkomstbalk");
+      t.klopt(/Ben je al speler\?/.test(await t.page.locator("#welcomeText").innerText()), "de welkomstbalk begint niet met ‘Ben je al speler?’");
+      await t.beeld("welkomstbalk");
+      await t.klik("#welcomeKoppel");
+      await t.zie("#apIn", "het veld voor de koppelcode");
+  } },
+
+  /* update 179: op de iPhone gaat je account mee naar de app op het beginscherm (code in het adres én in het manifest) */
+  { naam: "beginscherm-iphone-code-klaar", url: "?apparaat=demo", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.page.addInitScript(() => {
+        Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
+        localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-1111-1111-111111111111", key: "a".repeat(64), name: "Testspeler" }));
+      });
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(1500); await t.sluitPopups();
+      await t.app(() => Apparaat.app()); await t.wacht(600);
+      await t.zie("#apMee .apletters", "de koppelcode in de uitleg");
+      t.klopt((await t.page.locator("#apMee").innerText()).includes("K7M 3QP"), "de koppelcode staat niet in de uitleg");
+      t.klopt(await t.app(() => new URLSearchParams(location.search).get("koppel")) === "K7M3QP", "de koppelcode staat niet in het adres");
+      const m = await t.app(async () => { const h = document.querySelector('link[rel="manifest"]').href; return h.startsWith("blob:") ? (await fetch(h)).json() : null; });
+      t.klopt(m && /\?koppel=K7M3QP$/.test(m.start_url) && /^http/.test(m.icons[0].src), `het manifest start niet op de koppelcode: ${JSON.stringify(m && m.start_url)}`);
+      await t.beeld("uitleg");
+  } },
+  { naam: "beginscherm-app-koppelt-vanzelf", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.page.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
+      await t.page.goto(t.page.url().split("?")[0] + "?koppel=K7M3QP", { waitUntil: "load" }); await t.wacht(2000);
+      await t.zie("#apIn", "het koppelblad met de code");
+      t.klopt(await t.page.locator("#apIn").inputValue() === "K7M 3QP", "de code staat niet klaar in het koppelblad");
+      t.klopt(!/koppel=/.test(await t.app(() => location.search)), "de koppelcode blijft in het adres staan");
+      await t.beeld("koppelblad");
+  } },
+  { naam: "beginscherm-safari-laat-code-staan", url: "?koppel=K7M3QP", op: ["telefoon"], stappen: async t => {
+      await t.nietZie("#apIn", "het koppelblad in Safari (daar zou je je eigen code opmaken)");
+      t.klopt(/koppel=K7M3QP/.test(await t.app(() => location.search)), "Safari haalt de code uit het adres, dan neemt de app hem niet mee");
   } },
 
   { naam: "dagcasus-klassiek-goed", thema: ["licht", "donker"], stappen: async t => {

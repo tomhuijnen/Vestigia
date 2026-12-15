@@ -545,12 +545,20 @@ function toonWelkom(){
   try {
     if (!online.enabled || online.player()) return;
     const link = (typeof Duel !== "undefined" && Duel.welkomTekst()) || League.welkomTekst();
+    if (Apparaat.linkWacht()) return;                            // de koppelcode staat al klaar (QR of beginscherm)
     if (link) $("welcomeText").innerHTML = link;
-    else if (online.appApart()){
-      $("welcomeText").innerHTML = `<b>Speelde je al op de webpagina?</b> De app op je beginscherm heeft een eigen geheugen. Kies dan geen nieuwe naam. Maak op de webpagina een koppelcode (Mijn profiel → Koppel je apparaten) en typ hem hieronder in. Dan houd je je naam en voortgang.`;
-      $("welcomeGo").textContent = "Spelerscode plakken";
-      $("welcomeGo").dataset.code = "1";
-      if (!localStorage.getItem("vestigia:welcomeLater:app")) $("welcome").hidden = false;
+    else if (!online.koppeling()){
+      /* update 179: een leeg geheugen kan ook een speler zijn die uitgelogd raakte (opgeruimde opslag, nieuwe telefoon,
+         de app op het iPhone-beginscherm). Daarom eerst ‘Ben je al speler?’, en pas daarna de naam voor nieuwe spelers. */
+      const k = $("welcomeKoppel");
+      k.hidden = false;
+      k.onclick = () => Apparaat.invoer();
+      if (online.appApart()){
+        $("welcomeText").innerHTML = `<b>Ben je al speler?</b> Deze app op je beginscherm heeft een eigen geheugen. Koppel hem met een koppelcode van je andere apparaat (Mijn profiel → Koppel je apparaten), dan houd je je naam en voortgang.<br><b>Nieuw?</b> Kies een spelersnaam.`;
+        k.className = "btn"; $("welcomeGo").className = "btn line";
+        if (!localStorage.getItem("vestigia:welcomeLater:app")) $("welcome").hidden = false;
+      } else
+        $("welcomeText").innerHTML = `<b>Ben je al speler?</b> Was je uitgelogd of speel je op een ander apparaat? Koppel met een koppelcode, dan houd je je naam en voortgang.<br><b>Nieuw?</b> Kies een spelersnaam en je dagscore komt in de ranglijst.`;
     }
     if (link || !localStorage.getItem("vestigia:welcomeLater")) $("welcome").hidden = false;
   } catch(e){}

@@ -1899,6 +1899,7 @@ html.donker #gameView .uitslagbalk.mis .btn{background:#a64a33; border-color:#a6
 .apcode{display:flex; gap:18px; align-items:center; flex-wrap:wrap; justify-content:center; padding:6px 0}
 .apqr{width:168px; height:168px; border-radius:10px; box-shadow:0 0 0 1px var(--rule); transition:opacity .3s, filter .3s}
 .apletters{display:block; font:700 2.2rem/1.1 var(--display); letter-spacing:.14em; color:var(--green-d); margin:4px 0}
+.apmee{display:block; margin-top:10px} .apmee .caps{display:block; font-size:.78rem} .apmee .apletters{font-size:1.9rem}   /* update 179: koppelcode in de beginscherm-uitleg */
 .apcode.verlopen .apqr{opacity:.25; filter:blur(2px)}
 .apcode.verlopen .apletters{opacity:.35; text-decoration:line-through}
 .apin{text-transform:uppercase; letter-spacing:.18em; font-size:1.3rem!important; font-weight:600; text-align:center}
