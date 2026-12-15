@@ -47,7 +47,9 @@ const Bibliotheek = (() => {
     },
     oefenLabel: g => { const og = OEFENGROEP_VAN[g]; return og && OEFENGROEPEN[og] ? `Oefen met ${OEFENGROEPEN[og].naam.toLowerCase()}` : "Oefen met alle soorten"; },
     oefen: g => { sluit(); const og = OEFENGROEP_VAN[g] || null; startFree({ g: og, nieuw: false }); window.scrollTo({ top: 0, behavior: "auto" }); },
-    sluit: () => sluit()
+    sluit: () => sluit(),
+    /* update 176: een soortpagina staat open (bekeken-log, stil) */
+    bekeken: id => { try { if (typeof online !== "undefined" && online.bekeken) online.bekeken(id, "bibliotheek"); } catch(e){} }
   };
 
   /* bugjacht 6 december: de terugknop van Android (of het veeggebaar) sloot de hele app, want de bibliotheek had geen eigen

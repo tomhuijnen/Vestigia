@@ -68,6 +68,8 @@ const online = (() => {
         const games = open.map(e => { const t = BY_ID.get(e.s);
           return { k: logKey(e), g: GAME[e.m], t: e.t, d: e.d, s: e.s, grp: t ? t.g : null, c: (e.k || 0) + 1,
                    x: !!e.x, w: !!e.w, p: e.p, n: e.c, sc: e.sc, tw: e.tw || 0,
+                   /* update 187 en 176 (SQL 083): casusversie en begin van de casus; oude logregels hebben ze niet */
+                   ...(e.v ? { v: e.v } : {}), ...(e.b ? { b: e.b } : {}),
                    /* update 29a (SQL 024): de foute gokken, voor Vestigia Wrapped (‘je nemesis’, ‘meest verwarde soorten’) */
                    ...(Array.isArray(e.f) ? { f: e.f.slice(0, 10) } : {}) }; });
         await rpc("submit_games", { p_id: p.id, p_key: p.key, p_games: games });
@@ -460,7 +462,20 @@ const online = (() => {
     setPlayer(Object.assign({}, p, { name: naam })); renderRank(); renderMenu();
     return rest;
   }
-  return { enabled, rpc, voortgangVoorServer, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
+  /* update 176 (leerwinstjaar, SQL 083): welke soortinfo een speler bekeek. waar = bibliotheek, plaat of na_casus.
+     Hooguit één keer per soort en plek per minuut; zonder spelersnaam of verbinding gebeurt er niets, en een fout wordt
+     stil genegeerd: het spel mag hier nooit op haperen. Niet in de wachtrij: wat offline bekeken wordt, telt niet. */
+  const bekekenOp = new Map();
+  function bekeken(soort, waar){
+    try {
+      const p = account(); if (!enabled || !p || !soort || !BY_ID.has(soort)) return;
+      const sl = soort + "|" + waar, nu = Date.now();
+      if (bekekenOp.has(sl) && nu - bekekenOp.get(sl) < 60000) return;
+      bekekenOp.set(sl, nu);
+      rpc("lw_bekeken_log", { p_id: p.id, p_key: p.key, p_soort: soort, p_waar: waar }).catch(() => {});
+    } catch(e){}
+  }
+  return { enabled, rpc, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
            setMode: (m, s) => { rankMode = m; if (s !== undefined) setScope(s); else renderRank(); } };
 })();
 

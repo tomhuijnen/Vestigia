@@ -5942,3 +5942,11 @@ const SPECIES = [
   h:["BOS","HALF","BEB"], a:["SCHEMER","NACHT"], v:["PLANT"], b:["BOOM","GROND"], w:["LARVE"] }
 
 ];
+
+/* Update 187 (leerwinstjaar): casusversies. Elke casus is versie 1, behalve wat hieronder staat ("soort-id#casusnummer").
+   REGEL: verander je de tekst van een casus (waarnemingen, het antwoord of wat de speler ziet), hoog dan hier de versie op
+   én zet in de database een rij in casus_versies (soort, casus_no, versie, vanaf) met het tijdstip waarop het live gaat.
+   Zo weten we later welke tekst een speler zag. Gaat mee naar game_results.casus_versie (SQL 083). */
+const CASUS_VERSIE = {
+  "aardmuis#3": 2      // aangepast 1 december 2026
+};
