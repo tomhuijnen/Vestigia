@@ -3201,7 +3201,7 @@ html.donker .l2-plaat{background:#2a362e}
 .n2stand{display:grid; justify-items:center; gap:4px; width:100%; font-size:.82rem; color:var(--ink-2)}
 .n2stand .n2balk{max-width:200px; height:8px}
 .n2stand[hidden], .shoppop-prijs[hidden]{display:none}
-/* onthulmoment (update 177, vorm A): verhulde kaart gloeit op (0–2,4 s), draait om (2,4–3,1 s), flits + stralen + eikeltjes.
+/* onthulmoment (update 177, vorm A): verhulde kaart gloeit op (0–3,3 s), draait om (3,3–4,0 s), flits + stralen + eikeltjes.
    .n2klaar = eindstand (na afloop of na een tik): alles staat meteen goed. Gewone avatars een warm-witte gloed, prestige goud. */
 .n2pop{--n2gloed:255,246,214}
 .n2pop.prestige{--n2gloed:233,185,73}
@@ -3209,26 +3209,33 @@ html.donker .l2-plaat{background:#2a362e}
 .n2pop.onthul .shoppop-beeld{display:flex; flex-direction:column; align-items:center; gap:6px; width:100%}
 .n2onthul{position:relative; width:100%; max-width:320px; height:250px; perspective:900px; cursor:pointer; -webkit-tap-highlight-color:transparent; outline:none; border-radius:14px; overflow:hidden; background:radial-gradient(ellipse at 50% 45%, #2c5a3f 0%, #17301f 62%, #0f2216 100%)}
 .n2onthul > *{position:absolute; inset:0; margin:auto}
-.n2onthul:focus-visible{box-shadow:0 0 0 3px var(--green)}
-.n2kaart{width:156px; height:196px; border-radius:16px; transform-style:preserve-3d; z-index:1; animation:n2laad 2.4s ease-in both, n2draai .7s cubic-bezier(.45,0,.2,1) 2.4s forwards}
+.n2kaart{width:156px; height:196px; border-radius:16px; transform-style:preserve-3d; z-index:1; animation:n2laad 3.3s ease-in both, n2draai .7s cubic-bezier(.45,0,.2,1) 3.3s forwards}
 .n2zijde{position:absolute; inset:0; display:grid; place-items:center; border-radius:16px; -webkit-backface-visibility:hidden; backface-visibility:hidden; overflow:hidden}
 .n2zijde .shopgroot{width:132px; height:132px}
 .n2achter{background:repeating-radial-gradient(circle at 30% 25%, rgba(255,255,255,.07) 0 2px, transparent 2px 13px), linear-gradient(160deg, #2f6b47, #163a27); border:2px solid rgba(var(--n2gloed),.55)}
 .n2achter .shopgroot{opacity:.9}
 .n2glans{position:absolute; inset:-40%; background:linear-gradient(105deg, transparent 40%, rgba(255,255,255,.45) 50%, transparent 60%); animation:n2glans 1.2s ease-in-out .3s 2 both}
 .n2voor{transform:rotateY(180deg); background:radial-gradient(circle at 50% 42%, #fff 0%, #f3f8f2 70%); border:2px solid rgba(var(--n2gloed),.95); box-shadow:inset 0 0 18px rgba(var(--n2gloed),.55)}
-.n2stralen{width:420px; height:420px; border-radius:50%; background:repeating-conic-gradient(rgba(var(--n2gloed),.32) 0 9deg, transparent 9deg 24deg); -webkit-mask:radial-gradient(circle, #000 20%, transparent 68%); mask:radial-gradient(circle, #000 20%, transparent 68%); opacity:0; animation:n2straalin .6s ease-out 2.75s both, n2rond 26s linear 2.75s infinite; pointer-events:none}
-.n2flits{width:300px; height:300px; border-radius:50%; background:radial-gradient(circle, #fff 0%, rgba(var(--n2gloed),.9) 30%, rgba(var(--n2gloed),0) 68%); opacity:0; z-index:2; animation:n2flits 1s ease-out 2.7s both; pointer-events:none}
+.n2stralen{width:420px; height:420px; border-radius:50%; background:repeating-conic-gradient(rgba(var(--n2gloed),.32) 0 9deg, transparent 9deg 24deg); -webkit-mask:radial-gradient(circle, #000 20%, transparent 68%); mask:radial-gradient(circle, #000 20%, transparent 68%); opacity:0; animation:n2straalin .6s ease-out 3.65s both, n2rond 26s linear 3.65s infinite; pointer-events:none}
+.n2flits{width:300px; height:300px; border-radius:50%; background:radial-gradient(circle, #fff 0%, rgba(var(--n2gloed),.9) 30%, rgba(var(--n2gloed),0) 68%); opacity:0; z-index:2; animation:n2flits 1s ease-out 3.6s both; pointer-events:none}
 .n2onthul > .n2stralen, .n2onthul > .n2flits, .n2onthul > .n2eikels{inset:auto; left:50%; top:50%}
 .n2onthul > .n2stralen{margin:-210px 0 0 -210px}
 .n2onthul > .n2flits{margin:-150px 0 0 -150px}
 .n2onthul > .n2eikels{margin:0}
 .n2eikels{width:0; height:0; z-index:3; pointer-events:none}
-.n2eikels span{position:absolute; left:-13px; top:-13px; opacity:0; animation:n2eikel 1.3s cubic-bezier(.15,.7,.3,1) calc(2.8s + var(--d)) both}
+.n2eikels span{position:absolute; left:-13px; top:-13px; opacity:0; animation:n2eikel 1.3s cubic-bezier(.15,.7,.3,1) calc(3.7s + var(--d)) both}
 .n2eikels svg{width:26px; height:26px; display:block}
-.n2overslaan{font-size:.72rem; color:var(--ink-2); animation:n2weg .3s ease-in 2.4s forwards}
-.n2pop.onthul #n2PopSoort{animation:n2kom .5s ease-out 2.9s both}
-.n2pop.onthul h2, .n2pop.onthul #n2PopTekst, .n2pop.onthul .shoppop-knoppen{animation:n2kom .5s ease-out 3.3s both}
+.n2pop.onthul .shoppop-beeld{position:relative}
+.n2spanning{position:absolute; left:0; right:0; top:100%; padding-top:62px; display:flex; flex-direction:column; align-items:center; gap:12px; z-index:2; animation:n2weg .35s ease-in 3.3s forwards; pointer-events:none}
+.n2spanning b{font-size:1.05rem; color:var(--ink); animation:n2adem 1.6s ease-in-out infinite}
+.n2balk{width:62%; max-width:200px; height:6px; border-radius:99px; background:rgba(127,127,127,.18); overflow:hidden}
+.n2balk i{display:block; height:100%; width:100%; border-radius:inherit; transform-origin:left; background:linear-gradient(90deg, #2f6b47, rgb(var(--n2gloed))); box-shadow:0 0 10px rgba(var(--n2gloed),.9); animation:n2vul 3.3s ease-in both}
+.n2pop.prestige .n2balk i{background:linear-gradient(90deg, #b8860b, rgb(var(--n2gloed)))}
+.n2overslaan{font-size:.72rem; color:var(--ink-2)}
+@keyframes n2vul{from{transform:scaleX(0)} to{transform:scaleX(1)}}
+@keyframes n2adem{0%,100%{opacity:.75} 50%{opacity:1}}
+.n2pop.onthul #n2PopSoort{animation:n2kom .5s ease-out 3.8s both}
+.n2pop.onthul h2, .n2pop.onthul #n2PopTekst, .n2pop.onthul .shoppop-knoppen{animation:n2kom .5s ease-out 4.2s both}
 @keyframes n2laad{
   0%{transform:scale(.9); box-shadow:0 0 0 rgba(var(--n2gloed),0)}
   18%{transform:scale(1) rotate(0)}
@@ -3253,11 +3260,11 @@ html.donker .l2-plaat{background:#2a362e}
 @keyframes n2weg{to{opacity:0; visibility:hidden}}
 /* eindstand: meteen goed, de stralen draaien rustig door */
 .n2pop.n2klaar .n2kaart{animation:none; transform:rotateY(180deg); box-shadow:0 6px 24px rgba(var(--n2gloed),.55)}
-.n2pop.n2klaar .n2glans, .n2pop.n2klaar .n2flits, .n2pop.n2klaar .n2eikels, .n2pop.n2klaar .n2overslaan{animation:none; opacity:0; visibility:hidden}
+.n2pop.n2klaar .n2glans, .n2pop.n2klaar .n2flits, .n2pop.n2klaar .n2eikels, .n2pop.n2klaar .n2spanning{animation:none; opacity:0; visibility:hidden}
 .n2pop.n2klaar .n2stralen{animation:n2rond 26s linear infinite; opacity:1}
 .n2pop.n2klaar #n2PopSoort, .n2pop.n2klaar h2, .n2pop.n2klaar #n2PopTekst, .n2pop.n2klaar .shoppop-knoppen{animation:none}
 .n2pop.n2klaar .n2onthul{cursor:default}
-@media (prefers-reduced-motion:reduce){ .n2pop.onthul *{animation:none !important} .n2pop.onthul .n2stralen{opacity:.7} .n2pop.onthul .n2flits, .n2pop.onthul .n2eikels, .n2pop.onthul .n2overslaan{display:none} }
+@media (prefers-reduced-motion:reduce){ .n2pop.onthul *{animation:none !important} .n2pop.onthul .n2stralen{opacity:.7} .n2pop.onthul .n2flits, .n2pop.onthul .n2eikels, .n2pop.onthul .n2spanning{display:none} }
 html.donker .n2voor{background:radial-gradient(circle at 50% 42%, #2a3d31 0%, #1d2a22 70%)}
 html.donker .n2blok, html.donker .n2niv{background:#1d2a22}
 html.donker .n2niv[aria-pressed="true"]{background:var(--mint)}

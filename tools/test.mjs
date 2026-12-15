@@ -248,7 +248,7 @@ const TESTS = [
   { naam: "bibliotheek-register-bladzijde", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
       await t.app(() => Bibliotheek.open()); await t.wacht(1500);
       const f = t.page.frameLocator(".bieblaag iframe");
-      await f.locator(".rug").nth(0).click(); await t.wacht(2600); await t.beeld("omslag-gaat-open"); await t.wacht(6400);
+      await f.locator(".rug").nth(0).click(); await t.wacht(2000); await t.beeld("omslag-gaat-open"); await t.wacht(6400);
       const plat = await f.locator("body").evaluate(() => ["boek", "spread"].map(id => getComputedStyle(document.getElementById(id)).transformStyle));
       t.klopt(plat.every(v => v === "flat"), `de leesbladzijde hoort niet in een 3D-ruimte te zitten (${plat})`);
       for (let i = 0; i < 2; i++){ await f.locator("#volg").click(); await t.wacht(1600); }
@@ -737,7 +737,7 @@ const TESTS = [
 
   /* update 177: onthulling niveau 2 (kaart omdraaien). Een tik slaat over: meteen de eindstand met tekst en knoppen. */
   { naam: "onthulling-niveau2", url: "?onthul=demo&avatar=dg-walrus", thema: ["licht", "donker"], stappen: async t => {
-      await t.wacht(2600);
+      await t.wacht(2000);
       await t.zie("#n2Kaart", "de verhulde kaart");
       t.klopt(await t.app(() => document.getElementById("n2Pop").classList.contains("n2bezig")), "de onthulling loopt niet");
       await t.beeld("kaart");

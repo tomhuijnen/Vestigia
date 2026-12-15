@@ -948,8 +948,8 @@ const Profiel = (() => {
     await haalAlles();
     n2Onthul(a);
   }
-  /* het onthulmoment (update 177, vorm A ‘kaart omdraaien’): je avatar ligt als verhulde kaart klaar, gloeit steeds feller
-     op, draait om en toont het dier in topvorm met een lichtflits, stralen en eikeltjes. Duurt ±3,5 s; een tik op de kaart
+  /* het onthulmoment (update 177, vorm A ‘kaart omdraaien’; opbouw 3,3 s): je avatar ligt als verhulde kaart klaar, gloeit steeds feller
+     op, draait om en toont het dier in topvorm met een lichtflits, stralen en eikeltjes. Duurt ±4,5 s; een tik op de kaart
      (of Enter/spatie) slaat het over. Met ‘minder beweging’ verschijnt de voorkant meteen, zonder draaien. Geen Vesti. */
   let n2Klok = [];
   function n2KlaarZet(){
@@ -969,7 +969,7 @@ const Profiel = (() => {
       <div class="n2kaart"><div class="n2zijde n2achter">${n2Beeld(a, "avatar shopgroot", false)}<span class="n2glans" aria-hidden="true"></span></div>
         <div class="n2zijde n2voor">${n2Beeld(a, "avatar shopgroot", true)}</div></div>
       <span class="n2flits" aria-hidden="true"></span><span class="n2eikels" aria-hidden="true">${eikels}</span></div>
-      <span class="n2overslaan" aria-hidden="true">Tik om over te slaan</span>`;
+      <div class="n2spanning" aria-hidden="true"><b>Je ${esc(avNaam(a).toLowerCase())} maakt zich klaar…</b><span class="n2balk"><i></i></span><span class="n2overslaan">Tik om over te slaan</span></div>`;
     $("n2PopH").textContent = `${avNaam(a)} in topvorm`;
     $("n2PopTekst").textContent = draagt ? "Je draagt je niveau 2 avatar meteen. Iedereen ziet hem zo in de ranglijst, je league en op je profielkaart. Terug naar niveau 1 kan altijd in Mijn profiel."
                                          : "Je hebt je niveau 2 avatar nu in bezit. Kies hem als avatar om hem in topvorm te dragen; terug naar niveau 1 kan altijd in Mijn profiel.";
@@ -983,11 +983,11 @@ const Profiel = (() => {
     if (rustig) n2KlaarZet();
     else {
       /* Android: even trillen op het moment dat de kaart omdraait (iPhone kent geen trillen in de browser) */
-      n2Klok.push(setTimeout(() => { try { navigator.vibrate && navigator.vibrate([18, 40, 30]); } catch(e){} }, 2750));
-      n2Klok.push(setTimeout(n2KlaarZet, 3900));
+      n2Klok.push(setTimeout(() => { try { navigator.vibrate && navigator.vibrate([18, 40, 30]); } catch(e){} }, 3650));
+      n2Klok.push(setTimeout(n2KlaarZet, 4800));
     }
     kaart.focus({ preventScroll: true });
-    n2Klok.push(setTimeout(() => { if (pop.hidden) return; ($("n2PopDraag").hidden ? $("n2PopSluit") : $("n2PopDraag")).focus({ preventScroll: true }); }, rustig ? 0 : 3900));
+    n2Klok.push(setTimeout(() => { if (pop.hidden) return; ($("n2PopDraag").hidden ? $("n2PopSluit") : $("n2PopDraag")).focus({ preventScroll: true }); }, rustig ? 0 : 4800));
   }
   /* voorbeeld zonder te kopen: ?onthul=demo (je eigen avatar), &avatar=walrus, &prestige=1 */
   function demoOnthul(){
