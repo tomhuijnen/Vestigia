@@ -540,6 +540,7 @@ function openPlate(n, from){
     <button class="reportbtn" id="repFromPlate">Klopt er iets niet? Meld een fout</button>`;
   plateReturn = from || null;
   $("plateView").hidden = false; $("closePlate").focus();
+  if (typeof online !== "undefined" && online.bekeken) online.bekeken(n, "plaat");      // update 176: bekeken-log
   $("closePlate").onclick = closePlate;
   $("repFromPlate").onclick = () => { closePlate(); openReport(n, from, ks[ks.length - 1]); };
 }

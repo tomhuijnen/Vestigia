@@ -566,6 +566,26 @@ const TESTS = [
   } },
 
   /* update 117 (c): de oefenkeuze blijft staan na een casus, na wegklikken en via Spelen › Oefenen (speler, 27 november) */
+  /* update 187 + 176 (SQL 083): elk gespeeld spel krijgt in het logboek de casusversie (v) en het begin van de casus (b).
+     Een dagcasus die je opent, wegklikt en later afmaakt, houdt het begin van de eerste keer (via de bewaarde stand). */
+  { naam: "logboek-casusversie-en-begin", op: ["telefoon"], stappen: async t => {
+      t.klopt(await t.app(() => casusVersie("aardmuis", 2) === 2 && casusVersie("aardmuis", 0) === 1 && casusVersie("das", 3) === 1),
+        "casusVersie: aardmuis casus 3 hoort versie 2, de rest versie 1");
+      const b0 = await t.app(() => S.b);
+      await t.gok(await t.fout(0)); await t.sluitPopups();
+      await t.page.clock.runFor(90 * 1000); await t.wacht(200);
+      await t.speelkring("oefen"); await t.wacht(300); await t.sluitPopups();
+      await t.app(() => geefOp()); await t.wacht(200); await t.sluitPopups();
+      await t.speelkring("dag"); await t.wacht(300); await t.sluitPopups();
+      t.klopt(await t.app(() => S.b) === b0, "de dagcasus kreeg na wegklikken een nieuw begin");
+      await t.gok(await t.doel()); await t.sluitPopups();
+      const log = await t.app(() => store.get().log.map(e => ({ m: e.m, s: e.s, k: e.k, v: e.v, b: e.b, t: e.t })));
+      const dag = log.find(e => e.m === "daily"), oef = log.find(e => e.m === "free");
+      t.klopt(dag && dag.b === b0 && dag.t - dag.b >= 90000 && dag.v === (dag.s === "aardmuis" && dag.k === 2 ? 2 : 1),
+        "dagcasus in het logboek zonder goed begin of versie: " + JSON.stringify(dag));
+      t.klopt(oef && oef.b > 0 && oef.b <= oef.t && oef.v >= 1, "oefencasus in het logboek zonder begin of versie: " + JSON.stringify(oef));
+  } },
+
   { naam: "oefenen-keuze-blijft-staan", op: ["telefoon"], stappen: async t => {
       await t.gok(await t.doel()); await t.sluitPopups();
       await t.speelkring("oefen"); await t.wacht(400); await t.sluitPopups();

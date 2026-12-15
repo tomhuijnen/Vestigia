@@ -12,8 +12,10 @@ const toelichting = () => (typeof TOELICHTING !== "undefined" && TOELICHTING[`${
 /* update 37: ‘Wist je dat?’ bij de huidige casus (data/weetjes.js), of null; zonder weetje blijft het oude vak ‘Typisch’ */
 const weetje = () => (typeof WEETJES !== "undefined" && WEETJES[`${S.target}:${S.k || 0}`]) || null;
 
+/* b = begin van de casus (update 176, speeltijd voor het leerwinstjaar). Een bewaarde dagcasus houdt zijn eigen b (saveDaily);
+   bij oefenen is S.t al het begin. Alleen voor de analyse, nergens in beeld. */
 function newGame(mode, expert, targetId, k, caseNo){
-  return { mode, expert, target: targetId, k: k || 0, guesses: [], revealed: 1, status: "playing", caseNo };
+  return { mode, expert, target: targetId, k: k || 0, guesses: [], revealed: 1, status: "playing", caseNo, b: Date.now() };
 }
 function dailyKey(i, expert){ return "d" + i + (expert ? "x" : ""); }
 
@@ -29,7 +31,7 @@ function saveDaily(){
   if (S.mode === "free"){ bewaarOefen(); return; }       // update 82 (b)
   if (S.mode !== "daily") return;
   const st = store.get(); st.games = st.games || {};
-  st.games[dailyKey(S.caseNo - 1, S.expert)] = { target:S.target, k:S.k, guesses:S.guesses, revealed:S.revealed, status:S.status };
+  st.games[dailyKey(S.caseNo - 1, S.expert)] = { target:S.target, k:S.k, guesses:S.guesses, revealed:S.revealed, status:S.status, b:S.b };
   store.set(st);
 }
 /* update 82 (b): een getrokken oefencasus ligt vast tot je hem beantwoordt of opgeeft. Weggaan, een andere oefengroep
@@ -69,6 +71,7 @@ function recordLog(){
   const tw = S.guesses.filter(isTwin).length;
   st.log = (st.log || []).concat({ t: Date.now(), m: S.mode, d: S.mode === "daily" ? S.caseNo - 1 : null, s: S.target, k: S.k,
     x: !!S.expert, w: S.status === "won", p: Math.min(usedTries(), MAX), c: S.revealed, tw,
+    v: casusVersie(S.target, S.k), b: S.mode === "free" ? (S.t || S.b) : S.b,     // update 187 en 176: casusversie en begin
     f: S.guesses.filter(id => id !== S.target) });     // f: de foute gokken, voor ‘eigen fouten terugzien’ (update 2)
   store.set(st);
 }
@@ -590,7 +593,9 @@ function renderResult(){
     seg.classList.add("klaar");      // pas na de eerste keuze schuift het blokje (net als klassiek/expert)
     seg.querySelectorAll("[role=tab]").forEach(b => { const aan = b.dataset.tab === k; b.setAttribute("aria-selected", String(aan)); b.tabIndex = aan ? 0 : -1; if (aan && focus) b.focus(); });
     card2.querySelectorAll(".ut-paneel").forEach(p => p.hidden = p.id !== "utPan-" + k);
+    if (k === "soort") online.bekeken(t.id, "na_casus");      // update 176: ‘Over de soort’ in beeld
   };
+  if (uitslagTab === "soort") online.bekeken(t.id, "na_casus");
   seg.querySelectorAll("[role=tab]").forEach(b => b.onclick = () => kies(b.dataset.tab));
   seg.addEventListener("keydown", e => {
     const j = tabs.findIndex(([x]) => x === uitslagTab), n = tabs.length;

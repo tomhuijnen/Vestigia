@@ -740,6 +740,8 @@ function vouw(i){
 function zetPagina(el, i){
   const n = document.createElement("div"); n.id = el.id; n.className = el.className; n.innerHTML = vouw(i); n.style.padding = i === 0 ? "0" : "";
   el.replaceWith(n); bindLinks(n);
+  /* update 176: een soort uit het spel in beeld = bekeken (de app houdt het bij, hooguit één keer per minuut) */
+  const pg = pages[i]; if (pg && pg.t === "soort" && pg.e && B.bekeken) try { B.bekeken(pg.e.id); } catch(e){}
   n.addEventListener("scroll", () => vaag(n), { passive:true }); requestAnimationFrame(() => vaag(n)); return n;
 }
 function vaag(el){ const rest = el.scrollHeight - el.clientHeight - el.scrollTop;

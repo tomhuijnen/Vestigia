@@ -70,6 +70,8 @@ function idOf(key){
   const a = ALIASES[key]; return a && BY_ID.has(a) ? a : null;
 }
 const caseOf = (id, k) => { const t = BY_ID.get(id); return t.cs[k] || t.cs[0]; };
+/* update 187: versie van casus k (0-gebaseerd) van een soort; zie CASUS_VERSIE in data/soorten.js */
+const casusVersie = (id, k) => (typeof CASUS_VERSIE !== "undefined" && CASUS_VERSIE[id + "#" + ((k || 0) + 1)]) || 1;
 function caseMonth(c){ const m = c.wn[0].toLowerCase().match(new RegExp(MONTHS.join("|"))); return m ? MONTHS.indexOf(m[0]) : -1; }
 /* Update 138 (Tom, 30 november): medailles hangen niet meer aan de zeldzaamheidsklasse. De klasse (zz) zegt nu hoe zeldzaam een
    soort in Nederland is (vogels: broedparen; andere soorten: atlasblokken of getelde dieren) en blijft voorlopig achter de
