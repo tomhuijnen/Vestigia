@@ -790,10 +790,15 @@ const TESTS = [
       /* Vesti's entree: eerst zijn silhouet (‘er is iemand die je wil ontmoeten’), dan de onthulling */
       t.klopt(await t.app(() => document.getElementById("wrapped").dataset.kaart) === "psst", "de Wrapped begint niet met het silhouet van Vesti");
       await t.zie("#wrapped .plek-silhouet svg", "het silhouet van Vesti");
+      /* de tikvlakken zijn onzichtbaar, ook in donker (15 dec: ‘html.donker .verder’ gaf er een donker vlak aan) */
+      t.klopt(await t.app(() => getComputedStyle(document.querySelector("#wrapped .wr-tik.verder")).backgroundColor) === "rgba(0, 0, 0, 0)",
+        "het tikvlak ‘verder’ heeft een achtergrond en ligt zichtbaar over de kaart");
       const gezien = [];
       for (let n = 0; n < 15; n++){
         const k = await t.app(() => document.getElementById("wrapped").dataset.kaart);
         gezien.push(k); await t.beeld(k);
+        if (k === "favoriet"){ const tx = await t.app(() => document.querySelector("#wrapped .wr-in").innerText);
+          t.klopt(tx.includes("zat het vaakst in je hoofd") && tx.includes("34 keer ingevoerd, waarvan 21 keer goed"), `favorietkaart heeft niet de nieuwe tekst: ${tx.slice(0, 160)}`); }
         if (k === "slot") break;
         await t.klik("#wrapped .wr-tik.verder");
         await t.wacht(250);
@@ -807,6 +812,15 @@ const TESTS = [
       /* nemesis: boomkruiper en taigaboomkruiper (tweelingen) tellen in beide richtingen samen; das en vos lijken niet */
       const nm = await t.app(() => Wrapped.nemesis([{ a: "boomkruiper", b: "kortsnavelboomkruiper", n: 5 }, { a: "kortsnavelboomkruiper", b: "boomkruiper", n: 2 }, { a: "das", b: "vos", n: 3 }]));
       t.klopt(nm && nm.soort === "boomkruiper" && nm.met === "kortsnavelboomkruiper" && nm.n === 7, `nemesis klopt niet: ${JSON.stringify(nm)}`);
+      /* spelerstypen (sparmoment 9 dec): nieuwe volgorde, Durfal vanaf 25% expert en 20 casussen, Verzamelaar vanaf 100 platen */
+      const types = await t.app(() => [
+        Wrapped.spelerstype({ casussen: 40, gewonnen: 36, expert: 20, platen: 120, reeks: 30, per_spel: { spelersduel: 20 } }).naam,
+        Wrapped.spelerstype({ casussen: 40, gewonnen: 20, expert: 10, platen: 120, reeks: 30, per_spel: {} }).naam,
+        Wrapped.spelerstype({ casussen: 19, gewonnen: 10, expert: 19, platen: 50, reeks: 2, per_spel: {} }).naam,
+        Wrapped.spelerstype({ casussen: 40, gewonnen: 20, expert: 9, platen: 100, reeks: 30, per_spel: { spelersduel: 20 } }).naam,
+        Wrapped.spelerstype({ casussen: 40, gewonnen: 20, expert: 0, platen: 99, reeks: 30, per_spel: { spelersduel: 20 } }).naam]);
+      t.klopt(JSON.stringify(types) === JSON.stringify(["De Scherpe Blik", "De Durfal", "De Ontdekker", "De Verzamelaar", "De Duellist"]),
+        `spelerstypen kloppen niet met de nieuwe volgorde: ${types.join(", ")}`);
       /* de deelafbeelding wordt gemaakt */
       const grootte = await t.app(() => Wrapped.beeld().then(b => b ? b.size : 0));
       t.klopt(grootte > 20000, `de deelafbeelding is leeg of te klein (${grootte} bytes)`);

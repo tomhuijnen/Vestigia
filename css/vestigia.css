@@ -2904,6 +2904,7 @@ html.wr-open{overflow:hidden}
 .wr-tik.terug{left:0; width:33%}
 .wr-tik.verder{right:0; width:67%}
 .wrapped.wr-laatste .wr-tik.verder{display:none}
+html.donker .wr-tik.verder{background:transparent}   /* anders wint ‘html.donker .verder’ (knopkleur) en ligt er in donker een vlak over de kaart */
 
 /* bewegen: elke plek komt op zijn eigen manier binnen */
 .wr-kaart.wr-nieuw .wr-in > *{animation:wr-in .45s cubic-bezier(.2,.7,.3,1) both}
