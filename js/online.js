@@ -539,7 +539,7 @@ $("welcomeGo").addEventListener("click", () => {
   }, 50);
 });
 $("welcomeLater").addEventListener("click", () => { $("welcome").hidden = true; try { localStorage.setItem("vestigia:welcomeLater", "1"); localStorage.setItem("vestigia:welcomeLater:app", "1"); } catch(e){} });
-/* update 188: een lege app (nieuwe telefoon, het iPhone-beginscherm, opgeruimde opslag) toonde eerst ‘Welkom bij Vestigia!’ en
+/* update 207: een lege app (nieuwe telefoon, het iPhone-beginscherm, opgeruimde opslag) toonde eerst ‘Welkom bij Vestigia!’ en
    vijf uitlegstappen, en pas daarna ‘Ben je al speler?’. Wie al speelde, dacht dan dat hij uitgelogd was en kwam niet aan de
    vraag toe. Nu komt die vraag als eerste, vóór het welkom. ‘Nee, ik ben nieuw’ gaat door naar welkom en uitleg; na een
    geslaagde koppeling heeft de speler voortgang en vervalt de uitleg vanzelf. */
