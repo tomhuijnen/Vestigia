@@ -151,7 +151,8 @@ const Wrapped = (() => {
         html: `<p class="wr-groot">${nr(ik.reeks)}</p><p class="wr-lead">${ik.reeks === 1 ? "dag" : "dagen achter elkaar"}, zonder er één over te slaan</p>
           <div class="wr-kalender" aria-hidden="true">${Array.from({ length: Math.min(ik.reeks, 42) }, (_, j) => `<i style="--j:${j}"></i>`).join("")}</div>` });
       /* favoriet = vaakst ingevoerd, goed én fout (sparmoment 9 dec, SQL 084); 'goed' ontbreekt bij de oude SQL */
-      if (ik.favoriet){ const f = ik.favoriet, goed = f.goed == null ? null : f.goed;
+      /* pas vanaf 2 keer: één invoer is geen favoriet (bugcheck 15 dec: spelers met 5 casussen hadden er 1) */
+      if (ik.favoriet && ik.favoriet.n >= 2){ const f = ik.favoriet, goed = f.goed == null ? null : f.goed;
         k.push({ id: "favoriet", kleur: "geel", vesti: { t: "kijkt.knipoog", plek: "onder" },
         wolk: goed == null || goed >= f.n * .6 ? "Die herken je inmiddels met je ogen dicht." : "Hij spookte door je hoofd. Volgend jaar is hij van jou!",
         kop: "Deze soort zat het vaakst in je hoofd",
@@ -241,7 +242,7 @@ const Wrapped = (() => {
     return `<div class="wr-sam"><p class="wr-type klein">${esc(spelerstype(ik).naam)}</p><ul class="wr-rij vier">
         <li><b>${nr(ik.casussen)}</b><span>casussen</span></li><li><b>${nr(ik.reeks)}</b><span>dagen op rij</span></li>
         <li><b>${nr(ik.platen)}</b><span>platen</span></li><li><b>${ik.casussen ? Math.round(100 * ik.gewonnen / ik.casussen) : 0}%</b><span>goed</span></li></ul>
-      ${ik.favoriet ? `<p>Zat het vaakst in je hoofd: <b>${esc(soort(ik.favoriet.soort))}</b></p>` : ""}
+      ${ik.favoriet && ik.favoriet.n >= 2 ? `<p>Zat het vaakst in je hoofd: <b>${esc(soort(ik.favoriet.soort))}</b></p>` : ""}
       ${nm ? `<p>Haalde je het vaakst door elkaar: <b>${esc(soort(nm.soort))}</b></p>` : ""}</div>`;
   }
 
@@ -452,7 +453,7 @@ const Wrapped = (() => {
       tekst(l, x + 38, y + 170, 36, "#edfbe2", 500, "Karla");
     });
     let y = 840;
-    if (ik.favoriet){ tekst("Zat het vaakst in mijn hoofd", 80, y, 34, "#f2c94c", 600, "Poppins"); tekst(soort(ik.favoriet.soort), 80, y + 60, 54, "#ffffff", 600); y += 140; }
+    if (ik.favoriet && ik.favoriet.n >= 2){ tekst("Zat het vaakst in mijn hoofd", 80, y, 34, "#f2c94c", 600, "Poppins"); tekst(soort(ik.favoriet.soort), 80, y + 60, 54, "#ffffff", 600); y += 140; }
     if (nm){ tekst("Haalde ik het vaakst door elkaar", 80, y, 34, "#f2c94c", 600, "Poppins"); tekst(soort(nm.soort), 80, y + 60, 54, "#ffffff", 600); y += 140; }
     tekst("tomhuijnen.github.io/Vestigia", 80, H - 70, 32, "#edfbe2", 500, "Karla");
     /* Vesti rechtsonder */
