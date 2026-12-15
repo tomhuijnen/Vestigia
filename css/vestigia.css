@@ -32,6 +32,8 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
+/* update 188: vleugels achter een avatar aan de rechterrand (laag is 290% breed) maakten de pagina breder dan het scherm, zodat je op de iPhone zijwaarts kon scrollen. clip (geen hidden): de plakkende zoekbalk in het Vestiarium blijft werken. */
+html,body{overflow-x:clip}
 /* update 117 (b): geen dubbeltik-zoom op de iPhone (bijv. twee keer op ‘Determineer’ na een foute gok, als de knop al uit staat); knijpen om te zoomen blijft werken */
 /* update 152 (b): ook knijpen om te zoomen staat uit (Tom, december); tekst blijft minstens 12 px */
 html{touch-action:pan-x pan-y}

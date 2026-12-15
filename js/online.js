@@ -539,6 +539,39 @@ $("welcomeGo").addEventListener("click", () => {
   }, 50);
 });
 $("welcomeLater").addEventListener("click", () => { $("welcome").hidden = true; try { localStorage.setItem("vestigia:welcomeLater", "1"); localStorage.setItem("vestigia:welcomeLater:app", "1"); } catch(e){} });
+/* update 188: een lege app (nieuwe telefoon, het iPhone-beginscherm, opgeruimde opslag) toonde eerst ‘Welkom bij Vestigia!’ en
+   vijf uitlegstappen, en pas daarna ‘Ben je al speler?’. Wie al speelde, dacht dan dat hij uitgelogd was en kwam niet aan de
+   vraag toe. Nu komt die vraag als eerste, vóór het welkom. ‘Nee, ik ben nieuw’ gaat door naar welkom en uitleg; na een
+   geslaagde koppeling heeft de speler voortgang en vervalt de uitleg vanzelf. */
+function vraagEerst(){
+  return new Promise(klaar => {
+    try {
+      if (!online.enabled || online.player() || online.koppeling() || Apparaat.linkWacht()) return klaar();
+      if (Object.keys(store.get().games || {}).length) return klaar();
+      if ((typeof Duel !== "undefined" && Duel.welkomTekst()) || League.welkomTekst()) return klaar();   // uitnodigingslink: die heeft een eigen vraag
+    } catch(e){ return klaar(); }
+    const el = document.createElement("div");
+    el.className = "uitleg welkom";
+    el.innerHTML = `<div class="wk-kaart" role="dialog" aria-modal="true" aria-labelledby="eerstH">
+        <h2 id="eerstH">Speel je al Vestigia?</h2>
+        <p>Heb je Vestigia al eerder gespeeld, op een ander apparaat of in je browser, en ben je hier uitgelogd? Koppel dan met een koppelcode, dan staan je naam en voortgang er meteen weer in.</p>
+        <button class="btn wk-door" id="eerstKoppel" type="button">Ja, ik heb een koppelcode</button>
+        <button class="btn line wk-door" id="eerstNieuw" type="button">Nee, ik ben nieuw</button>
+      </div>`;
+    document.body.appendChild(el);
+    $("eerstNieuw").onclick = () => { el.remove(); klaar(); };
+    $("eerstKoppel").onclick = () => {
+      el.remove();
+      Apparaat.invoer();
+      /* verder pas als het koppelblad dicht is; is er dan voortgang, dan slaan welkom en uitleg zichzelf over */
+      const pop = $("appPop");
+      if (!pop) return klaar();
+      const mo = new MutationObserver(() => { if (pop.hidden){ mo.disconnect(); setTimeout(klaar, 400); } });
+      mo.observe(pop, { attributes: true, attributeFilter: ["hidden"] });
+    };
+    $("eerstKoppel").focus({ preventScroll: true });
+  });
+}
 /* De vraag om een spelersnaam komt na de openingsanimatie en de uitleg (zie start() in js/app.js).
    Wie via een uitnodigings- of leaguelink binnenkomt, krijgt hem altijd, met van wie de uitnodiging is. */
 function toonWelkom(){
