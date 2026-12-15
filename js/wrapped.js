@@ -40,17 +40,19 @@ const Wrapped = (() => {
   /* ---------- wat voor speler ben jij? ----------
      Van boven naar beneden: het eerste type waarvan ‘past’ klopt, is het jouwe. Een type erbij of een grens anders:
      pas alleen deze lijst aan. ik = het persoonlijke deel uit de RPC wrapped (SQL 060); pct = je percentage goed. */
+  /* Volgorde (sparmoment 9 dec): bijzondere types eerst; het eerste type dat past, is het jouwe.
+     De types op tijdstip (vroege vogel, nachtuil …) zijn definitief vervallen. */
   const SPELERSTYPEN = [
-    { naam: "De Duellist", past: (ik) => (ik.per_spel.spelersduel || 0) >= 10 && ik.per_spel.spelersduel >= ik.casussen * .15,
-      zin: ik => `Je zoekt graag de strijd op: ${nr(ik.per_spel.spelersduel)} spelersduels gespeeld.` },
-    { naam: "De Durfal", past: (ik) => ik.expert >= ik.casussen * .4,
-      zin: ik => `${keer(ik.expert)} expert. Minder waarnemingen, meer risico, meer punten.` },
-    { naam: "De Trouwe Spoorzoeker", past: (ik) => ik.reeks >= 14,
-      zin: ik => `${nr(ik.reeks)} dagen op rij in het veld. Op jou kun je bouwen.` },
     { naam: "De Scherpe Blik", past: (ik, pct) => pct >= 85 && ik.casussen >= 20,
       zin: (ik, pct) => `${pct}% goed. Jou maken ze niet zo snel iets wijs.` },
-    { naam: "De Verzamelaar", past: (ik) => ik.platen >= 80,
+    { naam: "De Durfal", past: (ik) => ik.casussen >= 20 && ik.expert >= ik.casussen * .25,
+      zin: ik => `${keer(ik.expert)} expert. Minder waarnemingen, meer risico, meer punten.` },
+    { naam: "De Verzamelaar", past: (ik) => ik.platen >= 100,
       zin: ik => `${nr(ik.platen)} platen. Je ${NAAM.vestiarium} puilt bijna uit.` },
+    { naam: "De Duellist", past: (ik) => (ik.per_spel.spelersduel || 0) >= 10 && ik.per_spel.spelersduel >= ik.casussen * .15,
+      zin: ik => `Je zoekt graag de strijd op: ${nr(ik.per_spel.spelersduel)} spelersduels gespeeld.` },
+    { naam: "De Trouwe Spoorzoeker", past: (ik) => ik.reeks >= 14,
+      zin: ik => `${nr(ik.reeks)} dagen op rij in het veld. Op jou kun je bouwen.` },
     { naam: "De Oefenaar", past: (ik) => (ik.per_spel.oefenen || 0) >= ik.casussen * .6,
       zin: ik => `${nr(ik.per_spel.oefenen)} oefencasussen. Oefening baart kunst.` },
     { naam: "De Doorzetter", past: (ik, pct) => pct < 50,
@@ -75,7 +77,7 @@ const Wrapped = (() => {
     if (u.get("weinig") === "1") return { jaar: JAAR, ik: { genoeg: false, casussen: 3, drempel: 5 }, samen };
     return { jaar: JAAR, samen, ik: { genoeg: true, casussen: 214, gewonnen: 171, expert: 40, dagen: 49, reeks: 21,
       per_spel: { dagcasus: 52, oefenen: 150, spelersduel: 12 },
-      favoriet: { soort: "das", n: 9 },
+      favoriet: { soort: "das", n: 34, goed: 21 },
       verward: [{ a: "boomkruiper", b: "kortsnavelboomkruiper", n: 5 }, { a: "kortsnavelboomkruiper", b: "boomkruiper", n: 2 }, { a: "das", b: "vos", n: 3 }],
       beste: { dag: 12, soort: "ree", expert: true, pogingen: 1, waarnemingen: 1, punten: 7 },
       platen: 118, platen_nieuw: 118, zeldzaamst: { soort: "boommarter", spelers: 3 }, spelers: 412, meer_dan_pct: 92 } };
@@ -148,11 +150,17 @@ const Wrapped = (() => {
         kop: "Zo veel dagen op rij speelde je de dagcasus",
         html: `<p class="wr-groot">${nr(ik.reeks)}</p><p class="wr-lead">${ik.reeks === 1 ? "dag" : "dagen achter elkaar"}, zonder er één over te slaan</p>
           <div class="wr-kalender" aria-hidden="true">${Array.from({ length: Math.min(ik.reeks, 42) }, (_, j) => `<i style="--j:${j}"></i>`).join("")}</div>` });
-      if (ik.favoriet) k.push({ id: "favoriet", kleur: "geel", vesti: { t: "kijkt.knipoog", plek: "onder" },
-        wolk: "Die herken je inmiddels met je ogen dicht.",
-        kop: "Deze soort herkende je het vaakst",
-        html: `<p class="wr-soort">${esc(soort(ik.favoriet.soort))}</p>
-          <p class="wr-lead">${keer(ik.favoriet.n)} goed gedetermineerd. Een echte specialiteit van je!</p>` });
+      /* favoriet = vaakst ingevoerd, goed én fout (sparmoment 9 dec, SQL 084); 'goed' ontbreekt bij de oude SQL */
+      /* pas vanaf 2 keer: één invoer is geen favoriet (bugcheck 15 dec: spelers met 5 casussen hadden er 1) */
+      if (ik.favoriet && ik.favoriet.n >= 2){ const f = ik.favoriet, goed = f.goed == null ? null : f.goed;
+        k.push({ id: "favoriet", kleur: "geel", vesti: { t: "kijkt.knipoog", plek: "onder" },
+        wolk: goed == null || goed >= f.n * .6 ? "Die herken je inmiddels met je ogen dicht." : "Hij spookte door je hoofd. Volgend jaar is hij van jou!",
+        kop: "Deze soort zat het vaakst in je hoofd",
+        html: `<p class="wr-soort">${esc(soort(f.soort))}</p>
+          <p class="wr-lead">${goed == null ? `${keer(f.n)} goed gedetermineerd.`
+            : goed === f.n ? `${keer(f.n)} ingevoerd en elke keer goed.`
+            : goed === 0 ? `${keer(f.n)} ingevoerd, maar nog geen enkele keer goed.`
+            : `${keer(f.n)} ingevoerd, waarvan ${keer(goed)} goed.`}</p>` }); }
       const nm = nemesis(ik.verward);
       k.push(nm ? { id: "nemesis", kleur: "nacht", vesti: { t: "kijkt.verlegen", plek: "zij" },
         wolk: "Ik haal ze zelf ook weleens door elkaar, hoor.",
@@ -234,7 +242,7 @@ const Wrapped = (() => {
     return `<div class="wr-sam"><p class="wr-type klein">${esc(spelerstype(ik).naam)}</p><ul class="wr-rij vier">
         <li><b>${nr(ik.casussen)}</b><span>casussen</span></li><li><b>${nr(ik.reeks)}</b><span>dagen op rij</span></li>
         <li><b>${nr(ik.platen)}</b><span>platen</span></li><li><b>${ik.casussen ? Math.round(100 * ik.gewonnen / ik.casussen) : 0}%</b><span>goed</span></li></ul>
-      ${ik.favoriet ? `<p>Herkende je het vaakst: <b>${esc(soort(ik.favoriet.soort))}</b></p>` : ""}
+      ${ik.favoriet && ik.favoriet.n >= 2 ? `<p>Zat het vaakst in je hoofd: <b>${esc(soort(ik.favoriet.soort))}</b></p>` : ""}
       ${nm ? `<p>Haalde je het vaakst door elkaar: <b>${esc(soort(nm.soort))}</b></p>` : ""}</div>`;
   }
 
@@ -445,7 +453,7 @@ const Wrapped = (() => {
       tekst(l, x + 38, y + 170, 36, "#edfbe2", 500, "Karla");
     });
     let y = 840;
-    if (ik.favoriet){ tekst("Herkende ik het vaakst", 80, y, 34, "#f2c94c", 600, "Poppins"); tekst(soort(ik.favoriet.soort), 80, y + 60, 54, "#ffffff", 600); y += 140; }
+    if (ik.favoriet && ik.favoriet.n >= 2){ tekst("Zat het vaakst in mijn hoofd", 80, y, 34, "#f2c94c", 600, "Poppins"); tekst(soort(ik.favoriet.soort), 80, y + 60, 54, "#ffffff", 600); y += 140; }
     if (nm){ tekst("Haalde ik het vaakst door elkaar", 80, y, 34, "#f2c94c", 600, "Poppins"); tekst(soort(nm.soort), 80, y + 60, 54, "#ffffff", 600); y += 140; }
     tekst("tomhuijnen.github.io/Vestigia", 80, H - 70, 32, "#edfbe2", 500, "Karla");
     /* Vesti rechtsonder */
@@ -494,5 +502,5 @@ const Wrapped = (() => {
   menu();
   if (demo && u.get("open") !== "0" && u.get("vanzelf") !== "1") setTimeout(() => open(), 400);
 
-  return { open, sluit, beschikbaar, nemesis, beeld: () => data && data.ik && data.ik.genoeg ? beeld() : Promise.resolve(null), menu };
+  return { open, sluit, beschikbaar, nemesis, spelerstype, beeld: () => data && data.ik && data.ik.genoeg ? beeld() : Promise.resolve(null), menu };
 })();
