@@ -168,7 +168,11 @@ const TESTS = [
   } },
 
   { naam: "nieuwe-speler-welkom-en-uitleg", speler: false, stappen: async t => {
-      await t.zie(".wk-door", "het welkom (‘Doorgaan’)");
+      /* update 207: in een lege app komt eerst ‘Speel je al Vestigia?’, vóór het welkom */
+      await t.zie("#eerstH", "de vraag ‘Speel je al Vestigia?’");
+      await t.beeld("speel-je-al");
+      await t.klik("#eerstNieuw");
+      await t.zie("#welkomH", "het welkom (‘Doorgaan’)");
       await t.beeld("welkom");
       await t.klik(".wk-door");
       /* de rondleiding (js/uitleg.js): vijf stappen met ‘Volgende’, de laatste heet ‘Aan de slag’ */

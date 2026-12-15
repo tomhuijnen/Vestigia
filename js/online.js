@@ -547,7 +547,7 @@ function vraagEerst(){
   return new Promise(klaar => {
     try {
       if (!online.enabled || online.player() || online.koppeling() || Apparaat.linkWacht()) return klaar();
-      if (Object.keys(store.get().games || {}).length) return klaar();
+      if (Object.keys(store.get().games || {}).length || localStorage.getItem("vestigia:tutorial")) return klaar();   // al gespeeld of de uitleg al gezien: geen lege app
       if ((typeof Duel !== "undefined" && Duel.welkomTekst()) || League.welkomTekst()) return klaar();   // uitnodigingslink: die heeft een eigen vraag
     } catch(e){ return klaar(); }
     const el = document.createElement("div");
