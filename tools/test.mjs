@@ -1111,6 +1111,9 @@ const TESTS = [
   } })),
   /* update 94: telefoon liggend — welkom en rondleiding passen, het kaartje bedekt de lichtvlek nooit, invoer blijft bereikbaar */
   ...["", "?uiterlijk=nieuw"].map(url => ({ naam: "liggend-welkom-en-uitleg" + (url ? "-nieuw" : ""), url, speler: false, op: ["liggend"], stappen: async t => {
+      /* update 207: in een lege app komt eerst ‘Speel je al Vestigia?’ */
+      await t.zie("#eerstNieuw", "de vraag ‘Speel je al Vestigia?’");
+      await t.klik("#eerstNieuw");
       await t.zie(".wk-door", "het welkom (‘Doorgaan’)");
       await t.page.locator(".wk-door").scrollIntoViewIfNeeded();
       await t.beeld("welkom");
