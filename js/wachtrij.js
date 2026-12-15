@@ -80,8 +80,9 @@ const Wachtrij = (() => {
           return;
         }
         if (k.doorgaan){                          // uitleg bij iets nieuws: eerst wegklikken, dan gaat de wachtrij door
+          /* bugcheck 15 december (C2): dit is een banner (XP-boost), geen losse pop-up; hij telt dus niet mee als
+             ‘de losse pop-up van deze keer’, anders werd een duel daarna alleen een korte melding */
           try { await k.toon(); } catch(e){}
-          losGetoond = true;
           await wacht(350);
           if (ietsOpen()) return;
           continue;

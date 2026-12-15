@@ -847,6 +847,47 @@ const TESTS = [
       t.klopt(JSON.stringify(log) === JSON.stringify(["los1", "combi"]), "er kwamen precies twee pop-ups, de tweede losse niet: " + JSON.stringify(log));
   } },
 
+  /* bugcheck 15 december (C2): de XP-boostbanner (doorgaan) is geen losse pop-up. Daarna hoort een losse pop-up (bijv.
+     een duel) gewoon te komen, en dan de combi: drie dingen in beeld, waarvan twee pop-ups. */
+  { naam: "wachtrij-banner-telt-niet-als-los", op: ["telefoon"], stappen: async t => {
+      await t.app(() => {
+        window.__wlog = [];
+        const pop = id => new Promise(res => {
+          const p = document.getElementById("wachtPop");
+          document.getElementById("wachtBody").innerHTML = `<h2 id="wachtH">${id}</h2><button class="btn" id="tstOk">ok</button>`;
+          p.hidden = false; window.__wlog.push(id);
+          document.getElementById("tstOk").onclick = () => { p.hidden = true; res(); };
+        });
+        Wachtrij.voeg({ id: "t-banner", prio: 0.005, doorgaan: true, kan: () => !window.__wlog.includes("banner"), toon: () => { if (!window.__wlog.includes("banner")) window.__wlog.push("banner"); } });   // net als boost.js: na tonen gezien (de opstartronde kan ook nog lopen)
+        Wachtrij.voeg({ id: "t-los1", prio: 0.01, kan: () => true, toon: () => pop("los1") });
+        Wachtrij.voeg({ id: "t-combi", prio: 1.99, combi: true, naam: "Combi", kan: () => true, toon: () => pop("combi") });
+        Wachtrij.opnieuw();
+      });
+      await t.zie("#wachtH:has-text('los1')", "de losse pop-up na de banner");
+      await t.klik("#tstOk");
+      await t.zie("#wachtH:has-text('combi')", "de combi-pop-up na de losse");
+      await t.klik("#tstOk"); await t.wacht(1500);
+      const log = await t.app(() => window.__wlog);
+      t.klopt(JSON.stringify(log) === JSON.stringify(["banner", "los1", "combi"]), "niet banner → los → combi: " + JSON.stringify(log));
+  } },
+
+  /* bugcheck 15 december (C1): een lang logboek gaat ingekort mee naar de server, onder de 600.000 tekens (de server
+     neemt tot 1.000.000 aan), met de nieuwste spellen; een kort logboek blijft heel. Lokaal blijft alles staan. */
+  { naam: "voortgang-lang-logboek", op: ["laptop"], stappen: async t => {
+      const r = await t.app(() => {
+        const log = Array.from({ length: 5000 }, (_, i) => ({ k: "x" + i, m: "oefenen", s: "das", w: true, c: 3, p: 2, up: 1, t: 1765000000000 + i,
+          f: ["boommarter", "steenmarter", "otter"], sc: 120, d: "y".repeat(60) }));
+        const groot = online.voortgangVoorServer({ v: 2, dex: {}, log: log.slice() });
+        const klein = online.voortgangVoorServer({ v: 2, dex: {}, log: log.slice(0, 50) });
+        return { voor: JSON.stringify({ v: 2, dex: {}, log }).length, na: JSON.stringify(groot).length, n: groot.log.length,
+                 laatste: groot.log[groot.log.length - 1].k, klein: klein.log.length };
+      });
+      t.klopt(r.voor > 1000000, "het proeflogboek is niet groot genoeg (" + r.voor + ")");
+      t.klopt(r.na <= 600000 && r.n > 1000, `ingekort tot ${r.na} tekens en ${r.n} spellen`);
+      t.klopt(r.laatste === "x4999", "het nieuwste spel ging niet mee");
+      t.klopt(r.klein === 50, "een kort logboek werd ingekort");
+  } },
+
   { naam: "advent-december", datum: "2026-12-05T10:00:00", stappen: async t => {
       await t.wacht(800); await t.beeld("december"); await t.sluitPopups();
   } },

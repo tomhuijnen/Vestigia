@@ -77,17 +77,33 @@ const online = (() => {
       }
     } catch(e){} finally { logBusy = false; }
   }
-  let syncT;
+  let syncT, opslagGemeld = false;
+  /* bugcheck 15 december (C3): online.js laadt vóór profiel.js; een snel RPC-antwoord bij de eerste keer laden van een
+     nieuwe versie gaf ‘Can't find variable: Profiel’. Nu wordt Profiel alleen aangeroepen als het er al is. */
+  const prof = (f, ...a) => (typeof Profiel !== "undefined" && typeof Profiel[f] === "function") ? Profiel[f](...a) : undefined;
+  const VOORTGANG_MAX = 600000;
+  function voortgangVoorServer(prog){
+    const log = prog.log || [];
+    let n = log.length;
+    while (n > 0 && JSON.stringify(prog).length > VOORTGANG_MAX){ n = Math.floor(n * 0.8); prog.log = log.slice(log.length - n); }
+    return prog;
+  }
   async function syncNu(){
     const p = account(); if (!enabled || !p) return;
     clearTimeout(syncT);
     const st = store.get(), dex = st.dex || {};
     const found = TARGETS.filter(t => dex[t.id] && dex[t.id].w > 0).length;
-    /* Supabase accepteert tot 200 kB; een heel lang logboek gaat dan alleen met de laatste 1000 spellen mee (lokaal blijft alles) */
-    let prog = progressData(st, true);
-    if (JSON.stringify(prog).length > 150000) prog.log = prog.log.slice(-1000);
+    /* Supabase accepteert tot 1.000.000 tekens (SQL 082, gemeten als tekst, net als hier). Een heel lang logboek gaat
+       ingekort mee tot onder VOORTGANG_MAX; lokaal blijft alles. Bugcheck 15 december (C1): de oude grens van de app
+       (150.000 tekens) lag boven die van de server, waardoor de voortgang van de grootste spelers stil niet meer opsloeg. */
+    const prog = voortgangVoorServer(progressData(st, true));
     try { await rpc("save_progress", { p_id: p.id, p_key: p.key, p_progress: prog, p_found: found, p_trophies: earned(st).length }); }
-    catch(e){}
+    catch(e){
+      /* geweigerd door de server (geen netwerkfout): één keer per sessie melden, zodat de beheercheck het ziet */
+      if (e && e.status >= 400 && e.status < 500 && !opslagGemeld && typeof window.__meldFout === "function"){
+        opslagGemeld = true; window.__meldFout("save_progress " + e.status + ": " + (e.message || ""), "syncNu");
+      }
+    }
   }
   function syncSoon(){
     if (!enabled || !account()) return;
@@ -105,7 +121,7 @@ const online = (() => {
     } else klaar.push(uploadLog(account()));
     klaar.push(syncNu());
     /* Profiel.naSpel regelt ook de XP (Levels.naSpel), zodat XP, eikels en grote momenten na elkaar komen (update 13) */
-    Promise.all(klaar).then(() => { if (typeof Meester !== "undefined") Meester.haal(); return Profiel.naSpel(); }).catch(() => {});
+    Promise.all(klaar).then(() => { if (typeof Meester !== "undefined") Meester.haal(); return prof("naSpel"); }).catch(() => {});
   }
   /* Wie de dagcasus speelde vóór het kiezen van een naam, krijgt die score alsnog in de ranglijst:
      de afgeronde dagcasussen van vandaag en gisteren (ouder neemt de server niet aan). */
@@ -213,7 +229,7 @@ const online = (() => {
       list.innerHTML = html; list.classList.remove("met-av", "met-vl");
       podium(list);
       if (list.querySelector(".pos.gedeeld")) $("rankRule").textContent += " " + GELIJK_REGEL;
-      Profiel.versier(list);
+      prof("versier", list);
       if (lg && typeof Week !== "undefined") Week.kroontjes(list, lg);     // update 25: top 3 van vorige week
       if (!lg && (rankMode === "week" || rankMode === "month") && typeof Week !== "undefined") Week.beker(list, rankMode);   // update 58: weekprijs, update 87: maandprijs
       if (me){
@@ -291,7 +307,7 @@ const online = (() => {
     /* eerst een uitnodiging en league uit een link: de server neemt een uitnodiging alleen aan vóór je eerste resultaat */
     let extra = "";
     try { extra = (await League.naNaam(true)) || ""; } catch(e){}
-    nap(() => Profiel.naNaam());
+    nap(() => prof("naNaam"));
     if (typeof Duel !== "undefined") nap(() => Duel.naNaam());
     nap(queueRecentDaily); nap(syncSoon); nap(() => flush().then(() => refreshWeek()));
     nap(renderRank); nap(renderMenu);
@@ -365,7 +381,7 @@ const online = (() => {
   }
   /* na het koppelen met een code: welkom, en alles wat op een naam wacht */
   async function naKoppel(name){
-    if (name){ $("welcome").hidden = true; renderRank(); renderMenu(); const extra = await League.naNaam(false); Profiel.naNaam(); if (typeof Duel !== "undefined") Duel.naNaam(); toast(`Welkom terug, ${name}! Je ${NAAM.vestiarium} is bijgewerkt.${extra}`); }
+    if (name){ $("welcome").hidden = true; renderRank(); renderMenu(); const extra = await League.naNaam(false); prof("naNaam"); if (typeof Duel !== "undefined") Duel.naNaam(); toast(`Welkom terug, ${name}! Je ${NAAM.vestiarium} is bijgewerkt.${extra}`); }
     else { renderRank(); toast("Gekoppeld. Dit apparaat blijft nu gelijk met je andere apparaat."); }
   }
 
@@ -387,10 +403,10 @@ const online = (() => {
       /* koos je op een ander apparaat een naam voor dit gekoppelde account, dan speel je hier nu ook onder die naam */
       const naam = await rpc("player_name", { p_id: p.id, p_key: p.key });
       if (!player()){
-        if (naam && !String(naam).startsWith("~")){ setPlayer({ id: p.id, key: p.key, name: naam }); setKoppeling(null); $("welcome").hidden = true; Profiel.naNaam(); toast(`Je speelt nu als ${naam}, net als op je andere apparaat.`); }
+        if (naam && !String(naam).startsWith("~")){ setPlayer({ id: p.id, key: p.key, name: naam }); setKoppeling(null); $("welcome").hidden = true; prof("naNaam"); toast(`Je speelt nu als ${naam}, net als op je andere apparaat.`); }
       } else if (naam && !String(naam).startsWith("~") && naam !== player().name){
         /* naam gewijzigd op een ander apparaat */
-        setPlayer(Object.assign({}, player(), { name: naam })); renderRank(); renderMenu(); if (VIEW === "profiel") Profiel.naNaam();
+        setPlayer(Object.assign({}, player(), { name: naam })); renderRank(); renderMenu(); if (VIEW === "profiel") prof("naNaam");
       }
       const prog = await rpc("get_progress", { p_id: p.id, p_key: p.key });
       if (prog && (prog.dex || prog.dexId)){ mergeProgressData(prog); naSamenvoegen(); syncSoon(); }
@@ -444,7 +460,7 @@ const online = (() => {
     setPlayer(Object.assign({}, p, { name: naam })); renderRank(); renderMenu();
     return rest;
   }
-  return { enabled, rpc, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
+  return { enabled, rpc, voortgangVoorServer, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
            setMode: (m, s) => { rankMode = m; if (s !== undefined) setScope(s); else renderRank(); } };
 })();
 
