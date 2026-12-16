@@ -8,7 +8,7 @@ const mAch='M40 31C56 32 70 40 72 52C73 60 68 66 61 68';
 const mVl='M37 25C44 16 56 8 70 4C72 5 71 8 68 10C58 16 48 22 40 28Z';
 // vrouwtje: hangt onder hem, achterlijf krult naar voren en omhoog naar zijn tweede segment
 const vAch='M53 72C44 80 32 78 29 68C27 58 32 44 42 35';
-const vVl='M57 68C64 62 74 58 86 56C88 57 87 60 84 61C76 64 66 68 59 72Z';
+const vVl='M55 73C50 79 44 84 36 87C34 87.6 33 86 34.4 84.6C40 81 46 76 52 71Z';
 const rand=(d,w)=>`<path d="${d}" fill="none" stroke="var(--av-bg)" stroke-width="${w}" stroke-linecap="round"/>`;
 const ring=(d,c)=>`<path d="${d}" fill="none" stroke="${c}" stroke-opacity=".45" stroke-width="3" stroke-dasharray=".7 4.6"/>`;
 const poten=(x,y,tx)=>`<path d="M${x} ${y}L${tx} ${y-2}M${x+1.4} ${y+.6}L${tx+.6} ${y+2.4}M${x+2.6} ${y+.4}L${tx+1.6} ${y+5}" fill="none" stroke="#1f3428" stroke-width=".8" stroke-linecap="round"/>`;
@@ -18,7 +18,7 @@ const nieuw=[...s.slice(0,8),stengel,
  rand(mAch,6.4),rand(vAch,6.4),
  // vleugels
  `<path fill="#1f3428" fill-opacity=".86" d="${mVl}"/><path fill="url(#{id}mg)" fill-opacity=".4" d="${mVl}"/><path d="M40 26C50 18 60 11 69 6" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width=".9"/>`,
- `<path fill="#8a6a3a" fill-opacity=".6" d="${vVl}"/><path d="M60 69C68 64 77 60 85 58" fill="none" stroke="#5a4426" stroke-opacity=".6" stroke-width=".8"/><ellipse cx="82.6" cy="58.6" rx="1.6" ry=".9" fill="#fff" transform="rotate(-18 82.6 58.6)"/>`,
+ `<path fill="#8a6a3a" fill-opacity=".6" d="${vVl}"/><path d="M53.4 72.4C48 78 43 82 36 85.4" fill="none" stroke="#5a4426" stroke-opacity=".6" stroke-width=".8"/><ellipse cx="37.6" cy="85" rx="1.6" ry=".9" fill="#fff" transform="rotate(-30 37.6 85)"/>`,
  // achterlijven
  `<path d="${vAch}" fill="none" stroke="#3fa36a" stroke-width="4" stroke-linecap="round"/><path d="${vAch}" fill="none" stroke="#a6f0c0" stroke-opacity=".5" stroke-width=".8" transform="translate(-.6 -.4)"/>`+ring(vAch,'#1f3428'),
  `<path d="${mAch}" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="${mAch}" fill="none" stroke="url(#{id}mg)" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>`+ring(mAch,'#1f3428'),
