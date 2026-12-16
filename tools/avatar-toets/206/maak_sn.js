@@ -1,39 +1,41 @@
 const fs=require('fs');
-eval(fs.readFileSync('/home/claude/werk/orig-n2.js /* = git show 7ee562f:data/avatars-niveau2.js */','utf8').replace('const AVATARS_N2','global.AVATARS_N2'));
-const s=AVATARS_N2['dg-sneeuwuil'].split('\n');
-let x=7;const rnd=()=>{x=(x*9301+49297)%233280;return x/233280};
-let v='';for(let i=0;i<40;i++)v+=`<circle cx="${(rnd()*104-2).toFixed(1)}" cy="${(rnd()*96).toFixed(1)}" r="${(0.55+rnd()*0.85).toFixed(2)}"/>`;
-const bar=(cx,cy)=>`<path d="M${cx} ${cy}l3.2 .9l3.2 -.9"/>`;
-// sneeuwuil 3/4 zijaanzicht, kijkt naar links, zit op een sneeuwhoop, lemming in de snavel
-const lijf='<path fill="url(#{id}b)" d="M30 86C26 72 30 56 42 50C54 46 70 50 76 62C82 74 80 86 74 92C64 96 40 96 30 86Z"/>'
- // gevouwen vleugel op de flank
- +'<path fill="#eef3f6" stroke="#c3ced5" stroke-width=".6" d="M52 56C66 54 78 62 80 76C82 86 78 94 86 98C74 98 62 92 56 82C52 74 50 64 52 56Z"/>'
- +'<g stroke="#3a3f43" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="M58 64l3.4 1l3 -1.4"/><path d="M66 66l3.2 1l2.8 -1.4"/><path d="M60 72l3.4 1l3 -1.4"/><path d="M69 74l3 1l2.6 -1.4"/><path d="M62 80l3.4 1l3 -1.4"/><path d="M71 83l3 1l2.4 -1.4"/><path d="M66 88l3 1l2.6 -1.4"/></g>'
- +`<g stroke="#3a3f43" stroke-width="1.5" stroke-linecap="round" fill="none">${bar(36,70)}${bar(42,76)}${bar(35,80)}${bar(44,84)}</g>`
- // korte staart
- +'<path fill="#e3eaee" stroke="#c3ced5" stroke-width=".6" d="M80 88L94 96L90 99L78 95Z"/>';
-const kop='<path fill="#ffffff" d="M22 40C22 27 32 20 44 20C56 20 64 28 63 40C62 51 53 57 43 57C31 57 22 51 22 40Z"/>'
- +'<path d="M27 49C32 54 38 56 44 56" fill="none" stroke="#e4eaee" stroke-width="1.1"/>'
- +'<g fill="#33383c"><path d="M40 24l2.4-1 .8 1.3-2.4 1z"/><path d="M50 25l2.4-1 .8 1.3-2.4 1z"/><path d="M56 31l2-1 .7 1.1-2 1z"/><path d="M46 30l2-1 .7 1.1-2 1z"/></g>'
- // twee ogen in 3/4: linker iets smaller
- +'<ellipse cx="31" cy="38" rx="4.6" ry="4" fill="#f2bd25"/><ellipse cx="46" cy="38" rx="5.6" ry="4.3" fill="#f2bd25"/>'
- +'<circle cx="31" cy="38.4" r="2.3" fill="#111"/><circle cx="46.4" cy="38.4" r="2.7" fill="#111"/><circle cx="31.7" cy="37.7" r=".7" fill="#fff"/><circle cx="47.2" cy="37.6" r=".8" fill="#fff"/>'
- +'<path d="M26.5 34L35 35.5M41 35.4L51.5 33.4" stroke="#9aa6ad" stroke-width="1.1" stroke-linecap="round"/>'
- ;
-// Noorse lemming hangt dwars in de snavel: rond lijf, oortje, pootjes, zwarte kop en rugstreep, oranje flanken
-const lemming='<g transform="translate(48 46.5) rotate(-6)">'
+eval(fs.readFileSync('/home/claude/werk/orig-n2.js','utf8').replace('const AVATARS_N2','global.AVATARS_N2'));
+eval(fs.readFileSync('/home/claude/vestigia/data/avatars.js','utf8').replace('const AVATARS','global.AVATARS'));
+const s=AVATARS_N2['dg-sneeuwuil'].split('\n'), n1=AVATARS['dg-sneeuwuil'].split('\n');
+// zelfde vleugelbouw als de oehoe (maak_pob6.js), maar wit met zwarte bandjes
+function veer(x,y,a,l,w){const r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r),px=-s,py=c;
+ const P=(t,o)=>[(x+c*l*t+px*w*o).toFixed(1),(y+s*l*t+py*w*o).toFixed(1)];
+ const [x1,y1]=P(.55,1),[x2,y2]=P(.55,-1),[xt,yt]=P(1.02,0),[a1,b1]=P(.92,.7),[a2,b2]=P(.92,-.7);
+ return `M${x} ${y}Q${x1} ${y1} ${a1} ${b1}Q${xt} ${yt} ${a2} ${b2}Q${x2} ${y2} ${x} ${y}Z`;}
+const rij=(h,l,w)=>h.map(a=>veer(42,50,a,l,w)).join('');
+const H3=[146,156,166,176,186,196,204],H2=[144,154,164,174,184,194];
+const R3=rij(H3,40,5.4),R2=rij(H2,29,6),R1=rij([150,162,174,186,198],17,6.4);
+const laag=(d,kl)=>`<path fill="${kl}" d="${d}" stroke="#aebbc3" stroke-width=".7"/>`;
+const strepen=(hk,l,ts,half)=>hk.map(h=>{const r=h*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return ts.map(t=>{const x=42+c*l*t,y=50+s*l*t;return `M${(x+s*half).toFixed(1)} ${(y-c*half).toFixed(1)}L${(x-s*half).toFixed(1)} ${(y+c*half).toFixed(1)}`}).join('')}).join('');
+const een=laag(R3,'#ffffff')+laag(R2,'#f3f6f8')+laag(R1,'#e8eef1')
+ +`<path d="${strepen(H3,40,[.62,.8,.95],2)}" fill="none" stroke="#3a3f43" stroke-width="1.6" stroke-linecap="round"/>`
+ +`<path d="${strepen(H2,29,[.7],1.8)}" fill="none" stroke="#3a3f43" stroke-opacity=".7" stroke-width="1.4" stroke-linecap="round"/>`;
+const vleugels='<g transform="translate(42 50) scale(.95) translate(-42 -50)">'+een+'</g><g transform="translate(100 0) scale(-1 1) translate(42 50) scale(.95) translate(-42 -50)">'+een+'</g>';
+const SH=[74,82,90,98,106],staartV=SH.map(h=>veer(50,66,h,21,4.6)).join('');
+const staart=laag(staartV,'#f3f6f8')+`<path d="${SH.map(h=>{const r=h*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return [.7,.88].map(t=>{const x=50+c*21*t,y=66+s*21*t;return `M${(x+s*1.8).toFixed(1)} ${(y-c*1.8).toFixed(1)}L${(x-s*1.8).toFixed(1)} ${(y+c*1.8).toFixed(1)}`}).join('')}).join('')}" fill="none" stroke="#3a3f43" stroke-width="1.3" stroke-linecap="round"/>`;
+// lijf + kop van niveau 1, lijf onderaan rond
+const lijf='<path fill="url(#{id}b)" d="M27 70C27 56 37 52 50 52C63 52 73 56 73 70C73 88 63 100 50 100C37 100 27 88 27 70Z"/>'
+ +'<g stroke="#3a3f43" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M34 68l3.2 .9l3.2 -.9"/><path d="M47 72l3.2 .9l3.2 -.9"/><path d="M59 68l3.2 .9l3.2 -.9"/><path d="M38 80l3.2 .9l3.2 -.9"/><path d="M55 81l3.2 .9l3.2 -.9"/><path d="M46 90l3.2 .9l3.2 -.9"/></g>';
+const uil='<g transform="translate(50 48) scale(.62 .58) translate(-50 -48)">'+lijf+n1.slice(5,15).join('\n')+'</g>';
+// lemming hangt dwars onder de uil, in de klauwen
+const lemming='<g transform="translate(57 84) scale(.62)">'
  +'<path fill="#d9893a" d="M-4 -2C-10 -6 -20 -5 -24 0C-26 4 -24 9 -18 10C-12 11 -6 9 -3 5Z"/>'
  +'<path fill="#231a15" d="M-5 -3C-10 -6.4 -18 -6 -22 -2.6C-17 -3.4 -11 -2.6 -6 .4Z"/>'
  +'<path fill="#231a15" d="M-21 -1C-26 -4 -31 -1.6 -32 2.4C-32.4 5.6 -29.6 7.6 -26.6 7C-24 6 -22 3 -21 -1Z"/>'
  +'<path fill="#e7b56a" d="M-27 4.6C-25.4 6.4 -23 6.4 -21.6 4.6C-22 7.4 -25 8.4 -27 4.6Z"/>'
- +'<path fill="#3a2a20" d="M-26 -3.6C-25 -5.6 -22.4 -5.4 -22 -3.4Z"/><circle cx="-28.6" cy="1.4" r=".9" fill="#000"/><circle cx="-31.8" cy="3.2" r=".6" fill="#000"/>'
- +'<g stroke="#5a3a22" stroke-width="1.3" stroke-linecap="round"><path d="M-21 8.6L-22 12M-17 9.6L-17.4 13M-10 9.4L-9.6 12.8M-6 7.6L-5 11"/></g>'
- +'<path d="M-3.6 3.4L1 4.6" stroke="#8a5a2c" stroke-width="1.3" stroke-linecap="round"/>'
- +'</g>';
-const poten='<g fill="#f7fafb" stroke="#c3ced5" stroke-width=".5"><path d="M38 90C38 87 44 87 44 90L44.6 94H37.4Z"/><path d="M50 91C50 88 56 88 56 91L56.6 95H49.4Z"/></g><g fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="round"><path d="M38 94L37 96M40.6 94.4L40.4 96.4M43.4 94L44.4 96M50 95L49 97M52.6 95.4L52.4 97.4M55.4 95L56.4 97"/></g>';
-const sneeuw='<path fill="#e6eef2" d="M0 90C18 84 40 86 56 92C74 88 90 88 100 90V100H0Z"/><path fill="#f6f9fb" d="M20 96C30 91 48 91 62 96Z"/><path d="M70 95H90M6 96H16" stroke="#c7d6de" stroke-width="1.6" stroke-linecap="round"/>';
-const nieuw=[s[0],sneeuw,
- '<g transform="translate(52 56) scale(.92) translate(-52 -56) translate(4 -4)">'+lijf+poten+kop+lemming+'<path fill="#2a2a2a" d="M35.4 40.6C36.6 39.8 38.4 40 39 41L37.6 46.6C37.2 47.4 36.6 47.4 36.4 46.6Z"/>'+'</g>',
- `<g fill="#ffffff" opacity=".9">${v}</g>`].join('\n');
+ +'<path fill="#3a2a20" d="M-26 -3.6C-25 -5.6 -22.4 -5.4 -22 -3.4Z"/><circle cx="-28.6" cy="1.4" r="1" fill="#000"/><circle cx="-31.8" cy="3.2" r=".7" fill="#000"/>'
+ +'<g stroke="#5a3a22" stroke-width="1.5" stroke-linecap="round"><path d="M-21 8.6L-22 12M-17 9.6L-17.4 13M-10 9.4L-9.6 12.8M-6 7.6L-5 11"/></g>'
+ +'<path d="M-3.6 3.4L1 4.6" stroke="#8a5a2c" stroke-width="1.4" stroke-linecap="round"/></g>';
+// bevederde poten naar beneden gestoken, nagels om de lemming
+const poten='<g fill="#f7fafb" stroke="#c3ced5" stroke-width=".6"><path d="M43 74C42 77 42 80 43.4 82H48C48.6 80 48.4 77 47.6 74Z"/><path d="M52.4 74C51.6 77 51.4 80 52 82H56.6C58 80 58 77 57 74Z"/></g>'
+ +'<g fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="round"><path d="M43.4 82Q42.6 84 43.6 85.6M45.6 82.2Q45.4 84.4 46.4 85.8M47.8 82Q48.6 83.8 48 85.4M52.2 82Q51.4 84 52.4 85.6M54.4 82.2Q54.2 84.4 55.2 85.8M56.6 82Q57.4 83.8 56.8 85.4"/></g>';
+let x=7;const rnd=()=>{x=(x*9301+49297)%233280;return x/233280};
+let v='';for(let i=0;i<34;i++)v+=`<circle cx="${(rnd()*104-2).toFixed(1)}" cy="${(rnd()*100).toFixed(1)}" r="${(0.5+rnd()*0.8).toFixed(2)}"/>`;
+const nieuw=[s[0],vleugels,staart,uil,lemming,poten,`<g fill="#ffffff" opacity=".85">${v}</g>`].join('\n');
 fs.writeFileSync('sneeuwuil.frag',nieuw);
 fs.writeFileSync('over_sn.js','()=>{AVATARS_N2["dg-sneeuwuil"]='+JSON.stringify(nieuw)+'}');
