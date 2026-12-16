@@ -58,7 +58,7 @@ const Boost = (() => {
   async function naSpel(){
     const b = await haal(); if (!b) return;
     const k = b.k || 0, gezien = lees(K.gezien) || 0;
-    zet(K.gezien, Math.max(k, gezien));
+    zet(K.gezien, k);                       // de server is leidend, ook als het er minder werden (SQL 086)
     if (k > gezien) await toon(b.n, 100 * (k - gezien));
   }
 
@@ -72,6 +72,7 @@ const Boost = (() => {
       if (!s || !s.actief) return false;
       const b = await haal(); if (!b) return false;
       const k = b.k || 0, gezien = lees(K.gezien) || 0;
+      if (k < gezien) zet(K.gezien, k);     // SQL 086: minder boosts dan gezien → de volgende echte boost krijgt weer een banner
       if (k <= gezien) return false;
       open = { n: b.n, xp: 100 * (k - gezien), k };
       return true;

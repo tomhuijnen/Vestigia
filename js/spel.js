@@ -489,7 +489,7 @@ function tipsTerug(){
    Rekent met het logboek op dit apparaat (dat via de voortgang ook je andere apparaten kent); null = telt gewoon mee. */
 const amsDag = ms => new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
 function boostNee(){
-  if ((S.mode !== "free" && S.mode !== "duel") || S.status !== "won" || usedTries() !== 1) return null;
+  if ((S.mode !== "free" && S.mode !== "duel") || S.status !== "won" || usedTries() !== 1 || (S.expert && S.revealed !== 1)) return null;
   const nu = S.mode === "free" && S.t ? S.t : (S.b || Date.now());      // het begin van deze casus: zelf telt hij niet als ‘eerder’
   if (nu < Date.parse("2026-11-24T12:00:00+01:00")) return null;
   const eerder = (store.get().log || []).filter(x => (x.m === "free" || x.m === "duel") && x.t < nu);
