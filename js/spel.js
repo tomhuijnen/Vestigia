@@ -483,19 +483,21 @@ function tipsTerug(){
   if ($("gridDetails").parentElement !== sec) sec.appendChild($("gridDetails"));
   sec.hidden = false;
 }
-/* update 117 (h): waarom een oefencasus in één poging goed niet meetelt voor de XP-boost (zelfde grenzen als de server,
-   supabase 057: per dag alleen de eerste 30 oefencasussen, en geen soort die je de afgelopen 7 dagen al oefende).
+/* update 117 (h): waarom een casus in één poging goed niet meetelt voor de XP-boost (zelfde grenzen als de server,
+   supabase 057: per dag alleen de eerste 30 casussen, en geen soort die je de afgelopen 7 dagen al had).
+   Update 153 (SQL 085): ook in expert en in het spelersduel; de grenzen gelden voor oefenen en duels samen.
    Rekent met het logboek op dit apparaat (dat via de voortgang ook je andere apparaten kent); null = telt gewoon mee. */
 const amsDag = ms => new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
 function boostNee(){
-  if (S.mode !== "free" || S.status !== "won" || S.expert || usedTries() !== 1 || !S.t) return null;
-  if (S.t < Date.parse("2026-11-24T12:00:00+01:00")) return null;
-  const eerder = (store.get().log || []).filter(x => x.m === "free" && x.t < S.t);
+  if ((S.mode !== "free" && S.mode !== "duel") || S.status !== "won" || usedTries() !== 1) return null;
+  const nu = S.mode === "free" && S.t ? S.t : (S.b || Date.now());      // het begin van deze casus: zelf telt hij niet als ‘eerder’
+  if (nu < Date.parse("2026-11-24T12:00:00+01:00")) return null;
+  const eerder = (store.get().log || []).filter(x => (x.m === "free" || x.m === "duel") && x.t < nu);
   const t = BY_ID.get(S.target), naam = /^Europese/.test(t.n) ? t.n : t.n.toLowerCase();
-  if (eerder.some(x => x.s === S.target && S.t - x.t < 7 * 864e5))
-    return `Telt niet mee voor je XP-boost: je oefende de ${esc(naam)} de afgelopen 7 dagen al. Bij oefenen telt elke soort hooguit één keer per week mee.`;
-  if (eerder.filter(x => amsDag(x.t) === amsDag(S.t)).length >= 30)
-    return `Telt niet mee voor je XP-boost: van oefenen tellen per dag de eerste 30 casussen mee. Morgen tellen ze weer.`;
+  if (eerder.some(x => x.s === S.target && nu - x.t < 7 * 864e5))
+    return `Telt niet mee voor je XP-boost: je had de ${esc(naam)} de afgelopen 7 dagen al bij oefenen of in een duel. Daar telt elke soort hooguit één keer per week mee.`;
+  if (eerder.filter(x => amsDag(x.t) === amsDag(nu)).length >= 30)
+    return `Telt niet mee voor je XP-boost: van oefenen en duels tellen per dag de eerste 30 casussen mee. Morgen tellen ze weer.`;
   return null;
 }
 function renderResult(){
