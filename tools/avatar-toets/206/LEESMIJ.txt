@@ -1,0 +1,2 @@
+206: renderscripts (Playwright + Chrome). basis.html laadt de app-scripts vanaf /home/claude/vestigia; draai vanuit /home/claude/werk na kopiëren.
+teken.py groot|paar|klein KLEUR UIT.png · diff.py KLEUR (stap 1→2 op 34 px) · kleur.py (zichtbaarheid spelerskleur) · alle.py (alle kleuren)
