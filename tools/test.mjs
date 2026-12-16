@@ -123,7 +123,7 @@ async function draai(browser, base, test, apparaat, thema){
   const fouten = [];
   const page = await ctx.newPage();
   page.setDefaultTimeout(5000);                                // niets in deze app hoort langer dan 5 s te duren
-  page.on("pageerror", e => fouten.push("JavaScript-fout: " + e.message));
+  page.on("pageerror", e => { if (!(test.negeer && test.negeer.test(e.message))) fouten.push("JavaScript-fout: " + e.message); });
   /* een bestand van de app zelf dat ontbreekt (404), bijv. een vergeten script of plaatje */
   page.on("response", r => { if (r.status() >= 400 && r.url().startsWith(base)) fouten.push(`Ontbreekt (${r.status()}): ${r.url().slice(base.length)}`); });
   page.on("console", m => {
@@ -161,6 +161,19 @@ async function draai(browser, base, test, apparaat, thema){
    ===================================================================================================== */
 const DEMO = ["apparaat", "boost", "dubbel", "duel", "dwaalgast", "kerst", "levels", "maand", "prestatie", "push", "veldweek", "vesti", "week"];
 const TESTS = [
+  /* update 208: hapert data/teksten.js bij het starten, dan herlaadt de app zichzelf één keer en werkt hij weer */
+  { naam: "script-gemist-herlaadt", negeer: /NAAM is not defined|Nieuw is not defined/, stappen: async t => {
+      let keer = 0, altijd = false;
+      await t.page.route(/data\/teksten\.js/, r => (altijd || keer++ === 0) ? r.abort("failed") : r.continue());
+      await t.page.evaluate(() => sessionStorage.removeItem("vestigia:herladen"));
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2500);
+      t.klopt(await t.app(() => typeof NAAM !== "undefined" && sessionStorage.getItem("vestigia:herladen") === "1"), "de app is na het gemiste script niet opnieuw geladen");
+      /* blijft het misgaan, dan niet nog eens herladen */
+      altijd = true; let geladen = 0; t.page.on("load", () => geladen++);
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2500);
+      t.klopt(geladen === 1, `de app blijft herladen (${geladen} keer)`);
+  } },
+
   { naam: "opstarten", thema: ["licht", "donker"], stappen: async t => {
       await t.zie("#gameView", "het spelscherm"); await t.zie("#tabbar", "de tabbalk"); await t.zie("#gInput", "het invoerveld");
       const s = await t.stand(); t.klopt(s.mode === "daily" && s.status === "playing", `dagcasus hoort klaar te staan, maar is ${s.mode}/${s.status}`);
