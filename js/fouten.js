@@ -42,12 +42,39 @@
       }).catch(() => {});
     } catch(e){}
   }
+  /* Update 208: een eigen script dat niet laadt (haperend netwerk) laat de app half starten, met een rij vervolgfouten.
+     Dan loggen we alleen welk bestand miste en laden we de app één keer opnieuw. Eén keer per sessie, nooit zonder
+     internet, en niet als de opslag niet werkt (anders zou hij kunnen blijven herladen). */
+  const adres = location.href;   // vóór de app codes uit het adres haalt (duel, koppelen)
+  let gemist = false;
+  function herlaad(){
+    try {
+      if (navigator.onLine === false || sessionStorage.getItem("vestigia:herladen")) return;
+      sessionStorage.setItem("vestigia:herladen", "1");
+      history.replaceState(history.state, "", adres);
+      location.reload();
+    } catch(e){}
+  }
   window.addEventListener("error", e => {
+    const el = e && e.target;
+    if (!el || el.tagName !== "SCRIPT") return;
+    const bestand = kort(el.src);
+    if (!/^(js|data)\//.test(bestand)) return;
+    stuur("Script niet geladen: " + bestand, bestand, "");
+    if (gemist) return;
+    gemist = true;
+    const straks = () => setTimeout(herlaad, 400);   // even wachten: de melding en andere gemiste bestanden eerst
+    if (document.readyState === "complete") straks(); else window.addEventListener("load", straks);
+  }, true);   // laadfouten bubbelen niet: alleen zo komen ze bij window aan
+
+  window.addEventListener("error", e => {
+    if (gemist) return;   // vervolgfouten van het gemiste script zeggen niets extra
     if (!e || (e.target && e.target !== window)) return;   // een plaatje of lettertype dat niet laadt is geen codefout
     const plek = e.filename ? `${e.filename}:${e.lineno || 0}:${e.colno || 0}` : "";
     stuur(e.message || (e.error && e.error.message), plek, e.error && e.error.stack);
   });
   window.addEventListener("unhandledrejection", e => {
+    if (gemist) return;
     const r = e && e.reason;
     /* netwerkfouten van de ranglijst (offline, time-out, serverfout) zijn geen fout in de app */
     if (!r || r.offline || r.status != null || r.name === "AbortError") return;
