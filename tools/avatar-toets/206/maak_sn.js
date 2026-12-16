@@ -12,12 +12,19 @@ const H3=[146,156,166,176,186,196,204],H2=[144,154,164,174,184,194];
 const R3=rij(H3,40,5.4),R2=rij(H2,29,6),R1=rij([150,162,174,186,198],17,6.4);
 const laag=(d,kl)=>`<path fill="${kl}" d="${d}" stroke="#aebbc3" stroke-width=".7"/>`;
 const strepen=(hk,l,ts,half)=>hk.map(h=>{const r=h*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return ts.map(t=>{const x=42+c*l*t,y=50+s*l*t;return `M${(x+s*half).toFixed(1)} ${(y-c*half).toFixed(1)}L${(x-s*half).toFixed(1)} ${(y+c*half).toFixed(1)}`}).join('')}).join('');
-const een=laag(R3,'#ffffff')+laag(R2,'#f3f6f8')+laag(R1,'#e8eef1')
- +`<path d="${strepen(H3,40,[.62,.8,.95],2)}" fill="none" stroke="#3a3f43" stroke-width="1.6" stroke-linecap="round"/>`
- +`<path d="${strepen(H2,29,[.7],1.8)}" fill="none" stroke="#3a3f43" stroke-opacity=".7" stroke-width="1.4" stroke-linecap="round"/>`;
+let z=11;const rr=()=>{z=(z*9301+49297)%233280;return z/233280};
+// vlekjes: verspreid, vooral op de buitenste veren en punten, nooit in een rij
+const vlek=(x,y,hk,r)=>`<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${hk.toFixed(0)})" d="M-${r} 0C-${r} -${r*.8} ${r} -${r*.8} ${r} 0C${r*.4} ${r*.5} -${r*.4} ${r*.5} -${r} 0Z"/>`;
+let vl='';
+H3.forEach((h,i)=>{const n=2+(i%2);for(let k=0;k<n;k++){const t=.5+rr()*.45,o=(rr()-.5)*3,r=h*Math.PI/180,c=Math.cos(r),s=Math.sin(r);vl+=vlek(42+c*40*t-s*o,50+s*40*t+c*o,h+90,1.4+rr()*.7)}});
+H2.forEach((h,i)=>{if(i%2)return;const t=.55+rr()*.35,r=h*Math.PI/180,c=Math.cos(r),s=Math.sin(r);vl+=vlek(42+c*29*t,50+s*29*t,h+90,1.2)});
+const een=`<path fill="#ffffff" d="${R3}" stroke="#aebbc3" stroke-width=".7"/>`
+ +`<path fill="#f6f8fa" d="${R2}"/><path fill="none" d="${R2}" stroke="#c9d3d9" stroke-width=".5" opacity=".7"/>`
+ +`<path fill="#eef2f4" d="${R1}"/>`
+ +`<g fill="#3a3f43">${vl}</g>`;
 const vleugels='<g transform="translate(42 50) scale(.95) translate(-42 -50)">'+een+'</g><g transform="translate(100 0) scale(-1 1) translate(42 50) scale(.95) translate(-42 -50)">'+een+'</g>';
 const SH=[74,82,90,98,106],staartV=SH.map(h=>veer(50,66,h,21,4.6)).join('');
-const staart=laag(staartV,'#f3f6f8')+`<path d="${SH.map(h=>{const r=h*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return [.7,.88].map(t=>{const x=50+c*21*t,y=66+s*21*t;return `M${(x+s*1.8).toFixed(1)} ${(y-c*1.8).toFixed(1)}L${(x-s*1.8).toFixed(1)} ${(y+c*1.8).toFixed(1)}`}).join('')}).join('')}" fill="none" stroke="#3a3f43" stroke-width="1.3" stroke-linecap="round"/>`;
+const staart=`<path fill="#f3f6f8" d="${staartV}" stroke="#aebbc3" stroke-width=".7"/><g fill="#3a3f43"><ellipse cx="46" cy="82" rx="1.1" ry=".7"/><ellipse cx="54.6" cy="84" rx="1.1" ry=".7"/></g>`;const _x=`${SH.map(h=>{const r=h*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return [.7,.88].map(t=>{const x=50+c*21*t,y=66+s*21*t;return `M${(x+s*1.8).toFixed(1)} ${(y-c*1.8).toFixed(1)}L${(x-s*1.8).toFixed(1)} ${(y+c*1.8).toFixed(1)}`}).join('')}).join('')}" fill="none" stroke="#3a3f43" stroke-width="1.3" stroke-linecap="round"/>`;
 // lijf + kop van niveau 1, lijf onderaan rond
 const lijf='<path fill="url(#{id}b)" d="M27 70C27 56 37 52 50 52C63 52 73 56 73 70C73 88 63 100 50 100C37 100 27 88 27 70Z"/>'
  +'<g stroke="#3a3f43" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M34 68l3.2 .9l3.2 -.9"/><path d="M47 72l3.2 .9l3.2 -.9"/><path d="M59 68l3.2 .9l3.2 -.9"/><path d="M38 80l3.2 .9l3.2 -.9"/><path d="M55 81l3.2 .9l3.2 -.9"/><path d="M46 90l3.2 .9l3.2 -.9"/></g>';
@@ -32,10 +39,9 @@ const lemming='<g transform="translate(57 84) scale(.62)">'
  +'<g stroke="#5a3a22" stroke-width="1.5" stroke-linecap="round"><path d="M-21 8.6L-22 12M-17 9.6L-17.4 13M-10 9.4L-9.6 12.8M-6 7.6L-5 11"/></g>'
  +'<path d="M-3.6 3.4L1 4.6" stroke="#8a5a2c" stroke-width="1.4" stroke-linecap="round"/></g>';
 // bevederde poten naar beneden gestoken, nagels om de lemming
-const poten='<g fill="#f7fafb" stroke="#c3ced5" stroke-width=".6"><path d="M43 74C42 77 42 80 43.4 82H48C48.6 80 48.4 77 47.6 74Z"/><path d="M52.4 74C51.6 77 51.4 80 52 82H56.6C58 80 58 77 57 74Z"/></g>'
- +'<g fill="none" stroke="#1a1a1a" stroke-width="1.2" stroke-linecap="round"><path d="M43.4 82Q42.6 84 43.6 85.6M45.6 82.2Q45.4 84.4 46.4 85.8M47.8 82Q48.6 83.8 48 85.4M52.2 82Q51.4 84 52.4 85.6M54.4 82.2Q54.2 84.4 55.2 85.8M56.6 82Q57.4 83.8 56.8 85.4"/></g>';
+const poten='<g fill="#f7fafb" stroke="#c3ced5" stroke-width=".6"><ellipse cx="45.5" cy="77" rx="4.2" ry="3"/><ellipse cx="54.5" cy="77" rx="4.2" ry="3"/></g><path d="M43.5 79.4l-.4 1.6M45.5 79.9v1.7M47.5 79.4l.4 1.6M52.5 79.4l-.4 1.6M54.5 79.9v1.7M56.5 79.4l.4 1.6" stroke="#1a1a1a" stroke-width="1.1" stroke-linecap="round"/>';
 let x=7;const rnd=()=>{x=(x*9301+49297)%233280;return x/233280};
 let v='';for(let i=0;i<34;i++)v+=`<circle cx="${(rnd()*104-2).toFixed(1)}" cy="${(rnd()*100).toFixed(1)}" r="${(0.5+rnd()*0.8).toFixed(2)}"/>`;
-const nieuw=[s[0],vleugels,staart,uil,lemming,poten,`<g fill="#ffffff" opacity=".85">${v}</g>`].join('\n');
+const nieuw=[s[0],vleugels,staart,uil,poten,`<g fill="#ffffff" opacity=".85">${v}</g>`].join('\n');
 fs.writeFileSync('sneeuwuil.frag',nieuw);
 fs.writeFileSync('over_sn.js','()=>{AVATARS_N2["dg-sneeuwuil"]='+JSON.stringify(nieuw)+'}');
