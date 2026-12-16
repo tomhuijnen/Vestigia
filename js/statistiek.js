@@ -115,21 +115,23 @@ const Statistiek = (() => {
      (xp_boost), net als de boost zelf; zonder verbinding de laatst bewaarde stand, en anders een telling uit je
      logboek. Met de weg naar de volgende boost (1e, 5e, 10e, 15e … keer).
      Fix 7 december 2026 (SQL 079): het getal is nu alleen wat ook echt meetelt. Oefencasussen boven de 30 per dag, of
-     van een soort die je de afgelopen 7 dagen al oefende, tellen niet mee (supabase 057); die staan er apart onder. */
+     van een soort die je de afgelopen 7 dagen al oefende, tellen niet mee (supabase 057); die staan er apart onder.
+     Update 153 (16 december 2026, SQL 085): telt in alle spelvormen: klassiek én expert (eerste determinatie goed, niet
+     via het vangnet), dagcasus, oefenen én spelersduels. De grenzen van oefenen gelden voor oefenen en duels samen. */
   const boostAan = () => typeof Boost !== "undefined" && !!online.player();
   /* zonder server: dezelfde grenzen als de server (en als boostNee in js/spel.js) */
   function eenKeerLokaal(){
-    const log = (store.get().log || []).filter(e => e && (e.m === "daily" || e.m === "free")).slice().sort((a, b) => (a.t || 0) - (b.t || 0));
+    const log = (store.get().log || []).filter(e => e && (e.m === "daily" || e.m === "free" || e.m === "duel")).slice().sort((a, b) => (a.t || 0) - (b.t || 0));
     const dag = ms => new Date(ms).toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" }), grens = Date.parse("2026-11-24T12:00:00+01:00");
     const perDag = {}, laatst = {}; let n = 0, niet = 0;
     for (const e of log){
       let telt = true;
-      if (e.m === "free" && e.t){
+      if ((e.m === "free" || e.m === "duel") && e.t){
         const d = dag(e.t); perDag[d] = (perDag[d] || 0) + 1;
         if (e.t >= grens) telt = perDag[d] <= 30 && !(laatst[e.s] && e.t - laatst[e.s] < 7 * 864e5);
         laatst[e.s] = e.t;
       }
-      if (BY_ID.has(e.s) && e.w && !e.x && +e.p === 1){ if (telt) n++; else niet++; }
+      if (BY_ID.has(e.s) && e.w && +e.p === 1){ if (telt) n++; else niet++; }
     }
     return { n, niet };
   }
@@ -149,12 +151,12 @@ const Statistiek = (() => {
         <span class="st-vb" aria-hidden="true"><i style="width:${Math.max(f, n ? 4 : 0)}%"></i></span>
         <span class="st-bovn">nog ${nog} · +100 XP</span>
       </div>${niet > 0 ? `
-      <p class="st-boniet">${niet} keer niet meegeteld: bij oefenen telt elke soort één keer per week mee, en per dag de eerste 30 casussen.</p>` : ""}`;
+      <p class="st-boniet">${niet} keer niet meegeteld: bij oefenen en duels telt elke soort één keer per week mee, en per dag de eerste 30 casussen.</p>` : ""}`;
   }
   function boostBlok(){
     if (!boostAan()) return "";
     return `<section class="st-blok st-boost" id="stBoost" aria-labelledby="stBoostH"><h3 id="stBoostH">In één keer geraden</h3>
-      <p class="fine">In één poging goed in klassiek, bij de dagcasus of oefenen. Alleen deze tellen voor je XP-boost; duels en expert niet.</p>
+      <p class="fine">In één poging goed, in elke spelvorm: dagcasus, oefenen en duels, klassiek en expert (in expert: goed bij je eerste determinatie, niet via het vangnet). Ze tellen allemaal voor je XP-boost.</p>
       <div id="stBoostIn">${boostBinnen(Boost.bewaard())}</div></section>`;
   }
   async function vulBoost(){
