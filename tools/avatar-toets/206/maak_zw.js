@@ -1,12 +1,22 @@
 const fs=require('fs');
-eval(fs.readFileSync('/home/claude/vestigia/data/avatars-niveau2.js','utf8').replace('const AVATARS_N2','global.AVATARS_N2'));
+eval(fs.readFileSync('/home/claude/werk/orig-n2.js','utf8').replace('const AVATARS_N2','global.AVATARS_N2'));
 const s=AVATARS_N2['zwarte-wouw'].split('\n');
 const p8=s[8].split('/>');const p9=s[9].match(/d="([^"]+)"/)[1].split('ZM');
 const p10=s[10].match(/d="([^"]+)"/)[1].split('M').filter(Boolean);const p11=s[11].match(/d="([^"]+)"/)[1].split('M').filter(Boolean);
 const lucht=s[2].replace('<path fill="#5a86a8" fill-opacity=".55" d="M0 84C20 80 40 86 60 82S90 80 100 82V100H0Z"/>','<path fill="#4f7f9f" fill-opacity=".72" d="M0 78C20 75 40 80 60 77S90 75 100 77V100H0Z"/>').replace('<path d="M10 90H26M54 94H76"','<path d="M6 88H22M62 92H84M20 95H34"');
 const st=(d,w,c,o)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${o?` opacity="${o}"`:''}/>`;
-const links=['<g transform="rotate(36 48 41)">',s[6],p8[0]+'/>',`<path fill="#d9c3a6" d="${p9[0]}Z" opacity=".6"/>`,st('M'+p10.slice(0,4).join('M'),2.4,'#24170f'),st('M'+p11[0],.8,'#2c1f17','.6'),'</g>'].join('');
-const rechts=['<g transform="rotate(-33 52 41)">',s[7],p8[1]+'/>',`<path fill="#d9c3a6" d="M${p9[1]}" opacity=".6"/>`,st('M'+p10.slice(4).join('M'),2.4,'#24170f'),st('M'+p11[1],.8,'#2c1f17','.6'),'</g>'].join('');
+const f=n=>n.toFixed(1);
+let vingers='';for(let i=0;i<5;i++){const x0=17+i*.3,y0=29.4+i*2.6,a=(20-i*11)*Math.PI/180,L=14-Math.abs(i-1.5)*1.3,w=1.6;
+ const ux=-Math.cos(a),uy=-Math.sin(a),nx=-uy,ny=ux,tx=x0+ux*L,ty=y0+uy*L;
+ vingers+=`<path fill="url(#{id}v)" d="M${f(x0+nx*w)} ${f(y0+ny*w)}L${f(tx+nx*w*.8)} ${f(ty+ny*w*.8)}Q${f(tx+ux*2.4)} ${f(ty+uy*2.4)} ${f(tx-nx*w*.8)} ${f(ty-ny*w*.8)}L${f(x0-nx*w)} ${f(y0-ny*w)}Z"/>`
+  +`<path d="M${f(tx-ux*4.5)} ${f(ty-uy*4.5)}L${f(tx+ux*1.4)} ${f(ty+uy*1.4)}" stroke="#24170f" stroke-width="3.2" stroke-linecap="round"/>`;}
+const vleugel='<g>'+vingers
+ +'<path fill="url(#{id}v)" d="M48 37C43 32 35 28.6 27 28.4C22 28.2 18 28 15.6 28.8L17 41.6C22 43.6 28 45.6 33 46.6Q35.6 49.6 38.4 47.6Q41 50.6 43.6 48.6Q46 51.4 48 52Z"/>'
+ +'<path fill="#b8956f" opacity=".85" d="M33 33.4C27 32.2 21 32.6 17.4 34.4C22 36.6 28 37.2 34 36.4Z"/>'
+ +'<path d="M45 39C40 35.4 33 33 26.4 32.6M24 40.6C30 41.6 38 44 46 47" fill="none" stroke="#2c1f17" stroke-width=".8" opacity=".55" stroke-linecap="round"/>'
+ +'<path d="M27.6 29C30.4 30 32.6 31.6 34 33.4" fill="none" stroke="#d9c3a6" stroke-width="1" opacity=".5" stroke-linecap="round"/></g>';
+const links='<g transform="rotate(26 48 41)">'+vleugel+'</g>';
+const rechts='<g transform="rotate(-24 52 41)"><g transform="translate(100 0) scale(-1 1)">'+vleugel+'</g></g>';
 const staart=`<g transform="translate(50 60) scale(.92 .86) translate(-50 -60)">${s[13].replace('#4a3426','#5e4330')}${s[14]}</g>`;
 const poten='<path d="M47 59L44.6 70.5M53 59L55.6 70.5" stroke="#e7b93c" stroke-width="1.9" stroke-linecap="round"/>';
 const vis=`<g transform="translate(0 6.4) rotate(10 48 66)">${s[20]}${s[21]}</g>`;
