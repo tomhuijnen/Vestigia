@@ -19,24 +19,26 @@ html.nieuw{
   --ink-3:#8f978f;
   --rule:#e1ddcf;
   --edge:#d6d1c0;      /* onderrand van uitgeschakelde Determineer-knop */
-  --green:#3f7a57;     /* hoofdkleur (iets dieper dan #4b7a5e) */
-  --green-d:#2c5c40;
-  --green-vol:#3f7a57; /* vol groen vlak, in licht én donker */
-  --green-diep:#2c5c40;
-  --act:#4caa6a;       /* actieknop */
-  --act-d:#2f8049;
-  --act-h:#43a061;
+  /* Twee groenen (Tom 20 dec): bosgroen = Vestigia zelf (logo, kaarten, koppen), actiegroen = alleen ‘tik hier’.
+     Elk met één donkere variant. Nieuwe groene kleuren zijn hiervan afgeleid, nooit een eigen hexcode. */
+  --bos:#3f7a57; --bos-d:#2c5c40;
+  --actie:#4caa6a; --actie-d:#2f8049;
+  --green:var(--bos);  --green-d:var(--bos-d);
+  --green-vol:var(--bos); /* vol groen vlak, in licht én donker */
+  --green-diep:var(--bos-d);
+  --act:var(--actie);  --act-d:var(--actie-d);
+  --act-h:var(--actie-d);
   --act-pil:color-mix(in srgb, var(--green) 14%, transparent);   /* actieve tab: pil achter het icoon */
   --gold:#ffcf4a; --gold-d:#c99a12; --gold-bg:#fff1c4; --gold-ink:#835a00;
   --gold-rand:#f2c443; --gold-kant:#d9a82a; --gold-tekst:#9a6a1f; --gold-op:#4a3500;
-  --mint:#e4eedf;
-  --ochre:#3f7a57;
-  --moss:#3f7a57;
+  --mint:color-mix(in srgb, var(--bos) 12%, var(--leaf));
+  --ochre:var(--bos);
+  --moss:var(--bos);
   --ochre-soft:#ffcf4a;
   --none:#ebe8dc;
   --fout:#d9483b; --fout-d:#a8352a; --fout-ink:#b3412f;
   /* kaarten met een kleur: dagcasus en profiel (groen), oefenen (bruin), spelersduel (blauw) */
-  --kaart-1:#5aa074; --kaart-2:#3f7a57; --kaart-3:#2c5c40; --kaart-ring:transparent;
+  --kaart-1:var(--bos); --kaart-2:var(--bos); --kaart-3:var(--bos-d); --kaart-ring:transparent;
   --oef-1:#b38250; --oef-2:#8a5e26; --oef-3:#6b4519;
   --oef-zacht:#d9b98a; --oef-zacht-kant:#d9b98a; --oef-bg:#fbf4e8;
   --duel-1:#6f8fc4; --duel-2:#4a6aa3; --duel-3:#33507f;
@@ -57,12 +59,13 @@ html.nieuw{
 }
 html.nieuw.donker{
   --paper:#101814; --leaf:#18231d; --leaf-2:#2c3a32; --ink:#ecf1ed; --ink-2:#a8b5ad; --ink-3:#6e7c74; --rule:#2b3830; --edge:#0a110d;
-  --green:#86d2a1; --green-d:#a9e0bb; --act:#4caa6a; --act-d:#2a6e40;
+  /* donker: bosgroen als lichte tekstvariant van dezelfde kleur; vlakken blijven --bos */
+  --green:#86d2a1; --green-d:#a9e0bb;
   --act-pil:color-mix(in srgb, var(--green) 20%, transparent);
   --gold-bg:#3a3012; --gold-ink:#ffd25a; --gold-rand:#8a6d16; --gold-kant:#5a470e; --gold-tekst:#e0b25a;
-  --mint:#213528; --ochre:#86d2a1; --moss:#6fbf8c; --none:#212d26;
+  --mint:color-mix(in srgb, var(--bos) 22%, var(--leaf)); --ochre:var(--green); --moss:var(--green); --none:#212d26;
   --fout-ink:#ff8a78;
-  --kaart-1:#3d7a55; --kaart-2:#2a5a3f; --kaart-3:#1d4230; --kaart-ring:var(--wit-1);
+  --kaart-1:var(--bos-d); --kaart-2:var(--bos-d); --kaart-3:color-mix(in srgb, var(--bos-d) 70%, var(--paper)); --kaart-ring:var(--wit-1);
   --oef-zacht:#5e4626; --oef-zacht-kant:#3a2a15; --oef-bg:#241c12;
   --zilver:#59656b; --zilver-kant:#3c454a;
   --brons:#7a5236; --brons-kant:#553824;
