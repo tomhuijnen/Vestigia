@@ -5,7 +5,8 @@
      · reeks als chip in de kop (de vier tegels verdwijnen; eikels en avatar staan er al)
      · dagcasuskaart boven de waarnemingen: welke casus, de datum, klassiek/expert en een balkje met de waarnemingen
      · op de telefoon staat het invoerveld vast onderin boven de tabbalk zolang je speelt; bij een open toetsenbord
-       schuift het mee omhoog en gaat de tabbalk even weg */
+       schuift het mee omhoog en gaat de tabbalk even weg
+   Review 174: in het Vestiarium staan de platen direct onder de voortgang (zie ‘onder’ hieronder) */
 "use strict";
 const Uiterlijk = (() => {
   const html = document.documentElement;
@@ -50,6 +51,14 @@ const Uiterlijk = (() => {
     const oud = window[n];
     window[n] = function(){ const r = oud.apply(this, arguments); try { dexExtra(); } catch(e){} return r; };
   });
+  /* review 174: de platen staan direct onder de voortgang; trofeeën, prestaties, veldweken, dwaalgasten en ‘meer apparaten’ komen
+     eronder. De elementen worden echt verplaatst (niet alleen met CSS), zodat de tabvolgorde bij het beeld blijft passen. */
+  (() => {
+    const raster = $("dexGrid"); if (!raster) return;
+    const onder = ["trofRij", "dexPrest", "dexVeldweken", "dexDwaal"].map($).filter(Boolean);
+    const carry = document.querySelector("#dexView details.carry"); if (carry) onder.push(carry);
+    raster.after(...onder);
+  })();
   /* de balk met zoeken en filters plakt onder de kop: hoogte van de kop doorgeven */
   const kop = $("masthead");
   const kopMaat = () => { if (kop) html.style.setProperty("--nw-kop", kop.offsetHeight + "px"); };
@@ -104,7 +113,7 @@ const Uiterlijk = (() => {
   /* ── invoer vast onderin (telefoon) ── */
   const det = document.querySelector(".det");
   /* kortere tekst in het veld: de lange past niet naast de knop */
-  if ($("gInput")) $("gInput").placeholder = "Soort of groep, bijv. ‘uil’";
+  if ($("gInput")) $("gInput").placeholder = "Soort of groep, bijv. uil";
   const zetMaat = () => {
     const tab = $("tabbar"); if (tab) html.style.setProperty("--nw-tab", tab.offsetHeight + "px");
     html.style.setProperty("--nw-dock", det.offsetHeight + "px");
