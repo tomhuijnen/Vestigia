@@ -3078,6 +3078,24 @@ html.nieuw .msam{background:var(--leaf); border-radius:14px}
 .mblok-k .mpips i{width:10px; height:10px}
 .mblok p{margin:8px 0 0; font-size:.92rem}
 .mblok p.fijn{margin-top:4px; font-size:.8rem; color:var(--ink-2)}
+/* update 162: voortgang naar brons, zilver en goud in de uitslag */
+#resultCard .mres{margin:0; padding:10px 12px; border-radius:8px; background:rgba(199,154,46,.08); box-shadow:0 0 0 1px var(--rule) inset}
+.mres-k{display:flex; align-items:center; gap:10px}
+.mres-k > div{display:grid; flex:1; min-width:0}
+.mres-k .caps{font-size:.7rem; color:var(--ink-2)}
+.mres-r{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.mres-k b{font-family:var(--display); font-size:1.05rem}
+.mres-k .mzegel{width:28px; height:28px}
+.mres-k .mzegel svg{width:17px; height:17px}
+.mzegel.mz-leeg{box-shadow:0 0 0 1.5px var(--rule) inset}
+.mres-k .mpips i{width:9px; height:9px}
+#resultCard .mres p{margin:6px 0 0; font-size:var(--fs-s)}
+.mres .nw{white-space:nowrap}
+#resultCard .mres.nieuw{box-shadow:0 0 0 2px var(--mr, var(--m-b)) inset; background:rgba(199,154,46,.14)}
+.mres.m-b{--mr:var(--m-b)} .mres.m-z{--mr:var(--m-z)} .mres.m-g{--mr:var(--m-g)}
+.mres.nieuw .mzegel{animation:mresPop .7s cubic-bezier(.3,1.6,.5,1) .5s both}
+@keyframes mresPop{0%{transform:scale(.2) rotate(-40deg); opacity:0} 100%{transform:none; opacity:1}}
+@media (prefers-reduced-motion:reduce){ .mres.nieuw .mzegel{animation:none} }
 /* moment: een groep gaat open */
 .mbadge{background:radial-gradient(circle at 50% 42%, #fff6d8 0, #f3e3b4 55%, #e9d39a 100%)}
 html.donker .mbadge{background:radial-gradient(circle at 50% 42%, #4a4128 0, #3a3320 60%, #2d2818 100%)}

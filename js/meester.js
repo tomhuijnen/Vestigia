@@ -111,6 +111,51 @@ const Meester = (() => {
         : `Op ${d} ${d === 1 ? "dag" : "verschillende dagen"} goed gedetermineerd. Nog ${nog} ${nog === 1 ? "dag" : "dagen"} tot ${NIV[volgende]}.`}</p>
       <p class="fijn">Elke dag telt één keer: in de dagcasus, bij het oefenen of in een duel.</p></div>`;
   }
+  /* ---------- update 162: voortgang in de uitslag ----------
+     Na een goed gedetermineerde soort uit een groep waar meesterschap open is: hoe ver je bent naar de volgende rand,
+     en een klein moment als de plaat net een rand kreeg. Per soort telt één winst per dag; wie dezelfde soort dezelfde
+     dag nog eens goed heeft, leest eerlijk dat die dag al telde. De stand is na recordLog(), dus deze casus zit erin.
+     Voorbeeld: ?meester=demo&uitslag=rand (net een rand) of &uitslag=dubbel (telde vandaag al). */
+  const dagSleutel = ms => { const d = new Date(ms); return d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate(); };
+  function vandaagGoed(id){
+    const k = dagSleutel(Date.now());
+    return (store.get().log || []).filter(e => e && e.w && e.t && idOf(e.s) === id && dagSleutel(e.t) === k).length;
+  }
+  const EIK = { b: 5, z: 10, g: 25 }, RAND = { b: "bronzen", z: "zilveren", g: "gouden" };
+  function uitslagBlok(id, vers){
+    const t = BY_ID.get(id);
+    if (!t || !open(t.g)) return "";
+    let uit = null;
+    try { uit = new URLSearchParams(location.search).get("uitslag"); } catch(e){}
+    let d = dagen(id);
+    const telde = demo && uit === "dubbel" ? false : vandaagGoed(id) <= 1;
+    if (demo && uit === "rand") d = NODIG.b;
+    if (demo && (uit === "telt" || uit === "dubbel")) d = 3;
+    const voor = telde ? Math.max(0, d - 1) : d, nv = niveau(d);
+    const nieuw = !!(vers && telde && nv && nv !== niveau(voor));
+    const volgende = !nv ? "b" : nv === "b" ? "z" : nv === "z" ? "g" : null;
+    const naar = volgende ? `${d} van ${NODIG[volgende]} ${NODIG[volgende] === 1 ? "dag" : "dagen"} naar ${NIV[volgende]}` : "Goud";
+    const nog = volgende ? NODIG[volgende] - d : 0;
+    const verder = volgende ? ` Nog ${nog} ${nog === 1 ? "juiste determinatie" : "juiste determinaties"} tot ${NIV[volgende]}.` : "";
+    let kop, tekst;
+    if (nieuw){
+      kop = `Nieuwe rand: ${NIV[nv]}!`;
+      tekst = `Op ${NODIG[nv]} verschillende dagen goed gedetermineerd. Plaat nº ${dexNo(id)} krijgt een ${RAND[nv]} rand: <b class="nw">+${EIK[nv]} eikels</b>.${verder}`;
+    } else if (!volgende){
+      kop = "Goud";
+      tekst = telde ? "Deze plaat heeft al de gouden rand. Hoger dan goud gaat het niet." : "Deze plaat heeft al de gouden rand.";
+    } else if (telde){
+      kop = naar;
+      tekst = `Goed gedaan!${verder} Elke dag telt één keer: in de dagcasus, bij het oefenen of in een duel.`;
+    } else {
+      kop = naar;
+      tekst = `Deze soort telde vandaag al mee. Per soort telt één keer per dag, dus morgen kan er weer een dag bij.`;
+    }
+    return `<div class="mres${nieuw ? " nieuw m-" + nv : ""}"${nieuw ? ' role="status"' : ""}>
+      <div class="mres-k">${nv ? zegel(nv) : `<span class="mzegel mz-leeg" aria-hidden="true"></span>`}<div><span class="mres-r"><span class="caps">Meesterschap</span>${pips(d)}</span><b>${esc(kop)}</b></div></div>
+      <p>${tekst}</p></div>`;
+  }
+
   /* inhaken op het Vestiarium (js/veldboek.js) */
   if (typeof renderDexGrid === "function"){
     const oud = renderDexGrid;
@@ -310,5 +355,5 @@ const Meester = (() => {
   /* na elk spel de stand van de server ophalen (duels en andere apparaten tellen mee) */
   function naSpel(){ setTimeout(() => haal(), 2500); }
 
-  return { dagen, niveau, open, vol, haal, naSpel, naTrofeeen, laag2, groepMoment, versier };
+  return { dagen, niveau, open, vol, haal, naSpel, naTrofeeen, laag2, groepMoment, versier, uitslagBlok };
 })();
