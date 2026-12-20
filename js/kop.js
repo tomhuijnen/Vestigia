@@ -232,7 +232,7 @@ function renderVeldweek(st, d, daily){
 /* ---------- venster: klassiek of expert ---------- */
 function openModeInfo(){
   $("cardClassic").classList.toggle("cur", !S.expert); $("cardExpert").classList.toggle("cur", !!S.expert);
-  $("modeInfo").hidden = false; $("modeOk").focus();
+  $("modeInfo").hidden = false; $("modeOk").focus({ preventScroll: true }); $("modeInfo").querySelector(".sheet").scrollTop = 0; $("modeInfo").scrollTop = 0;
 }
 function closeModeInfo(){ $("modeInfo").hidden = true; $("modeHelp").focus(); }
 $("modeHelp").addEventListener("click", openModeInfo);

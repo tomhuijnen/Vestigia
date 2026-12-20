@@ -660,6 +660,8 @@ function renderPips(){
     if (twinNow) setMsg(S.expert ? (real.length ? "Alle waarnemingen staan open. Nog één determinatie; goed levert 1 punt en de plaat op." : "Alle waarnemingen staan open. Je hebt nog je determinatie, en daarna het vangnet.") : `Alle waarnemingen staan open. Nog ${left} ${left === 1 ? "poging" : "pogingen"}.`, false);
     else if (S.expert && real.length) setMsg("Mis! Vangnet: alle waarnemingen staan open. Je hebt nog één determinatie; goed levert 1 punt en de plaat op.", false);
     else setMsg(S.expert ? "Je hebt één determinatie. Open eerst zoveel waarnemingen als je nodig denkt te hebben. Mis? Dan heb je nog een vangnet voor 1 punt." : `Nog ${left} ${left === 1 ? "poging" : "pogingen"}.`, false);
+    /* nieuw uiterlijk: de lange expertuitleg staat al onder ?, hier alleen voor schermlezers */
+    if (S.expert && !real.length && !twinNow && document.documentElement.classList.contains("nieuw")) $("msg").classList.add("alleenvoorlezen");
     const st = store.get(), eerste = S.mode === "daily" ? eersteModus(st, S.caseNo - 1) : null;
     if (eerste !== null && eerste !== !!S.expert) setMsg(`Deze casus speelde je vandaag al in ${eerste ? "expert" : "klassiek"}. Je score telt nu niet voor de ranglijst.`, false);
     $("leftLabel").textContent = S.expert ? (real.length ? "vangnet" : "1 poging + vangnet") : `poging ${real.length + 1} van ${MAX}`;
