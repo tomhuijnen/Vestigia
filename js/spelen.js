@@ -54,13 +54,16 @@ const Spelen = (() => {
     closeMenu(true);
     const knop = document.querySelector('#tabbar [data-tab="spelen"]'), ic = knop.querySelector(".ic").getBoundingClientRect();
     /* het middelpunt van de boog ligt iets boven de knop, zodat ook de buitenste namen boven de tabbalk blijven */
-    const cx = ic.left + ic.width / 2, cy = ic.top + ic.height / 2 - 58;
+    /* bugcheck nieuw uiterlijk (20 dec): op de laptop staat de tabbalk in het nieuwe uiterlijk bovenin; dan opent de boog naar
+       beneden, anders vlogen de bolletjes boven het scherm uit */
+    const omlaag = ic.top < innerHeight / 2, z = omlaag ? -1 : 1;
+    const cx = ic.left + ic.width / 2, cy = ic.top + ic.height / 2 - 58 * z;
     const R = Math.min(160, innerWidth / 2 - 40), HOEK = [168, 125, 90, 55, 12];   // de buitenste iets lager, zodat geen naam een bolletje raakt
     const st = store.get(), i = todayIndex(), gespeeld = finished(st, i, false) || finished(st, i, true);
     $("kringBellen").innerHTML = BELLEN.map((b, k) => {
       b = Object.assign({}, b, { later: isLater(b) });
       const hoek = HOEK[k] * Math.PI / 180;
-      const x = Math.round(R * Math.cos(hoek)), y = Math.round(-R * Math.sin(hoek));
+      const x = Math.round(R * Math.cos(hoek)), y = Math.round(-R * Math.sin(hoek) * z);
       const sub = b.later ? "binnenkort" : b.id === "dag" ? (gespeeld ? "gespeeld" : `#${i + 1}`) : b.sub ? b.sub() : "";
       const stip = !b.later && b.id === "spelersduel" && typeof Duel !== "undefined" && Duel.aantal() ? `<span class="belstip" aria-hidden="true">${Duel.aantal()}</span>` : "";
       return `<button type="button" class="bel ${b.id}${b.later ? " later" : ""}" data-bel="${b.id}" style="left:${cx}px;top:${cy}px;--x:${x}px;--y:${y}px;--d:${Math.abs(k - 2) * 35}ms"${b.later ? ' aria-disabled="true"' : ""}>

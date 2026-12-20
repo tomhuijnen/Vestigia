@@ -1149,6 +1149,17 @@ const TESTS = [
   } })),
   /* update 126: meesterschap per plaat. Randen en stippen in het Vestiarium, het blok in een open plaat, en het grote
      moment Laag 2 in vier stappen (ring, trofee, lijst, tellers) */
+  /* bugcheck nieuw uiterlijk (20 dec): op de laptop staat de tabbalk bovenin; de speelkring moet dan naar beneden openen
+     en alle bolletjes moeten in beeld en klikbaar zijn (eerst vlogen ze boven het scherm uit) */
+  { naam: "speelkring-in-beeld-nieuw-uiterlijk", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
+      await t.klik('#tabbar [data-tab="spelen"]'); await t.wacht(600);
+      const uit = await t.app(() => [...document.querySelectorAll("#kringBellen .bel .bol")].filter(b => { const r = b.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth; }).length);
+      t.klopt(uit === 0, `${uit} bolletjes van de speelkring staan buiten beeld`);
+      await t.beeld("kring");
+      await t.klik('#kringBellen [data-bel="oefen"]'); await t.wacht(400);
+      t.klopt((await t.stand()).mode === "free", "Oefenen uit de speelkring start geen oefencasus");
+  } },
+
   { naam: "meesterschap", url: "?meester=demo", thema: ["licht", "donker"], stappen: async t => {
       await t.sluitPopups();
       await t.app(() => { const st = store.get(); st.dex = {}; for (const x of TARGETS) st.dex[x.id] = { w: 2, f: "2026-11-25" }; store.set(st); });
