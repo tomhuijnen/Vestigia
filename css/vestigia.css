@@ -3250,8 +3250,9 @@ html.donker .l2-plaat{background:#2a362e}
 .n2pop.onthul .shoppop-beeld{position:relative}
 .n2spanning{position:absolute; left:0; right:0; top:100%; padding-top:62px; display:flex; flex-direction:column; align-items:center; gap:12px; z-index:2; animation:n2weg .35s ease-in 3.3s forwards; pointer-events:none}
 .n2spanning b{font-size:1.05rem; color:var(--ink); animation:n2adem 1.6s ease-in-out infinite}
-.n2balk{width:62%; max-width:200px; height:6px; border-radius:99px; background:rgba(127,127,127,.18); overflow:hidden}
-.n2balk i{display:block; height:100%; width:100%; border-radius:inherit; transform-origin:left; background:linear-gradient(90deg, #2f6b47, rgb(var(--n2gloed))); box-shadow:0 0 10px rgba(var(--n2gloed),.9); animation:n2vul 3.3s ease-in both}
+/* update 216: alleen in de pop-up; daarbuiten bestaat --n2gloed niet en bleef de balk leeg */
+.n2pop .n2balk{width:62%; max-width:200px; height:6px; border-radius:99px; background:rgba(127,127,127,.18); overflow:hidden}
+.n2pop .n2balk i{display:block; height:100%; width:100%; border-radius:inherit; transform-origin:left; background:linear-gradient(90deg, #2f6b47, rgb(var(--n2gloed))); box-shadow:0 0 10px rgba(var(--n2gloed),.9); animation:n2vul 3.3s ease-in both}
 .n2pop.prestige .n2balk i{background:linear-gradient(90deg, #b8860b, rgb(var(--n2gloed)))}
 .n2overslaan{font-size:.72rem; color:var(--ink-2)}
 @keyframes n2vul{from{transform:scaleX(0)} to{transform:scaleX(1)}}
