@@ -183,7 +183,8 @@ const Uitleg = (() => {
   function automatisch(){
     const navGezien = (() => { try { const g = !!localStorage.getItem(NAV); localStorage.setItem(NAV, "1"); return g; } catch(e){ return true; } })();
     if (gezien()){
-      if (!navGezien) toast(`Nieuw: onderin staan nu Ranglijst, Spelen en je ${NAAM.vestiarium}. Het menu zit onder je avatar rechtsboven.`);
+      /* 20 dec (Tom): de melding ‘Nieuw: onderin staan nu Ranglijst, Spelen …’ is weg; de sleutel blijft gezet */
+      void navGezien;
       return Promise.resolve();
     }
     if (nieuweSpeler()){

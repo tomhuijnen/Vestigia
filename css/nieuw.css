@@ -367,6 +367,16 @@ html.nieuw .gbar .track{height:7px; border-radius:var(--r-s)}
 }
 @media (min-width:900px){ html.nieuw .groupbars{grid-template-columns:repeat(4,minmax(0,1fr))} }
 
+/* rij 174: snelkoppelingen naar trofeeën, prestaties, veldweken en dwaalgasten (die staan onder de platen) */
+html.nieuw .nw-snel{display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; margin:14px 0 2px}
+html.nieuw .nw-snel[hidden],html.nieuw .nw-snel-k[hidden]{display:none}
+html.nieuw .nw-snel-t{font-size:.8rem; font-weight:800; color:var(--ink-2); margin-right:2px}
+html.nieuw .nw-snel-k{font:inherit; font-size:.85rem; font-weight:800; color:var(--green); background:var(--leaf); border:0; border-radius:999px;
+  padding:7px 13px; min-height:36px; box-shadow:inset 0 0 0 1.5px var(--rule); cursor:pointer}
+html.nieuw .nw-snel-k:hover{box-shadow:inset 0 0 0 1.5px var(--green)}
+html.nieuw .nw-snel-k:focus-visible{outline:2px solid var(--green); outline-offset:2px}
+html.nieuw #trofRij,html.nieuw #dexPrest,html.nieuw #dexVeldweken,html.nieuw #dexDwaal{scroll-margin-top:calc(var(--nw-kop, 58px) + var(--nw-plak, 0px) + 12px)}
+
 /* trofeeën, zoeken, filters, weergave */
 html.nieuw .trofrij{border-radius:var(--r-l); box-shadow:0 0 0 1px var(--rule) inset, var(--schaduw)}
 html.nieuw .trofrij .tr-t b{font-weight:900}
