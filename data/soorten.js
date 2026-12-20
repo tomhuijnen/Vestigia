@@ -5420,7 +5420,7 @@ const SPECIES = [
   cs:[
     { bron:"De Vlinderstichting, soortpagina bruine eikenpage", sl:{ i:2, t:"Vrouwtjes leggen hun eitjes op 0,5 tot 1,5 meter hoogte op kleine, kwijnende of beschaduwde jonge eikjes, niet op grote bomen; het liefst op gladde schors zonder korstmos. Hij overwintert als ei." }, wn:[
       "Noord-Brabant, januari. Een droge, koude dag.",
-      "Een bosrand op de zandgrond met een open plek vol jonge, opslaande boompjes.",
+      "Een bosrand op zandgrond met een open plek vol jonge, opslaande boompjes.",
       "Kleine, kwijnende boompjes van een halve tot anderhalve meter hoog, met gladde schors zonder korstmos, aan de zuidoostkant.",
       "Op een takje zit één klein eitje, en op het volgende boompje weer één.",
       "In de zomer: van boven donker, het vrouwtje met een oranje vlek op de voorvleugel; van onderen een dun rijtje witte stipjes."
@@ -5441,7 +5441,7 @@ const SPECIES = [
     ] },
     { bron:"De Vlinderstichting, soortpagina bruine eikenpage", sl:{ i:3, t:"Over de paring is weinig bekend. Eén keer zag men mannetjes in een snelle spiraal langs een hoge eik omhoog vliegen tot ze in de kruin verdwenen." }, wn:[
       "Utrecht, begin juli. Een warme middag.",
-      "Een herstelde bosrand op de zandgrond, met jonge aanplant van loofbomen.",
+      "Een herstelde bosrand op zandgrond, met jonge aanplant van loofbomen.",
       "Een hoge, oude boom aan de rand van de open plek.",
       "Twee kleine, donkere diertjes vliegen in een snelle spiraal langs de stam omhoog en verdwijnen in de kruin.",
       "Voorvleugel zo'n 16 mm; onderkant achtervleugel met een dun rijtje witte stipjes en rode randvlekjes."
@@ -5701,7 +5701,7 @@ const SPECIES = [
     ] },
     { bron:"De Vlinderstichting, soortpagina oostelijke witsnuitlibel", sl:{ i:3, t:"Hij sluipt uit van eind mei tot begin juli. Het larvenhuidje heeft lange zijdoorns op segment 9; bij de gevlekte witsnuitlibel is die doorn kort, bij de sierlijke zit er ook een op segment 7." }, wn:[
       "Friesland, eind mei. Een zachte ochtend.",
-      "Een bosgebied op de zandgrond met een paar hoogveenplasjes.",
+      "Een bosgebied op zandgrond met een paar hoogveenplasjes.",
       "Oeverbegroeiing van een hoogveenplas, tot een paar decimeter hoog.",
       "Aan de stengels hangen kleine, lege larvenhuidjes met lange zijdoorns op segment 9.",
       "Larve 15 tot 22 mm met dwarsbanden op de buik; volwassen dieren met donkere vleugelvlekjes en witte achterlijfsaanhangsels."
@@ -5715,7 +5715,7 @@ const SPECIES = [
     ] },
     { bron:"De Vlinderstichting, soortpagina oostelijke witsnuitlibel", sl:{ i:3, t:"Vrouwtjes die naar het water komen, worden direct gegrepen; de paring vindt meestal plaats in bomen of struiken. Daarna zet het vrouwtje haar eitjes los in het water tussen de planten af." }, wn:[
       "Overijssel, eind juni. Een zonnige middag.",
-      "Een bosven op de zandgrond, in de luwte van berken.",
+      "Een bosven op zandgrond, in de luwte van berken.",
       "Een ondiep ven met veel ondergedoken en drijvende planten.",
       "Een vrouwtje dat naar het water komt, wordt meteen gegrepen; het paar vliegt samen een boom in.",
       "Vrouwtje: donker achterlijf met smalle gele vlekjes of lengtestreepjes, en witte achterlijfsaanhangsels."
@@ -5923,7 +5923,7 @@ const SPECIES = [
     ] },
     { bron:"Natura 2000-profiel H1082", sl:{ i:2, t:"Op de zandgronden is het Voorste Choorven bij Oisterwijk de enige overgebleven populatie. Verder leeft hij vooral in heldere, onvervuilde laagveenwateren." }, wn:[
       "Midden-Brabant, september. Een zonnige dag.",
-      "Een bosrijk landgoed op de zandgrond met een reeks vennen.",
+      "Een bosrijk landgoed op zandgrond met een reeks vennen.",
       "Een helder, voedselarm ven met een steile oever en spaarzame drijvende planten.",
       "In het schepnet een glad, snel zwemmend diertje dat lucht onder zijn dekschilden bewaart.",
       "Breed eivormig, 14 tot 16 mm; een brede gele band dwars over het halsschild, met een smalle zwarte voor- en achterrand."

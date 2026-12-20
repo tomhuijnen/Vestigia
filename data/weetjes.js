@@ -674,7 +674,7 @@ const WEETJES = {
   "bruine-eikenpage:0": { t:"Zijn achteruitgang begon al begin twintigste eeuw, toen men stopte met het hakhoutbeheer.", bron:"De Vlinderstichting, soortpagina bruine eikenpage" },
   "bruine-eikenpage:1": { t:"Rond 2001 koloniseerde hij het Pettemerbos, waarschijnlijk vanuit de duinen bij Schoorl, zo'n 7 kilometer verderop.", bron:"De Vlinderstichting, soortpagina bruine eikenpage" },
   "bruine-eikenpage:2": { t:"Oude Nederlandse namen voor deze soort zijn schildrups, schildrupspage en schildrupsvlinder.", bron:"De Vlinderstichting, soortpagina bruine eikenpage" },
-  "bruine-eikenpage:3": { t:"Geschikt leefgebied met jonge eiken op de zandgrond kan hij snel koloniseren.", bron:"De Vlinderstichting, soortpagina bruine eikenpage" },
+  "bruine-eikenpage:3": { t:"Geschikt leefgebied met jonge eiken op zandgrond kan hij snel koloniseren.", bron:"De Vlinderstichting, soortpagina bruine eikenpage" },
   "kommavlinder:0": { t:"De belangrijkste populaties leven in de duinen tussen Wijk aan Zee en Bergen en op de Waddeneilanden.", bron:"De Vlinderstichting, soortpagina kommavlinder" },
   "kommavlinder:1": { t:"Op een vliegplaats kunnen 12 tot 16 vlinders per hectare rondvliegen.", bron:"De Vlinderstichting, soortpagina kommavlinder" },
   "kommavlinder:2": { t:"Na de droge zomer van 2018 gingen de populaties in het binnenland hard achteruit, en veel verdwenen.", bron:"De Vlinderstichting, soortpagina kommavlinder" },
