@@ -335,6 +335,7 @@ html.nieuw.donker .account.lost .verdict{color:var(--fout-ink)}
 html.nieuw .account p.score + p,html.nieuw .account .punten{color:var(--ink-2)}
 html.nieuw .sleutelbox,html.nieuw .confuse,html.nieuw .toelbox{background:var(--none); border-left:0; border-radius:var(--r-m); padding:10px 14px}
 html.nieuw .sleutelbox .caps,html.nieuw .confuse .caps,html.nieuw .toelbox .caps{color:var(--ink-2)}
+html.nieuw #resultCard .mres{border-radius:var(--r-m); padding:10px 14px}   /* update 162 */
 html.nieuw .clue.sleutel,html.nieuw.donker .clue.sleutel{background:var(--none); box-shadow:none; border-radius:var(--r-s)}
 html.nieuw .sltag{background:var(--ink-2); color:var(--leaf)}
 html.nieuw .ut-naam,html.nieuw.donker .ut-naam{background:var(--none); box-shadow:none}

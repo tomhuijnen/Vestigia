@@ -1183,6 +1183,21 @@ const TESTS = [
       await t.klik("#l2Verder");
       t.klopt(await t.app(() => !$("meesterPop")), "Laag 2 ging niet dicht");
   } },
+  /* update 162: voortgang naar brons, zilver en goud in de uitslag; tweede keer dezelfde soort op één dag telt niet */
+  { naam: "meesterschap-uitslag", url: "?meester=demo&uitslag=rand", stappen: async t => {
+      await t.sluitPopups();
+      await t.app(() => startFree()); await t.wacht(400);
+      await t.app(() => { const st = store.get(); st.dex = st.dex || {}; st.dex[S.target] = { w: 1, seen: 1 }; store.set(st); });
+      await t.gok(await t.doel()); await t.wacht(800); await t.sluitPopups();
+      await t.zie("#resultCard .mres.nieuw", "het moment ‘Nieuwe rand’ in de uitslag");
+      t.klopt(await t.app(() => /Nieuwe rand: brons/.test(document.querySelector("#resultCard .mres").textContent)), "tekst van de nieuwe rand klopt niet");
+      await t.beeld("nieuwe-rand");
+      /* zonder demo-uitslag: tweede goede casus van dezelfde soort vandaag → eerlijke tekst */
+      const id = await t.app(() => S.target);
+      await t.app(id => { history.replaceState(null, "", "?meester=demo&uitslag=x"); const st = store.get();
+        st.log = (st.log || []).concat({ t: Date.now(), m: "free", s: id, w: true }); store.set(st); renderResult(); }, id);
+      t.klopt(await t.app(() => /telde vandaag al mee/.test(document.querySelector("#resultCard .mres").textContent)), "tweede keer vandaag: tekst ‘telde vandaag al mee’ ontbreekt");
+  } },
 ];
 
 /* ---------- draaien ---------- */
