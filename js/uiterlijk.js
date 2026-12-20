@@ -58,6 +58,35 @@ const Uiterlijk = (() => {
     const onder = ["trofRij", "dexPrest", "dexVeldweken", "dexDwaal"].map($).filter(Boolean);
     const carry = document.querySelector("#dexView details.carry"); if (carry) onder.push(carry);
     raster.after(...onder);
+    /* rij 174: snelkoppelingen onder de voortgang naar wat nu onder de platen staat. Een knop verschijnt alleen als
+       het onderdeel zichtbaar is; trofeeën klappen bij het springen meteen open. */
+    const kopje = document.querySelector("#dexView .dexhead"); if (!kopje) return;
+    const doelen = [["trofRij", "Trofeeën"], ["dexPrest", "Prestaties"], ["dexVeldweken", "Veldweken"], ["dexDwaal", "Dwaalgasten"]]
+      .map(([id, t]) => [$(id), t]).filter(([el]) => el);
+    const snel = document.createElement("nav");
+    snel.className = "nw-snel"; snel.id = "nwSnel"; snel.setAttribute("aria-label", "Spring naar");
+    snel.innerHTML = `<span class="nw-snel-t" aria-hidden="true">Spring naar</span>` +
+      doelen.map(([el, t]) => `<button type="button" class="nw-snel-k" data-doel="${el.id}">${t}</button>`).join("");
+    kopje.after(snel);
+    const bijwerken = () => {
+      let n = 0;
+      for (const [el] of doelen){ const k = snel.querySelector(`[data-doel="${el.id}"]`); k.hidden = el.hidden; if (!el.hidden) n++; }
+      snel.hidden = n === 0;
+    };
+    bijwerken();
+    const let_op = new MutationObserver(bijwerken);
+    for (const [el] of doelen) let_op.observe(el, { attributes: true, attributeFilter: ["hidden"] });
+    snel.addEventListener("click", e => {
+      const k = e.target.closest(".nw-snel-k"); if (!k) return;
+      const el = $(k.dataset.doel); if (!el || el.hidden) return;
+      if (el.tagName === "DETAILS") el.open = true;
+      const plak = $("dexPlak");
+      if (plak) html.style.setProperty("--nw-plak", plak.offsetHeight + "px");
+      const stil = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: stil ? "auto" : "smooth", block: "start" });
+      const focus = el.tagName === "DETAILS" ? el.querySelector("summary") : el.querySelector("h3");
+      if (focus){ if (!focus.hasAttribute("tabindex") && focus.tagName !== "SUMMARY") focus.setAttribute("tabindex", "-1"); focus.focus({ preventScroll: true }); }
+    });
   })();
   /* de balk met zoeken en filters plakt onder de kop: hoogte van de kop doorgeven */
   const kop = $("masthead");
