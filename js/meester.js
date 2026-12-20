@@ -136,7 +136,7 @@ const Meester = (() => {
     const volgende = !nv ? "b" : nv === "b" ? "z" : nv === "z" ? "g" : null;
     const naar = volgende ? `${d} van ${NODIG[volgende]} ${NODIG[volgende] === 1 ? "dag" : "dagen"} naar ${NIV[volgende]}` : "Goud";
     const nog = volgende ? NODIG[volgende] - d : 0;
-    const verder = volgende ? ` Nog ${nog} ${nog === 1 ? "dag" : "dagen"} tot ${NIV[volgende]}.` : "";
+    const verder = volgende ? ` Nog ${nog} ${nog === 1 ? "juiste determinatie" : "juiste determinaties"} tot ${NIV[volgende]}.` : "";
     let kop, tekst;
     if (nieuw){
       kop = `Nieuwe rand: ${NIV[nv]}!`;
@@ -146,7 +146,7 @@ const Meester = (() => {
       tekst = telde ? "Deze plaat heeft al de gouden rand. Hoger dan goud gaat het niet." : "Deze plaat heeft al de gouden rand.";
     } else if (telde){
       kop = naar;
-      tekst = `Vandaag telt mee.${verder} Elke dag telt één keer: in de dagcasus, bij het oefenen of in een duel.`;
+      tekst = `Goed gedaan!${verder} Elke dag telt één keer: in de dagcasus, bij het oefenen of in een duel.`;
     } else {
       kop = naar;
       tekst = `Deze soort telde vandaag al mee. Per soort telt één keer per dag, dus morgen kan er weer een dag bij.`;
