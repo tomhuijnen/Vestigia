@@ -2,7 +2,7 @@
    1 t/m 26 december: een kerstmuts op het logo, een vliegende slee in de openingsanimatie (update 11) en een paar sneeuwvlokjes
    op het beginscherm (hooguit tien seconden, uit te zetten in het menu, nooit bij ‘minder beweging’).
    Vanaf 27 december is alles wat met kerst te maken heeft weg (Tom, 13 november), behalve wat je uit de adventkalender kreeg.
-   1 december t/m 15 februari: vallende sneeuw in de openingsanimatie (html.wintersneeuw).
+   1 december t/m 15 januari: vallende sneeuw in de openingsanimatie (html.wintersneeuw; was t/m 15 februari, Tom 21 dec).
    1 t/m 24 december: de adventkalender. Elke dag één vakje; alleen het vakje van vandaag gaat open en een gemist vakje
    is weg. In een vakje: eikels, een sporenvraag, een ondertitel, een kleur of een lijst, en altijd een winterweetje.
    De server bepaalt de datum en wat erin zit (supabase-012); de app toont het alleen.
@@ -29,8 +29,8 @@ const Kerst = (() => {
   }
   /* kerstperiode: 1 t/m 26 december (slee, sneeuw op het beginscherm, kerstmuts) */
   const winter = () => { const dm = demo(); if (dm) return dm.dag <= 26; const t = nl(); return t.m === 12 && t.d <= 26; };
-  /* sneeuw in de openingsanimatie: 1 december t/m 15 februari */
-  const sneeuwIntro = () => { if (demo()) return true; const t = nl(); return t.m === 12 || t.m === 1 || (t.m === 2 && t.d <= 15); };
+  /* sneeuw in de openingsanimatie: 1 december t/m 15 januari */
+  const sneeuwIntro = () => { if (demo()) return true; const t = nl(); return t.m === 12 || (t.m === 1 && t.d <= 15); };   // t/m 15 januari (Tom 21 dec, update 209)
   const muts = () => { const dm = demo(); if (dm) return dm.dag <= 26; const t = nl(); return t.m === 12 && t.d <= 26; };
   const kalenderDag = () => { const dm = demo(); if (dm) return dm.dag; const t = nl(); return t.m === 12 && t.d <= 24 ? t.d : null; };
   const rustig = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;

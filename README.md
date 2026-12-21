@@ -22,7 +22,8 @@ Determinatiespel over beschermde fauna van Nederland: herken de soort aan habita
 | `js/melden.js` | ‘Meld een fout’ |
 | `js/kop.js` | kop met tegels, schakelaar klassiek/expert, menu onder je avatar, schermwissels en de smalle balk bij scrollen |
 | `js/spelen.js` | tabbalk onderin (Ranglijst · Spelen · Vestiarium), speelkring met bolletjes boven Spelen, oefenkader per diergroep, uitleg over tweelingsoorten |
-| `js/opening.js` | openingsanimatie: drie wandelsporen en ‘Vestigia’ groot in beeld (één keer per sessie, nooit het spoor van de dagcasus) |
+| `js/opening.js` | openingsanimatie van het oude uiterlijk: drie wandelsporen en ‘Vestigia’ groot in beeld (één keer per sessie, nooit het spoor van de dagcasus) |
+| `js/opening-nieuw.js` | openingsanimatie van het nieuwe uiterlijk (update 209): hoogtelijnen tekenen zich, één spoor loopt naar het midden, de poot van het logo stempelt, logo en naam landen in de kop (altijd 2,6 s) |
 | `js/uitleg.js` | uitleg bij de eerste keer (vijf stappen, een rondleiding voor nieuwe spelers), en via het menu |
 | `js/online.js` | ranglijst en synchronisatie met Supabase |
 | `js/league.js` | uitnodigen en leagues, en de links `?van=` en `?league=` |
