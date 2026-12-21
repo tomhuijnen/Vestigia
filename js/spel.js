@@ -39,7 +39,11 @@ const Actief = (() => {
     return S && Number.isFinite(S.a) && S.a >= 0 ? Math.round(S.a) : null;
   }
   function bewaar(){                      // sluiten of verbergen: wat er al staat bijwerken, maar nooit een nieuwe stand aanmaken
-    try { if (S && S.status === "playing" && (S.guesses.length > 0 || S.revealed > 1)) saveDaily(); } catch(e){}
+    try {
+      if (!S || S.status !== "playing") return;
+      if (S.mode === "free") bewaarOefen();                 // ligt al vast vanaf het trekken (update 82 b): ook zonder gok bewaren
+      else if (S.guesses.length > 0 || S.revealed > 1) saveDaily();
+    } catch(e){}
   }
   for (const t of ["pointerdown", "keydown", "touchstart", "scroll", "input"]) document.addEventListener(t, () => bij(), { capture: true, passive: true });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden"){ pauze(); bewaar(); } else hervat(); });
@@ -976,7 +980,7 @@ function geefLopendeOp(){
       if (c.inBeeld) continue;
       if (c.o) S = Object.assign(newGame("free", c.o.expert, c.o.target, c.o.k, 0), { t: c.o.t, guesses: (c.o.guesses || []).slice(),
         revealed: c.o.revealed || 1, groep: c.o.groep, nieuw: c.o.nieuw, ids: c.o.ids, a: c.o.a || 0 });
-      else if (c.g) S = Object.assign(newGame("daily", c.x, c.g.target, c.g.k, c.i + 1), { guesses: (c.g.guesses || []).slice(), revealed: c.g.revealed || 1, a: c.g.a || 0 });
+      else if (c.g) S = Object.assign(newGame("daily", c.x, c.g.target, c.g.k, c.i + 1), { guesses: (c.g.guesses || []).slice(), revealed: c.g.revealed || 1, a: c.g.a || 0, ...(c.g.b ? { b: c.g.b } : {}) });     // controle 227: begin niet kwijtraken
       else if (c.b){
         S = Object.assign(newGame("duel", !!c.b.d.expert, c.b.ronde.s, c.b.ronde.k, 0), { guesses: (c.b.lok.g.guesses || []).slice(), revealed: c.b.lok.g.revealed || 1, a: c.b.lok.g.a || 0 });
         S.duel = { id: c.b.id, ronde: c.b.lok.r };

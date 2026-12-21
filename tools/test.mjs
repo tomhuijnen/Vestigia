@@ -1264,6 +1264,20 @@ const TESTS = [
       const log = await t.app(() => store.get().log.slice(-1)[0]);
       t.klopt(log && log.m === "free" && log.a === voor && voor >= 50000 && voor < 51000, `opgeven buiten beeld hoort niets bij te tellen (a = ${log && log.a}, voor = ${voor})`);
   } },
+
+  { naam: "actieve-speeltijd-bewaren-en-begin", op: ["telefoon"], stappen: async t => {
+      /* controle 227, punt 4: oefencasus zonder gok, app weg (pagehide): de actieve tijd blijft bewaard */
+      await t.app(() => { window.__nu = Date.now(); Date.now = () => window.__nu; startFree(); S._s = window.__nu; window.__nu += 40000; window.dispatchEvent(new Event("pagehide")); });
+      const o = await t.app(() => ({ a: store.get().oefen && store.get().oefen.a, g: S.guesses.length }));
+      t.klopt(o.g === 0 && o.a === 40000, `oefencasus zonder gok hoort a = 40000 te bewaren (nu ${o.a})`);
+      /* punt 3: dagcasus begonnen, dan oefenen, dan alles opgeven vanuit de bibliotheek: het begin van de dagcasus blijft */
+      await t.app(() => { geefLopendeOp(); startDaily(); });
+      await t.gok(await t.fout(0));
+      const b = await t.app(() => S.b);
+      await t.app(() => { startFree(); setView("dex"); geefLopendeOp(); });
+      const log = await t.app(() => store.get().log.filter(e => e.m === "daily").slice(-1)[0]);
+      t.klopt(log && log.b === b, `opgegeven dagcasus hoort zijn eigen begin te houden (log ${log && log.b}, verwacht ${b})`);
+  } },
 ];
 
 /* ---------- draaien ---------- */
