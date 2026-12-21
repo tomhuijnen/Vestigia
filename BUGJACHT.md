@@ -78,3 +78,24 @@ De database weet op een paar plekken iets over de soorten dat niet uit `data/soo
 - [ ] Daarna in de app: `node tools/controle.mjs` en `node tools/test.mjs`; in de database: `node test/draai.mjs`.
 
 Live gecontroleerd op 24 november: duelcasussen (620 casussen, 155 soorten) en de medailles kloppen nu precies met de data.
+
+---
+
+# Bugjacht bibliotheek, 6 december 2026
+
+Een controle van de bibliotheek en alles eromheen (`bibliotheek.html`, `js/bibliotheek.js`, de opgeef-route in `spel.js`, SQL 076 en de teksten in `data/bibliotheek.js`), na PR #148. De teksten kloppen: alle 171 soorten uit het spel hebben een bladzijde, alle 135 andere soorten een reden, geen dubbele namen, geen verboden woorden.
+
+| # | Ernst | Wat ging er mis | Reparatie | Test |
+|---|---|---|---|---|
+| B1 | middel | De terugknop van Android (of het veeggebaar) sloot de hele app in plaats van de bibliotheek. | De bibliotheek krijgt een eigen stap in de geschiedenis: terug = eerst het boek dicht, nog eens terug = de bibliotheek dicht. Werkt ook als je via het menu kwam. | `bibliotheek-terugknop` |
+| B2 | middel | Een telefoon draaien met een open boek liet de linkerbladzijde leeg en het register paste niet meer; de boekruggen hielden de verkeerde maat. | Bij draaien of een ander venster wordt het boek opnieuw opgebouwd en blijf je op dezelfde bladzijde. | `bibliotheek-draaien` |
+| B3 | middel | Liggend viel ‘‹ Vestigia’ onder de inkeping van de iPhone (alleen boven en onder had een veilige zone). | Het iframe houdt ook links en rechts de veilige zone vrij. | — |
+| B4 | middel | Wie omlaag scrolde door een lange soortpagina en daarbij iets opzij schoof, sloeg per ongeluk de bladzijde om. | Alleen een duidelijke zijwaartse veeg telt. | — |
+| B5 | laag-middel | Het omslaande blad begon altijd bovenaan: onderaan een lange pagina op ‘volgende’ tikken liet de tekst eerst terugspringen. | Het blad houdt de scrolstand van de bladzijde vast. | — |
+| B6 | laag | Een la die al eens (op een ander apparaat) geopend was, liet de eikels opnieuw vliegen zonder dat er iets bijkwam; zonder verbinding zei de la ‘leeg’. | Eerst de stand vragen; zonder antwoord ‘De la klemt’. De stand wordt bij elke keer openen opnieuw gevraagd. | — |
+| B7 | laag | Lange meldingen (‘Kies eerst een spelersnaam …’) liepen op een telefoon aan beide kanten van het scherm af. | Melding mag twee regels hoog. | `bibliotheek-melding-past` |
+| B8 | laag | Terug naar de kast en een ander boek pakken terwijl het eerste nog openging: de eerste opening liep op de achtergrond door. Bladeren (pijltjes, hoekje) kon al tijdens het openen. | Elke stap van het openen en bladeren hoort bij één ronde; een oudere ronde stopt. Niet bladeren tijdens het openen. | `bibliotheek-snel-ander-boek` |
+| B9 | laag | Het register werd soms gemeten vóór de oude letters geladen waren, waardoor een bladzijde ging scrollen. | Kort wachten op de letters (hooguit 1,5 s). | — |
+| B10 | laag | Zonder bekend saldo vlogen de eikels uit de la naar de linkerbovenhoek. | Dan naar rechtsboven. | — |
+
+**Alleen genoteerd (vraagt een ontwerpkeuze, dus eerst een preview):** op de telefoon is er geen zichtbare manier om terug te bladeren (alleen vegen, en de tip noemt alleen ‘verder’), en vanaf een soort kom je niet snel terug naar het register.

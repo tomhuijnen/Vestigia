@@ -148,7 +148,7 @@ const Duel = (() => {
     const ronde = d.rondes[r];
     S = newGame("duel", !!d.expert, ronde.s, ronde.k, 0);
     S.duel = { id: d.id, ronde: r };
-    if (lok.r === r && lok.g && lok.g.s === ronde.s){ S.guesses = lok.g.guesses || []; S.revealed = lok.g.revealed || 1; S.status = lok.g.status || "playing"; }
+    if (lok.r === r && lok.g && lok.g.s === ronde.s){ S.guesses = lok.g.guesses || []; S.revealed = lok.g.revealed || 1; S.status = lok.g.status || "playing"; S.a = lok.g.a || 0; }
     else { lok = Object.assign({}, lok, { r, t0: Date.now(), g: null, ms: null, klaar: r }); spelZet(d.id, lok); }
     huidig = d;
     if (r === 0 && !lok.begon) meldBegonnen(d.id);
@@ -169,24 +169,37 @@ const Duel = (() => {
     if (!S || S.mode !== "duel") return;
     const lok = spel(S.duel.id) || { r: S.duel.ronde, t0: Date.now() };
     lok.r = S.duel.ronde;
-    lok.g = { s: S.target, guesses: S.guesses, revealed: S.revealed, status: S.status };
+    lok.g = { s: S.target, guesses: S.guesses, revealed: S.revealed, status: S.status, a: Actief.waarde() };
     if (S.status !== "playing" && !lok.ms) lok.ms = Date.now() - (lok.t0 || Date.now());
     spelZet(S.duel.id, lok);
   }
   /* een casus is klaar: versturen, en de knop in de uitslag bijwerken */
   let versturen = false;
-  async function naCasus(){
+  async function naCasus(stil){         // stil: opgegeven vanuit de bibliotheek terwijl hij niet in beeld was (6 december)
     if (!S || S.mode !== "duel") return;
     bewaar();
     const id = S.duel.id, r = S.duel.ronde, lok = spel(id);
     const won = S.status === "won", tries = Math.min(usedTries(), MAX);
-    lok.stuur = (lok.stuur || []).filter(x => x.r !== r).concat({ r, won, tries: won ? tries : MAX, clues: S.revealed, ms: lok.ms || NIET_GESPEELD });
+    lok.stuur = (lok.stuur || []).filter(x => x.r !== r).concat({ r, won, tries: won ? tries : MAX, clues: S.revealed, ms: lok.ms || NIET_GESPEELD, a: Actief.waarde() });
     lok.klaar = r + 1;
     spelZet(id, lok);
     if (!demo) online.syncSoon();        // het logboek (statistieken) gaat mee naar je andere apparaten
-    tekenVervolg();
+    if (!stil) tekenVervolg();
     await stuur(id);
-    tekenVervolg();
+    if (!stil) tekenVervolg();
+  }
+  /* 6 december 2026: een duelcasus die nog openstaat maar niet in beeld is (half gespeeld en weggeklikt). Alleen bij een duel
+     dat volgens de laatst bekende lijst nog loopt, zodat een oud of verlopen duel de bibliotheek nooit blijft blokkeren. */
+  function lopendBewaard(){
+    if (demo || !p()) return [];
+    const a = spelAlle(), ls = cache();
+    return Object.keys(a).map(id => {
+      const lok = a[id], d = ls.find(x => x.id === id);
+      if (!lok || !lok.g || lok.g.status !== "playing" || !d || d.status !== "bezig") return null;
+      if (S && S.mode === "duel" && S.duel && S.duel.id === id) return null;      // die is in beeld
+      const ronde = (d.rondes || [])[lok.r];
+      return ronde && ronde.s === lok.g.s ? { id, d, lok, ronde } : null;
+    }).filter(Boolean);
   }
   /* wat nog niet bij de server is, op volgorde versturen; zonder verbinding de volgende keer */
   async function stuur(id){
@@ -195,7 +208,7 @@ const Duel = (() => {
     let d = null;
     try {
       for (const x of lok.stuur.slice().sort((a, b) => a.r - b.r)){
-        d = await rpc("duel_ronde", args({ p_duel: id, p_ronde: x.r, p_won: x.won, p_tries: x.tries, p_clues: x.clues, p_ms: Math.round(x.ms) }));
+        d = await rpc("duel_ronde", args({ p_duel: id, p_ronde: x.r, p_won: x.won, p_tries: x.tries, p_clues: x.clues, p_ms: Math.round(x.ms), ...(Number.isInteger(x.a) && x.a >= 0 ? { p_actief_ms: x.a } : {}) }));
         const nu = spel(id); nu.stuur = (nu.stuur || []).filter(y => y.r !== x.r); spelZet(id, nu);
       }
     } catch(e){
@@ -656,6 +669,8 @@ const Duel = (() => {
   /* ---------- wachtrij bij het openen: een uitslag die binnen is, of een nieuwe uitdaging ---------- */
   let kandidaat = null;
   const wachtDuel = { id: "duel", prio: 1.5,
+    /* update 160: kwam de duelpop-up niet aan bod, dan een korte melding (een uitdaging vervalt na 48 uur) */
+    async rest(){ return (await wachtDuel.kan()) ? "Er staat een duel voor je klaar." : null; },
     async kan(){
       kandidaat = null;
       if (!p() || lees(K.link) || (S && S.mode === "duel")) return false;     // niet midden in een duel
@@ -882,5 +897,5 @@ const Duel = (() => {
   }
   const cijfersBewaard = () => p() ? lees(D + "duelcijfers") : null;
 
-  return { demo, zichtbaar, actief, aantal, open, render, speel, bewaar, naCasus, vervolg, bindVervolg, balk, onthul, verwerkLink, naNaam, welkomTekst, start, badge, cijfers, cijfersBewaard, _groepen: groepen };      // _groepen: alleen voor de tests (update 117 a)
+  return { demo, zichtbaar, actief, aantal, open, render, speel, bewaar, naCasus, lopendBewaard, vervolg, bindVervolg, balk, onthul, verwerkLink, naNaam, welkomTekst, start, badge, cijfers, cijfersBewaard, _groepen: groepen };      // _groepen: alleen voor de tests (update 117 a)
 })();

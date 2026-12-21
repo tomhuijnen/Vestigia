@@ -20,12 +20,22 @@ function wanneer(id){
 /* Update 110 (Tom, 23 november): ‘Oefen de scholekster’ gaf je meteen de scholekster, die je dan zo kon invullen en
    verzamelen. Nu oefen je met de hele oefengroep van de nieuwe soort, en is de eerste casus nooit die nieuwe soort zelf
    (niet: …); daarna kan hij gewoon tussen de rest voorbijkomen. */
+/* update 139 + 142 */
+const SOORTEN139 = ["kleine-dwergvleermuis", "vale-vleermuis", "sleedoornpage", "iepenpage", "gentiaanblauwtje", "grote-vuurvlinder", "bruine-eikenpage", "kommavlinder", "veldparelmoervlinder", "spiegeldikkopje", "groene-glazenmaker", "gaffellibel", "oostelijke-witsnuitlibel", "gestreepte-waterroofkever"];
 function nieuwOefenen(ids){
   if (!ids.every(id => oefenbaar(id))) return null;
   const ogs = [...new Set(ids.map(id => OEFENGROEP_VAN[(BY_ID.get(id) || {}).g]).filter(Boolean))];
   const g = ogs.length === 1 ? ogs[0] : null;
   const label = g ? `Oefen met ${OEFENGROEPEN[g].naam.toLowerCase()}` : "Oefen met alle soorten";
   return { label, run: () => startFree({ g, nieuw: false, niet: ids }) };
+}
+/* update 151: beeld bij de lanceerpop-up: je eigen avatar (of de das) op niveau 1 → verhuld niveau 2 */
+function N2ICOON(standaard){
+  const me = (typeof Profiel !== "undefined" && Profiel.mijn()) || {}, a = me.avatar || standaard || "das";
+  const p = Object.assign({ color: "groen" }, me, { avatar: a, vleugels: null });
+  /* update 173: bij een medaille-avatar de lauriertakken eromheen, zoals in de ranglijst (geen embleem in de tekening) */
+  const av = q => typeof metLaurier === "function" ? metLaurier(avatarSVG(q, "wachtav"), q, "klein") : avatarSVG(q, "wachtav");
+  return `<div class="wachtrij-av n2nw">${av(Object.assign({}, p, { niveau: 1 }))}<span aria-hidden="true">→</span>${av(Object.assign({}, p, { silhouet: true }))}</div>`;
 }
 const Nieuw = (() => {
   const KEY = id => "vestigia:nieuw:" + id;
@@ -42,18 +52,20 @@ const Nieuw = (() => {
   const VANAF = {
     dwaalgast: "2026-11-10", zoekgroepen: "2026-11-11", bronnen: "2026-11-11", statistiek: "2026-11-11",
     "statistiek-na-casus": "2026-11-11", "verward-statistiek": "2026-11-12", apparaten: "2026-11-12",
-    levels: "2026-11-16", spelersduel: "2026-11-23", advent: "2026-12-01",
+    levels: "2026-11-16", spelersduel: "2026-11-23", advent: "2026-12-01", adventkalender: "2026-12-01",
     soorten14: "2026-11-13",           // update 14: libellen en kevers; de dag dat ze live gaan
     grotebosmuis: "2026-11-15",        // update 30: de grote bosmuis
     patrijs: "2026-11-15",             // update 47: de patrijs (live 15 november)
     scholekster: "2026-11-23",         // update 105: de scholekster (live 23 november)
     soorten68: "2026-11-25",           // update 68: dwergspitsmuis en aal (dag van de livegang; aanpassen als die later is)
+    soorten139: "2026-12-02",          // update 139 + 142: veertien nieuwe soorten (dag van de livegang; aanpassen als die later is)
     weetjes: "2026-11-17",             // update 37: ‘Wist je dat?’ (live 17 november 10:38)
     expert45: "2026-11-19",            // update 45: expert levert meer op; de dag van de livegang (zie EXPERT_VANAF)
     uitslagtabs: "2026-11-24", dexweergave: "2026-11-24",   // update 64: uitslag in tabbladen, compact Vestiarium (dag van de livegang)
+    bibliotheek: "2026-12-06",         // update 50: de bibliotheek (live op 6 dec)
     vleugels: "2026-12-03"             // update 49: vleugels in de shop; de lanceerdatum (gelijk houden met for_sale in shop_items)
   };
-  const WIJZIGING = new Set(["vleugels", "zoekgroepen", "bronnen", "statistiek-na-casus", "verward-statistiek", "soorten14", "grotebosmuis", "patrijs", "scholekster", "soorten68", "weetjes", "expert45", "uitslagtabs", "dexweergave"]);
+  const WIJZIGING = new Set(["bibliotheek", "vleugels", "zoekgroepen", "bronnen", "statistiek-na-casus", "verward-statistiek", "soorten14", "grotebosmuis", "patrijs", "scholekster", "soorten68", "soorten139", "weetjes", "expert45", "uitslagtabs", "dexweergave"]);
   /* speelde je al een dagcasus vóór die dag? (het logboek gaat via Supabase mee naar je andere apparaten) */
   function veteraan(id){
     const d = VANAF[id]; if (!d) return true;
@@ -98,6 +110,8 @@ const Nieuw = (() => {
     pop: `<span class="nw-ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v3"/><path d="M12 5c2.6 0 4.1 3.1 4.1 7.2S14.2 21 12 21s-4.1-4.7-4.1-8.8S9.4 5 12 5Z"/><path d="M8.3 9.8h7.4M8 13.4h8M8.8 17h6.4"/></svg></span>`,
     /* update 45: een gloeilampje voor ‘Wist je dat?’ */
     lamp: `<span class="nw-ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.4 1.1 2.2h5c0-.8.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z"/></svg></span>`,
+    boek: `<span class="nw-ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 5h3.5v14H4.5zM9.5 5h3.5v14H9.5z"/><path d="M14.5 6l3.2-.9 3 13-3.2.9z"/><path d="M3 19.5h18"/></svg></span>`,
+    lade: `<span class="nw-ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 12h18M10 8.5h4M10 15.5h4"/></svg></span>`,
     kalender: `<span class="nw-ic kerst"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 14.5l2 2 4-4"/></svg></span>`
   };
 
@@ -146,6 +160,24 @@ const Nieuw = (() => {
       stappen: [
         { ic: "veer", kop: "Nieuwe soort: de scholekster", tekst: `De scholekster staat nu in je ${NAAM.vestiarium}, als plaat nº 560. Hij heeft vier casussen, van het wad tot een plat dak in de stad. ${wanneer("scholekster")}` }
       ] },
+    /* update 50: de bibliotheek (via de wachtrij, onderaan) */
+    { id: "bibliotheek", titel: "Bibliotheek", actie: { label: "Naar de bibliotheek", run: () => Bibliotheek.open() },
+      stappen: [
+        { ic: "boek", kop: "Nieuw: de bibliotheek", tekst: "In het menu staat nu een oude boekenkast met negen boeken, één per diergroep. Daarin staan alle beschermde diersoorten van Nederland, ook de soorten die niet in Vestigia zitten. Bij die soorten lees je waarom niet." },
+        { ic: "lamp", kop: "Lees tussen het spelen door", tekst: "De kast is er om in je eigen tempo te lezen over de beschermde fauna van Nederland. Per soort lees je hoe je hem herkent, waar hij leeft, wat hij door het jaar heen doet en hoe hij beschermd wordt, met de bron erbij. Zolang je een casus speelt, zit de kast dicht, tenzij je die casus opgeeft." }
+      ] },
+    /* update 151: avatar-upgrades (via de wachtrij, onderaan); bewust zonder Vesti */
+    { id: "avatarniveau", titel: "Avatar-upgrades", verborgen: () => { try { return localStorage.getItem("vestigia:n2:actief") !== "1"; } catch(e){ return true; } }, actie: { label: "Naar de shop", run: () => showShop("avatar") },
+      stappen: [
+        { icoon: () => N2ICOON(), kop: "Nieuw: je avatar in topvorm", tekst: "Het is nu mogelijk om je avatar te upgraden naar niveau 2. Hiervoor moet je echter wel aan een voorwaarde voldoen. Speel 20 dagcasussen met een avatar, dan kun je hem in de shop upgraden voor 750 eikels (prestige-avatars 1.500). Hoe je upgrade eruitziet, wordt geheim gehouden tot je hem koopt." },
+        { ic: "lamp", kop: "Je teller loopt al", tekst: "Elke dag dat je de dagcasus speelt, telt één keer voor de avatar die je dan draagt. Wissel je van avatar, dan blijft de teller van de vorige bewaard. In Mijn profiel zie je hoe ver je bent, en terug naar niveau 1 kan altijd." }
+      ] },
+    /* update 151: spelers zonder avatar krijgen bij de lancering één gecombineerde pop-up (kies een avatar + de upgrades) */
+    { id: "avatarniveau-kies", titel: "Kies je avatar", verborgen: () => true, actie: { label: "Avatar kiezen", run: () => showProfiel() },
+      stappen: [
+        { icoon: () => `<div class="wachtrij-av">${["das", "egel", "eekhoorn"].map((a, i) => avatarSVG({ avatar: a, color: ["groen", "mint", "oker"][i] }, "wachtav")).join("")}</div>`, kop: "Kies je avatar", tekst: "Met een avatar zien andere spelers je dier naast je naam in de ranglijst, je league en op je profielkaart. Vier avatars zijn gratis; in de shop staan er meer." },
+        { icoon: () => N2ICOON("das"), kop: "Nieuw: je avatar in topvorm", tekst: "Het is nu mogelijk om je avatar te upgraden naar niveau 2. Hiervoor moet je echter wel aan een voorwaarde voldoen. Speel 20 dagcasussen met een avatar, dan kun je hem in de shop upgraden voor 750 eikels. Kies dus snel een avatar, dan begint je teller te lopen. Hoe je upgrade eruitziet, wordt geheim gehouden tot je hem koopt." }
+      ] },
     /* update 49: vleugels in de shop (via de wachtrij, onderaan) */
     { id: "vleugels", titel: "Vleugels", actie: { label: "Naar de shop", run: () => showShop("vleugels") },
       stappen: [
@@ -156,6 +188,14 @@ const Nieuw = (() => {
       stappen: [
         { ic: "poot", kop: "Nieuwe soort: de dwergspitsmuis", tekst: `Het kleinste zoogdier van Nederland staat nu in je ${NAAM.vestiarium}, als plaat nº 152. Hij heeft vier casussen, van een laagveenmoeras tot een uilenbraakbal. ${wanneer("dwergspitsmuis")}` },
         { ic: "vis", kop: "Nieuwe soort: de aal", tekst: `De aal staat nu in je ${NAAM.vestiarium}, als plaat nº 409. Hij valt niet onder de soortenbescherming, maar is wel ernstig bedreigd; dat zie je bij zijn status. Hij heeft vier casussen, van de Afsluitdijk tot een polder in Friesland. ${wanneer("aal")}` }
+      ] },
+    /* update 139 + 142: veertien nieuwe soorten in één melding (via de wachtrij, hieronder). De oefenknop geeft nooit
+       meteen een van deze soorten als eerste casus (nieuwOefenen, update 110). */
+    { id: "soorten139", titel: "14 nieuwe soorten", actie: nieuwOefenen(SOORTEN139),
+      stappen: [
+        { ic: "poot", kop: "Nieuw: veertien soorten", tekst: `Er staan veertien nieuwe beschermde soorten in je ${NAAM.vestiarium}, elk met vier casussen. Om te beginnen twee vleermuizen: de kleine dwergvleermuis (nº 153), die hoger roept dan de gewone, en de vale vleermuis (nº 154), die zijn prooi op de grond vangt.` },
+        { ic: "pop", kop: "Acht vlinders", tekst: "Sleedoornpage, iepenpage, bruine eikenpage, gentiaanblauwtje, grote vuurvlinder, kommavlinder, veldparelmoervlinder en spiegeldikkopje: nº 607 tot en met 614. Van eitjes zoeken in de winter tot een rups die zich door mieren laat voeren." },
+        { ic: "libel", kop: "Drie libellen en een kever", tekst: `De groene glazenmaker, de gaffellibel en de oostelijke witsnuitlibel (nº 706 tot en met 708), en de gestreepte waterroofkever (nº 803). Je kunt ze meteen oefenen, en ze kunnen ook in een duel voorkomen.` }
       ] },
     /* update 45 (met update 37): één melding voor wie al speelde, via de wachtrij (hieronder); een kaart valt weg als je
        pas na dat onderdeel begon */
@@ -185,7 +225,7 @@ const Nieuw = (() => {
         const s = o.stappen[i], laatste = i === o.stappen.length - 1;
         body.innerHTML = `
           <div class="nw-kop"><span class="caps">${i === 0 ? (nieuw ? "Nieuw in Vestigia" : o.tip ? "Tip" : "Zo werkt het") : esc(o.titel)}</span><span class="nw-stip">${o.stappen.map((_, k) => `<i class="${k === i ? "nu" : k < i ? "klaar" : ""}"></i>`).join("")}</span></div>
-          <div class="nw-stap">${s.icoon || ICOON[s.ic] || ""}<h2 id="wachtH">${esc(nieuw ? s.kop : zonderNieuw(s.kop))}</h2><p>${esc(s.tekst)}</p></div>
+          <div class="nw-stap">${(typeof s.icoon === "function" ? s.icoon() : s.icoon) || ICOON[s.ic] || ""}<h2 id="wachtH">${esc(nieuw ? s.kop : zonderNieuw(s.kop))}</h2><p>${esc(s.tekst)}</p></div>
           <div class="nw-knoppen">${laatste ? (o.actie ? `<button class="btn line" id="nwActie">${esc(o.actie.label)}</button>` : "") : `<button class="linklike" id="nwSkip">Overslaan</button>`}<button class="btn" id="nwVolg">${laatste ? "Begrepen" : "Volgende"}</button></div>`;
         $("nwVolg").onclick = () => { if (laatste) dicht(); else { i++; stap(); } };
         if (laatste && o.actie) $("nwActie").onclick = () => { dicht(); o.actie.run(); };
@@ -206,7 +246,9 @@ const Nieuw = (() => {
   async function blokjes(id, stappen, opties){
     opties = opties || {};
     if ((gezien(id) && !opties.altijd) || bezig.has(id)) return;   // ook niet twee keer tegelijk
-    markeer(id);
+    /* 1 december: een voorbeeld (?…=demo, opties.altijd) markeert níét als gezien. Anders mist wie de demo testte
+       later de echte uitleg (zo kreeg Tom de adventkalender zonder uitleg en zonder aanvliegende kerst-mus). */
+    if (!opties.altijd) markeer(id);
     const nieuw = opties.altijd || veteraan(id);
     if (!nieuw && WIJZIGING.has(id)) return;          // nieuwe speler: geen ‘dit is veranderd’
     if (!nieuw) stappen = stappen.map(s => Object.assign({}, s, { tekst: zonderNieuw(s.tekst) }));
@@ -306,6 +348,19 @@ Wachtrij.voeg({ id: "soorten68", prio: 2.616, combi: true, naam: "Dwergspitsmuis
     return Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "soorten68"));
   } });
 
+/* update 139 + 142: één keer ‘Nieuwe soorten’ (veertien), in de combi-pop-up, direct na de dwergspitsmuis en de aal. Alleen
+   voor wie al een dagcasus speelde vóór VANAF.soorten139, en hooguit 4 weken (Nieuw.vers). */
+Wachtrij.voeg({ id: "soorten139", prio: 2.617, combi: true, naam: "Veertien nieuwe soorten",
+  kan(){
+    if (Date.now() < Date.parse("2026-12-02T00:00:00+01:00")) return false;    // pas vanaf de livegang (VANAF.soorten139)
+    try { if (localStorage.getItem("vestigia:nieuw:soorten139")) return false; } catch(e){ return false; }
+    return Nieuw.vers("soorten139") && Nieuw.veteraan("soorten139");
+  },
+  toon(){
+    try { localStorage.setItem("vestigia:nieuw:soorten139", "1"); } catch(e){}
+    return Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "soorten139"));
+  } });
+
 /* update 14: één keer ‘Nieuw: libellen en kevers’, na de dwaalgast, het duel, de levels, de adventkalender en de uitleg
    over de app; vóór de herinnering om een avatar te kiezen. Alleen voor wie al een dagcasus speelde vóór VANAF. */
 Wachtrij.voeg({ id: "soorten14", prio: 2.6, combi: true, naam: "Libellen en kevers",
@@ -351,7 +406,7 @@ Wachtrij.voeg({ id: "dubbeluitnodigen", prio: 1.65, combi: true, naam: "Dubbel u
       actie: { label: "Uitnodigen", run: () => League.openUitnodigen() },
       stappen: [
         { ic: "duel", kop: "Twee weken dubbele beloning!",
-          tekst: "Tot en met zondag 13 december levert elke speler die je uitnodigt dubbel op: 20 eikels zodra die speler zich aanmeldt in de app en een eerste casus determineert, en nog eens 20 als hij of zij drie dagcasussen heeft gespeeld. Dat geldt voor maximaal vijf spelers." },
+          tekst: "Tot en met zondag 13 december levert elke speler die je uitnodigt dubbel op: 20 eikels zodra die speler zich aanmeldt in de app en een eerste casus determineert, en nog eens 20 als hij of zij drie dagcasussen heeft gespeeld." },
         adventOpen
           ? { ic: "cadeau", kop: "De adventkalender is open",
               tekst: "Tot en met 24 december gaat er elke dag één vakje open. Een gemist vakje is weg, dus kom elke dag even langs. Wie je nu uitnodigt, kan meteen meedoen." }
@@ -371,4 +426,64 @@ Wachtrij.voeg({ id: "vleugels", prio: 2.63, combi: true, naam: "Vleugels",
   toon(){
     try { localStorage.setItem("vestigia:nieuw:vleugels", "1"); } catch(e){}
     return Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "vleugels"));
+  } });
+
+/* update 151: één keer de avatar-upgrades, in de combi-pop-up, zodra de server zegt dat ze er zijn (avatar_n2_start,
+   onthouden in js/profiel.js). Alleen voor wie al een dagcasus speelde vóór dit apparaat dat hoorde, en hooguit 4 weken.
+   Zonder gekozen avatar: de gecombineerde pop-up ‘Kies je avatar’ + upgrades (dan geen losse avatarherinnering die dag).
+   Nieuwe spelers vinden het in de shop en Mijn profiel. Bewust zonder Vesti. */
+Wachtrij.voeg({ id: "avatarniveau", prio: 2.62, combi: true, naam: "Avatar-upgrades",
+  kan(){
+    if (!online.enabled || !online.player() || typeof AVATARS_N2 === "undefined") return false;
+    let sinds = 0;
+    try { if (localStorage.getItem("vestigia:nieuw:avatarniveau") || localStorage.getItem("vestigia:n2:actief") !== "1") return false;
+          sinds = +localStorage.getItem("vestigia:n2:sinds") || 0; } catch(e){ return false; }
+    if (!sinds || Date.now() > sinds + 28 * DAY) return false;
+    return (store.get().log || []).some(e => e && e.m === "daily" && e.t && e.t < sinds);
+  },
+  toon(){
+    try { localStorage.setItem("vestigia:nieuw:avatarniveau", "1"); } catch(e){}
+    const zonder = !Profiel.mijn().avatar;
+    if (zonder) try { localStorage.setItem("vestigia:avatarHerinnering", JSON.stringify({ n: 1, dag: todayIndex() })); } catch(e){}
+    return Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === (zonder ? "avatarniveau-kies" : "avatarniveau")));
+  } });
+
+/* update 50: één keer ‘Nieuw: de bibliotheek’, in de combi-pop-up, na de vleugels. Alleen voor wie al een dagcasus
+   speelde vóór VANAF.bibliotheek, en hooguit 4 weken (Nieuw.vers). Nieuwe spelers vinden hem via de uitleg (menu). */
+Wachtrij.voeg({ id: "bibliotheek", prio: 2.64, combi: true, naam: "Bibliotheek",
+  kan(){
+    if (typeof Bibliotheek === "undefined") return false;
+    if (Date.now() < Date.parse("2026-12-06T00:00:00+01:00")) return false;   // niet vóór de livegang (klok achter)
+    try { if (localStorage.getItem("vestigia:nieuw:bibliotheek")) return false; } catch(e){ return false; }
+    return Nieuw.vers("bibliotheek") && Nieuw.veteraan("bibliotheek");
+  },
+  toon(){
+    try { localStorage.setItem("vestigia:nieuw:bibliotheek", "1"); } catch(e){}
+    return Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "bibliotheek"));
+  } });
+
+/* Eenmalige melding (Tom, 7 december 2026): de eerste veldweek ‘Nachtdieren’ begon met een dagcasus die niet bij het thema
+   past (dag 31 stond al vast in data/dagschema.js voordat de veldweekregel meetelde). Alleen op maandag 7 december
+   (todayIndex() 31, Nederlandse tijd), één keer per apparaat. Los en vóór de adventkalender (1,2), na de dwaalgast (1),
+   zodat hij vandaag zo snel mogelijk in beeld komt. Bewust zonder Vesti. Voorbeeld: ?themafout=demo */
+Wachtrij.voeg({ id: "veldweekfout", prio: 1.1,
+  kan(){
+    if (/[?&]themafout=demo\b/.test(location.search)) return true;
+    if (todayIndex() !== 31) return false;
+    try { return !localStorage.getItem("vestigia:nieuw:veldweekfout"); } catch(e){ return false; }
+  },
+  toon(){
+    try { localStorage.setItem("vestigia:nieuw:veldweekfout", "1"); } catch(e){}
+    const pop = $("wachtPop");
+    const MAAN = `<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M20 14.6A8.5 8.5 0 0 1 9.4 4a8.5 8.5 0 1 0 10.6 10.6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16.5 3.5v3M15 5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+    $("wachtBody").innerHTML = `
+      <div class="nw-stap"><span class="nw-ic">${MAAN}</span><h2 id="wachtH">De veldweek is begonnen</h2>
+        <p>Deze week zijn de dagcasussen (vooral) nachtactieve dieren. Door een fout in de code is de dagcasus van vandaag een dagactief dier.</p>
+        <p>In de toekomst passen alle dagcasussen van een veldweek bij het thema van die week, en komt deze fout niet meer voor. Veel raadplezier!</p></div>
+      <div class="nw-knoppen vals-knop"><button class="btn" id="vwFoutOk">Begrepen</button></div>
+      <p class="fine vals-fijn">De dagcasus van vandaag telt gewoon mee voor je stempelkaart.</p>`;
+    $("vwFoutOk").onclick = () => { pop.hidden = true; pop.classList.remove("nieuw"); };
+    pop.classList.add("nieuw");
+    pop.hidden = false;
+    $("vwFoutOk").focus();
   } });

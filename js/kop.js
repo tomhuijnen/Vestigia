@@ -10,7 +10,9 @@ function inBeeld(el){
   el.classList.remove("viewin"); void el.offsetWidth; el.classList.add("viewin");
 }
 function setView(v){
-  const vorig = VIEW; VIEW = v;
+  const vorig = VIEW;
+  if (v !== "game" && typeof Actief !== "undefined") Actief.pauze();     // update 227: een casus die niet in beeld is telt niet
+  VIEW = v;
   for (const [k, id] of Object.entries(VIEWS)) $(id).hidden = v !== k;
   if (vorig !== v) inBeeld($(VIEWS[v]));
   closeMenu(true);
@@ -232,7 +234,7 @@ function renderVeldweek(st, d, daily){
 /* ---------- venster: klassiek of expert ---------- */
 function openModeInfo(){
   $("cardClassic").classList.toggle("cur", !S.expert); $("cardExpert").classList.toggle("cur", !!S.expert);
-  $("modeInfo").hidden = false; $("modeOk").focus();
+  $("modeInfo").hidden = false; $("modeOk").focus({ preventScroll: true }); $("modeInfo").querySelector(".sheet").scrollTop = 0; $("modeInfo").scrollTop = 0;
 }
 function closeModeInfo(){ $("modeInfo").hidden = true; $("modeHelp").focus(); }
 $("modeHelp").addEventListener("click", openModeInfo);
@@ -326,7 +328,8 @@ const MENU_GO = {
   profiel: () => showProfiel(),
   shop: () => showShop(),
   stats: () => Statistiek.toon(),
-  wrapped: () => { closeMenu(true); Wrapped.open(); }   // update 29
+  wrapped: () => { closeMenu(true); Wrapped.open(); },   // update 29
+  bieb: () => { closeMenu(true); Bibliotheek.open(); }   // update 50
 };
 $("menu").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b && MENU_GO[b.dataset.go]) MENU_GO[b.dataset.go](); });
 

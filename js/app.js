@@ -83,9 +83,12 @@ function start(){
   Duel.start();
   Spelerskaart.start();
   Apparaat.start();
+  /* update 179: vraag de browser om de opslag niet zelf op te ruimen (anders ben je zomaar uitgelogd, zoals Lars op 12 dec).
+     Chrome op Android geeft dit meestal stil voor een geïnstalleerde app; Safari vanaf iOS 17. Een ‘nee’ verandert niets. */
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(al => al || navigator.storage.persist()).catch(() => {}); } catch(e){}
   Push.start();
   /* update 8: daarna hooguit één pop-up uit de wachtrij (adventkalender, avatar kiezen) en, in de kerstperiode, wat sneeuw */
-  Opening.run().then(() => online.voortgangKlaar(3000)).then(() => Uitleg.automatisch()).then(toonWelkom).then(() => League.verwerk()).then(() => Apparaat.verwerkLink()).then(() => Duel.verwerkLink())
+  Opening.run().then(() => online.voortgangKlaar(3000)).then(vraagEerst).then(() => Uitleg.automatisch()).then(toonWelkom).then(() => League.verwerk()).then(() => Apparaat.verwerkLink()).then(() => Duel.verwerkLink())
     .then(() => { Kerst.sneeuw(); return Wachtrij.start(); });
 }
 /* ---------- melding in beeld ---------- */

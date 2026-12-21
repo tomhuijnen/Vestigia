@@ -605,7 +605,7 @@ AVATARS["edelhert"] = `<defs>${AV_GOUD}</defs>
 <path fill="currentColor" fill-opacity=".62" d="M50 33C62 33 69 39 69 48C69 55 66 61 63 69L59 84C57 91 43 91 41 84L37 69C34 61 31 55 31 48C31 39 38 33 50 33Z"/>
 <path fill="#1f3428" fill-opacity=".38" d="M50 34C46 38 45 46 46 56L50 62L54 56C55 46 54 38 50 34Z"/>
 <path fill="currentColor" d="M35 45C38 43 44 44 46 48C42 50 37 49 35 45ZM65 45C62 43 56 44 54 48C58 50 63 49 65 45Z" fill-opacity=".9"/>
-<path fill="#1f3428" d="M37 46.5C39 45 43 45.6 44.4 48.4C41.4 49.4 38.6 48.6 37 46.5ZM63 46.5C61 45 57 45.6 55.6 48.4C58.6 49.4 61.4 48.6 63 46.5Z"/>
+<path fill="#f6efdc" fill-opacity=".92" d="M35.6 46.2C38.2 43.8 43.4 44.4 45.4 48.6C41.8 50.4 37.8 49.6 35.6 46.2Z"/><path fill="#f6efdc" fill-opacity=".92" d="M64.4 46.2C61.8 43.8 56.6 44.4 54.6 48.6C58.2 50.4 62.2 49.6 64.4 46.2Z"/><path fill="#1f3428" d="M37 46.5C39 45 43 45.6 44.4 48.4C41.4 49.4 38.6 48.6 37 46.5ZM63 46.5C61 45 57 45.6 55.6 48.4C58.6 49.4 61.4 48.6 63 46.5Z"/>
 <circle cx="41.6" cy="46.9" r=".7" fill="#fff"/><circle cx="58.4" cy="46.9" r=".7" fill="#fff"/>
 <path d="M35.5 43.5L45 45.5M64.5 43.5L55 45.5" stroke="#1f3428" stroke-width="1.3" stroke-linecap="round"/>
 <path fill="currentColor" fill-opacity=".95" d="M42 72C42 68 46 66 50 66C54 66 58 68 58 72L57 82C56 87 44 87 43 82Z"/>

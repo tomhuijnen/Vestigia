@@ -68,6 +68,10 @@ const online = (() => {
         const games = open.map(e => { const t = BY_ID.get(e.s);
           return { k: logKey(e), g: GAME[e.m], t: e.t, d: e.d, s: e.s, grp: t ? t.g : null, c: (e.k || 0) + 1,
                    x: !!e.x, w: !!e.w, p: e.p, n: e.c, sc: e.sc, tw: e.tw || 0,
+                   /* update 187 en 176 (SQL 083): casusversie en begin van de casus; oude logregels hebben ze niet */
+                   ...(e.v ? { v: e.v } : {}), ...(e.b ? { b: e.b } : {}),
+                   /* update 227 (SQL 087): actieve speeltijd in ms; oude logregels hebben hem niet */
+                   ...(Number.isInteger(e.a) && e.a >= 0 ? { a: e.a } : {}),
                    /* update 29a (SQL 024): de foute gokken, voor Vestigia Wrapped (‘je nemesis’, ‘meest verwarde soorten’) */
                    ...(Array.isArray(e.f) ? { f: e.f.slice(0, 10) } : {}) }; });
         await rpc("submit_games", { p_id: p.id, p_key: p.key, p_games: games });
@@ -77,17 +81,33 @@ const online = (() => {
       }
     } catch(e){} finally { logBusy = false; }
   }
-  let syncT;
+  let syncT, opslagGemeld = false;
+  /* bugcheck 15 december (C3): online.js laadt vóór profiel.js; een snel RPC-antwoord bij de eerste keer laden van een
+     nieuwe versie gaf ‘Can't find variable: Profiel’. Nu wordt Profiel alleen aangeroepen als het er al is. */
+  const prof = (f, ...a) => (typeof Profiel !== "undefined" && typeof Profiel[f] === "function") ? Profiel[f](...a) : undefined;
+  const VOORTGANG_MAX = 600000;
+  function voortgangVoorServer(prog){
+    const log = prog.log || [];
+    let n = log.length;
+    while (n > 0 && JSON.stringify(prog).length > VOORTGANG_MAX){ n = Math.floor(n * 0.8); prog.log = log.slice(log.length - n); }
+    return prog;
+  }
   async function syncNu(){
     const p = account(); if (!enabled || !p) return;
     clearTimeout(syncT);
     const st = store.get(), dex = st.dex || {};
     const found = TARGETS.filter(t => dex[t.id] && dex[t.id].w > 0).length;
-    /* Supabase accepteert tot 200 kB; een heel lang logboek gaat dan alleen met de laatste 1000 spellen mee (lokaal blijft alles) */
-    let prog = progressData(st, true);
-    if (JSON.stringify(prog).length > 150000) prog.log = prog.log.slice(-1000);
+    /* Supabase accepteert tot 1.000.000 tekens (SQL 082, gemeten als tekst, net als hier). Een heel lang logboek gaat
+       ingekort mee tot onder VOORTGANG_MAX; lokaal blijft alles. Bugcheck 15 december (C1): de oude grens van de app
+       (150.000 tekens) lag boven die van de server, waardoor de voortgang van de grootste spelers stil niet meer opsloeg. */
+    const prog = voortgangVoorServer(progressData(st, true));
     try { await rpc("save_progress", { p_id: p.id, p_key: p.key, p_progress: prog, p_found: found, p_trophies: earned(st).length }); }
-    catch(e){}
+    catch(e){
+      /* geweigerd door de server (geen netwerkfout): één keer per sessie melden, zodat de beheercheck het ziet */
+      if (e && e.status >= 400 && e.status < 500 && !opslagGemeld && typeof window.__meldFout === "function"){
+        opslagGemeld = true; window.__meldFout("save_progress " + e.status + ": " + (e.message || ""), "syncNu");
+      }
+    }
   }
   function syncSoon(){
     if (!enabled || !account()) return;
@@ -105,7 +125,7 @@ const online = (() => {
     } else klaar.push(uploadLog(account()));
     klaar.push(syncNu());
     /* Profiel.naSpel regelt ook de XP (Levels.naSpel), zodat XP, eikels en grote momenten na elkaar komen (update 13) */
-    Promise.all(klaar).then(() => Profiel.naSpel()).catch(() => {});
+    Promise.all(klaar).then(() => { if (typeof Meester !== "undefined") Meester.haal(); return prof("naSpel"); }).catch(() => {});
   }
   /* Wie de dagcasus speelde vóór het kiezen van een naam, krijgt die score alsnog in de ranglijst:
      de afgeronde dagcasussen van vandaag en gisteren (ouder neemt de server niet aan). */
@@ -213,7 +233,7 @@ const online = (() => {
       list.innerHTML = html; list.classList.remove("met-av", "met-vl");
       podium(list);
       if (list.querySelector(".pos.gedeeld")) $("rankRule").textContent += " " + GELIJK_REGEL;
-      Profiel.versier(list);
+      prof("versier", list);
       if (lg && typeof Week !== "undefined") Week.kroontjes(list, lg);     // update 25: top 3 van vorige week
       if (!lg && (rankMode === "week" || rankMode === "month") && typeof Week !== "undefined") Week.beker(list, rankMode);   // update 58: weekprijs, update 87: maandprijs
       if (me){
@@ -233,7 +253,7 @@ const online = (() => {
       let weg = false; try { weg = localStorage.getItem("vestigia:speeltAlsWeg") === "1"; } catch(e){}
       if (weg){ box.hidden = true; return; }
       box.innerHTML = `<button class="pbsluit" id="pbSluit" aria-label="Sluiten">×</button><p>Je speelt als <b>${esc(p.name)}</b>. Je dagscores en je ${NAAM.vestiarium} worden automatisch bewaard.
-        Je avatar, eikels, prestaties en je spelerscode (om op een ander apparaat verder te spelen) staan in <button class="linklike" id="pcProf">Mijn profiel</button>.</p>`;
+        Je avatar, eikels, prestaties en je spelerscode (om op een ander apparaat verder te spelen) staan in <span style="white-space:nowrap"><button class="linklike" id="pcProf">Mijn profiel</button>.</span></p>`;
       $("pcProf").onclick = () => showProfiel();
       $("pbSluit").onclick = () => { try { localStorage.setItem("vestigia:speeltAlsWeg", "1"); } catch(e){} box.hidden = true; };
     } else {
@@ -291,7 +311,7 @@ const online = (() => {
     /* eerst een uitnodiging en league uit een link: de server neemt een uitnodiging alleen aan vóór je eerste resultaat */
     let extra = "";
     try { extra = (await League.naNaam(true)) || ""; } catch(e){}
-    nap(() => Profiel.naNaam());
+    nap(() => prof("naNaam"));
     if (typeof Duel !== "undefined") nap(() => Duel.naNaam());
     nap(queueRecentDaily); nap(syncSoon); nap(() => flush().then(() => refreshWeek()));
     nap(renderRank); nap(renderMenu);
@@ -365,7 +385,7 @@ const online = (() => {
   }
   /* na het koppelen met een code: welkom, en alles wat op een naam wacht */
   async function naKoppel(name){
-    if (name){ $("welcome").hidden = true; renderRank(); renderMenu(); const extra = await League.naNaam(false); Profiel.naNaam(); if (typeof Duel !== "undefined") Duel.naNaam(); toast(`Welkom terug, ${name}! Je ${NAAM.vestiarium} is bijgewerkt.${extra}`); }
+    if (name){ $("welcome").hidden = true; renderRank(); renderMenu(); const extra = await League.naNaam(false); prof("naNaam"); if (typeof Duel !== "undefined") Duel.naNaam(); toast(`Welkom terug, ${name}! Je ${NAAM.vestiarium} is bijgewerkt.${extra}`); }
     else { renderRank(); toast("Gekoppeld. Dit apparaat blijft nu gelijk met je andere apparaat."); }
   }
 
@@ -387,10 +407,10 @@ const online = (() => {
       /* koos je op een ander apparaat een naam voor dit gekoppelde account, dan speel je hier nu ook onder die naam */
       const naam = await rpc("player_name", { p_id: p.id, p_key: p.key });
       if (!player()){
-        if (naam && !String(naam).startsWith("~")){ setPlayer({ id: p.id, key: p.key, name: naam }); setKoppeling(null); $("welcome").hidden = true; Profiel.naNaam(); toast(`Je speelt nu als ${naam}, net als op je andere apparaat.`); }
+        if (naam && !String(naam).startsWith("~")){ setPlayer({ id: p.id, key: p.key, name: naam }); setKoppeling(null); $("welcome").hidden = true; prof("naNaam"); toast(`Je speelt nu als ${naam}, net als op je andere apparaat.`); }
       } else if (naam && !String(naam).startsWith("~") && naam !== player().name){
         /* naam gewijzigd op een ander apparaat */
-        setPlayer(Object.assign({}, player(), { name: naam })); renderRank(); renderMenu(); if (VIEW === "profiel") Profiel.naNaam();
+        setPlayer(Object.assign({}, player(), { name: naam })); renderRank(); renderMenu(); if (VIEW === "profiel") prof("naNaam");
       }
       const prog = await rpc("get_progress", { p_id: p.id, p_key: p.key });
       if (prog && (prog.dex || prog.dexId)){ mergeProgressData(prog); naSamenvoegen(); syncSoon(); }
@@ -444,7 +464,20 @@ const online = (() => {
     setPlayer(Object.assign({}, p, { name: naam })); renderRank(); renderMenu();
     return rest;
   }
-  return { enabled, rpc, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
+  /* update 176 (leerwinstjaar, SQL 083): welke soortinfo een speler bekeek. waar = bibliotheek, plaat of na_casus.
+     Hooguit één keer per soort en plek per minuut; zonder spelersnaam of verbinding gebeurt er niets, en een fout wordt
+     stil genegeerd: het spel mag hier nooit op haperen. Niet in de wachtrij: wat offline bekeken wordt, telt niet. */
+  const bekekenOp = new Map();
+  function bekeken(soort, waar){
+    try {
+      const p = account(); if (!enabled || !p || !soort || !BY_ID.has(soort)) return;
+      const sl = soort + "|" + waar, nu = Date.now();
+      if (bekekenOp.has(sl) && nu - bekekenOp.get(sl) < 60000) return;
+      bekekenOp.set(sl, nu);
+      rpc("lw_bekeken_log", { p_id: p.id, p_key: p.key, p_soort: soort, p_waar: waar }).catch(() => {});
+    } catch(e){}
+  }
+  return { enabled, rpc, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
            setMode: (m, s) => { rankMode = m; if (s !== undefined) setScope(s); else renderRank(); } };
 })();
 
@@ -508,18 +541,59 @@ $("welcomeGo").addEventListener("click", () => {
   }, 50);
 });
 $("welcomeLater").addEventListener("click", () => { $("welcome").hidden = true; try { localStorage.setItem("vestigia:welcomeLater", "1"); localStorage.setItem("vestigia:welcomeLater:app", "1"); } catch(e){} });
+/* update 207: een lege app (nieuwe telefoon, het iPhone-beginscherm, opgeruimde opslag) toonde eerst ‘Welkom bij Vestigia!’ en
+   vijf uitlegstappen, en pas daarna ‘Ben je al speler?’. Wie al speelde, dacht dan dat hij uitgelogd was en kwam niet aan de
+   vraag toe. Nu komt die vraag als eerste, vóór het welkom. ‘Nee, ik ben nieuw’ gaat door naar welkom en uitleg; na een
+   geslaagde koppeling heeft de speler voortgang en vervalt de uitleg vanzelf. */
+function vraagEerst(){
+  return new Promise(klaar => {
+    try {
+      if (!online.enabled || online.player() || online.koppeling() || Apparaat.linkWacht()) return klaar();
+      if (Object.keys(store.get().games || {}).length || localStorage.getItem("vestigia:tutorial")) return klaar();   // al gespeeld of de uitleg al gezien: geen lege app
+      if ((typeof Duel !== "undefined" && Duel.welkomTekst()) || League.welkomTekst()) return klaar();   // uitnodigingslink: die heeft een eigen vraag
+    } catch(e){ return klaar(); }
+    const el = document.createElement("div");
+    el.className = "uitleg welkom";
+    el.innerHTML = `<div class="wk-kaart" role="dialog" aria-modal="true" aria-labelledby="eerstH">
+        <h2 id="eerstH">Speel je al Vestigia?</h2>
+        <p>Heb je Vestigia al eerder gespeeld, op een ander apparaat of in je browser, en ben je hier uitgelogd? Koppel dan met een koppelcode, dan staan je naam en voortgang er meteen weer in.</p>
+        <button class="btn wk-door" id="eerstKoppel" type="button">Ja, ik heb een koppelcode</button>
+        <button class="btn line wk-door" id="eerstNieuw" type="button">Nee, ik ben nieuw</button>
+      </div>`;
+    document.body.appendChild(el);
+    $("eerstNieuw").onclick = () => { el.remove(); klaar(); };
+    $("eerstKoppel").onclick = () => {
+      el.remove();
+      Apparaat.invoer();
+      /* verder pas als het koppelblad dicht is; is er dan voortgang, dan slaan welkom en uitleg zichzelf over */
+      const pop = $("appPop");
+      if (!pop) return klaar();
+      const mo = new MutationObserver(() => { if (pop.hidden){ mo.disconnect(); setTimeout(klaar, 400); } });
+      mo.observe(pop, { attributes: true, attributeFilter: ["hidden"] });
+    };
+    $("eerstKoppel").focus({ preventScroll: true });
+  });
+}
 /* De vraag om een spelersnaam komt na de openingsanimatie en de uitleg (zie start() in js/app.js).
    Wie via een uitnodigings- of leaguelink binnenkomt, krijgt hem altijd, met van wie de uitnodiging is. */
 function toonWelkom(){
   try {
     if (!online.enabled || online.player()) return;
     const link = (typeof Duel !== "undefined" && Duel.welkomTekst()) || League.welkomTekst();
+    if (Apparaat.linkWacht()) return;                            // de koppelcode staat al klaar (QR of beginscherm)
     if (link) $("welcomeText").innerHTML = link;
-    else if (online.appApart()){
-      $("welcomeText").innerHTML = `<b>Speelde je al op de webpagina?</b> De app op je beginscherm heeft een eigen geheugen. Kies dan geen nieuwe naam. Maak op de webpagina een koppelcode (Mijn profiel → Koppel je apparaten) en typ hem hieronder in. Dan houd je je naam en voortgang.`;
-      $("welcomeGo").textContent = "Spelerscode plakken";
-      $("welcomeGo").dataset.code = "1";
-      if (!localStorage.getItem("vestigia:welcomeLater:app")) $("welcome").hidden = false;
+    else if (!online.koppeling()){
+      /* update 179: een leeg geheugen kan ook een speler zijn die uitgelogd raakte (opgeruimde opslag, nieuwe telefoon,
+         de app op het iPhone-beginscherm). Daarom eerst ‘Ben je al speler?’, en pas daarna de naam voor nieuwe spelers. */
+      const k = $("welcomeKoppel");
+      k.hidden = false;
+      k.onclick = () => Apparaat.invoer();
+      if (online.appApart()){
+        $("welcomeText").innerHTML = `<b>Ben je al speler?</b> Deze app op je beginscherm heeft een eigen geheugen. Koppel hem met een koppelcode van je andere apparaat (Mijn profiel → Koppel je apparaten), dan houd je je naam en voortgang.<br><b>Nieuw?</b> Kies een spelersnaam.`;
+        k.className = "btn"; $("welcomeGo").className = "btn line";
+        if (!localStorage.getItem("vestigia:welcomeLater:app")) $("welcome").hidden = false;
+      } else
+        $("welcomeText").innerHTML = `<b>Ben je al speler?</b> Was je uitgelogd of speel je op een ander apparaat? Koppel met een koppelcode, dan houd je je naam en voortgang.<br><b>Nieuw?</b> Kies een spelersnaam en je dagscore komt in de ranglijst.`;
     }
     if (link || !localStorage.getItem("vestigia:welcomeLater")) $("welcome").hidden = false;
   } catch(e){}

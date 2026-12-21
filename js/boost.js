@@ -8,11 +8,12 @@
    · Gemiste mijlpalen (wie er bij de livegang al voorbij was, of een boost op een ander apparaat): bij het openen
      van de app alle nog niet getoonde boosts in één banner (wachtrij, vóór de levels).
    · ‘Minder beweging’: niet draaien of schuiven, alleen in- en uitvagen.
+   Fix 7 december 2026 (SQL 079): n van de server is alleen wat meetelt, dus ‘al N keer’ in de banner klopt met de boosts.
    Voorbeeld: ?boost=demo (5e keer) of ?boost=demo&n=12 (gemiste mijlpalen 1, 5 en 10). */
 "use strict";
 
 const Boost = (() => {
-  const K = { gezien: "vestigia:boostGezien" };
+  const K = { gezien: "vestigia:boostGezien", stand: "vestigia:boostStand" };
   const lees = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
   const zet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
   const rustig = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -49,13 +50,15 @@ const Boost = (() => {
   /* de stand van de server: { n: keer in één poging goed, k: aantal boosts, xp } (xp_boost, supabase-032) */
   async function haal(){
     const p = online.enabled && online.player(); if (!p) return null;
-    try { return await online.rpc("xp_boost", { p_id: p.id, p_key: p.key }); } catch(e){ return null; }
+    try { const b = await online.rpc("xp_boost", { p_id: p.id, p_key: p.key }); if (b) zet(K.stand, b); return b; } catch(e){ return null; }
   }
+  /* de laatst opgehaalde stand (voor Statistieken zonder verbinding) */
+  const bewaard = () => lees(K.stand);
   /* na een spel (js/levels.js), als de levels aan staan: nieuwe boosts tonen vóór de XP-vlucht */
   async function naSpel(){
     const b = await haal(); if (!b) return;
     const k = b.k || 0, gezien = lees(K.gezien) || 0;
-    zet(K.gezien, Math.max(k, gezien));
+    zet(K.gezien, k);                       // de server is leidend, ook als het er minder werden (SQL 086)
     if (k > gezien) await toon(b.n, 100 * (k - gezien));
   }
 
@@ -69,6 +72,7 @@ const Boost = (() => {
       if (!s || !s.actief) return false;
       const b = await haal(); if (!b) return false;
       const k = b.k || 0, gezien = lees(K.gezien) || 0;
+      if (k < gezien) zet(K.gezien, k);     // SQL 086: minder boosts dan gezien → de volgende echte boost krijgt weer een banner
       if (k <= gezien) return false;
       open = { n: b.n, xp: 100 * (k - gezien), k };
       return true;
@@ -88,5 +92,5 @@ const Boost = (() => {
     }
   } catch(e){}
 
-  return { toon, naSpel, isBoost, boostsTot };
+  return { toon, naSpel, isBoost, boostsTot, haal, bewaard, DIAMANT };
 })();

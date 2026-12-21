@@ -32,8 +32,11 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
+/* update 207: vleugels achter een avatar aan de rechterrand (laag is 290% breed) maakten de pagina breder dan het scherm, zodat je op de iPhone zijwaarts kon scrollen. clip (geen hidden): de plakkende zoekbalk in het Vestiarium blijft werken. */
+html,body{overflow-x:clip}
 /* update 117 (b): geen dubbeltik-zoom op de iPhone (bijv. twee keer op ‘Determineer’ na een foute gok, als de knop al uit staat); knijpen om te zoomen blijft werken */
-html{touch-action:manipulation}
+/* update 152 (b): ook knijpen om te zoomen staat uit (Tom, december); tekst blijft minstens 12 px */
+html{touch-action:pan-x pan-y}
 body{background:var(--paper); color:var(--ink); font-family:var(--body); font-size:17px; line-height:1.5;
   }
 button,input{font:inherit; color:inherit}
@@ -342,6 +345,9 @@ details.register[open] summary .caps::after{content:" ↑"}
 .award.locked .an{color:#8e978a}
 .award.got{box-shadow:0 0 0 1.5px var(--green) inset}
 .award.got .ac{color:var(--ink)}
+/* update 144: titel gehaald, maar er kwamen soorten bij */
+.award.erbij .ac{color:var(--ink-2)}
+.award .erbijlabel{display:block; width:max-content; margin:2px auto 3px; padding:1px 8px; border-radius:999px; background:#c62f2f; color:#fff; font-family:var(--sans); font-weight:700; font-size:.7rem; letter-spacing:.02em}
 .plate.rare{box-shadow:0 0 0 2px #c79a2e inset}
 .plate.rare .band span::after{content:"★"; margin-left:5px; color:var(--ochre-soft); font-size:.9rem; letter-spacing:0}
 .plate .band{position:relative}
@@ -629,7 +635,7 @@ svg.avatar.groot{width:104px; height:104px; flex:0 0 104px}
 .pfopt.aan{border-color:var(--green); background:var(--mint)}
 .pfopt.dicht{opacity:.55; cursor:default}
 .pfopt{min-width:0}
-.pfopt .pl{font-weight:700; font-size:.85rem; line-height:1.2; max-width:100%; hyphens:auto; -webkit-hyphens:auto; overflow-wrap:anywhere}
+.pfopt .pl{font-weight:700; font-size:.85rem; line-height:1.2; max-width:100%; hyphens:manual; -webkit-hyphens:manual; overflow-wrap:anywhere}
 .pfopt .ps{font-size:.75rem; color:var(--ink-2); display:flex; align-items:center; gap:4px; min-height:1em}
 .pfopt[data-zeker] .ps{color:var(--green-d); font-weight:700}
 .pfgeheim{width:64px; height:64px; border-radius:50%; display:grid; place-items:center; background:#e9ece6; color:var(--ink-2); font-family:var(--display); font-weight:700; font-size:1.6rem; border:2px dashed #c7cfc8}
@@ -833,7 +839,7 @@ html.donker .spterug{color:#d6aa6e}
 .veldweek .vwintro p{margin-top:6px}
 .stempels{list-style:none; margin:0; padding:0; display:flex; gap:6px; flex-wrap:wrap}
 .stempels li{width:38px; height:38px; border-radius:50%; border:1.5px dashed var(--rule); display:grid; place-items:center; font-size:var(--fs-xs); color:var(--ink-2); text-transform:lowercase; background:#fff}
-.stempels li.ok{border:2px solid var(--moss); color:var(--green-d); background:var(--mint); transform:rotate(-8deg)}
+.stempels li.ok{border:2px solid var(--moss); color:var(--green-d); background:var(--mint)}
 .stempels li.nu{border-color:var(--green); border-style:solid}
 .stempels li.gemist{opacity:.45}
 .vwresult{display:grid; gap:8px}
@@ -1252,10 +1258,12 @@ html.donker .avk-melding.goed{background:#1e3527; color:#d6f0dc}
 html.donker .avk-melding.fout{background:#3a1f22; color:#f6d6d6}
 @media (prefers-reduced-motion:reduce){ .adventknop, .avk-podium.open .avk-lampjes .gloed{animation:none} .avk-spoor span svg{opacity:1; animation:none} }
 /* veldweek: vinkje per dag (update 8) */
-.stempels li.ok{display:flex; flex-direction:column; gap:0; line-height:1}
-.stempels li.ok small{font-size:var(--fs-xs); margin-top:-2px; opacity:.8}
+/* update 161 (Tom, 7 dec): vinkje en dagletter samen netjes in het midden van het rondje */
+.stempels li.ok{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; line-height:1; padding:0 0 1px}
+.stempels li.ok svg{width:15px; height:15px; flex:0 0 auto; display:block}
+.stempels li.ok small{display:block; font-size:.62rem; line-height:1; opacity:.85}
 .stempels li.ok.goed{border:2px solid var(--moss); color:#2e7d4a; background:var(--mint)}
-.stempels li.ok.mis{border:2px solid #b9c0b6; color:#8c948a; background:#f1f2ee; transform:rotate(-8deg)}
+.stempels li.ok.mis{border:2px solid #b9c0b6; color:#8c948a; background:#f1f2ee}
 html.donker .stempels li.ok.goed{color:#8fd3a6; background:#1f3427}
 html.donker .stempels li.ok.mis{color:#8d978f; border-color:#4a564e; background:#1d2a22}
 
@@ -1387,6 +1395,8 @@ html.donker .dgv-vraag{background:#2a1a1b}
 .nw-ic.ng-ic{background:none; padding:0; width:76px; height:76px} .nw-ic.ng-ic .avatar{width:76px; height:76px; display:block}   /* update 124: de nachtegaal zelf in het rondje */
 .nw-knoppen{display:flex; justify-content:space-between; align-items:center; gap:10px}
 .nw-knoppen .btn{margin-left:auto}
+/* 6 december: een lange knoptekst (‘Naar de bibliotheek’) liep op de telefoon over twee regels en werd afgeknipt */
+.nw-knoppen .btn{height:auto; min-height:48px; line-height:1.15; padding-top:8px; padding-bottom:8px}
 .nw-knoppen.vals-knop .btn{margin:0 auto; min-width:60%}   /* update 115: één knop, in het midden */
 #wachtPop .vals-fijn{text-align:center}
 .helpnieuw{display:grid; gap:6px; margin:4px 0 8px} .helpnieuw .caps{color:var(--ink-2)}
@@ -1594,7 +1604,18 @@ html.donker .lvcirkel::before{background:#24452f}
 .st-vb i{display:block; height:100%; background:var(--green); border-radius:99px}
 .st-vn{font-size:.88rem; color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap}
 .st-twee{display:grid; grid-template-columns:1fr 1fr; gap:18px}
-@media (max-width:700px){ .st-twee{grid-template-columns:1fr} .st-verd{grid-template-columns:1fr auto; gap:6px 12px} .st-vb{grid-column:1 / -1; grid-row:2} }
+/* update 150: In één keer geraden (XP-boost) */
+.st-bo{display:grid; grid-template-columns:auto 1fr 1fr; align-items:center; gap:16px; margin:6px 0 12px}
+.st-bosteen svg{width:40px; height:40px; display:block}
+.st-bocijfer{display:flex; flex-direction:column; line-height:1.15}
+.st-bocijfer b{font-family:var(--display); font-size:1.7rem; font-variant-numeric:tabular-nums}
+.st-bocijfer span{font-size:.88rem; color:var(--ink-2)}
+.st-bovolg{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:6px 0 0; border-top:1px dashed var(--rule)}
+.st-bovl{font-weight:600}
+.st-bovn{font-size:.88rem; color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap}
+.st-boniet{margin:8px 0 0; font-size:.82rem; color:var(--ink-2); line-height:1.4}
+.st-boost .st-vb i{background:linear-gradient(90deg, #6fb0e0, #8fc6ef)}
+@media (max-width:700px){ .st-twee{grid-template-columns:1fr} .st-verd{grid-template-columns:1fr auto; gap:6px 12px} .st-vb{grid-column:1 / -1; grid-row:2} .st-bovolg{grid-template-columns:1fr auto; gap:6px 12px} }
 .st-top{list-style:none; margin:0; padding:0; counter-reset:st}
 .st-top li{counter-increment:st}
 .st-rij{width:100%; display:grid; grid-template-columns:1.4em minmax(0,1fr) 70px 2.6em; gap:10px; align-items:center; padding:7px 4px; border:0; border-bottom:1px solid var(--rule); background:none; color:inherit; font:inherit; text-align:left}
@@ -1887,6 +1908,7 @@ html.donker #gameView .uitslagbalk.mis .btn{background:#a64a33; border-color:#a6
 .apcode{display:flex; gap:18px; align-items:center; flex-wrap:wrap; justify-content:center; padding:6px 0}
 .apqr{width:168px; height:168px; border-radius:10px; box-shadow:0 0 0 1px var(--rule); transition:opacity .3s, filter .3s}
 .apletters{display:block; font:700 2.2rem/1.1 var(--display); letter-spacing:.14em; color:var(--green-d); margin:4px 0}
+.apmee{display:block; margin-top:10px} .apmee .caps{display:block; font-size:.78rem} .apmee .apletters{font-size:1.9rem}   /* update 179: koppelcode in de beginscherm-uitleg */
 .apcode.verlopen .apqr{opacity:.25; filter:blur(2px)}
 .apcode.verlopen .apletters{opacity:.35; text-decoration:line-through}
 .apin{text-transform:uppercase; letter-spacing:.18em; font-size:1.3rem!important; font-weight:600; text-align:center}
@@ -2435,6 +2457,9 @@ html.donker .lvklap > summary .lvvolg b{color:var(--green-d)}
 .opts li[role="option"]{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:14px; align-items:baseline}
 .splist div{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:10px; align-items:baseline}
 .splist div span, .opts li[role="option"] span{hyphens:auto; overflow-wrap:break-word}
+/* update 152 (d): ook een lange wetenschappelijke naam (Proserpinus proserpina) breekt af in plaats van uit het kader te lopen */
+.splist div i, .opts li[role="option"] i{min-width:0; overflow-wrap:anywhere}
+.opts li[role="option"] span{min-width:0}
 .plate .nm{min-height:2.2em}   /* update 82 (i): twee regels gereserveerd, zodat de wetenschappelijke naam in elke plaat op dezelfde hoogte staat */
 .ranklist .who span.xbadge{display:inline-block; width:max-content; margin-left:10px; padding:0 5px; background:none; border:1px solid var(--rule); color:var(--ink-2); font-size:var(--fs-xs); font-weight:500; letter-spacing:.04em; vertical-align:1px}   /* update 82 (d): klein label, niet een balk over de hele breedte */
 /* update 82 (f): op iPhones met iOS 26 kleurt de balk met klok en camera-eiland mee met wat er bovenaan het scherm vast
@@ -2889,6 +2914,7 @@ html.wr-open{overflow:hidden}
 .wr-tik.terug{left:0; width:33%}
 .wr-tik.verder{right:0; width:67%}
 .wrapped.wr-laatste .wr-tik.verder{display:none}
+html.donker .wr-tik.verder{background:transparent}   /* anders wint ‘html.donker .verder’ (knopkleur) en ligt er in donker een vlak over de kaart */
 
 /* bewegen: elke plek komt op zijn eigen manier binnen */
 .wr-kaart.wr-nieuw .wr-in > *{animation:wr-in .45s cubic-bezier(.2,.7,.3,1) both}
@@ -2930,7 +2956,9 @@ html.wr-open{overflow:hidden}
   filter:drop-shadow(0 1px 1.2px rgba(40,30,20,.28))}
 html.donker .vleugels > .vleugel-laag{filter:drop-shadow(0 0 .7px rgba(237,251,226,.45)) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .vleugels :is(.vl-schouder, .vl-pols){transform-origin:0 0; animation:10s linear infinite; animation-delay:var(--d, 0s)}
-.vleugels.klein :is(.vl-schouder, .vl-pols){animation:none}
+/* update 152 (a): ook in de ranglijst, league en duel bewegen de vleugels (alleen de slag zelf, geen details); de schaduw-filter valt daar weg, want die laat Safari elk beeldje opnieuw tekenen */
+.vleugels.klein > .vleugel-laag{filter:none}
+.vleugels.pauze :is(.vl-schouder, .vl-pols, .vl-p, .vl-glans, .vl-drup, .vl-dons){animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){ .vleugels :is(.vl-schouder, .vl-pols){animation:none} }
 /* groot (profielkaart, shopvoorbeeld): 72% */
 .vleugels.groot > .vleugel-laag{left:-54.4%; top:-4%; width:208.8%; height:108%}
@@ -2965,3 +2993,311 @@ html.donker .vleugels > .vleugel-laag{filter:drop-shadow(0 0 .7px rgba(237,251,2
 .pftoken summary small{display:inline; font-family:var(--caps); text-transform:uppercase; font-size:.72rem; letter-spacing:.06em; color:var(--ink-2); margin-left:3px}
 .pftoken p{margin:8px 0 0 auto; max-width:34ch; font-size:.88rem; color:var(--ink-2); text-align:left}
 @media (max-width:700px){ #pfSaldo{justify-content:flex-start} .pftoken{text-align:left} .pftoken p{margin-left:0; max-width:46ch} }
+
+/* ── update 94: telefoon liggend (laag scherm) — tabbalk plat, kop compacter, pop-ups scrollen ── */
+@media (orientation:landscape) and (max-height:500px){
+  .tabbar{padding-top:2px; padding-bottom:calc(2px + env(safe-area-inset-bottom))}
+  .tabbar button{flex-direction:row; justify-content:center; gap:6px; padding:3px 0; font-size:.74rem}
+  .tabbar .ic{width:44px; height:28px}
+  .tabbar .mid .ic{width:46px; height:46px; margin-top:-12px; border-width:3px}
+  .toast{bottom:calc(60px + env(safe-area-inset-bottom))}
+  .mh-in{padding-top:calc(8px + env(safe-area-inset-top)); padding-bottom:10px; gap:8px}
+  .tile{padding:7px 10px}
+  .tile .ts{display:none}
+  .wrap{padding-top:16px}
+  .sheet, .award-pop, .modesheet{max-height:calc(100dvh - 16px)}
+  .uitleg.welkom{padding:8px max(16px, env(safe-area-inset-right)) 8px max(16px, env(safe-area-inset-left))}
+  .wk-kaart{width:min(560px, 100%); max-height:calc(100dvh - 16px); overflow:auto; overscroll-behavior:contain; padding:18px 22px 16px; gap:8px}
+  .wk-poot{width:46px; height:46px}
+  .wk-vesti{width:120px}
+  .det .det-row{flex-direction:row}
+  .det .det-row #gBtn{flex:none; width:auto; padding:0 20px}
+  .ui-kaart{width:min(600px, calc(100vw - 24px)); padding:12px 16px 10px; gap:4px}
+  .ui-kaart .ui-tekst{font-size:.9rem; line-height:1.4}
+}
+
+/* update 50: de bibliotheek ligt als een eigen pagina (iframe) over de hele app */
+.bieblaag{position:fixed; inset:0; z-index:10000; background:#2a1a0d}
+.bieblaag[hidden]{display:none}
+/* 6 december (Tom: ‘de lijn bovenin klopt niet met mijn scherm’): een iframe krijgt op de iPhone geen safe area mee, dus
+   de balk van de bibliotheek viel onder de klok en de batterij. Nu begint het iframe onder de statusbalk en stopt het boven
+   de thuisbalk; die stroken krijgen de kleur van de balk (boven) en van de kast (onder). */
+/* bugjacht 6 december: liggend heeft een iPhone ook links en rechts een veilige zone (de inkeping); daar viel de knop
+   ‘‹ Vestigia’ onder. Die stroken krijgen de donkere kleur van de kamer (achtergrond van .bieblaag). */
+.bieblaag iframe{position:absolute; left:env(safe-area-inset-left, 0px); right:env(safe-area-inset-right, 0px); top:env(safe-area-inset-top, 0px); bottom:env(safe-area-inset-bottom, 0px);
+  width:calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)); height:calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); border:0; display:block}
+.bieblaag::before{content:""; position:absolute; left:0; right:0; top:0; height:env(safe-area-inset-top, 0px); background:#2c5c40}
+html.donker .bieblaag::before{background:#14241b}
+html.bieb-open, html.bieb-open body{overflow:hidden}
+
+/* ---------- update 126: meesterschap per plaat ---------- */
+:root{--m-b:#b0743f; --m-b2:#e0a774; --m-z:#8e9aa2; --m-z2:#dfe6ea; --m-g:#c79a2e; --m-g2:#f4dc8a; --m-los:var(--paper)}
+html.donker{--m-b:#c98a55; --m-z:#aab6bd; --m-g:#d9ad45}
+.plate.m-b{--mr:var(--m-b)} .plate.m-z{--mr:var(--m-z)} .plate.m-g{--mr:var(--m-g)}
+.dexgrid .plate:is(.m-b,.m-z,.m-g), .dexgrid .plate.rare:is(.m-b,.m-z,.m-g){box-shadow:0 0 0 2px var(--m-los), 0 0 0 5px var(--mr), 0 0 0 1px var(--rule) inset}
+.dexgrid .plate.m-g, .dexgrid .plate.rare.m-g{box-shadow:0 0 0 2px var(--m-los), 0 0 0 5px var(--mr), 0 0 0 1px var(--rule) inset, 0 8px 16px -8px rgba(199,154,46,.9)}
+html.nieuw .dexgrid .plate:is(.m-b,.m-z,.m-g){box-shadow:0 0 0 2px var(--m-los), 0 0 0 5px var(--mr), 0 0 0 1px var(--rule) inset, 0 7px 0 -2px var(--edge)}
+html.nieuw .dexgrid .plate.m-g{box-shadow:0 0 0 2px var(--m-los), 0 0 0 5px var(--mr), 0 0 0 1px var(--rule) inset, 0 7px 0 -2px var(--edge), 0 10px 18px -8px rgba(199,154,46,.9)}
+.dexgrid.klein .plate:is(.m-b,.m-z,.m-g), html.nieuw .dexgrid.klein .plate:is(.m-b,.m-z,.m-g){box-shadow:0 0 0 1.5px var(--m-los), 0 0 0 4px var(--mr)}
+.dexgrid:has(.plate.mopen){row-gap:16px; column-gap:16px}
+@media (max-width:560px){ .dexgrid:has(.plate.mopen){row-gap:14px; column-gap:12px} }
+.plate.mopen{grid-template-columns:minmax(0,1fr)}
+/* medaillesoorten: geen dunne goudrand meer (botst met goud-meesterschap), maar een ster naast het nummer in de band */
+.dexgrid .plate.rare{box-shadow:0 1px 0 var(--rule), 0 0 0 1px var(--rule) inset}
+html.nieuw .dexgrid .plate.rare:not(.m-b):not(.m-z):not(.m-g){box-shadow:0 0 0 1px var(--rule) inset, 0 3px 0 var(--edge)}
+.dexgrid .plate.rare .band span::after{content:none}
+.dexgrid .plate.rare .band b::before{content:"★"; margin-right:5px; font-size:1.05rem; color:#f4dc8a; text-shadow:0 0 6px rgba(244,220,138,.6); vertical-align:1px}
+html.nieuw .dexgrid .plate.rare .band b::before{color:#c79a2e; text-shadow:none}
+.dexgrid.klein .plate.rare .band b::before{font-size:.9rem; margin-right:3px}
+
+.mzegel{display:inline-grid; place-items:center; width:22px; height:22px; border-radius:50%; flex:0 0 auto}
+.mzegel svg{width:14px; height:14px; fill:#fff}
+.mz-b{background:radial-gradient(circle at 35% 30%, var(--m-b2), var(--m-b) 70%)}
+.mz-z{background:radial-gradient(circle at 35% 30%, #fff, var(--m-z) 70%)}
+.mz-g{background:radial-gradient(circle at 35% 30%, var(--m-g2), var(--m-g) 70%)}
+/* stippen in de voet: 2 brons · 2 zilver · 3 goud */
+.mpips{display:inline-flex; align-items:center; gap:3px}
+.mpips i{width:7px; height:7px; border-radius:50%; background:transparent; box-shadow:0 0 0 1.2px var(--rule) inset}
+.mpips u{width:4px}
+.mpips i.aan.pb{background:var(--m-b); box-shadow:none}
+.mpips i.aan.pz{background:var(--m-z); box-shadow:none}
+.mpips i.aan.pg{background:var(--m-g); box-shadow:none}
+@media (max-width:560px){ .plate .mpips{gap:2px} .plate .mpips i{width:6px; height:6px} .plate .mpips u{width:3px} }
+.dexgrid.klein .plate .mpips{gap:1.5px} .dexgrid.klein .plate .mpips i{width:5px; height:5px} .dexgrid.klein .plate .mpips u{width:2px}
+/* samenvatting boven de platen */
+.msam{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px 16px; margin:10px 0 12px; padding:10px 12px; border-radius:8px; background:#fff; box-shadow:0 0 0 1px var(--rule) inset}
+html.donker .msam{background:#1d2a22}
+html.nieuw .msam{background:var(--leaf); border-radius:14px}
+.msam-t{display:grid}
+.msam-t b{font-family:var(--display); font-size:1.05rem}
+.msam-t small{color:var(--ink-2); font-size:.8rem}
+.msam-n{display:flex; gap:14px; font-size:.85rem; color:var(--ink-2)}
+.msam-n span{display:inline-flex; align-items:center; gap:5px}
+.msam-n b{color:var(--ink); font-size:1rem}
+/* blok in een geopende plaat */
+.mblok{margin:10px 0 4px; padding:10px 12px; border-radius:8px; background:rgba(199,154,46,.08); box-shadow:0 0 0 1px var(--rule) inset}
+.mblok-k{display:flex; align-items:center; gap:10px}
+.mblok-k > div{display:grid; flex:1}
+.mblok-k .caps{font-size:.7rem; color:var(--ink-2)}
+.mblok-k b{font-family:var(--display); font-size:1.1rem}
+.mblok-k .mzegel{width:30px; height:30px}
+.mblok-k .mzegel svg{width:18px; height:18px}
+.mblok-k .mpips i{width:10px; height:10px}
+.mblok p{margin:8px 0 0; font-size:.92rem}
+.mblok p.fijn{margin-top:4px; font-size:.8rem; color:var(--ink-2)}
+/* update 162: voortgang naar brons, zilver en goud in de uitslag */
+#resultCard .mres{margin:0; padding:10px 12px; border-radius:8px; background:rgba(199,154,46,.08); box-shadow:0 0 0 1px var(--rule) inset}
+.mres-k{display:flex; align-items:center; gap:10px}
+.mres-k > div{display:grid; flex:1; min-width:0}
+.mres-k .caps{font-size:.7rem; color:var(--ink-2)}
+.mres-r{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.mres-k b{font-family:var(--display); font-size:1.05rem}
+.mres-k .mzegel{width:28px; height:28px}
+.mres-k .mzegel svg{width:17px; height:17px}
+.mzegel.mz-leeg{box-shadow:0 0 0 1.5px var(--rule) inset}
+.mres-k .mpips i{width:9px; height:9px}
+#resultCard .mres p{margin:6px 0 0; font-size:var(--fs-s)}
+.mres .nw{white-space:nowrap}
+#resultCard .mres.nieuw{box-shadow:0 0 0 2px var(--mr, var(--m-b)) inset; background:rgba(199,154,46,.14)}
+.mres.m-b{--mr:var(--m-b)} .mres.m-z{--mr:var(--m-z)} .mres.m-g{--mr:var(--m-g)}
+.mres.nieuw .mzegel{animation:mresPop .7s cubic-bezier(.3,1.6,.5,1) .5s both}
+@keyframes mresPop{0%{transform:scale(.2) rotate(-40deg); opacity:0} 100%{transform:none; opacity:1}}
+@media (prefers-reduced-motion:reduce){ .mres.nieuw .mzegel{animation:none} }
+/* moment: een groep gaat open */
+.mbadge{background:radial-gradient(circle at 50% 42%, #fff6d8 0, #f3e3b4 55%, #e9d39a 100%)}
+html.donker .mbadge{background:radial-gradient(circle at 50% 42%, #4a4128 0, #3a3320 60%, #2d2818 100%)}
+.mdrie{position:relative; width:84px; height:84px}
+.mmini{position:absolute; width:40px; height:52px; border-radius:4px; background:#fff; overflow:hidden; box-shadow:0 0 0 3px var(--m-b)}
+html.donker .mmini{background:#2a362e}
+.mmini i{display:block; height:12px}
+.mmini.m-b{left:2px; top:20px; transform:rotate(-12deg)}
+.mmini.m-z{left:22px; top:12px; box-shadow:0 0 0 3px var(--m-z); z-index:1}
+.mmini.m-g{left:42px; top:20px; transform:rotate(12deg); box-shadow:0 0 0 3px var(--m-g), 0 4px 10px -4px rgba(199,154,46,.9); z-index:2}
+.mregels{list-style:none; margin:6px 0 0; padding:0; display:grid; gap:6px; text-align:left; width:100%; max-width:320px}
+.mregels li{display:flex; align-items:center; gap:10px; font-size:.95rem}
+.mfijn{margin:4px 0 0; font-size:.85rem; color:var(--ink-2); max-width:340px}
+.mknoppen{display:flex; justify-content:center}
+.l2-regels{margin:0}
+.l2-regels .mzegel{width:26px; height:26px}
+.l2-regels .mzegel svg{width:16px; height:16px}
+
+/* het grote moment: Laag 2 (vier stappen) */
+html .overlay.l2pop, html.nieuw .overlay.l2pop{-webkit-backdrop-filter:none; backdrop-filter:none; position:fixed; inset:0; z-index:200; display:grid; place-items:center; padding:24px 18px; overflow:auto;
+  background:radial-gradient(120% 90% at 50% 30%, #1f5a3e 0, #0f3324 55%, #08200f 100%); color:#f6f1df; font-family:var(--display)}
+html .overlay.l2pop[data-stap="4"], html.nieuw .overlay.l2pop[data-stap="4"]{background:var(--paper); color:var(--ink)}
+.overlay.l2pop[data-stap="1"]{cursor:pointer}
+.l2{position:relative; z-index:1; width:100%; max-width:440px; display:grid; justify-items:center; gap:14px; text-align:center; animation:l2in .45s cubic-bezier(.2,.7,.3,1)}
+@keyframes l2in{from{opacity:0; transform:translateY(14px) scale(.97)}}
+.l2-label{font-size:.78rem; letter-spacing:.14em; text-transform:uppercase; color:#f4dc8a; font-weight:800}
+.l2pop[data-stap="4"] .l2-label{color:var(--m-g)}
+.l2 h2{margin:0; font-size:1.9rem; line-height:1.1; font-weight:900; letter-spacing:-.01em; font-family:var(--display)}
+.l2 p{margin:0; font-size:1rem; line-height:1.45; font-weight:600; opacity:.92; max-width:360px}
+.l2-tekst{display:grid; gap:8px; justify-items:center}
+.l2-klein{font-size:.85rem !important; opacity:.7 !important}
+.l2 .btn{min-width:220px}
+.l2-knop{margin-top:6px}
+.l2pop:not([data-stap="4"]) .btn{background:linear-gradient(180deg, #f6d878, #d9ad45); color:#3a2a06; border:0; box-shadow:0 4px 0 #8f6418, 0 10px 24px -8px rgba(0,0,0,.5); font-weight:900}
+.l2pop:not([data-stap="4"]) .btn.ghost{background:transparent; color:#f6f1df; box-shadow:inset 0 0 0 2px rgba(246,241,223,.35)}
+.l2pop:not([data-stap="4"]) .btn:disabled{opacity:.85}
+.l2-melding{font-size:.9rem !important; color:#f4dc8a}
+.l2-melding:empty{display:none}
+/* stap 1: de ring */
+.l2-ringvak{position:relative; width:min(300px, 78vw); aspect-ratio:1}
+.l2-ring{position:absolute; inset:0; filter:drop-shadow(0 0 18px rgba(244,220,138,.25))}
+.l2-ring > div{position:absolute; inset:0; border-radius:50%;
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(84% - 1px), #000 84%); mask:radial-gradient(farthest-side, transparent calc(84% - 1px), #000 84%)}
+.l2-ringspoor{background:rgba(246,241,223,.12)}
+.l2-ringkleur{--tot:0deg;
+  -webkit-mask:radial-gradient(farthest-side, transparent calc(84% - 1px), #000 84%), conic-gradient(#000 var(--tot), transparent 0) !important; -webkit-mask-composite:source-in !important;
+  mask:radial-gradient(farthest-side, transparent calc(84% - 1px), #000 84%), conic-gradient(#000 var(--tot), transparent 0) !important; mask-composite:intersect !important}
+.l2-kop{position:absolute; left:50%; top:50%; width:8%; aspect-ratio:1; margin:-4% 0 0 -4%; border-radius:50%;
+  transform:rotate(var(--hoek, 0deg)) translateY(-575%); background:#fff8dc; box-shadow:0 0 14px 6px rgba(244,220,138,.8)}
+.l2-ring.rond .l2-kop{transform:translateY(-575%); box-shadow:0 0 22px 10px rgba(255,248,220,.9); animation:l2vonk .6s ease-out}
+@keyframes l2vonk{0%{scale:1} 40%{scale:1.8} 100%{scale:1.2}}
+.l2-midden{position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:2px}
+.l2-midden span{font-size:.95rem; opacity:.8; font-weight:700}
+.l2-teller{font-size:3.4rem; font-weight:900; line-height:1; color:#f4dc8a; text-shadow:0 0 22px rgba(244,220,138,.5); font-variant-numeric:tabular-nums}
+.l2-teller small{font-size:1.6rem; color:#f6f1df; opacity:.7}
+.l2-sub{font-size:1.15rem !important; font-weight:800 !important}
+.l2-legenda{display:flex; flex-wrap:wrap; justify-content:center; gap:6px 12px; max-width:330px; font-size:.78rem; opacity:.85}
+.l2-legenda span{display:inline-flex; align-items:center; gap:5px}
+.l2-legenda i{width:10px; height:10px; border-radius:50%}
+/* stap 2: stralen, confetti en Vesti of de trofee */
+.l2-stralen{position:absolute; left:50%; top:30%; width:1300px; height:1300px; margin:-650px 0 0 -650px; z-index:-1;
+  background:repeating-conic-gradient(from 0deg, rgba(244,220,138,.16) 0 8deg, transparent 8deg 20deg);
+  -webkit-mask:radial-gradient(circle, #000 0, transparent 60%); mask:radial-gradient(circle, #000 0, transparent 60%); animation:l2draai 40s linear infinite}
+@keyframes l2draai{to{rotate:360deg}}
+.l2-stralen.zacht{top:26%; opacity:.6}
+.l2-confetti{position:absolute; inset:0; z-index:0; pointer-events:none}
+.l2-confetti i{position:absolute; left:var(--x); top:var(--y); width:8px; height:13px; border-radius:2px; transform:rotate(var(--r)); opacity:.9; animation:l2conf 1.1s var(--d) cubic-bezier(.2,.7,.3,1) both}
+.l2-confetti i:nth-child(3n){width:9px; height:9px; border-radius:50%}
+@keyframes l2conf{from{opacity:0; translate:0 -40px}}
+.l2-vesti{width:190px; filter:drop-shadow(0 10px 18px rgba(0,0,0,.35)); animation:l2pop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes l2pop{from{opacity:0; scale:.4}}
+.l2-vesti svg{width:100%; height:auto; display:block}
+.l2-trofee{width:150px !important; margin:0 auto}
+.l2-2 h2{font-size:2.2rem; color:#fff6d0; text-shadow:0 2px 0 #8f6418, 0 0 28px rgba(244,220,138,.45)}
+/* stap 3: de lijst */
+.l2-avatar{width:168px; height:168px; border-radius:50%; box-shadow:0 0 0 10px rgba(244,220,138,.12), 0 0 60px 10px rgba(244,220,138,.35); animation:l2pop .7s cubic-bezier(.3,1.5,.5,1) both}
+.l2-avatar svg{width:100%; height:100%; display:block}
+.l2-rij{display:grid; gap:8px; width:100%; max-width:340px}
+.l2-mini{display:flex; align-items:center; gap:12px; padding:8px 12px; border-radius:12px; background:rgba(246,241,223,.08); text-align:left}
+.l2-mini svg{width:44px; height:44px; flex:0 0 auto}
+.l2-mini span{display:grid}
+.l2-mini b{font-size:1rem}
+.l2-mini small{font-size:.8rem; opacity:.75}
+.l2-knoppen{display:grid; gap:8px; justify-items:center}
+/* stap 4: Laag 2 */
+.l2-drie{position:relative; width:110px; height:96px}
+.l2-plaat{position:absolute; top:14px; width:52px; height:68px; border-radius:5px; background:#fff; overflow:hidden; box-shadow:0 0 0 3px var(--m-b)}
+html.donker .l2-plaat{background:#2a362e}
+.l2-plaat i{display:block; height:16px; background:#4b7a5e}
+.l2-plaat.m-b{left:0; transform:rotate(-12deg)}
+.l2-plaat.m-z{left:29px; top:4px; box-shadow:0 0 0 3px var(--m-z); z-index:1}
+.l2-plaat.m-g{left:58px; transform:rotate(12deg); box-shadow:0 0 0 3px var(--m-g), 0 6px 14px -4px rgba(199,154,46,.9); z-index:2}
+.mlaag{display:flex; gap:10px; justify-content:center}
+.mlaag > div{display:grid; justify-items:center; gap:2px; min-width:80px; padding:10px 6px; border-radius:12px; box-shadow:0 0 0 1px var(--rule) inset; background:var(--leaf, #fff)}
+.mlaag .mzegel{width:30px; height:30px}
+.mlaag .mzegel svg{width:18px; height:18px}
+.mlaag b{font-size:1.5rem; line-height:1; font-weight:900}
+.mlaag small{font-size:.72rem; color:var(--ink-2); text-transform:uppercase; letter-spacing:.06em}
+.mbalk{width:100%; max-width:320px; height:10px; border-radius:5px; background:var(--rule); overflow:hidden}
+.mbalk i{display:block; height:100%; background:linear-gradient(90deg, var(--m-g), var(--m-g2))}
+@media (min-width:900px){ .l2{max-width:520px} .l2 h2{font-size:2.3rem} .l2-2 h2{font-size:2.6rem} .l2-vesti{width:220px} .l2-avatar{width:200px; height:200px} }
+@media (prefers-reduced-motion:reduce){ .l2, .l2-vesti, .l2-avatar, .l2-confetti i, .l2-stralen, .l2-ring.rond .l2-kop{animation:none} }
+
+/* ── update 151: avatar-upgrades, niveau 2 ‘in topvorm’ ── */
+.n2balk{display:block; width:100%; max-width:110px; height:6px; border-radius:3px; background:var(--rule); overflow:hidden; margin-top:2px}
+.n2balk i{display:block; height:100%; border-radius:3px; background:var(--green)}
+.pfopt.n2klaar{border-color:var(--green); box-shadow:0 0 0 2px rgba(75,122,94,.18)}
+.pfopt.n2klaar .ps{color:var(--green-d); font-weight:700}
+.pfopt.n2opt .ps{text-align:center}
+.n2blok{display:flex; align-items:center; gap:14px; margin:4px 0 12px; padding:12px 14px; border:1.5px solid var(--rule); border-radius:12px; background:#fff}
+.n2blok.heb{flex-direction:column; align-items:stretch; gap:8px}
+.n2kop{font:600 .7rem var(--caps); letter-spacing:.09em; text-transform:uppercase; color:var(--ink-2)}
+.n2pijl{display:flex; align-items:center; gap:6px; flex:0 0 auto; color:var(--ink-2); font-weight:700}
+.n2pijl.groot{gap:10px; font-size:1.3rem}
+.n2pijl.groot svg.n2mid{width:96px; height:96px}
+.n2tekst{display:grid; gap:3px; min-width:0}
+.n2tekst b{font-size:.92rem}
+.n2tekst > span{font-size:.8rem; color:var(--ink-2)}
+.n2tekst .n2balk{max-width:180px}
+.n2tekst .btn.klein{justify-self:start; margin-top:6px; min-height:34px; padding:6px 12px; font-size:var(--fs-xs)}
+.n2kies{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.n2niv{display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px; border:1.5px solid var(--rule); border-radius:10px; background:#fff; font:inherit; font-weight:700; font-size:.85rem; color:var(--ink); cursor:pointer}
+.n2niv[aria-pressed="true"]{border-color:var(--green); background:var(--mint)}
+.n2niv[aria-pressed="true"] span::after{content:" · in gebruik"; font-weight:400; color:var(--ink-2)}
+.n2stand{display:grid; justify-items:center; gap:4px; width:100%; font-size:.82rem; color:var(--ink-2)}
+.n2stand .n2balk{max-width:200px; height:8px}
+.n2stand[hidden], .shoppop-prijs[hidden]{display:none}
+/* onthulmoment (update 177, vorm A): verhulde kaart gloeit op (0–3,3 s), draait om (3,3–4,0 s), flits + stralen + eikeltjes.
+   .n2klaar = eindstand (na afloop of na een tik): alles staat meteen goed. Gewone avatars een warm-witte gloed, prestige goud. */
+.n2pop{--n2gloed:255,246,214}
+.n2pop.prestige{--n2gloed:233,185,73}
+.n2pop.onthul .sheet{border-top-color:#d4a72c; overflow:hidden}
+.n2pop.onthul .shoppop-beeld{display:flex; flex-direction:column; align-items:center; gap:6px; width:100%}
+.n2onthul{position:relative; width:100%; max-width:320px; height:250px; perspective:900px; cursor:pointer; -webkit-tap-highlight-color:transparent; outline:none; border-radius:14px; overflow:hidden; background:radial-gradient(ellipse at 50% 45%, #2c5a3f 0%, #17301f 62%, #0f2216 100%)}
+.n2onthul > *{position:absolute; inset:0; margin:auto}
+.n2kaart{width:156px; height:196px; border-radius:16px; transform-style:preserve-3d; z-index:1; animation:n2laad 3.3s ease-in both, n2draai .7s cubic-bezier(.45,0,.2,1) 3.3s forwards}
+.n2zijde{position:absolute; inset:0; display:grid; place-items:center; border-radius:16px; -webkit-backface-visibility:hidden; backface-visibility:hidden; overflow:hidden}
+.n2zijde .shopgroot{width:132px; height:132px}
+.n2achter{background:repeating-radial-gradient(circle at 30% 25%, rgba(255,255,255,.07) 0 2px, transparent 2px 13px), linear-gradient(160deg, #2f6b47, #163a27); border:2px solid rgba(var(--n2gloed),.55)}
+.n2achter .shopgroot{opacity:.9}
+.n2glans{position:absolute; inset:-40%; background:linear-gradient(105deg, transparent 40%, rgba(255,255,255,.45) 50%, transparent 60%); animation:n2glans 1.2s ease-in-out .3s 2 both}
+.n2voor{transform:rotateY(180deg); background:radial-gradient(circle at 50% 42%, #fff 0%, #f3f8f2 70%); border:2px solid rgba(var(--n2gloed),.95); box-shadow:inset 0 0 18px rgba(var(--n2gloed),.55)}
+.n2stralen{width:420px; height:420px; border-radius:50%; background:repeating-conic-gradient(rgba(var(--n2gloed),.32) 0 9deg, transparent 9deg 24deg); -webkit-mask:radial-gradient(circle, #000 20%, transparent 68%); mask:radial-gradient(circle, #000 20%, transparent 68%); opacity:0; animation:n2straalin .6s ease-out 3.65s both, n2rond 26s linear 3.65s infinite; pointer-events:none}
+.n2flits{width:300px; height:300px; border-radius:50%; background:radial-gradient(circle, #fff 0%, rgba(var(--n2gloed),.9) 30%, rgba(var(--n2gloed),0) 68%); opacity:0; z-index:2; animation:n2flits 1s ease-out 3.6s both; pointer-events:none}
+.n2onthul > .n2stralen, .n2onthul > .n2flits, .n2onthul > .n2eikels{inset:auto; left:50%; top:50%}
+.n2onthul > .n2stralen{margin:-210px 0 0 -210px}
+.n2onthul > .n2flits{margin:-150px 0 0 -150px}
+.n2onthul > .n2eikels{margin:0}
+.n2eikels{width:0; height:0; z-index:3; pointer-events:none}
+.n2eikels span{position:absolute; left:-13px; top:-13px; opacity:0; animation:n2eikel 1.3s cubic-bezier(.15,.7,.3,1) calc(3.7s + var(--d)) both}
+.n2eikels svg{width:26px; height:26px; display:block}
+.n2pop.onthul .shoppop-beeld{position:relative}
+.n2spanning{position:absolute; left:0; right:0; top:100%; padding-top:62px; display:flex; flex-direction:column; align-items:center; gap:12px; z-index:2; animation:n2weg .35s ease-in 3.3s forwards; pointer-events:none}
+.n2spanning b{font-size:1.05rem; color:var(--ink); animation:n2adem 1.6s ease-in-out infinite}
+/* update 216: alleen in de pop-up; daarbuiten bestaat --n2gloed niet en bleef de balk leeg */
+.n2pop .n2balk{width:62%; max-width:200px; height:6px; border-radius:99px; background:rgba(127,127,127,.18); overflow:hidden}
+.n2pop .n2balk i{display:block; height:100%; width:100%; border-radius:inherit; transform-origin:left; background:linear-gradient(90deg, #2f6b47, rgb(var(--n2gloed))); box-shadow:0 0 10px rgba(var(--n2gloed),.9); animation:n2vul 3.3s ease-in both}
+.n2pop.prestige .n2balk i{background:linear-gradient(90deg, #b8860b, rgb(var(--n2gloed)))}
+.n2overslaan{font-size:.72rem; color:var(--ink-2)}
+@keyframes n2vul{from{transform:scaleX(0)} to{transform:scaleX(1)}}
+@keyframes n2adem{0%,100%{opacity:.75} 50%{opacity:1}}
+.n2pop.onthul #n2PopSoort{animation:n2kom .5s ease-out 3.8s both}
+.n2pop.onthul h2, .n2pop.onthul #n2PopTekst, .n2pop.onthul .shoppop-knoppen{animation:n2kom .5s ease-out 4.2s both}
+@keyframes n2laad{
+  0%{transform:scale(.9); box-shadow:0 0 0 rgba(var(--n2gloed),0)}
+  18%{transform:scale(1) rotate(0)}
+  40%{transform:scale(1.01) rotate(-.6deg); box-shadow:0 0 14px 2px rgba(var(--n2gloed),.35)}
+  55%{transform:scale(1.015) rotate(.8deg)}
+  66%{transform:scale(1.02) rotate(-1.2deg); box-shadow:0 0 26px 6px rgba(var(--n2gloed),.6)}
+  74%{transform:scale(1.03) rotate(1.6deg)}
+  82%{transform:scale(1.035) rotate(-2deg)}
+  88%{transform:scale(1.045) rotate(2.4deg); box-shadow:0 0 40px 12px rgba(var(--n2gloed),.85)}
+  94%{transform:scale(1.05) rotate(-2.6deg)}
+  100%{transform:scale(1.06) rotate(0); box-shadow:0 0 56px 20px rgba(var(--n2gloed),1)}}
+@keyframes n2draai{0%{transform:scale(1.06) rotateY(0)} 50%{transform:scale(1.16) rotateY(90deg)} 80%{transform:scale(1.04) rotateY(190deg)} 100%{transform:scale(1) rotateY(180deg); box-shadow:0 6px 24px rgba(var(--n2gloed),.55)}}
+@keyframes n2glans{0%{transform:translateX(-60%)} 100%{transform:translateX(60%)}}
+@keyframes n2flits{0%{transform:scale(.3); opacity:0} 25%{transform:scale(1.15); opacity:1} 100%{transform:scale(1.7); opacity:0}}
+@keyframes n2straalin{from{opacity:0} to{opacity:1}}
+@keyframes n2rond{to{rotate:360deg}}
+@keyframes n2eikel{0%{transform:rotate(var(--h)) translateY(0) rotate(calc(-1 * var(--h))) scale(.4); opacity:0}
+  15%{opacity:1}
+  70%{transform:rotate(var(--h)) translateY(calc(-1 * var(--r))) rotate(calc(-1 * var(--h) + 200deg)) scale(1); opacity:1}
+  100%{transform:rotate(var(--h)) translateY(calc(-1 * var(--r) - 14px)) rotate(calc(-1 * var(--h) + 260deg)) scale(.8); opacity:0}}
+@keyframes n2kom{0%{transform:translateY(8px) scale(.96); opacity:0} 100%{transform:none; opacity:1}}
+@keyframes n2weg{to{opacity:0; visibility:hidden}}
+/* eindstand: meteen goed, de stralen draaien rustig door */
+.n2pop.n2klaar .n2kaart{animation:none; transform:rotateY(180deg); box-shadow:0 6px 24px rgba(var(--n2gloed),.55)}
+.n2pop.n2klaar .n2glans, .n2pop.n2klaar .n2flits, .n2pop.n2klaar .n2eikels, .n2pop.n2klaar .n2spanning{animation:none; opacity:0; visibility:hidden}
+.n2pop.n2klaar .n2stralen{animation:n2rond 26s linear infinite; opacity:1}
+.n2pop.n2klaar #n2PopSoort, .n2pop.n2klaar h2, .n2pop.n2klaar #n2PopTekst, .n2pop.n2klaar .shoppop-knoppen{animation:none}
+.n2pop.n2klaar .n2onthul{cursor:default}
+@media (prefers-reduced-motion:reduce){ .n2pop.onthul *{animation:none !important} .n2pop.onthul .n2stralen{opacity:.7} .n2pop.onthul .n2flits, .n2pop.onthul .n2eikels, .n2pop.onthul .n2spanning{display:none} }
+html.donker .n2voor{background:radial-gradient(circle at 50% 42%, #2a3d31 0%, #1d2a22 70%)}
+html.donker .n2blok, html.donker .n2niv{background:#1d2a22}
+html.donker .n2niv[aria-pressed="true"]{background:var(--mint)}
+html.donker .pfopt.n2klaar{box-shadow:0 0 0 2px rgba(127,199,154,.25)}
+.wachtrij-av.n2nw{align-items:center; color:var(--ink-2); font-weight:700; font-size:1.2rem}
+.wachtrij-av.n2nw > .laurier{margin:0 8px}

@@ -27,9 +27,16 @@ const Apparaat = (() => {
      overslaan: wie koppelt, kent het spel al. */
   (function(){
     const m = location.hash.match(/^#code=([A-Za-z0-9]{6})$/);
-    if (!m) return;
-    try { sessionStorage.setItem(K.in, m[1].toUpperCase()); localStorage.setItem("vestigia:tutorial", "1"); localStorage.setItem("vestigia:nav-b", "1"); } catch(e){}
-    history.replaceState(null, "", location.pathname + location.search);
+    /* update 179: de app op het iPhone-beginscherm start op …?koppel=ABC234 (zie beginscherm() hieronder).
+       Alleen in de geïnstalleerde app: in Safari zelf zou je anders je eigen code opmaken. */
+    const u = new URLSearchParams(location.search), q = (u.get("koppel") || "").match(/^[A-Za-z0-9]{6}$/);
+    const alsApp = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+    const code = m ? m[1] : q && alsApp ? q[0] : null;
+    if (!code) return;
+    try { sessionStorage.setItem(K.in, code.toUpperCase()); localStorage.setItem("vestigia:tutorial", "1"); localStorage.setItem("vestigia:nav-b", "1"); } catch(e){}
+    if (q && alsApp) u.delete("koppel");
+    const rest = u.toString();
+    history.replaceState(null, "", location.pathname + (rest ? "?" + rest : ""));
   })();
 
   /* ---------- het apparaat ---------- */
@@ -175,17 +182,53 @@ const Apparaat = (() => {
     const a = online.enabled && online.account();
     const safari = !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
     const waar = ipad() ? "rechtsboven" : safari ? "onderin" : "rechtsboven in de adresbalk";
-    toon(kop("Zet Vestigia op je beginscherm", "Gebruik de app!") + `
+    const scherm = (onder) => toon(kop("Zet Vestigia op je beginscherm", "Gebruik de app!") + `
       <ol class="apstappen ios">
         <li><span class="apstapic">${IC.deel}</span><span>Tik ${waar} op <b>Deel</b>. Zie je die niet, tik dan eerst op <b>···</b>.</span></li>
         <li><span class="apstapic">${IC.plus}</span><span>Scroll een stukje en kies <b>Zet op beginscherm</b>.</span></li>
-        <li><span class="apstapic">✓</span><span>Tik op <b>Voeg toe</b>. Klaar!</span></li></ol>
-      <div class="aplet"><b>Let op:</b> op een iPhone begint de app op je beginscherm leeg, met een eigen geheugen.
-        Maak hier daarom eerst een koppelcode. Open daarna de app en kies <b>Ik heb een koppelcode</b>. Typ de code in, dan heb je je naam en voortgang terug.</div>
-      <div class="actions">${a ? `<button class="btn" id="apCode">Maak een koppelcode</button>` : ""}<button class="btn line" id="apOk">Begrepen</button></div>
+        <li><span class="apstapic">✓</span><span>Tik op <b>Voeg toe</b> en open Vestigia op je beginscherm.</span></li></ol>
+      ${onder}
+      <div class="actions"><button class="btn line" id="apOk">Begrepen</button></div>
       ${ipad() ? "" : `<div class="apijl" aria-hidden="true"><span>${safari ? "Deel of ···" : ""}</span><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17M5 13l7 7 7-7"/></svg></div>`}`, true);
-    $("apOk").onclick = sluit;
-    if ($("apCode")) $("apCode").onclick = () => maakCode();
+    const ok = () => { if ($("apOk")) $("apOk").onclick = sluit; };
+    if (!a){
+      scherm(`<div class="aplet">Op een iPhone begint de app op je beginscherm met een eigen geheugen. Heb je hier al gespeeld? Maak dan eerst een koppelcode in <b>Mijn profiel → Koppel je apparaten</b>.</div>`);
+      return ok();
+    }
+    scherm(`<div class="aplet" id="apMee"><b>Je account gaat mee.</b> Even geduld, je code wordt gemaakt…</div>`); ok();
+    beginscherm().then(r => {
+      const el = $("apMee"); if (!el) return;
+      el.innerHTML = `<b>Je account gaat mee.</b> Open de app op je beginscherm binnen 10 minuten, dan staat je koppelcode al klaar: tik op <b>Koppel</b>.
+        <span class="apmee"><span class="caps">Lukt dat niet? Kies in de app <b>Ik heb een koppelcode</b> en typ</span><b class="apletters" aria-label="${r.code.split("").join(" ")}">${mooi(r.code)}</b></span>`;
+    }).catch(e => {
+      const el = $("apMee"); if (!el) return;
+      el.innerHTML = `${e && e.offline ? "Zonder internet kan je account nu niet mee." : "Je account meegeven lukte nu niet."} Maak straks een koppelcode in <b>Mijn profiel → Koppel je apparaten</b> en typ hem in de app.`;
+    });
+  }
+  /* update 179: vlak vóór ‘Zet op beginscherm’ een koppelcode in het adres én in het manifest zetten. De app op het
+     beginscherm heeft een eigen geheugen, maar start op dit adres en koppelt dan in één tik (zie de aankomst bovenaan).
+     iOS neemt het adres van de pagina of de start_url uit het manifest mee; daarom allebei. */
+  async function beginscherm(){
+    let r;
+    if (demo) r = { code: "K7M3QP", seconden: 600 };
+    else {
+      await online.koppelcode();
+      const a = online.account();
+      r = await online.rpc("koppel_maak", { p_id: a.id, p_key: a.key });
+    }
+    try {
+      const u = new URLSearchParams(location.search); u.set("koppel", r.code);
+      history.replaceState(null, "", location.pathname + "?" + u.toString());
+      const link = document.querySelector('link[rel="manifest"]');
+      if (link){
+        const basis = new URL(link.getAttribute("href"), location.href), abs = x => new URL(x, basis).href;
+        const m = await (await fetch(basis.href)).json();
+        m.start_url = abs("./?koppel=" + r.code); m.id = abs(m.id || "./"); m.scope = abs(m.scope || "./");
+        m.icons = (m.icons || []).map(i => Object.assign({}, i, { src: abs(i.src) }));
+        link.setAttribute("href", URL.createObjectURL(new Blob([JSON.stringify(m)], { type: "application/manifest+json" })));
+      }
+    } catch(e){}
+    return r;
   }
 
   /* ---------- Koppel je apparaten ---------- */
@@ -262,7 +305,7 @@ const Apparaat = (() => {
   function invoer(code){
     const p = online.enabled && online.player();
     toon(kop("Ik heb een koppelcode", "Koppel je apparaten") + `
-      <p>${code ? "Je scande de QR-code van je andere apparaat. Tik op <b>Koppel</b>, dan speel je hier verder als jij." : "Maak op je andere apparaat een code: Mijn profiel → Koppel je apparaten → <b>Koppel een nieuw apparaat</b>. Typ hem hier in."}</p>
+      <p>${code ? "Je koppelcode staat al klaar. Tik op <b>Koppel</b>, dan speel je hier verder als jij." : "Maak op je andere apparaat een code: Mijn profiel → Koppel je apparaten → <b>Koppel een nieuw apparaat</b>. Typ hem hier in."}</p>
       <label class="flab" for="apIn">Koppelcode (6 tekens)</label>
       <div class="row2"><input id="apIn" class="apin" maxlength="8" placeholder="ABC 234" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" value="${code ? esc(mooi(code)) : ""}"><button class="btn" id="apGo">Koppel</button></div>
       <span class="msg" id="apMsg" aria-live="polite"></span>
@@ -359,5 +402,6 @@ const Apparaat = (() => {
   function start(){
     if (online.enabled && online.account()) meld().catch(() => {});
   }
-  return { start, meld, sectie, bind, app, koppel, verwerkLink, nummer, isApp, stand };
+  const linkWacht = () => { try { return !!sessionStorage.getItem(K.in); } catch(e){ return false; } };
+  return { start, meld, sectie, bind, app, koppel, invoer, verwerkLink, linkWacht, nummer, isApp, stand };
 })();

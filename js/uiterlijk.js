@@ -5,7 +5,8 @@
      · reeks als chip in de kop (de vier tegels verdwijnen; eikels en avatar staan er al)
      · dagcasuskaart boven de waarnemingen: welke casus, de datum, klassiek/expert en een balkje met de waarnemingen
      · op de telefoon staat het invoerveld vast onderin boven de tabbalk zolang je speelt; bij een open toetsenbord
-       schuift het mee omhoog en gaat de tabbalk even weg */
+       schuift het mee omhoog en gaat de tabbalk even weg
+   Review 174: in het Vestiarium staan de platen direct onder de voortgang (zie ‘onder’ hieronder) */
 "use strict";
 const Uiterlijk = (() => {
   const html = document.documentElement;
@@ -27,9 +28,40 @@ const Uiterlijk = (() => {
       reeks.setAttribute("aria-label", reeks.title);
     } catch(e){ reeks.hidden = true; }
   }
+  /* ── plaatteller (rij 228): vierde chip in de kop, met een mini-ring en je aantal platen; tik = naar het Vestiarium ── */
+  const platen = document.createElement("button");
+  platen.type = "button"; platen.className = "nw-platen"; platen.id = "nwPlaten"; platen.hidden = true;
+  platen.onclick = () => { try { showDex(); } catch(e){} };
+  $("eikelBtn").after(platen);
+  const OOG = `<svg class="nw-oog" aria-hidden="true" viewBox="0 0 22 22" width="11" height="11" fill="currentColor"><ellipse cx="11" cy="14" rx="4.2" ry="3.6"/><ellipse cx="5.5" cy="8.6" rx="1.7" ry="2.2"/><ellipse cx="9" cy="5.6" rx="1.7" ry="2.3"/><ellipse cx="13" cy="5.6" rx="1.7" ry="2.3"/><ellipse cx="16.5" cy="8.6" rx="1.7" ry="2.2"/></svg>`;
+  function tekenPlaten(){
+    try {
+      const dex = store.get().dex || {};
+      const n = DEX.filter(t => dex[t.id] && dex[t.id].w > 0).length, tot = DEX.length;
+      platen.hidden = false;
+      platen.style.setProperty("--nw-pct", Math.round(100 * n / Math.max(1, tot)));
+      platen.innerHTML = `<span class="nw-ring" aria-hidden="true">${OOG}</span><b>${n}<span class="nw-tot">/${tot}</span></b>`;
+      platen.setAttribute("aria-label", `${n} van ${tot} platen gedetermineerd. Naar het ${NAAM.vestiarium}`);
+      platen.title = `${n} van ${tot} platen gedetermineerd`;
+    } catch(e){ platen.hidden = true; }
+  }
+  /* past de kop niet op één regel (veel chips op een smalle telefoon, bijv. in december), dan worden eerst de chips compacter en
+     gaat pas daarna het woord ‘Vestigia’ weg (het logo blijft; de knop heeft zijn eigen aria-label). */
+  const bar = document.querySelector(".mh-bar");
+  function pasKop(){
+    if (!bar) return;
+    html.classList.remove("nw-kopsmal", "nw-kopklein");
+    if (bar.offsetHeight <= 52) return;
+    html.classList.add("nw-kopsmal");            /* eerst: chips en menuknop compacter */
+    if (bar.offsetHeight > 52) html.classList.add("nw-kopklein");   /* dan pas: ‘Vestigia’ weg, logo blijft */
+  }
+  if (bar){
+    addEventListener("resize", pasKop);
+    if (typeof MutationObserver !== "undefined") new MutationObserver(pasKop).observe(bar, { attributes: true, attributeFilter: ["hidden"], childList: true, characterData: true, subtree: true });
+  }
   if (typeof renderTiles === "function"){
     const oud = renderTiles;
-    window.renderTiles = function(){ const r = oud.apply(this, arguments); tekenReeks(); return r; };
+    window.renderTiles = function(){ const r = oud.apply(this, arguments); tekenReeks(); tekenPlaten(); pasKop(); return r; };
   }
 
   /* ── Vestiarium (fase 3): voortgangsring om het aantal, en elke plaat kent de kleur van zijn diergroep ── */
@@ -50,6 +82,43 @@ const Uiterlijk = (() => {
     const oud = window[n];
     window[n] = function(){ const r = oud.apply(this, arguments); try { dexExtra(); } catch(e){} return r; };
   });
+  /* review 174: de platen staan direct onder de voortgang; trofeeën, prestaties, veldweken, dwaalgasten en ‘meer apparaten’ komen
+     eronder. De elementen worden echt verplaatst (niet alleen met CSS), zodat de tabvolgorde bij het beeld blijft passen. */
+  (() => {
+    const raster = $("dexGrid"); if (!raster) return;
+    const onder = ["trofRij", "dexPrest", "dexVeldweken", "dexDwaal"].map($).filter(Boolean);
+    const carry = document.querySelector("#dexView details.carry"); if (carry) onder.push(carry);
+    raster.after(...onder);
+    /* rij 174: snelkoppelingen onder de voortgang naar wat nu onder de platen staat. Een knop verschijnt alleen als
+       het onderdeel zichtbaar is; trofeeën klappen bij het springen meteen open. */
+    const kopje = document.querySelector("#dexView .dexhead"); if (!kopje) return;
+    const doelen = [["trofRij", "Trofeeën"], ["dexPrest", "Prestaties"], ["dexVeldweken", "Veldweken"], ["dexDwaal", "Dwaalgasten"]]
+      .map(([id, t]) => [$(id), t]).filter(([el]) => el);
+    const snel = document.createElement("nav");
+    snel.className = "nw-snel"; snel.id = "nwSnel"; snel.setAttribute("aria-label", "Spring naar");
+    snel.innerHTML = `<span class="nw-snel-t" aria-hidden="true">Spring naar</span>` +
+      doelen.map(([el, t]) => `<button type="button" class="nw-snel-k" data-doel="${el.id}">${t}</button>`).join("");
+    kopje.after(snel);
+    const bijwerken = () => {
+      let n = 0;
+      for (const [el] of doelen){ const k = snel.querySelector(`[data-doel="${el.id}"]`); k.hidden = el.hidden; if (!el.hidden) n++; }
+      snel.hidden = n === 0;
+    };
+    bijwerken();
+    const let_op = new MutationObserver(bijwerken);
+    for (const [el] of doelen) let_op.observe(el, { attributes: true, attributeFilter: ["hidden"] });
+    snel.addEventListener("click", e => {
+      const k = e.target.closest(".nw-snel-k"); if (!k) return;
+      const el = $(k.dataset.doel); if (!el || el.hidden) return;
+      if (el.tagName === "DETAILS") el.open = true;
+      const plak = $("dexPlak");
+      if (plak) html.style.setProperty("--nw-plak", plak.offsetHeight + "px");
+      const stil = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: stil ? "auto" : "smooth", block: "start" });
+      const focus = el.tagName === "DETAILS" ? el.querySelector("summary") : el.querySelector("h3");
+      if (focus){ if (!focus.hasAttribute("tabindex") && focus.tagName !== "SUMMARY") focus.setAttribute("tabindex", "-1"); focus.focus({ preventScroll: true }); }
+    });
+  })();
   /* de balk met zoeken en filters plakt onder de kop: hoogte van de kop doorgeven */
   const kop = $("masthead");
   const kopMaat = () => { if (kop) html.style.setProperty("--nw-kop", kop.offsetHeight + "px"); };
@@ -104,7 +173,7 @@ const Uiterlijk = (() => {
   /* ── invoer vast onderin (telefoon) ── */
   const det = document.querySelector(".det");
   /* kortere tekst in het veld: de lange past niet naast de knop */
-  if ($("gInput")) $("gInput").placeholder = "Soort of groep, bijv. ‘uil’";
+  if ($("gInput")) $("gInput").placeholder = "Soort of groep, bijv. uil";
   const zetMaat = () => {
     const tab = $("tabbar"); if (tab) html.style.setProperty("--nw-tab", tab.offsetHeight + "px");
     html.style.setProperty("--nw-dock", det.offsetHeight + "px");

@@ -21,12 +21,12 @@ const ZOEKGROEPEN = [
   { naam: "Kevers",     w: ["kever", "kevers", "coleoptera"], g: "K" },
   { naam: "Insecten",   w: ["insect", "insecten"], ids: ["pimpernelblauwtje", "donker-pimpernelblauwtje", "teunisbloempijlstaart", "grote-vos",
       "grote-weerschijnvlinder", "kleine-ijsvogelvlinder", "gevlekte-witsnuitlibel", "sierlijke-witsnuitlibel", "rivierrombout", "beekrombout",
-      "bosbeekjuffer", "vermiljoenkever", "vliegend-hert"] },
+      "bosbeekjuffer", "vermiljoenkever", "vliegend-hert", "sleedoornpage", "iepenpage", "gentiaanblauwtje", "grote-vuurvlinder", "bruine-eikenpage", "kommavlinder", "veldparelmoervlinder", "spiegeldikkopje", "groene-glazenmaker", "gaffellibel", "oostelijke-witsnuitlibel", "gestreepte-waterroofkever"] },
 
   /* zoogdieren */
   { naam: "Vleermuizen", w: ["vleermuis", "vleermuizen"], ids: ["watervleermuis", "laatvlieger", "gewone-dwergvleermuis", "ruige-dwergvleermuis",
       "rosse-vleermuis", "meervleermuis", "franjestaart", "ingekorven-vleermuis", "tweekleurige-vleermuis", "grijze-grootoorvleermuis",
-      "gewone-grootoorvleermuis", "gewone-baardvleermuis"] },
+      "gewone-grootoorvleermuis", "gewone-baardvleermuis", "kleine-dwergvleermuis", "vale-vleermuis"] },
   { naam: "Knaagdieren", w: ["knaagdier", "knaagdieren"], ids: ["bever", "hamster", "hazelmuis", "eikelmuis", "eekhoorn", "bosmuis", "grote-bosmuis", "dwergmuis",
       "woelrat", "aardmuis", "rosse-woelmuis", "noordse-woelmuis", "veldmuis", "bruine-rat", "huismuis", "muskusrat", "beverrat"] },
   /* echte muizen, woelmuizen en slaapmuizen; spitsmuizen en vleermuizen vind je via de naam, maar staan lager */
@@ -97,14 +97,23 @@ const ZOEKGROEPEN = [
 
   /* vlinders */
   { naam: "Dagvlinders", w: ["dagvlinder", "dagvlinders"], ids: ["pimpernelblauwtje", "donker-pimpernelblauwtje", "grote-vos", "grote-weerschijnvlinder",
-      "kleine-ijsvogelvlinder", "kleine-vos"] },
+      "kleine-ijsvogelvlinder", "kleine-vos", "sleedoornpage", "iepenpage", "gentiaanblauwtje", "grote-vuurvlinder",
+      "bruine-eikenpage", "kommavlinder", "veldparelmoervlinder", "spiegeldikkopje", "kleine-vuurvlinder", "groot-dikkopje", "geelsprietdikkopje",
+      "bosparelmoervlinder"] },
   { naam: "Nachtvlinders", w: ["nachtvlinder", "nachtvlinders", "mot", "motten"], ids: ["teunisbloempijlstaart", "groot-avondrood"] },
   { naam: "Pijlstaarten", w: ["pijlstaarten"], ids: ["teunisbloempijlstaart", "groot-avondrood"] },
-  { naam: "Blauwtjes", w: ["blauwtjes"], ids: ["pimpernelblauwtje", "donker-pimpernelblauwtje"] },
+  { naam: "Blauwtjes", w: ["blauwtjes"], ids: ["pimpernelblauwtje", "donker-pimpernelblauwtje", "gentiaanblauwtje"] },
 
   /* libellen en kevers (update 14) */
   { naam: "Juffers", w: ["juffer", "juffers", "beekjuffer", "beekjuffers", "waterjuffer", "waterjuffers"], ids: ["bosbeekjuffer", "weidebeekjuffer"] },
-  { naam: "Rombouten", w: ["rombout", "rombouten"], ids: ["rivierrombout", "beekrombout", "plasrombout"] },
-  { naam: "Witsnuitlibellen", w: ["witsnuit", "witsnuitlibel", "witsnuitlibellen"], ids: ["gevlekte-witsnuitlibel", "sierlijke-witsnuitlibel", "noordse-witsnuitlibel"] },
-  { naam: "Vliegende herten", w: ["vliegende herten", "hertkever", "hertkevers"], ids: ["vliegend-hert", "klein-vliegend-hert"] }
+  { naam: "Rombouten", w: ["rombout", "rombouten"], ids: ["rivierrombout", "beekrombout", "plasrombout", "gaffellibel"] },
+  { naam: "Witsnuitlibellen", w: ["witsnuit", "witsnuitlibel", "witsnuitlibellen"], ids: ["gevlekte-witsnuitlibel", "sierlijke-witsnuitlibel", "noordse-witsnuitlibel", "oostelijke-witsnuitlibel"] },
+  { naam: "Vliegende herten", w: ["vliegende herten", "hertkever", "hertkevers"], ids: ["vliegend-hert", "klein-vliegend-hert"] },
+  /* update 139 + 142 */
+  { naam: "Pages", w: ["page", "pages", "kleine page", "kleine pages"], ids: ["sleedoornpage", "iepenpage", "bruine-eikenpage"] },
+  { naam: "Vuurvlinders", w: ["vuurvlinders"], ids: ["grote-vuurvlinder", "kleine-vuurvlinder"] },
+  { naam: "Dikkopjes", w: ["dikkopje", "dikkopjes"], ids: ["kommavlinder", "spiegeldikkopje", "groot-dikkopje", "geelsprietdikkopje"] },
+  { naam: "Parelmoervlinders", w: ["parelmoer", "parelmoervlinder", "parelmoervlinders"], ids: ["veldparelmoervlinder", "bosparelmoervlinder"] },
+  { naam: "Glazenmakers", w: ["glazenmaker", "glazenmakers"], ids: ["groene-glazenmaker", "blauwe-glazenmaker"] },
+  { naam: "Waterroofkevers", w: ["waterroofkever", "waterroofkevers", "waterkever", "waterkevers"], ids: ["gestreepte-waterroofkever", "gewone-geelgerande-waterroofkever"] }
 ];

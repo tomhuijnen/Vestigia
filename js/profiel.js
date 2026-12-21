@@ -67,9 +67,6 @@ const LIJSTEN = {
   noorderlicht: `<defs><linearGradient id="{id}n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ee08f"/><stop offset=".35" stop-color="#22c3c9"/><stop offset=".65" stop-color="#8a6cf0"/><stop offset="1" stop-color="#3ee08f"/></linearGradient><linearGradient id="{id}m" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6ffd9"/><stop offset=".5" stop-color="#c79bff"/><stop offset="1" stop-color="#7ff0e8"/></linearGradient><linearGradient id="{id}k" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef3fb"/><stop offset=".5" stop-color="#6b7688"/><stop offset="1" stop-color="#e6edf7"/></linearGradient><filter id="{id}b" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="1.7"/></filter></defs><circle cx="50" cy="50" r="47" fill="none" stroke="#0a1320" stroke-width="7"/><g class="lj-draai lj-n1"><circle cx="50" cy="50" r="47" fill="none" stroke="url(#{id}n)" stroke-width="4.6"/></g><g class="lj-draai lj-terug"><circle class="lj-adem" cx="50" cy="50" r="47" fill="none" stroke="url(#{id}m)" stroke-width="9" stroke-dasharray="70 78" filter="url(#{id}b)"/></g><g class="lj-draai lj-n3"><circle class="lj-adem lj-adem2" cx="50" cy="50" r="47" fill="none" stroke="#b6ffd9" stroke-width="3.4" stroke-dasharray="34 114" filter="url(#{id}b)"/></g><circle cx="50" cy="50" r="43.6" fill="none" stroke="url(#{id}k)" stroke-width=".7"/><circle cx="50" cy="50" r="49.7" fill="none" stroke="url(#{id}k)" stroke-width=".6"/><circle cx="66.1" cy="5.8" r=".7" fill="#ffffff" class="lj-ster" style="--d:-0s"/><circle cx="94.2" cy="66.1" r=".7" fill="#ffffff" class="lj-ster" style="--d:-1.1s"/><circle cx="33.9" cy="94.2" r=".7" fill="#ffffff" class="lj-ster" style="--d:-2.2s"/><circle cx="5.8" cy="33.9" r=".7" fill="#ffffff" class="lj-ster" style="--d:-0.5s"/><circle cx="30.1" cy="7.4" r=".7" fill="#ffffff" class="lj-ster" style="--d:-1.7s"/>`,
   eikenkrans: `<defs><linearGradient id="{id}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".22" stop-color="#e2b84e"/><stop offset=".45" stop-color="#9c6e1e"/><stop offset=".62" stop-color="#f7d77a"/><stop offset=".82" stop-color="#a5741f"/><stop offset="1" stop-color="#ecc865"/></linearGradient><linearGradient id="{id}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc257"/><stop offset="1" stop-color="#4c6b22"/></linearGradient><linearGradient id="{id}e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6b46a"/><stop offset="1" stop-color="#8a5a26"/></linearGradient><filter id="{id}g" x="-.2" y="-.2" width="1.4" height="1.4"><feGaussianBlur stdDeviation="1.2"/></filter></defs><circle cx="50" cy="50" r="47" fill="none" stroke="#6b4a12" stroke-width="7.2"/><circle cx="50" cy="50" r="47" fill="none" stroke="url(#{id}a)" stroke-width="5.6"/><circle cx="50" cy="50" r="44.3" fill="none" stroke="#fff3c4" stroke-width=".6"/><circle cx="50" cy="50" r="49.7" fill="none" stroke="#5e400e" stroke-width=".6"/><g transform="rotate(0 50 50) translate(50 4.6) scale(1.45)"><path d="M-6 0C-5.4-1.6-4.2-1.4-3.6-2.6C-2.6-1.6-1.4-2.6-.6-3.4C.2-2.2 1.4-2.4 2.2-3.2C2.8-1.8 4.4-1.6 5.6-1.2C5.2 0 5.6 1 6.4 1.4C5 2 3.6 2.4 2.4 2.2C1.8 3 .6 3.2-.4 2.4C-1.4 3.2-2.6 3-3.4 2C-4.4 2.4-5.6 1.4-6 0Z" fill="url(#{id}l)" stroke="#3b5418" stroke-width=".45"/><path d="M-5 .2L5.6 .6M-2.6-.1l-.9-1.6M.2 0l.3-2M2.6.3l.9-1.7M-1.2.2l-.6 1.6M1.4.4l.5 1.5" fill="none" stroke="#3b5418" stroke-width=".35" stroke-linecap="round"/></g><g transform="rotate(30 50 50) translate(50 4.6) scale(1.45)"><path d="M-6 0C-5.4-1.6-4.2-1.4-3.6-2.6C-2.6-1.6-1.4-2.6-.6-3.4C.2-2.2 1.4-2.4 2.2-3.2C2.8-1.8 4.4-1.6 5.6-1.2C5.2 0 5.6 1 6.4 1.4C5 2 3.6 2.4 2.4 2.2C1.8 3 .6 3.2-.4 2.4C-1.4 3.2-2.6 3-3.4 2C-4.4 2.4-5.6 1.4-6 0Z" fill="url(#{id}l)" stroke="#3b5418" stroke-width=".45"/><path d="M-5 .2L5.6 .6M-2.6-.1l-.9-1.6M.2 0l.3-2M2.6.3l.9-1.7M-1.2.2l-.6 1.6M1.4.4l.5 1.5" fill="none" stroke="#3b5418" stroke-width=".35" stroke-linecap="round"/></g><g transform="rotate(60 50 50) translate(50 4.6) scale(1.45)"><ellipse cx="0" cy="1" rx="2.2" ry="2.8" fill="url(#{id}e)"/><ellipse cx="-.7" cy=".3" rx=".5" ry="1" fill="#fff" opacity=".35"/><path d="M-2.6-.5C-2.5-2.6 2.5-2.6 2.6-.5Z" fill="#6b4524"/><path d="M-1.8-1.2h3.6M-2.1-.7h4.2" stroke="#8a6036" stroke-width=".35" stroke-dasharray=".5 .5"/><path d="M0-2.3v-1" stroke="#6b4524" stroke-width=".5" stroke-linecap="round"/></g><g transform="rotate(90 50 50) translate(50 4.6) scale(1.45)"><path d="M-6 0C-5.4-1.6-4.2-1.4-3.6-2.6C-2.6-1.6-1.4-2.6-.6-3.4C.2-2.2 1.4-2.4 2.2-3.2C2.8-1.8 4.4-1.6 5.6-1.2C5.2 0 5.6 1 6.4 1.4C5 2 3.6 2.4 2.4 2.2C1.8 3 .6 3.2-.4 2.4C-1.4 3.2-2.6 3-3.4 2C-4.4 2.4-5.6 1.4-6 0Z" fill="url(#{id}l)" stroke="#3b5418" stroke-width=".45"/><path d="M-5 .2L5.6 .6M-2.6-.1l-.9-1.6M.2 0l.3-2M2.6.3l.9-1.7M-1.2.2l-.6 1.6M1.4.4l.5 1.5" fill="none" stroke="#3b5418" stroke-width=".35" stroke-linecap="round"/></g><g transform="rotate(120 50 50) translate(50 4.6) scale(1.45)"><path d="M-6 0C-5.4-1.6-4.2-1.4-3.6-2.6C-2.6-1.6-1.4-2.6-.6-3.4C.2-2.2 1.4-2.4 2.2-3.2C2.8-1.8 4.4-1.6 5.6-1.2C5.2 0 5.6 1 6.4 1.4C5 2 3.6 2.4 2.4 2.2C1.8 3 .6 3.2-.4 2.4C-1.4 3.2-2.6 3-3.4 2C-4.4 2.4-5.6 1.4-6 0Z" fill="url(#{id}l)" stroke="#3b5418" stroke-width=".45"/><path d="M-5 .2L5.6 .6M-2.6-.1l-.9-1.6M.2 0l.3-2M2.6.3l.9-1.7M-1.2.2l-.6 1.6M1.4.4l.5 1.5" fill="none" stroke="#3b5418" stroke-width=".35" stroke-linecap="round"/></g><g transform="rotate(150 50 50) translate(50 4.6) scale(1.45)"><ellipse cx="0" cy="1" rx="2.2" ry="2.8" fill="url(#{id}e)"/><ellipse cx="-.7" cy=".3" rx=".5" ry="1" fill="#fff" opacity=".35"/><path d="M-2.6-.5C-2.5-2.6 2.5-2.6 2.6-.5Z" fill="#6b4524"/><path d="M-1.8-1.2h3.6M-2.1-.7h4.2" stroke="#8a6036" stroke-width=".35" stroke-dasharray=".5 .5"/><path d="M0-2.3v-1" stroke="#6b4524" stroke-width=".5" stroke-linecap="round"/></g><g transform="rotate(180 50 50) translate(50 4.6) scale(1.45)"><path d="M-6 0C-5.4-1.6-4.2-1.4-3.6-2.6C-2.6-1.6-1.4-2.6-.6-3.4C.2-2.2 1.4-2.4 2.2-3.2C2.8-1.8 4.4-1.6 5.6-1.2C5.2 0 5.6 1 6.4 1.4C5 2 3.6 2.4 2.4 2.2C1.8 3 .6 3.2-.4 2.4C-1.4 3.2-2.6 3-3.4 2C-4.4 2.4-5.6 1.4-6 0Z" fill="url(#{id}l)" stroke="#3b5418" stroke-width=".45"/><path d="M-5 .2L5.6 .6M-2.6-.1l-.9-1.6M.2 0l.3-2M2.6.3l.9-1.7M-1.2.2l-.6 1.6M1.4.4l.5 1.5" fill="none" stroke="#3b5418" stroke-width=".35" stroke-linecap="round"/></g><g transform="rotate(210 50 50) translate(50 4.6) scale(1.45)"><path d="M-6 0C-5.4-1.6-4.2-1.4-3.6-2.6C-2.6-1.6-1.4-2.6-.6-3.4C.2-2.2 1.4-2.4 2.2-3.2C2.8-1.8 4.4-1.6 5.6-1.2C5.2 0 5.6 1 6.4 1.4C5 2 3.6 2.4 2.4 2.2C1.8 3 .6 3.2-.4 2.4C-1.4 3.2-2.6 3-3.4 2C-4.4 2.4-5.6 1.4-6 0Z" fill="url(#{id}l)" stroke="#3b5418" stroke-width=".45"/><path d="M-5 .2L5.6 .6M-2.6-.1l-.9-1.6M.2 0l.3-2M2.6.3l.9-1.7M-1.2.2l-.6 1.6M1.4.4l.5 1.5" fill="none" stroke="#3b5418" stroke-width=".35" stroke-linecap="round"/></g><g transform="rotate(240 50 50) translate(50 4.6) scale(1.45)"><ellipse cx="0" cy="1" rx="2.2" ry="2.8" fill="url(#{id}e)"/><ellipse cx="-.7" cy=".3" rx=".5" ry="1" fill="#fff" opacity=".35"/><path d="M-2.6-.5C-2.5-2.6 2.5-2.6 2.6-.5Z" fill="#6b4524"/><path d="M-1.8-1.2h3.6M-2.1-.7h4.2" stroke="#8a6036" stroke-width=".35" stroke-dasharray=".5 .5"/><path d="M0-2.3v-1" stroke="#6b4524" stroke-width=".5" stroke-linecap="round"/></g><g transform="rotate(270 50 50) translate(50 4.6) scale(1.45)"><path d="M-6 0C-5.4-1.6-4.2-1.4-3.6-2.6C-2.6-1.6-1.4-2.6-.6-3.4C.2-2.2 1.4-2.4 2.2-3.2C2.8-1.8 4.4-1.6 5.6-1.2C5.2 0 5.6 1 6.4 1.4C5 2 3.6 2.4 2.4 2.2C1.8 3 .6 3.2-.4 2.4C-1.4 3.2-2.6 3-3.4 2C-4.4 2.4-5.6 1.4-6 0Z" fill="url(#{id}l)" stroke="#3b5418" stroke-width=".45"/><path d="M-5 .2L5.6 .6M-2.6-.1l-.9-1.6M.2 0l.3-2M2.6.3l.9-1.7M-1.2.2l-.6 1.6M1.4.4l.5 1.5" fill="none" stroke="#3b5418" stroke-width=".35" stroke-linecap="round"/></g><g transform="rotate(300 50 50) translate(50 4.6) scale(1.45)"><path d="M-6 0C-5.4-1.6-4.2-1.4-3.6-2.6C-2.6-1.6-1.4-2.6-.6-3.4C.2-2.2 1.4-2.4 2.2-3.2C2.8-1.8 4.4-1.6 5.6-1.2C5.2 0 5.6 1 6.4 1.4C5 2 3.6 2.4 2.4 2.2C1.8 3 .6 3.2-.4 2.4C-1.4 3.2-2.6 3-3.4 2C-4.4 2.4-5.6 1.4-6 0Z" fill="url(#{id}l)" stroke="#3b5418" stroke-width=".45"/><path d="M-5 .2L5.6 .6M-2.6-.1l-.9-1.6M.2 0l.3-2M2.6.3l.9-1.7M-1.2.2l-.6 1.6M1.4.4l.5 1.5" fill="none" stroke="#3b5418" stroke-width=".35" stroke-linecap="round"/></g><g transform="rotate(330 50 50) translate(50 4.6) scale(1.45)"><ellipse cx="0" cy="1" rx="2.2" ry="2.8" fill="url(#{id}e)"/><ellipse cx="-.7" cy=".3" rx=".5" ry="1" fill="#fff" opacity=".35"/><path d="M-2.6-.5C-2.5-2.6 2.5-2.6 2.6-.5Z" fill="#6b4524"/><path d="M-1.8-1.2h3.6M-2.1-.7h4.2" stroke="#8a6036" stroke-width=".35" stroke-dasharray=".5 .5"/><path d="M0-2.3v-1" stroke="#6b4524" stroke-width=".5" stroke-linecap="round"/></g><g class="lj-glans" filter="url(#{id}g)"><circle cx="50" cy="50" r="47" fill="none" stroke="#fffbe8" stroke-width="5.5" stroke-opacity=".75" stroke-dasharray="14 281.3" stroke-linecap="round"/><circle cx="50" cy="50" r="47" fill="none" stroke="#ffffff" stroke-width="3" stroke-opacity=".9" stroke-dasharray="12 283.3" stroke-dashoffset="-8" stroke-linecap="round"/></g><g transform="translate(9.3 26.5)"><path class="lj-fonkel" d="M0-4.2L.9-.9L4.2 0L.9.9L0 4.2L-.9.9L-4.2 0L-.9-.9Z" fill="#ffffff"/></g>`
 };
-/* Medaille-embleem rechtsonder: een gouden munt met ster aan een groen lint. Staat altijd bij een medaille-avatar,
-   met of zonder lijst, zodat je in de ranglijst ziet dat de avatar verdiend is en niet gekocht. */
-const MEDAILLE_EMBLEEM = `<g transform="translate(78 78) scale(1.25)"><path d="M-6 -16L-2 -6H2L6 -16Z" fill="#4b7a5e" stroke="#2e5a40" stroke-width=".8"/><circle r="9.5" fill="#c9972e"/><circle r="7.6" fill="#e9c35a"/><path d="M0 -4.6L1.3 -1.4L4.6 -1.3L2 .8L2.9 4.2L0 2.3L-2.9 4.2L-2 .8L-4.6 -1.3L-1.3 -1.4Z" fill="#fff7d6"/></g>`;
 /* Medaille-glans (update 12): een lichtstreep die om de paar seconden schuin over een medaille-avatar trekt, met een
    fonkeling. Zo vallen de verdiende avatars van de meest zeldzame soorten op in de ranglijst, zonder lijst eromheen.
    Elke avatar krijgt een eigen vertraging, zodat ze in de ranglijst niet allemaal tegelijk glanzen. */
@@ -78,6 +75,15 @@ const MEDAILLE_GLANS = id => `<defs><linearGradient id="${id}gl" x1="0" y1="0" x
    avatar (en om de levelring), in Mijn profiel, de ranglijst en op de profielkaart. Ze laten het levelbolletje
    linksonder en de sterretjes bovenin vrij, en komen in plaats van het oude embleem rechtsonder in de avatar.
    Een gekochte lijst blijft gewoon zichtbaar. Af en toe een fonkeling (niet bij ‘minder beweging’). */
+/* update 126: de lijst ‘Meester van het Vestiarium’ (alleen bij een vol Vestiarium, niet te koop): groen geëmailleerde band met gouden randen, een kring van kleine gouden platen en bovenaan een medaillon
+     met ster; af en toe glijdt er een glans rond (stopt bij ‘minder beweging’) */
+const MEESTER_PLAATJES = Array.from({ length: 14 }, (_, i) => {
+  const a = i * (360 / 14) + 360 / 28;
+  if (Math.abs(((a + 180) % 360) - 180) < 20) return "";
+  return `<g transform="rotate(${a.toFixed(1)} 50 50)"><rect x="47.6" y="0.6" width="4.8" height="5.8" rx=".6" fill="#f3d27a" stroke="#7a5512" stroke-width=".45"/><rect x="47.6" y="0.6" width="4.8" height="1.7" rx=".5" fill="#a5741f"/></g>`;
+  }).join("");
+LIJSTEN.meester = `<defs><linearGradient id="{id}mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".3" stop-color="#d9ad45"/><stop offset=".55" stop-color="#8f6418"/><stop offset=".8" stop-color="#f1cd6a"/><stop offset="1" stop-color="#b8862a"/></linearGradient><linearGradient id="{id}mb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#245c40"/><stop offset="1" stop-color="#0f3324"/></linearGradient><linearGradient id="{id}ms" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><circle cx="50" cy="50" r="46.6" fill="none" stroke="url(#{id}mb)" stroke-width="7.6"/><circle cx="50" cy="50" r="49.6" fill="none" stroke="url(#{id}mg)" stroke-width="1.4"/><circle cx="50" cy="50" r="42.9" fill="none" stroke="url(#{id}mg)" stroke-width="1.6"/>${MEESTER_PLAATJES}<g class="lj-draai lj-traag"><path d="M14 22A46.6 46.6 0 0 1 30 8" stroke="url(#{id}ms)" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/></g><circle cx="50" cy="4.2" r="6.2" fill="url(#{id}mg)" stroke="#6b4a12" stroke-width=".7"/><path d="M50 .6l1.15 2.35 2.6.38-1.88 1.83.44 2.58L50 6.52l-2.32 1.22.44-2.58-1.88-1.83 2.6-.38z" fill="#fff8dc" stroke="#7a5512" stroke-width=".3"/>`;
+
 function laurierTak(a0, a1, n, s){
   const r = 56, rad = a => a * Math.PI / 180, pt = (a, rr) => [50 + rr * Math.cos(rad(a)), 50 + rr * Math.sin(rad(a))];
   const dir = a1 > a0 ? 1 : -1, [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r), f = v => v.toFixed(2);
@@ -117,8 +123,27 @@ let avNr = 0;
             uilenoog op Mint. De tekening komt dan twee keer in beeld; een masker kiest per plek de juiste laag.
    Nameten met: node tools/avatarcontrast.mjs --html overzicht.html */
 const AV_DETAIL = "#1f3428";
-function avatarTekening(avatar, k, id){
-  const src = AVATARS[avatar].replaceAll("{id}", id), donker = k.det || AV_DETAIL;
+/* update 151: niveau 2 ‘in topvorm’ (data/avatars-niveau2.js); n2 = true tekent die versie als hij er is */
+const heeftN2 = avatar => typeof AVATARS_N2 !== "undefined" && !!AVATARS_N2[avatar];
+/* update 206: niveau-2-taferelen in eigen kleuren (geen currentColor) lieten de spelerskleur helemaal weg. Daarom kleurt de
+   lucht mee: over de luchtlaag ({id}l) komt de spelerskleur met mix-blend-mode color (licht en donker van de lucht blijven,
+   de tint wordt die van de speler); bij een edelsteenkleur glanzen de facetten door de lucht. Het dier zelf blijft natuurlijk. */
+const N2_TINT = .55;
+/* welke laag meekleurt als het niet de lucht ({id}l) is, en hoe sterk: alver = het water, kerkuil = de nacht in de
+   boomholte, ruigpootuil = de stam (de lucht is daar maar een randje). Een derde waarde "normal" legt de spelerskleur er
+   gewoon half doorzichtig over: bij een bijna zwarte lucht (lederschildpad) doet ‘color’ te weinig. */
+const N2_LAAG = { "gestippelde-alver": ["w"], kerkuil: ["gt"], ruigpootuil: ["s", .3], "dg-lederschildpad": ["l", .5, "normal"] };
+function n2Lucht(src, k, id, avatar){
+  if (src.includes("currentColor")) return src;
+  const [s, sterkte, meng] = N2_LAAG[avatar] || ["l"];
+  const laag = new RegExp(`<path fill="url\\(#${id}${s}\\)"(?: fill-opacity="[^"]*")? d="([^"]+)"\\/>`);
+  return src.replace(laag, (heel, d) => heel
+    + `<path fill="${k.bg}" d="${d}" opacity="${sterkte || N2_TINT}" style="mix-blend-mode:${meng || "color"}"/>`
+    + (k.edel ? `<g clip-path="url(#${id}lc)" opacity=".5">${edelLaag(k.edel, id)}</g><clipPath id="${id}lc"><path d="${d}"/></clipPath>` : ""));
+}
+function avatarTekening(avatar, k, id, n2){
+  const ruw = (n2 && heeftN2(avatar) ? AVATARS_N2[avatar] : AVATARS[avatar]).replaceAll("{id}", id), donker = k.det || AV_DETAIL;
+  const src = n2 && heeftN2(avatar) ? n2Lucht(ruw, k, id, avatar) : ruw;
   const met = c => c === AV_DETAIL ? src : src.replaceAll(AV_DETAIL, c);
   if (!k.licht || !src.includes(AV_DETAIL)) return `<g clip-path="url(#${id})" color="${k.fg}">${met(donker)}</g>`;
   /* masker: de tekening zonder details op de achtergrond, omgezet naar ‘donkerder dan de grens’ (wit) of niet (leeg) */
@@ -127,18 +152,32 @@ function avatarTekening(avatar, k, id){
     <mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style="mask-type:alpha"><g filter="url(#${id}f)"><circle cx="50" cy="50" r="50" fill="${k.bg}"/><g color="${k.fg}">${met("none")}</g></g></mask></defs>
     <g clip-path="url(#${id})" color="${k.fg}">${met(donker)}<g mask="url(#${id}m)">${met(k.licht)}</g></g>`;
 }
-/* p = { avatar, frame, color, name }; medaille-avatars krijgen het medaille-embleem rechtsonder, behalve waar de
-   lauriertakken eromheen komen (laurier = true; update 57) */
+/* update 151: zolang je niveau 2 nog niet hebt, blijft die tekening een verrassing. Een echt silhouet kan niet bij alle
+   avatars (veel niveau-2-tekeningen zijn hele taferelen in natuurlijke kleuren), dus je ziet hem verhuld: sterk vervaagd,
+   zonder kleur en gedimd, met een vraagteken. Zo zie je dat er iets nieuws achter zit, maar niet wat. */
+function avatarVerhuld(avatar, k, id){
+  const donker = lumVan(k.bg) > .35;
+  return `<defs><filter id="${id}s" x="-10" y="-10" width="120" height="120" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="4.2"/><feColorMatrix type="saturate" values=".15"/></filter></defs>
+    <g clip-path="url(#${id})"><g filter="url(#${id}s)" opacity=".75">${avatarTekening(avatar, k, id, true)}</g>
+      <circle cx="50" cy="50" r="50" fill="${donker ? "#fff" : "#000"}" fill-opacity="${donker ? .22 : .28}"/>
+      <text x="50" y="50" dy=".36em" text-anchor="middle" font-size="44" font-family="Rubik, sans-serif" font-weight="700" fill="${k.fg}" fill-opacity=".9">?</text></g>`;
+}
+const lumVan = hex => { const n = parseInt(hex.slice(1), 16), c = v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+  return .2126 * c(n >> 16) + .7152 * c((n >> 8) & 255) + .0722 * c(n & 255); };
+/* p = { avatar, frame, color, name, niveau, silhouet }; niveau 2 = de tekening ‘in topvorm’ (update 151). Medaille-avatars krijgen
+   geen embleem meer in de tekening (update 173): waar het ertoe doet komen de lauriertakken eromheen (metLaurier; update 57).
+   De parameter laurier wordt niet meer gebruikt, maar blijft staan zodat bestaande aanroepen niet hoeven te veranderen. */
 function avatarSVG(p, cls, laurier){
   p = p || {};
   const k = KLEUREN[p.color] || KLEUREN.groen, id = "av" + (++avNr), teken = p.avatar && AVATARS[p.avatar];
   const medaille = teken && MEDALS.some(t => t.id === p.avatar);
   const glans = medaille || !!k.edel || (teken && typeof PRESTIGE_AVATARS !== "undefined" && PRESTIGE_AVATARS.has(p.avatar));
   const binnen = teken
-    ? avatarTekening(p.avatar, k, id)
+    ? (p.silhouet && heeftN2(p.avatar) ? avatarVerhuld(p.avatar, k, id) : avatarTekening(p.avatar, k, id, p.niveau === 2))
     : `<text x="50" y="50" dy=".35em" text-anchor="middle" font-size="46" font-family="Rubik, sans-serif" font-weight="600" fill="${k.fg}">${esc(((p.name || "?").trim()[0] || "?").toUpperCase())}</text>`;
   return `<svg class="${cls || "avatar"}" viewBox="0 0 100 100" aria-hidden="true" style="--av-bg:${k.bg}"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="50"/></clipPath></defs>
-    <circle cx="50" cy="50" r="50" fill="${k.bg}"/>${k.edel ? edelLaag(k.edel, id) : ""}${binnen}${glans ? MEDAILLE_GLANS(id) : ""}${p.frame && LIJSTEN[p.frame] ? LIJSTEN[p.frame].replaceAll("{id}", id) : ""}${medaille && !laurier ? MEDAILLE_EMBLEEM : ""}</svg>`;
+    <circle cx="50" cy="50" r="50" fill="${k.bg}"/>${k.edel ? edelLaag(k.edel, id) : ""}${binnen}${glans ? MEDAILLE_GLANS(id) : ""}${p.frame && LIJSTEN[p.frame] ? LIJSTEN[p.frame].replaceAll("{id}", id) : ""}</svg>`;
 }
 
 const Profiel = (() => {
@@ -216,7 +255,8 @@ const Profiel = (() => {
       const oudPrest = lees(K.prest);
       const [w, pr, items, prof, shop] = await Promise.all([
         haalWallet(), haalPrestaties(), online.rpc("my_items", args()),
-        online.rpc("player_profiles", { p_names: [p().name] }), winkel ? Promise.resolve(winkel) : online.rpc("shop")
+        online.rpc("player_profiles", { p_names: [p().name] }), winkel ? Promise.resolve(winkel) : online.rpc("shop"),
+        haalNiveaus()
       ]);
       onthoudGemist(oudPrest, pr);
       zet(K.items, items || []); winkel = (shop || []).slice().sort((a, b) => (a.for_sale === b.for_sale ? 0 : a.for_sale ? -1 : 1) || a.price - b.price || a.sort - b.sort);
@@ -228,7 +268,7 @@ const Profiel = (() => {
         .then(r => { zet(K.beloning, r || []); inVestiarium(); if (VIEW === "profiel") teken(); }).catch(() => {});
       mijlBelofte = haalMijlpalen(true);
       Levels.haal().catch(() => {});
-      const me = (prof || [])[0]; if (me) { zet(K.mij, { avatar: me.avatar, subtitle: me.subtitle, frame: me.frame, color: me.color, vleugels: me.vleugels || null }); anderen.set(me.name.toLowerCase(), Object.assign(me, { t: Date.now() })); }
+      const me = (prof || [])[0]; if (me) { zet(K.mij, { avatar: me.avatar, subtitle: me.subtitle, frame: me.frame, color: me.color, vleugels: me.vleugels || null, niveau: me.niveau || 1 }); anderen.set(me.name.toLowerCase(), Object.assign(me, { t: Date.now() })); }
       saldoInKop(); renderMenu();
       return true;
     } catch(e){
@@ -519,14 +559,26 @@ const Profiel = (() => {
   const PRESTIGE = 1000;     // vanaf zoveel eikels krijgt een item in de shop een gouden prestige-kaart
   const BIJZONDER = 300;     // update 39: ondertitels van 300 tot 1000 eikels staan in een eigen groep ‘Bijzonder’
   const prijsTekst = n => Number(n).toLocaleString("nl-NL");
+  /* update 178: lange namen breken alleen op de woordgrens. Vleugels altijd in twee regels (vogelnaam / ‘vleugels’);
+     bij andere lange namen een zacht afbreekstreepje (|) dat alleen zichtbaar wordt als de naam niet past. */
+  const BREUK = ["Beek|donder|pad", "Levend|barende", "modder|kruiper", "Vuur|salamander", "Oleander|pijlstaart", "groot|oor|vleer|muis",
+    "vleer|muis", "Vliegen|vanger", "vliegen|vanger", "Leder|schild|pad", "Zand|hagedis", "Bosbeek|juffer", "Knoflook|pad", "Lammer|gier",
+    "Ruigpoot|uil", "woel|muis", "Sneeuw|vlokken", "Berken|schors", "Vuur|vliegjes", "Noorder|licht", "Vesti|arium", "Twee|kleurige"];
+  const naamHTML = (label, item) => {
+    const vl = item && item.kind === "vleugels" && /^(.+)(vleugels)$/.exec(label);
+    if (vl) return `${esc(vl[1])}<br>${vl[2]}`;
+    return BREUK.reduce((t, w) => t.split(w.replace(/\|/g, "")).join(w.replace(/\|/g, "&shy;")), esc(label));
+  };
   const knop = (waarde, inhoud, label, staat, item) => `<button class="pfopt${staat === "aan" ? " aan" : ""}${staat === "dicht" ? " dicht" : ""}${item && item.price >= PRESTIGE ? " prestige" : ""}" data-v="${esc(waarde)}"${item ? ` data-item="${esc(item.item)}" data-prijs="${item.price}"` : ""}${staat === "dicht" ? " disabled" : ""}>
-      ${inhoud}<span class="pl">${esc(label)}</span><span class="ps">${staat === "aan" ? "in gebruik" : staat === "koop" ? `${EIKEL} ${prijsTekst(item.price)}` : staat === "heb" ? "in bezit" : staat === "verdiend" ? "verdiend" : staat === "gratis" ? "gratis" : staat === "dicht" ? "te verdienen" : ""}</span></button>`;
+      ${inhoud}<span class="pl">${naamHTML(label, item)}</span><span class="ps">${staat === "aan" ? "in gebruik" : staat === "koop" ? `${EIKEL} ${prijsTekst(item.price)}` : staat === "heb" ? "in bezit" : staat === "verdiend" ? "verdiend" : staat === "gratis" ? "gratis" : staat === "dicht" ? "te verdienen" : ""}</span></button>`;
   const heeft = (own, i) => own.has(i.item) || (i.price === 0 && i.for_sale);
   const waardeVan = i => i.item.slice(i.item.indexOf(":") + 1);
   /* medaille-avatars ook hier met lauriertakken in plaats van het medaille-embleem */
   const metKrans = (q, cls, maat, vlMaat) => metLaurier(avatarSVG(q, cls, isMedaille(q)), q, maat, vlMaat);
   /* vleugels alleen in de voorbeeldjes van het tabblad Vleugels; op de andere kaartjes is er te weinig ruimte */
-  const voorbeeld = (soort, v) => { const me = mijn(); return soort === "titel" ? "" : metKrans(Object.assign({}, me, soort === "vleugels" ? {} : { vleugels: null }, { [VELD[soort]]: v }), "avatar mid", "klein", "mid"); };
+  const voorbeeld = (soort, v) => { const me = mijn(); return soort === "titel" ? "" : metKrans(Object.assign({}, me, soort === "vleugels" ? {} : { vleugels: null }, { [VELD[soort]]: v }, soort === "avatar" ? { niveau: v === me.avatar ? me.niveau : niveauVan(v) } : {}), "avatar mid", "klein", "mid"); };
+  /* update 151: het niveau dat je van een avatar draagt als je hem kiest (het hoogste dat je hebt) */
+  const niveauVan = a => a && bezit().has(`avatar:${a}:2`) ? 2 : 1;
   function teken(){
     const body = $("profielBody"), me = mijn(), w = wallet();
     $("pfSaldo").innerHTML = saldoHtml(w);
@@ -539,6 +591,7 @@ const Profiel = (() => {
       ${Levels.kaartHtml()}
       <section class="pfsec" aria-labelledby="pfUitH"><h3 id="pfUitH">Uiterlijk</h3>
         <div class="dexfilters" id="pfTabs">${tabs().map(([k, l]) => `<button class="chipbtn" data-t="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>
+        ${tab === "avatar" && w ? n2ProfielBlok() : ""}
         <div id="pfOpties" class="pfopties${tab === "titel" ? " pftitels" : ""}${tab === "vleugels" ? " vltab" : ""}">${w ? opties() : `<p class="fine">Laden…</p>`}</div>
         <span class="msg" id="pfMsg"></span>
       </section>
@@ -566,6 +619,7 @@ const Profiel = (() => {
       $("pfTabs").querySelectorAll(".chipbtn").forEach(b => b.onclick = () => { tab = b.dataset.t; teken(); });
       $("pfNaarShop").onclick = () => showShop(tab);
       if ($("pfKaart")) $("pfKaart").onclick = () => Spelerskaart.open(mijn().name, $("pfKaart"), { eigen: true });   // update 75
+      n2ProfielBind();
       $("pfOpties").querySelectorAll("button.pfopt").forEach(b => b.onclick = () => b.dataset.shop ? showShop(tab) : kies(tab, b.dataset.v || null, $("pfMsg")));
     }
   }
@@ -619,7 +673,9 @@ const Profiel = (() => {
       /* update 49: vleugels via een eigen functie, zodat set_profile (ook van oudere versies) ze nooit uitzet */
       if (soort === "vleugels") await online.rpc("set_vleugels", args({ p_vleugels: nieuw.vleugels || null }));
       else await online.rpc("set_profile", args({ p_avatar: nieuw.avatar || null, p_subtitle: nieuw.subtitle || null, p_frame: nieuw.frame || null, p_color: nieuw.color || null }));
-      zet(K.mij, { avatar: nieuw.avatar || null, subtitle: nieuw.subtitle || null, frame: nieuw.frame || null, color: nieuw.color || null, vleugels: nieuw.vleugels || null });
+      /* update 151: bij een andere avatar kiest de server vanzelf het hoogste niveau dat je ervan hebt */
+      const niveau = soort !== "avatar" ? me.niveau || 1 : niveauVan(nieuw.avatar);
+      zet(K.mij, { avatar: nieuw.avatar || null, subtitle: nieuw.subtitle || null, frame: nieuw.frame || null, color: nieuw.color || null, vleugels: nieuw.vleugels || null, niveau });
       anderen.delete(me.name.toLowerCase());
       if (VIEW === "profiel") teken(); else tekenShop();
       renderMenu();
@@ -700,7 +756,7 @@ const Profiel = (() => {
     /* update 54: de standaardkeuze (groen, geen lijst, geen ondertitel) staat ook in de shop, zodat je na een aankoop
        terug kunt; hij bestaat niet als product, dus zonder data-item (koop() zet hem dan meteen in gebruik) */
     const standaard = shopTab === "avatar" ? "" : knop("", voorbeeld(shopTab, null), shopTab === "kleur" ? "Groen" : shopTab === "lijst" ? "Geen lijst" : shopTab === "vleugels" ? "Geen vleugels" : "Geen ondertitel", me[VELD[shopTab]] ? "gratis" : "aan");
-    let html = standaard + gratis.map(i => knop(waardeVan(i), voorbeeld(shopTab, waardeVan(i)), i.label, me[VELD[shopTab]] === waardeVan(i) ? "aan" : "gratis", i)).join("")
+    let html = (shopTab === "avatar" ? n2ShopRij() : "") + standaard + gratis.map(i => knop(waardeVan(i), voorbeeld(shopTab, waardeVan(i)), i.label, me[VELD[shopTab]] === waardeVan(i) ? "aan" : "gratis", i)).join("")
              + koopGroepen(koopbaar)
              /* update 76 (16 november): wat je al hebt onder een eigen kop, zodat het niet onder ‘Prestige’ lijkt te vallen */
              + (gekocht.length ? `<h4 class="shopkop">In bezit</h4>` : "")
@@ -755,6 +811,7 @@ const Profiel = (() => {
   let popItem = null, popTerug = null;
   async function koop(b){
     const item = b.dataset.item, prijs = +b.dataset.prijs || 0;
+    if (b.dataset.n2) return n2Open(b.dataset.n2, b);                                                  // update 151
     if (prijs === 0 || bezit().has(item)) return kies(shopTab, b.dataset.v || null, $("shopMsg"));     // gratis of al in bezit: meteen gebruiken
     popOpen(b);
   }
@@ -803,6 +860,165 @@ const Profiel = (() => {
     $("shopPopSluit").addEventListener("click", popSluit);
     $("shopPop").addEventListener("click", e => { if (e.target === $("shopPop")) popSluit(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("shopPop").hidden) popSluit(); });
+  }
+
+  /* ---------- update 151: avatar-upgrades, niveau 2 ‘in topvorm’ ----------
+     Per avatar telt de server de dagcasussen die je ermee op speelt (vanaf de lancering). Bij 20 kun je hem upgraden
+     voor 750 eikels (prestige-avatars 1.500). Tot je hem koopt, blijft niveau 2 verhuld; bij de aankoop volgt het
+     onthulmoment. Terug naar niveau 1 kan altijd, in Mijn profiel. Alles wat telt of kost, rekent de server uit
+     (avatar_niveaus, koop_avatar_niveau, set_avatar_niveau; supabase 081). */
+  let niv = null;              // { actief, nodig, niveau, avatars: { id: { dagen, prijs, heb } } }; null = onbekend of nog niet in de database
+  async function haalNiveaus(){
+    try { niv = await online.rpc("avatar_niveaus", args()); } catch(e){ niv = null; }
+    /* voor de lanceerpop-up (js/nieuw.js): onthoud dat de upgrades er zijn, en sinds wanneer dit apparaat dat weet */
+    try { if (niv && niv.actief){ localStorage.setItem("vestigia:n2:actief", "1"); if (!localStorage.getItem("vestigia:n2:sinds")) localStorage.setItem("vestigia:n2:sinds", String(Date.now())); } } catch(e){}
+    return niv;
+  }
+  const n2Aan = () => !!(niv && niv.actief && niv.avatars && typeof AVATARS_N2 !== "undefined");
+  const n2Van = a => n2Aan() && a && heeftN2(a) ? niv.avatars[a] || null : null;
+  const n2Klaar = s => s.dagen >= niv.nodig;
+  const avNaam = a => { const i = (winkel || []).find(x => x.item === "avatar:" + a); if (i) return i.label; const n = String(a).replace(/^dg-/, "").replace(/-/g, " "); return n.charAt(0).toUpperCase() + n.slice(1); };
+  const lidwoord = a => `de ${avNaam(a).toLowerCase()}`;
+  const n2Balk = s => `<span class="n2balk" aria-hidden="true"><i style="width:${Math.min(100, Math.round(100 * s.dagen / niv.nodig))}%"></i></span>`;
+  const n2Teller = s => `${Math.min(s.dagen, niv.nodig)} van ${niv.nodig} dagcasussen`;
+  const n2Beeld = (a, cls, open) => metKrans(Object.assign({}, mijn(), { avatar: a, vleugels: null }, open ? { niveau: 2 } : { niveau: 1, silhouet: true }), cls, "klein", "mid");
+  /* shop, tab Avatars: bovenaan je upgrades; je huidige avatar eerst, dan wat je kunt kopen, dan wie het verst is */
+  function n2ShopRij(){
+    if (!n2Aan()) return "";
+    /* alleen je huidige avatar en avatars waarmee je al dagcasussen speelde of die je al hebt; anders wordt de rij te lang */
+    const me = mijn(), ids = Object.keys(niv.avatars).filter(a => heeftN2(a) && (a === me.avatar || niv.avatars[a].dagen > 0 || niv.avatars[a].heb));
+    if (!ids.length) return "";
+    const rang = a => { const s = niv.avatars[a]; return (a === me.avatar ? 0 : 1e4) + (s.heb ? 5e3 : n2Klaar(s) ? 0 : 1e3 - s.dagen); };
+    ids.sort((a, b) => rang(a) - rang(b) || avNaam(a).localeCompare(avNaam(b), "nl"));
+    return `<h4 class="shopkop">Upgrades · niveau 2</h4>
+      <p class="fine pfnoot shopnoot">Speel ${niv.nodig} dagcasussen met een avatar, dan kun je hem upgraden naar niveau 2: je dier in topvorm. Hoe hij eruitziet, blijft een verrassing tot je hem koopt. Hier staan je huidige avatar en de avatars waarmee je al speelde.</p>`
+      + ids.map(a => { const s = niv.avatars[a], aan = s.heb && a === me.avatar && me.niveau === 2;
+          return `<button class="pfopt n2opt${aan ? " aan" : ""}${s.prijs >= PRESTIGE ? " prestige" : ""}${!s.heb && n2Klaar(s) ? " n2klaar" : ""}" data-n2="${esc(a)}" type="button">
+            ${n2Beeld(a, "avatar mid", s.heb)}<span class="pl">${esc(avNaam(a))}</span>
+            <span class="ps">${aan ? "in gebruik" : s.heb ? "in bezit" : n2Klaar(s) ? `${EIKEL} ${prijsTekst(s.prijs)}` : n2Teller(s)}</span>${!s.heb && !n2Klaar(s) ? n2Balk(s) : ""}</button>`; }).join("")
+      + `<h4 class="shopkop">Avatars</h4>`;
+  }
+  /* Mijn profiel, tab Avatar: het niveau van de avatar die je nu draagt */
+  function n2ProfielBlok(){
+    const me = mijn(), s = n2Van(me.avatar);
+    if (!s) return "";
+    if (s.heb) return `<div class="n2blok heb"><span class="n2kop">Niveau van ${esc(lidwoord(me.avatar))}</span>
+      <div class="n2kies" role="group" aria-label="Niveau">${[1, 2].map(n => `<button class="n2niv" type="button" data-niv="${n}" aria-pressed="${(me.niveau || 1) === n}">${metKrans(Object.assign({}, me, { niveau: n, vleugels: null }), "avatar mid", "klein", "mid")}<span>Niveau ${n}</span></button>`).join("")}</div>
+      <span class="msg" id="pfN2Msg"></span></div>`;
+    const klaar = n2Klaar(s);
+    return `<div class="n2blok"><div class="n2pijl">${metKrans(Object.assign({}, me, { vleugels: null }), "avatar mid", "klein", "mid")}<span aria-hidden="true">→</span>${n2Beeld(me.avatar, "avatar mid", false)}</div>
+      <div class="n2tekst"><b>Niveau 2 van ${esc(lidwoord(me.avatar))}</b>
+        <span>${klaar ? `Je kunt hem upgraden voor ${EIKEL} ${prijsTekst(s.prijs)}.` : `${n2Teller(s)} met deze avatar.`}</span>${klaar ? "" : n2Balk(s)}
+        <button class="btn${klaar ? "" : " line"} klein" id="pfN2Open" type="button">${klaar ? "Bekijk de upgrade" : "Hoe werkt het?"}</button></div></div>`;
+  }
+  function n2ProfielBind(){
+    const me = mijn();
+    if ($("pfN2Open")) $("pfN2Open").onclick = () => n2Open(me.avatar, $("pfN2Open"));
+    document.querySelectorAll("#profielBody .n2niv").forEach(b => b.onclick = () => zetNiveau(+b.dataset.niv, $("pfN2Msg")));
+  }
+  async function zetNiveau(n, msg){
+    const me = mijn(); if ((me.niveau || 1) === n) return;
+    try { await online.rpc("set_avatar_niveau", args({ p_niveau: n })); }
+    catch(e){ if (msg) msg.textContent = foutTekst(e, "Wisselen lukte niet."); return; }
+    zet(K.mij, Object.assign({}, lees(K.mij) || {}, { niveau: n }));
+    anderen.delete(me.name.toLowerCase());
+    if (VIEW === "profiel") teken(); else tekenShop();
+    renderMenu();
+  }
+  /* de pop-up: eerst uitleg en kopen, na de aankoop het onthulmoment */
+  let n2Item = null, n2Terug = null;
+  function n2Open(a, terug){
+    const s = n2Van(a); if (!s) return;
+    if (s.heb){ const me = mijn(); return a === me.avatar ? zetNiveau(2, $("shopMsg")) : kies("avatar", a, $("shopMsg")); }   // al in bezit: dragen
+    n2Item = a; n2Terug = terug;
+    const w = wallet() || { saldo: 0 }, klaar = n2Klaar(s), tekort = s.prijs - (w.saldo || 0);
+    const pop = $("n2Pop"); pop.classList.remove("onthul", "n2bezig", "n2klaar"); pop.classList.toggle("prestige", s.prijs >= PRESTIGE);
+    $("n2PopSoort").textContent = "Upgrade · niveau 2";
+    $("n2PopBeeld").innerHTML = `<div class="n2pijl groot">${metKrans(Object.assign({}, mijn(), { avatar: a, niveau: 1, vleugels: null }), "avatar n2mid", "klein", "mid")}<span aria-hidden="true">→</span>${n2Beeld(a, "avatar n2mid", false)}</div>`;
+    $("n2PopH").textContent = `${avNaam(a)} in topvorm`;
+    $("n2PopTekst").textContent = klaar
+      ? `Je hebt ${niv.nodig} dagcasussen met ${lidwoord(a)} gespeeld. Upgrade hem naar niveau 2. Terug naar niveau 1 kan altijd.`
+      : `Speel ${niv.nodig} dagcasussen met ${lidwoord(a)} als avatar, dan kun je hem upgraden naar niveau 2. Elke dag dat je de dagcasus speelt, telt één keer.`;
+    $("n2PopStand").innerHTML = `<span>${n2Teller(s)}</span>${n2Balk(s)}`;
+    $("n2PopStand").hidden = false;
+    $("n2PopPrijs").innerHTML = `${EIKEL} ${prijsTekst(s.prijs)}`; $("n2PopPrijs").hidden = false;
+    const knop = $("n2PopKoop"), msg = $("n2PopMsg");
+    knop.hidden = false; knop.disabled = !klaar || tekort > 0;
+    knop.textContent = !klaar ? `Nog ${niv.nodig - s.dagen} ${niv.nodig - s.dagen === 1 ? "dagcasus" : "dagcasussen"}` : tekort > 0 ? "Nog niet genoeg eikels" : `Upgraden voor ${prijsTekst(s.prijs)}`;
+    msg.textContent = klaar && tekort > 0 ? `Je hebt nog ${prijsTekst(tekort)} eikels nodig.` : ""; msg.classList.toggle("tekort", klaar && tekort > 0);
+    $("n2PopDraag").hidden = true; $("n2PopSluit").textContent = "Sluiten";
+    pop.hidden = false;
+    (knop.disabled ? $("n2PopSluit") : knop).focus({ preventScroll: true });
+  }
+  function n2Sluit(){
+    n2Klok.forEach(clearTimeout); n2Klok = [];
+    $("n2Pop").hidden = true; $("n2Pop").classList.remove("n2bezig", "n2klaar"); n2Item = null;
+    if (n2Terug && n2Terug.isConnected) n2Terug.focus({ preventScroll: true }); n2Terug = null;
+    if (VIEW === "profiel") teken(); else if (VIEW === "shop") tekenShop();
+  }
+  async function n2Koop(){
+    const a = n2Item; if (!a) return;
+    const knop = $("n2PopKoop"), msg = $("n2PopMsg");
+    knop.disabled = true; msg.classList.remove("tekort"); msg.textContent = "Even geduld…";
+    try { await online.rpc("koop_avatar_niveau", args({ p_avatar: a })); }
+    catch(e){ knop.disabled = false; msg.textContent = foutTekst(e, "Upgraden lukte niet."); return; }
+    await haalAlles();
+    n2Onthul(a);
+  }
+  /* het onthulmoment (update 177, vorm A ‘kaart omdraaien’; opbouw 3,3 s): je avatar ligt als verhulde kaart klaar, gloeit steeds feller
+     op, draait om en toont het dier in topvorm met een lichtflits, stralen en eikeltjes. Duurt ±4,5 s; een tik op de kaart
+     (of Enter/spatie) slaat het over. Met ‘minder beweging’ verschijnt de voorkant meteen, zonder draaien. Geen Vesti. */
+  let n2Klok = [];
+  function n2KlaarZet(){
+    n2Klok.forEach(clearTimeout); n2Klok = [];
+    const pop = $("n2Pop"); if (!pop.classList.contains("onthul")) return;
+    pop.classList.add("n2klaar"); pop.classList.remove("n2bezig");
+    const k = $("n2Kaart"); if (k){ k.removeAttribute("role"); k.removeAttribute("tabindex"); k.removeAttribute("aria-label"); }
+  }
+  function n2Onthul(a){
+    const me = mijn(), draagt = me.avatar === a, pop = $("n2Pop");
+    const rustig = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    pop.classList.remove("n2klaar"); pop.classList.add("onthul", "n2bezig");
+    $("n2PopSoort").textContent = "Niveau 2 ontgrendeld";
+    const eikels = Array.from({ length: 12 }, (_, i) => `<span style="--h:${i * 30 + (i % 2 ? 9 : -6)}deg; --r:${i % 3 === 0 ? 140 : i % 3 === 1 ? 118 : 162}px; --d:${(i % 4) * 40}ms">${EIKEL}</span>`).join("");
+    $("n2PopBeeld").innerHTML = `<div class="n2onthul" id="n2Kaart" role="button" tabindex="0" aria-label="Overslaan">
+      <span class="n2stralen" aria-hidden="true"></span>
+      <div class="n2kaart"><div class="n2zijde n2achter">${n2Beeld(a, "avatar shopgroot", false)}<span class="n2glans" aria-hidden="true"></span></div>
+        <div class="n2zijde n2voor">${n2Beeld(a, "avatar shopgroot", true)}</div></div>
+      <span class="n2flits" aria-hidden="true"></span><span class="n2eikels" aria-hidden="true">${eikels}</span></div>
+      <div class="n2spanning" aria-hidden="true"><b>Je ${esc(avNaam(a).toLowerCase())} maakt zich klaar…</b><span class="n2balk"><i></i></span><span class="n2overslaan">Tik om over te slaan</span></div>`;
+    $("n2PopH").textContent = `${avNaam(a)} in topvorm`;
+    $("n2PopTekst").textContent = draagt ? "Je draagt je niveau 2 avatar meteen. Iedereen ziet hem zo in de ranglijst, je league en op je profielkaart. Terug naar niveau 1 kan altijd in Mijn profiel."
+                                         : "Je hebt je niveau 2 avatar nu in bezit. Kies hem als avatar om hem in topvorm te dragen; terug naar niveau 1 kan altijd in Mijn profiel.";
+    $("n2PopStand").hidden = true; $("n2PopPrijs").hidden = true; $("n2PopMsg").textContent = "";
+    $("n2PopKoop").hidden = true;
+    $("n2PopDraag").hidden = draagt; $("n2PopSluit").textContent = draagt ? "Mooi!" : "Later";
+    const kaart = $("n2Kaart");
+    kaart.onclick = n2KlaarZet;
+    kaart.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); n2KlaarZet(); } };
+    n2Klok.forEach(clearTimeout); n2Klok = [];
+    if (rustig) n2KlaarZet();
+    else {
+      /* Android: even trillen op het moment dat de kaart omdraait (iPhone kent geen trillen in de browser) */
+      n2Klok.push(setTimeout(() => { try { navigator.vibrate && navigator.vibrate([18, 40, 30]); } catch(e){} }, 3650));
+      n2Klok.push(setTimeout(n2KlaarZet, 4800));
+    }
+    kaart.focus({ preventScroll: true });
+    n2Klok.push(setTimeout(() => { if (pop.hidden) return; ($("n2PopDraag").hidden ? $("n2PopSluit") : $("n2PopDraag")).focus({ preventScroll: true }); }, rustig ? 0 : 4800));
+  }
+  /* voorbeeld zonder te kopen: ?onthul=demo (je eigen avatar), &avatar=walrus, &prestige=1 */
+  function demoOnthul(){
+    const m = /[?&]onthul=demo/.exec(location.search); if (!m) return;
+    const q = new URLSearchParams(location.search), a = q.get("avatar") || mijn().avatar || "das";
+    const pop = $("n2Pop"); n2Item = a; pop.classList.toggle("prestige", q.get("prestige") === "1");
+    setTimeout(() => { document.querySelectorAll(".overlay:not(#n2Pop)").forEach(o => o.hidden = true); pop.hidden = false; n2Onthul(a); }, 3500);
+  }
+  if ($("n2Pop")){
+    $("n2PopKoop").addEventListener("click", n2Koop);
+    $("n2PopSluit").addEventListener("click", n2Sluit);
+    $("n2PopDraag").addEventListener("click", async () => { const a = n2Item; if (a && await kies("avatar", a, $("n2PopMsg"))) n2Sluit(); });
+    $("n2Pop").addEventListener("click", e => { if (e.target === $("n2Pop")) ($("n2Pop").classList.contains("n2bezig") ? n2KlaarZet() : n2Sluit()); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("n2Pop").hidden) ($("n2Pop").classList.contains("n2bezig") ? n2KlaarZet() : n2Sluit()); });
   }
   /* eikels per niveau [brons, zilver, goud] van een prestatie, of null zolang supabase-003 er nog niet is */
   function beloning(id){ const r = (lees(K.beloning) || []).find(x => x.id === id); return r ? [r.brons, r.zilver, r.goud] : null; }
@@ -885,7 +1101,7 @@ const Profiel = (() => {
   }
 
   /* bij het opstarten: saldo en profiel ophalen (stil als het niet lukt) */
-  function start(){ saldoInKop(); codeTip(); wachtrijPrestaties(); if (p()) startBelofte = haalAlles().then(() => { codeTip(); inVestiarium(); }); demoMomenten(); }
+  function start(){ saldoInKop(); codeTip(); wachtrijPrestaties(); if (p()) startBelofte = haalAlles().then(() => { codeTip(); inVestiarium(); }); demoMomenten(); demoOnthul(); }
   /* voorbeeld van de pop-up (update 32): ?prestatie=demo (één prestatie) of ?prestatie=demo2 (meerdere doelen) */
   function demoMomenten(){
     const m = /[?&]prestatie=(demo2?)/.exec(location.search); if (!m) return;
@@ -897,7 +1113,7 @@ const Profiel = (() => {
     setTimeout(() => groteMomenten(nieuwBehaald(oud, nu, oudM, nuM), null).catch(() => {}), 1500);
   }
 
-  return { kiesTitel: t => kies("titel", t, null), kiesAvatar: a => kies("avatar", a, null), titelZet, bindTitelZet, mijlRij, mijlToast, vliegUit, mijlpalenKlaar: () => mijlBelofte || Promise.resolve(null), render, renderShop, naSpel, toonWinst, versier, saldoInKop, codeTip, start, mijn, inVestiarium, haalAlles, herteken: () => teken(),
+  return { kiesTitel: t => kies("titel", t, null), kiesAvatar: a => kies("avatar", a, null), kiesLijst: l => kies("lijst", l, null), titelZet, bindTitelZet, mijlRij, mijlToast, vliegUit, mijlpalenKlaar: () => mijlBelofte || Promise.resolve(null), render, renderShop, naSpel, toonWinst, versier, saldoInKop, codeTip, start, mijn, inVestiarium, haalAlles, herteken: () => teken(),
            naNaam(){ codeTip(); haalAlles(); } };
 })();
 

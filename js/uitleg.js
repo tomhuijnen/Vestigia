@@ -28,7 +28,7 @@ const Uitleg = (() => {
       tekst: () => (naam()
         ? `Rechtsboven staan je eikels en je avatar${levelsAan() ? ", met je level in de ring eromheen" : ""}. Eikels verdien je met spelen en besteed je in de shop.`
         : `Kies je straks een spelersnaam, dan verdien je met spelen eikels${levelsAan() ? " en ervaringspunten" : ""}, en verschijnt je saldo naast je avatar. Eikels besteed je in de shop.`)
-       + " Tik op je avatar voor je profiel, de shop, je statistieken en de spelregels, waar je deze uitleg terugvindt." }
+       + " Tik op je avatar voor je profiel, de shop, de bibliotheek, je statistieken en de spelregels, waar je deze uitleg terugvindt." }
   ];
   const NAV = "vestigia:nav-b";
   const gezien = () => { try { return !!localStorage.getItem(KEY); } catch(e){ return true; } };
@@ -58,7 +58,7 @@ const Uitleg = (() => {
     if (!root || !doelEl) return;
     const r = rechthoek(doelEl), pad = 8, spot = root.querySelector(".ui-spot"), kaart = root.querySelector(".ui-kaart");
     Object.assign(spot.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
-    const kw = kaart.offsetWidth, kh = kaart.offsetHeight, gap = 14, rand = 8;
+    const kw = kaart.offsetWidth, kh = kaart.offsetHeight, gap = innerHeight < 500 ? 8 : 14, rand = 8;   // update 94: liggend minder ruimte
     const midX = Math.min(Math.max(12, r.left + r.width / 2 - kw / 2), innerWidth - kw - 12);
     const midY = Math.min(Math.max(rand, r.top - pad), innerHeight - kh - rand);
     let top, left, kant;
@@ -69,7 +69,7 @@ const Uitleg = (() => {
     else if (!geschoven){
       geschoven = true;
       const voor = scrollY;
-      window.scrollBy({ top: r.top - 72, behavior: "auto" });   // onder de smalle balk bovenin
+      window.scrollBy({ top: r.top - Math.min(72, Math.round(innerHeight * .15)), behavior: "auto" });   // onder de smalle balk bovenin (liggend: lager)
       if (scrollY !== voor){ requestAnimationFrame(plaats); return; }
     }
     if (!kant){ kant = "onder"; top = Math.max(rand, innerHeight - kh - rand); left = midX; }   // laatste uitweg
@@ -183,7 +183,8 @@ const Uitleg = (() => {
   function automatisch(){
     const navGezien = (() => { try { const g = !!localStorage.getItem(NAV); localStorage.setItem(NAV, "1"); return g; } catch(e){ return true; } })();
     if (gezien()){
-      if (!navGezien) toast(`Nieuw: onderin staan nu Ranglijst, Spelen en je ${NAAM.vestiarium}. Het menu zit onder je avatar rechtsboven.`);
+      /* 20 dec (Tom): de melding ‘Nieuw: onderin staan nu Ranglijst, Spelen …’ is weg; de sleutel blijft gezet */
+      void navGezien;
       return Promise.resolve();
     }
     if (nieuweSpeler()){

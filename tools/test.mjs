@@ -31,7 +31,8 @@ import { ROOT } from "./laad.mjs";
 const VANDAAG = "2026-11-24T12:00:00";          // dag 18; verander alleen als een test dat nodig heeft
 const APPARATEN = {
   telefoon: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
-  laptop:   { viewport: { width: 1366, height: 850 }, deviceScaleFactor: 1 }
+  laptop:   { viewport: { width: 1366, height: 850 }, deviceScaleFactor: 1 },
+  liggend:  { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }   // update 94: telefoon dwars
 };
 const args = process.argv.slice(2), filter = args.find(a => !a.startsWith("--")) || "";
 const BEELDEN = args.includes("--beelden"), UIT = path.join(ROOT, "test-uit");
@@ -122,7 +123,7 @@ async function draai(browser, base, test, apparaat, thema){
   const fouten = [];
   const page = await ctx.newPage();
   page.setDefaultTimeout(5000);                                // niets in deze app hoort langer dan 5 s te duren
-  page.on("pageerror", e => fouten.push("JavaScript-fout: " + e.message));
+  page.on("pageerror", e => { if (!(test.negeer && test.negeer.test(e.message))) fouten.push("JavaScript-fout: " + e.message); });
   /* een bestand van de app zelf dat ontbreekt (404), bijv. een vergeten script of plaatje */
   page.on("response", r => { if (r.status() >= 400 && r.url().startsWith(base)) fouten.push(`Ontbreekt (${r.status()}): ${r.url().slice(base.length)}`); });
   page.on("console", m => {
@@ -160,6 +161,19 @@ async function draai(browser, base, test, apparaat, thema){
    ===================================================================================================== */
 const DEMO = ["apparaat", "boost", "dubbel", "duel", "dwaalgast", "kerst", "levels", "maand", "prestatie", "push", "veldweek", "vesti", "week"];
 const TESTS = [
+  /* update 208: hapert data/teksten.js bij het starten, dan herlaadt de app zichzelf één keer en werkt hij weer */
+  { naam: "script-gemist-herlaadt", negeer: /NAAM is not defined|Nieuw is not defined/, stappen: async t => {
+      let keer = 0, altijd = false;
+      await t.page.route(/data\/teksten\.js/, r => (altijd || keer++ === 0) ? r.abort("failed") : r.continue());
+      await t.page.evaluate(() => sessionStorage.removeItem("vestigia:herladen"));
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2500);
+      t.klopt(await t.app(() => typeof NAAM !== "undefined" && sessionStorage.getItem("vestigia:herladen") === "1"), "de app is na het gemiste script niet opnieuw geladen");
+      /* blijft het misgaan, dan niet nog eens herladen */
+      altijd = true; let geladen = 0; t.page.on("load", () => geladen++);
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2500);
+      t.klopt(geladen === 1, `de app blijft herladen (${geladen} keer)`);
+  } },
+
   { naam: "opstarten", thema: ["licht", "donker"], stappen: async t => {
       await t.zie("#gameView", "het spelscherm"); await t.zie("#tabbar", "de tabbalk"); await t.zie("#gInput", "het invoerveld");
       const s = await t.stand(); t.klopt(s.mode === "daily" && s.status === "playing", `dagcasus hoort klaar te staan, maar is ${s.mode}/${s.status}`);
@@ -167,7 +181,11 @@ const TESTS = [
   } },
 
   { naam: "nieuwe-speler-welkom-en-uitleg", speler: false, stappen: async t => {
-      await t.zie(".wk-door", "het welkom (‘Doorgaan’)");
+      /* update 207: in een lege app komt eerst ‘Speel je al Vestigia?’, vóór het welkom */
+      await t.zie("#eerstH", "de vraag ‘Speel je al Vestigia?’");
+      await t.beeld("speel-je-al");
+      await t.klik("#eerstNieuw");
+      await t.zie("#welkomH", "het welkom (‘Doorgaan’)");
       await t.beeld("welkom");
       await t.klik(".wk-door");
       /* de rondleiding (js/uitleg.js): vijf stappen met ‘Volgende’, de laatste heet ‘Aan de slag’ */
@@ -180,6 +198,40 @@ const TESTS = [
       t.klopt(await t.app(() => localStorage.getItem("vestigia:tutorial")), "de uitleg is niet als gezien bewaard");
       await t.sluitPopups();
       await t.zie("#gInput", "het invoerveld na de uitleg");
+      /* update 179: daarna eerst ‘Ben je al speler?’ (uitgelogd of ander apparaat), dan pas de naam voor nieuwe spelers */
+      await t.zie("#welcome", "de welkomstbalk");
+      t.klopt(/Ben je al speler\?/.test(await t.page.locator("#welcomeText").innerText()), "de welkomstbalk begint niet met ‘Ben je al speler?’");
+      await t.beeld("welkomstbalk");
+      await t.klik("#welcomeKoppel");
+      await t.zie("#apIn", "het veld voor de koppelcode");
+  } },
+
+  /* update 179: op de iPhone gaat je account mee naar de app op het beginscherm (code in het adres én in het manifest) */
+  { naam: "beginscherm-iphone-code-klaar", url: "?apparaat=demo", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.page.addInitScript(() => {
+        Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
+        localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-1111-1111-111111111111", key: "a".repeat(64), name: "Testspeler" }));
+      });
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(1500); await t.sluitPopups();
+      await t.app(() => Apparaat.app()); await t.wacht(600);
+      await t.zie("#apMee .apletters", "de koppelcode in de uitleg");
+      t.klopt((await t.page.locator("#apMee").innerText()).includes("K7M 3QP"), "de koppelcode staat niet in de uitleg");
+      t.klopt(await t.app(() => new URLSearchParams(location.search).get("koppel")) === "K7M3QP", "de koppelcode staat niet in het adres");
+      const m = await t.app(async () => { const h = document.querySelector('link[rel="manifest"]').href; return h.startsWith("blob:") ? (await fetch(h)).json() : null; });
+      t.klopt(m && /\?koppel=K7M3QP$/.test(m.start_url) && /^http/.test(m.icons[0].src), `het manifest start niet op de koppelcode: ${JSON.stringify(m && m.start_url)}`);
+      await t.beeld("uitleg");
+  } },
+  { naam: "beginscherm-app-koppelt-vanzelf", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.page.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
+      await t.page.goto(t.page.url().split("?")[0] + "?koppel=K7M3QP", { waitUntil: "load" }); await t.wacht(2000);
+      await t.zie("#apIn", "het koppelblad met de code");
+      t.klopt(await t.page.locator("#apIn").inputValue() === "K7M 3QP", "de code staat niet klaar in het koppelblad");
+      t.klopt(!/koppel=/.test(await t.app(() => location.search)), "de koppelcode blijft in het adres staan");
+      await t.beeld("koppelblad");
+  } },
+  { naam: "beginscherm-safari-laat-code-staan", url: "?koppel=K7M3QP", op: ["telefoon"], stappen: async t => {
+      await t.nietZie("#apIn", "het koppelblad in Safari (daar zou je je eigen code opmaken)");
+      t.klopt(/koppel=K7M3QP/.test(await t.app(() => location.search)), "Safari haalt de code uit het adres, dan neemt de app hem niet mee");
   } },
 
   { naam: "dagcasus-klassiek-goed", thema: ["licht", "donker"], stappen: async t => {
@@ -208,6 +260,288 @@ const TESTS = [
       await t.beeld("verloren");
   } },
 
+  /* 6 december 2026 (Tom): met een begonnen casus zit de bibliotheek op slot; ‘Geef op en open de bibliotheek’ geeft hem op
+     (telt als niet gevonden) en opent de kast. Ook een bewaarde oefencasus telt mee. */
+  { naam: "bibliotheek-casus-opgeven", thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => { startFree(); startDaily(); });
+      await t.gok(await t.fout(0));
+      await t.app(() => Bibliotheek.open()); await t.wacht(1200);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".dicht").waitFor({ state: "visible", timeout: 5000 }).catch(() => { throw new Fout("het slotscherm van de bibliotheek staat niet in beeld"); });
+      const tekst = await f.locator("#dichtTekst").innerText();
+      t.klopt(/dagcasus en een oefencasus/.test(tekst), `het slotscherm noemt de open casussen niet goed: ${tekst}`);
+      await t.beeld("slot");
+      await f.locator("#geefOpBieb").click(); await t.wacht(600);
+      t.klopt(!(await f.locator(".dicht").isVisible()), "na opgeven hoort de bibliotheek open te gaan");
+      const s = await t.app(() => ({ status: S.status, opgegeven: !!S.opgegeven, open: lopendeCasussen().length, oefen: !!store.get().oefen, reeks: (store.get().stats || {}).streak }));
+      t.klopt(s.status === "lost" && s.opgegeven, "de dagcasus hoort als opgegeven (niet gevonden) te tellen");
+      t.klopt(s.open === 0 && !s.oefen, "na opgeven mag er geen casus meer openstaan");
+      t.klopt(s.reeks === 0, "na opgeven hoort de reeks goed op rij opnieuw te beginnen");
+  } },
+
+  /* bugjacht bibliotheek 6 december 2026: snel terug naar de kast en een ander boek pakken terwijl het eerste nog opengaat.
+     Het eerste boek ging op de achtergrond door met openslaan en verstoorde het tweede (verkeerde bladzijde, haperend boek). */
+  { naam: "bibliotheek-snel-ander-boek", stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(900);
+      await f.locator("#terug").click(); await t.wacht(200);
+      await f.locator(".rug").nth(4).click(); await t.wacht(9000);
+      const st = await f.locator("body").evaluate(() => ({ open: document.body.classList.contains("open"), plat: document.getElementById("omslag").classList.contains("plat"),
+        kop: document.getElementById("R").innerText.slice(0, 200), leaf: document.getElementById("leaf").classList.contains("aan") }));
+      t.klopt(st.open && st.plat && !st.leaf, `het tweede boek staat niet netjes open (${JSON.stringify(st)})`);
+      t.klopt(/Deel V\b/.test(st.kop) && /Register/.test(st.kop), `het tweede boek (vogels) toont niet zijn register: ${st.kop.slice(0, 80)}`);
+  } },
+
+  /* 6 december 2026 (Tom, schermopname iPhone): na een tik in het register bleef de nieuwe bladzijde leeg tot je verder
+     bladerde, en het omslaan was in ~0,4 s voorbij. Oorzaak: het scrollvak van de bladzijde zat in een 3D-ruimte
+     (preserve-3d op .boek/.spread) en de klok van het omslaan liep al terwijl het blad nog werd opgebouwd. */
+  { naam: "bibliotheek-register-bladzijde", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(2000); await t.beeld("omslag-gaat-open"); await t.wacht(6400);
+      const plat = await f.locator("body").evaluate(() => ["boek", "spread"].map(id => getComputedStyle(document.getElementById(id)).transformStyle));
+      t.klopt(plat.every(v => v === "flat"), `de leesbladzijde hoort niet in een 3D-ruimte te zitten (${plat})`);
+      for (let i = 0; i < 2; i++){ await f.locator("#volg").click(); await t.wacht(1600); }
+      const link = f.locator("#R [data-soort]").first(); const naam = (await link.innerText()).trim().split("\n")[0].trim();
+      const duur = f.locator("body").evaluate(() => new Promise(klaar => {
+        const leaf = document.getElementById("leaf"); let t0 = null;
+        const kijk = () => { const aan = leaf.classList.contains("aan") || !!document.querySelector("#pR .oor");   // telefoon: ezelsoor
+          if (aan && t0 === null) t0 = performance.now();
+          if (!aan && t0 !== null) return klaar(performance.now() - t0);
+          requestAnimationFrame(kijk); };
+        requestAnimationFrame(kijk); }));
+      await t.wacht(100); await link.click(); await t.wacht(450); await t.beeld("halverwege-omslaan");
+      const d = await duur;
+      t.klopt(d > 900, `het omslaan duurde maar ${Math.round(d)} ms (hoort ~1,1 s te zijn)`);
+      const kop = await f.locator("#R").evaluate(el => el.innerText.trim());
+      t.klopt(kop.includes(naam), `na een tik op ‘${naam}’ staat die soort niet op de bladzijde: ${kop.slice(0, 60)}`);
+      await t.beeld("na-register");
+  } },
+
+  /* 6 december 2026 (video Tom): onderaan een lange soortpagina bladeren gaf op de iPhone ruim 2 s een lege bladzijde,
+     daarna schoof de nieuwe soort nog omhoog. Elke bladzijde hoort een vers scrollvak te krijgen dat bovenaan begint. */
+  { naam: "bibliotheek-onderaan-bladeren", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(1).click(); await t.wacht(9000);
+      const link = f.locator("#R [data-soort]").first();
+      for (let i = 0; i < 4 && !(await link.count()); i++){ await f.locator("#volg").click(); await t.wacht(1600); }
+      t.klopt(await link.count() > 0, "geen register met soorten gevonden");
+      await link.click(); await t.wacht(1600);
+      const oud = await f.locator("#R").evaluate(el => { el.scrollTop = el.scrollHeight; el.dataset.oud = "1"; return el.scrollTop; });
+      t.klopt(oud > 200, `de soortpagina is te kort om te scrollen (${oud})`);
+      await f.locator("#volg").click(); await t.wacht(1600);
+      const na = await f.locator("#R").evaluate(el => ({ vers: !el.dataset.oud, top: el.scrollTop, tekst: el.innerText.trim().length,
+        kop: el.querySelector(".kopregel") ? el.querySelector(".kopregel").getBoundingClientRect().top - el.getBoundingClientRect().top : -1 }));
+      t.klopt(na.vers, "de nieuwe bladzijde gebruikt nog het oude scrollvak");
+      t.klopt(na.top === 0 && na.kop >= 0 && na.kop < 60, `de nieuwe bladzijde begint niet bovenaan (scroll ${na.top}, kop op ${Math.round(na.kop)} px)`);
+      t.klopt(na.tekst > 20, "de nieuwe bladzijde is leeg");
+      const veer = await f.locator("#R").evaluate(el => getComputedStyle(el).overscrollBehaviorY);
+      t.klopt(veer === "none", `de bladzijde veert nog door (overscroll-behavior: ${veer})`);
+      await t.beeld("na-bladeren-vanaf-onderaan");
+  } },
+  /* 6 december 2026 (video Tom 14:06): bij het begin van het omslaan flitste de kleur, omdat het omslaande blad er anders
+     uitzag dan de bladzijde (geen donkere randen, rugschaduw, bladranden en een donker laagje vanaf het eerste beeldje).
+     Het blad wordt hier in de beginstand vastgezet en vergeleken met de bladzijde ervoor: dat hoort vrijwel gelijk te zijn. */
+  { naam: "bibliotheek-omslaan-zonder-flits", op: ["telefoon", "laptop"], thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(9000);
+      const link = f.locator("#R [data-soort]").first();
+      for (let i = 0; i < 4 && !(await link.count()); i++){ await f.locator("#volg").click(); await t.wacht(1600); }
+      await link.click(); await t.wacht(1800);
+      await f.locator("#R").evaluate(el => { el.scrollTop = 120; }); await t.wacht(600);
+      const vak = await f.locator("#pR").boundingBox();
+      const clip = { x: vak.x + 2, y: vak.y + 2, width: vak.width - 4, height: vak.height - 4 };
+      const voor = (await t.page.screenshot({ clip })).toString("base64");
+      /* klok stilzetten: het blad wordt opgebouwd maar beweegt niet (= beginstand) */
+      await f.locator("body").evaluate(() => { window.requestAnimationFrame = () => 0; });
+      await f.locator("#volg").click(); await t.wacht(400);
+      t.klopt(await f.locator("#leaf.aan, #pR .oor").count() === 1, "het omslaande blad verschijnt niet");   // telefoon: ezelsoor (.oor), laptop: 3D-blad
+      const na = (await t.page.screenshot({ clip })).toString("base64");
+      const d = await t.page.evaluate(async ([a, b]) => {
+        const laad = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = "data:image/png;base64," + s; });
+        const [ia, ib] = await Promise.all([laad(a), laad(b)]);
+        const c = document.createElement("canvas"); c.width = ia.width; c.height = ia.height; const x = c.getContext("2d");
+        x.drawImage(ia, 0, 0); const da = x.getImageData(0, 0, c.width, c.height).data;
+        x.drawImage(ib, 0, 0); const db = x.getImageData(0, 0, c.width, c.height).data;
+        let som = 0, helder = 0;
+        for (let i = 0; i < da.length; i += 4){ for (let k = 0; k < 3; k++){ som += Math.abs(da[i+k] - db[i+k]); helder += db[i+k] - da[i+k]; } }
+        const n = da.length / 4 * 3; return { gem: som / n, helder: helder / n };
+      }, [voor, na]);
+      t.klopt(d.gem < 1.6 && Math.abs(d.helder) < 1, `het blad ziet er bij de start anders uit dan de bladzijde (gemiddeld verschil ${d.gem.toFixed(2)}, helderheid ${d.helder.toFixed(2)})`);
+  } },
+  /* 6 december 2026 (video Tom 14:06): (1) vegen naar de volgende bladzijde terwijl de pagina nog naloopt: iOS breekt de
+     aanraking dan af (touchcancel), die moet ook tellen; (2) de tekst vervaagt aan de kant waar nog meer staat. */
+  { naam: "bibliotheek-vegen-en-vervagen", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(9000);
+      const link = f.locator("#R [data-soort]").first();
+      for (let i = 0; i < 4 && !(await link.count()); i++){ await f.locator("#volg").click(); await t.wacht(1600); }
+      await link.click(); await t.wacht(1800);
+      const v1 = await f.locator("#R").evaluate(el => [el.classList.contains("vg-boven"), el.classList.contains("vg-onder")]);
+      t.klopt(!v1[0] && v1[1], `bovenaan een lange bladzijde hoort alleen de onderkant te vervagen (${v1})`);
+      const v2 = await f.locator("#R").evaluate(el => new Promise(r => { el.scrollTop = el.scrollHeight;
+        setTimeout(() => r([el.classList.contains("vg-boven"), el.classList.contains("vg-onder")]), 200); }));
+      t.klopt(v2[0] && !v2[1], `onderaan hoort alleen de bovenkant te vervagen (${v2})`);
+      const voor = await f.locator("#R h2").first().innerText();
+      await f.locator("#toneel").evaluate(el => {
+        const raak = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+        el.dispatchEvent(new TouchEvent("touchstart", { touches: [raak(320, 400)], changedTouches: [raak(320, 400)], bubbles: true }));
+        el.dispatchEvent(new TouchEvent("touchmove", { touches: [raak(200, 410)], changedTouches: [raak(200, 410)], bubbles: true }));
+        el.dispatchEvent(new TouchEvent("touchmove", { touches: [raak(110, 415)], changedTouches: [raak(110, 415)], bubbles: true }));
+        el.dispatchEvent(new TouchEvent("touchcancel", { touches: [], changedTouches: [raak(110, 415)], bubbles: true }));
+      });
+      await t.wacht(1800);
+      const na = await f.locator("#R h2").first().innerText();
+      t.klopt(na !== voor, `een veeg die iOS afbreekt (tijdens naloop) slaat de bladzijde niet om (bleef ${voor})`);
+  } },
+  /* 6 december 2026, 2e ronde (video Tom 15:22: omslaan op de iPhone nog steeds een leeg blad en een ‘deur’ die
+     dichtzwaait): op de telefoon slaat de bladzijde nu om als een ezelsoor in 2D. Eén kopie van de bladzijde (met tekst),
+     geen 3D-strookjes. Hier wordt de klok stap voor stap bediend, zodat we halverwege kunnen kijken. */
+  { naam: "bibliotheek-ezelsoor", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(9000);
+      const link = f.locator("#R [data-soort]").first();
+      for (let i = 0; i < 4 && !(await link.count()); i++){ await f.locator("#volg").click(); await t.wacht(1600); }
+      await link.click(); await t.wacht(1800);
+      const naam1 = (await f.locator("#R h2").first().innerText()).trim();
+      t.klopt(await f.locator("#vorigM").isVisible(), "op de telefoon hoort er een hoekje linksonder te zijn om terug te bladeren");
+      t.klopt(await f.locator("#regknop").isVisible(), "bij een soort hoort de knop ‘Register’ in de kopbalk te staan");
+      await t.beeld("soort");
+      /* klok stap voor stap */
+      await f.locator("body").evaluate(() => { window.__rij = []; window.requestAnimationFrame = cb => { window.__rij.push(cb); return 1; }; });
+      const stap = ms => f.locator("body").evaluate((el, ms) => { const nu = (window.__t = (window.__t || 1000) + ms); const r = window.__rij; window.__rij = []; r.forEach(cb => cb(nu)); }, ms);
+      await f.locator("#volg").click(); await t.wacht(100);
+      t.klopt(await f.locator("#leaf.aan").count() === 0, "op de telefoon hoort het oude 3D-blad niet meer te verschijnen");
+      t.klopt(await f.locator(".oor .kopie .zijde").count() === 1, "het omslaande blad hoort precies één kopie van de bladzijde te hebben");
+      await stap(0); await stap(16);
+      const tekst = await f.locator(".oor .kopie .zijde").innerText();
+      t.klopt(tekst.includes(naam1), "het omslaande blad is leeg (de tekst van de bladzijde ontbreekt)");
+      for (const [ms, naam] of [[250, "omslaan-1"], [250, "omslaan-2"], [250, "omslaan-3"], [250, "omslaan-4"]]){ await stap(ms); await t.page.waitForTimeout(80); await t.beeld(naam); }
+      await stap(400); await stap(16);
+      t.klopt(await f.locator(".oor").count() === 0, "na het omslaan hoort het ezelsoor weg te zijn");
+      const naam2 = (await f.locator("#R h2").first().innerText()).trim();
+      t.klopt(naam2 !== naam1, "de bladzijde is niet omgeslagen");
+      /* terug met het hoekje linksonder */
+      await f.locator("#vorigM").click(); await t.wacht(50); await stap(0);
+      for (const [ms, naam] of [[350, "terug-1"], [350, "terug-2"]]){ await stap(ms); await t.page.waitForTimeout(80); await t.beeld(naam); }
+      await stap(600); await stap(16);
+      t.klopt((await f.locator("#R h2").first().innerText()).trim() === naam1, "het hoekje linksonder bladert niet terug naar de vorige soort");
+      /* naar het register, met de soort gemarkeerd */
+      await f.locator("#regknop").click(); await t.wacht(50); await stap(0); await stap(2000); await stap(16);
+      t.klopt(await f.locator("#R .reg").count() === 1, "‘Register’ gaat niet naar het register");
+      t.klopt(await f.locator("#R li.hier").count() === 1, "in het register hoort de soort waar je vandaan kwam gemarkeerd te zijn");
+      t.klopt(!(await f.locator("#regknop").isVisible()), "in het register hoort de knop ‘Register’ weg te zijn");
+      await t.beeld("register");
+      /* een ‘niet in het spel’-pagina hoort nu compleet te zijn: wetenschappelijke naam, maten en ‘Waar en wanneer’ */
+      await f.locator('#R [data-soort="niet:Bosvleermuis"]').click(); await t.wacht(50); await stap(0); await stap(2000); await stap(16);
+      const niet = await f.locator("#R").evaluate(el => ({ wet: !!el.querySelector(".wet"), maten: !!el.querySelector(".maten"), koppen: [...el.querySelectorAll("h4")].map(h => h.innerText) }));
+      t.klopt(niet.wet && niet.maten, `de pagina van de bosvleermuis mist de wetenschappelijke naam of de maten (${JSON.stringify(niet)})`);
+      t.klopt(niet.koppen.length === 2 && !niet.koppen.some(k => /^I\./.test(k.trim())), `de koppen op een ‘niet in het spel’-pagina kloppen niet: ${niet.koppen}`);
+      await t.beeld("niet-in-het-spel");
+  } },
+
+  /* bugjacht bibliotheek 6 december (2), na het ezelsoor: (1) op de telefoon zat in zes boeken een lege bladzijde ‘— ✦ —’
+     tussen het register en de eerste soort; (2) ‘Register’ vanaf de woelrat sprong naar de regel ‘Molmuis, zie woelrat’ */
+  { naam: "bibliotheek-register-telefoon", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(1).click(); await t.wacht(9000);   // reptielen: één registerbladzijde
+      await f.locator("#volg").click(); await t.wacht(1600);
+      t.klopt(await f.locator("#R article").count() === 1, `na het register hoort meteen de eerste soort te komen, niet een lege bladzijde: ${(await f.locator("#R").innerText()).trim().slice(0, 40)}`);
+      await f.locator("#terug").click(); await t.wacht(800);
+      await f.locator(".rug").nth(0).click(); await t.wacht(9000);
+      for (let i = 0; i < 6 && !(await f.locator('#R [data-soort="woelrat"]').count()); i++){ await f.locator("#volg").click(); await t.wacht(1600); }
+      await f.locator('#R [data-soort="woelrat"]').last().click(); await t.wacht(1800);
+      await f.locator("#regknop").click(); await t.wacht(1800);
+      const hier = await f.locator("#R li.hier").evaluateAll(a => a.map(x => x.innerText.replace(/\s+/g, " ").trim()));
+      t.klopt(hier.length === 1 && /^Woelrat/.test(hier[0]), `‘Register’ vanaf de woelrat markeert ${JSON.stringify(hier)} in plaats van de woelrat`);
+      await f.locator("#volg").click(); await t.wacht(1600); await f.locator("#vorigM").click(); await t.wacht(1600);
+      t.klopt(await f.locator("#R li.hier").count() === 0, "de markering hoort weg te zijn als je het register uit bent geweest");
+  } },
+  /* bugjacht bibliotheek 6 december (2): op de laptop stond ‘Register’ ook naast het register zelf (register + lege
+     bladzijde) en sloeg het blad dan om naar precies dezelfde dubbele bladzijde */
+  { naam: "bibliotheek-register-laptop", op: ["laptop"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(1).click(); await t.wacht(9000);
+      t.klopt(/✦/.test(await f.locator("#R").innerText()), "verwacht register + lege bladzijde op de eerste dubbele bladzijde");
+      await f.locator("#regknop").click(); await t.wacht(200);
+      t.klopt(await f.locator("#leaf.aan").count() === 0, "‘Register’ slaat om naar dezelfde dubbele bladzijde");
+      t.klopt(/Register/.test(await f.locator("#L").innerText()), "het register staat niet meer links");
+  } },
+
+  /* 6 december 2026 (Tom koos optie 2): een telefoon dwars (of tablet) houdt het opengeslagen boek, maar slaat om met een
+     2D-ezelsoor over twee bladzijden in plaats van het zware 3D-blad met twaalf strookjes */
+  { naam: "bibliotheek-ezelsoor-dwars", op: ["liggend"], thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(9000);
+      const voor = await f.locator("#R").innerText();
+      await f.locator("#volg").click(); await t.wacht(400);
+      t.klopt(await f.locator("#leaf.aan").count() === 0, "dwars hoort het oude 3D-blad niet meer te verschijnen");
+      t.klopt(await f.locator(".oor2 .zijde").count() === 2, "het ezelsoor over twee bladzijden verschijnt niet (met voor- en achterkant)");
+      await t.beeld("dwars-omslaan"); await t.wacht(1400);
+      t.klopt(await f.locator(".oor2").count() === 0, "na het omslaan hoort het ezelsoor weg te zijn");
+      const na = [await f.locator("#L").innerText(), await f.locator("#R").innerText()];
+      t.klopt(na[1] !== voor && na.every(x => x.trim().length > 10), "na omslaan kloppen de bladzijden niet");
+      await f.locator("#vorig").click(); await t.wacht(1800);
+      t.klopt((await f.locator("#R").innerText()) === voor, "terugbladeren dwars komt niet terug op de vorige bladzijde");
+  } },
+  /* bugjacht bibliotheek: een telefoon draaien met een open boek (smal → breed) liet de linkerbladzijde leeg */
+  { naam: "bibliotheek-draaien", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(9000);
+      await t.page.setViewportSize({ width: 844, height: 390 }); await t.wacht(800);
+      const links = await f.locator("#L").evaluate(el => el.innerText.trim().length);
+      t.klopt(links > 0, "na draaien is de linkerbladzijde leeg");
+      await t.beeld("liggend");
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.wacht(800);
+      const rechts = await f.locator("#R").evaluate(el => el.innerText.trim().length);
+      t.klopt(rechts > 0, "na terugdraaien is de bladzijde leeg");
+  } },
+
+  /* bugjacht bibliotheek: een melding (‘Kies eerst een spelersnaam …’) liep op een telefoon aan beide kanten van het scherm af */
+  { naam: "bibliotheek-melding-past", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".la").first().click(); await t.wacht(700);
+      const r = await f.locator(".melding").evaluate(el => { const b = el.getBoundingClientRect(); return { l: b.left, r: b.right, w: innerWidth }; });
+      await t.beeld("melding");
+      t.klopt(r.l >= 0 && r.r <= r.w, `de melding past niet op het scherm (${Math.round(r.l)}–${Math.round(r.r)} van ${r.w} px)`);
+  } },
+
+  /* bugjacht bibliotheek: de terugknop van Android sloot de hele app in plaats van de bibliotheek */
+  { naam: "bibliotheek-terugknop", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(9000);
+      await t.page.goBack().catch(() => {}); await t.wacht(800);
+      t.klopt(await t.app(() => typeof S !== "undefined"), "de terugknop verliet de app");
+      const st = await f.locator("body").evaluate(() => document.body.classList.contains("open"));
+      t.klopt(!st, "na de terugknop hoort het boek dicht te gaan (terug naar de kast)");
+      t.klopt(await t.page.locator(".bieblaag").isVisible(), "na één keer terug hoort de kast nog open te staan");
+      await t.page.goBack().catch(() => {}); await t.wacht(800);
+      t.klopt(await t.app(() => typeof S !== "undefined"), "de tweede terugknop verliet de app");
+      t.klopt(!(await t.page.locator(".bieblaag").isVisible()), "na twee keer terug hoort de bibliotheek dicht te zijn");
+      /* via het menu: het menu haalt eerst zijn eigen stap weg, daarna hoort terug nog steeds alleen de bibliotheek te sluiten */
+      await t.klik("#menuBtn"); await t.klik("#menuBieb"); await t.wacht(1500);
+      t.klopt(await t.page.locator(".bieblaag").isVisible(), "de bibliotheek gaat niet open via het menu");
+      await t.page.goBack().catch(() => {}); await t.wacht(800);
+      t.klopt(await t.app(() => typeof S !== "undefined"), "terug na openen via het menu verliet de app");
+      t.klopt(!(await t.page.locator(".bieblaag").isVisible()), "terug na openen via het menu sluit de bibliotheek niet");
+      /* sluiten met de knop laat geen losse stap achter: daarna is de app gewoon de app */
+      await t.app(() => Bibliotheek.open()); await t.wacht(800);
+      await f.locator("#terug").click(); await t.wacht(600);
+      t.klopt(!(await t.page.locator(".bieblaag").isVisible()), "‘‹ Vestigia’ sluit de bibliotheek niet");
+      t.klopt(await t.app(() => !(history.state && history.state.vestigiaBieb)), "na sluiten met de knop blijft er een stap van de bibliotheek in de geschiedenis");
+  } },
+
   { naam: "dagcasus-expert-vangnet", stappen: async t => {
       await t.klik("#modeExpert"); await t.sluitPopups();
       let s = await t.stand(); t.klopt(s.expert, "expert staat niet aan");
@@ -216,6 +550,23 @@ const TESTS = [
       await t.gok(await t.doel());
       s = await t.stand(); t.klopt(s.status === "won", "de vangnetgok is niet goedgerekend");
       const punten = await t.app(() => points()); t.klopt(punten === 1, `vangnet hoort 1 punt te geven, niet ${punten}`);
+  } },
+
+  /* update 220: alles start in klassiek. Een oude blijvende voorkeur voor expert telt niet meer; een keuze geldt
+     bij oefenen en duels alleen tot de app opnieuw opent, de dagcasus opent altijd in klassiek. */
+  { naam: "modus-start-klassiek", op: ["telefoon"], stappen: async t => {
+      await t.app(() => localStorage.setItem("vestigia:expert", "1"));
+      await t.page.reload(); await t.wacht(800); await t.sluitPopups();
+      let s = await t.stand(); t.klopt(s.mode === "daily" && !s.expert, "de dagcasus hoort in klassiek te openen, ook met een oude voorkeur voor expert");
+      t.klopt(await t.app(() => localStorage.getItem("vestigia:expert") === null), "de oude voorkeur vestigia:expert is niet opgeruimd");
+      await t.klik("#modeExpert"); await t.sluitPopups();
+      s = await t.stand(); t.klopt(s.expert, "wisselen naar expert vóór de eerste stap hoort nog te kunnen");
+      await t.speelkring("oefen"); await t.sluitPopups();
+      s = await t.stand(); t.klopt(s.mode === "free" && s.expert, "in dezelfde sessie hoort de gekozen modus (expert) mee te gaan naar oefenen");
+      await t.page.reload(); await t.wacht(800); await t.sluitPopups();
+      await t.speelkring("dag"); await t.sluitPopups();
+      s = await t.stand(); t.klopt(s.mode === "daily" && !s.expert, "na opnieuw openen hoort de dagcasus weer in klassiek te staan");
+      t.klopt(await t.app(() => pref.expert === false), "na opnieuw openen hoort de keuze voor oefenen en duels weer klassiek te zijn");
   } },
 
   /* tweelingsoort (bijv. bosmuis / grote bosmuis): alle waarnemingen gaan open en de gok telt niet als poging.
@@ -234,6 +585,39 @@ const TESTS = [
       await t.beeld("tweeling");
   } },
 
+  /* update 81b: per situatie meerdere wolkjes; Vesti kiest er één, nooit twee keer achter elkaar dezelfde */
+  { naam: "vesti-wolkjes-afwisselen", url: "?vesti=demo", op: ["telefoon"], stappen: async t => {
+      const fout = await t.app(() => Object.entries(VESTI_WOLKJES).flatMap(([id, l]) =>
+        !Array.isArray(l) || !l.length ? [id + ": geen lijst"] : l.filter(w => !w.tekst || !VESTI_TEKENING.kijkt[w.gezicht] || !VESTI_TEKENING.opzij[w.gezicht] || !["spraak", "gedachte"].includes(w.soort)).map(w => id + ": " + w.tekst)));
+      t.klopt(!fout.length, "wolkjes zonder tekening of soort: " + fout.join(" · "));
+      for (const id of ["push", "nachtegaal", "nachtegaal-vanjou", "week", "tweeling"])
+        t.klopt(await t.app(i => (VESTI_WOLKJES[i] || []).length >= 2, id), `geen afwisselende wolkjes voor ‘${id}’`);
+      /* tweelingsoort (uitleg via ‘Wat is een tweelingsoort?’): het wolkje is een van de teksten,
+         en na herladen een andere tekst dan de vorige keer */
+      const tweeling = async () => {
+        await t.speelkring("oefen"); await t.sluitPopups();
+        await t.app(() => Spelen.tweeling());
+        await t.zie(".vesti-wolk", "het wolkje van Vesti bij de tweelingsoort");
+        return t.app(() => document.querySelector(".vesti-wolk").textContent);
+      };
+      const een = await tweeling();
+      t.klopt(await t.app(w => VESTI_WOLKJES.tweeling.some(x => x.tekst === w), een), "het wolkje is geen van de tweelingteksten: " + een);
+      await new Promise(r => setTimeout(r, 1200));   // het wolkje verschijnt na 0,6 s
+      await t.beeld("vesti-wolkje");
+      await t.app(() => location.reload()); await new Promise(r => setTimeout(r, 2000));
+      const twee = await tweeling();
+      t.klopt(een !== twee, "twee keer achter elkaar hetzelfde wolkje: " + een);
+  } },
+
+  /* update 81b: ook bij de nachtegaal (en de pushvraag) praat Vesti mee, want die meldingen komen na 1 januari nog terug */
+  ...[["kans", "nachtegaal"], ["vanjou", "nachtegaal-vanjou"]].map(([stap, id]) => ({ naam: "vesti-wolkje-" + id, url: `?vesti=demo&nachtegaal=demo&stap=${stap}`,
+    thema: ["licht", "donker"], stappen: async t => {
+      await t.zie("#wachtPop .vesti-wolk, .vesti-wolk", "het wolkje van Vesti bij de nachtegaal");
+      const w = await t.app(() => document.querySelector(".vesti-wolk").textContent);
+      t.klopt(await t.app(([i, x]) => VESTI_WOLKJES[i].some(v => v.tekst === x), [id, w]), `het wolkje hoort bij ‘${id}’, maar is: ${w}`);
+      await t.wacht(1200); await t.beeld("nachtegaal");
+  } })),
+
   /* update 111: de uitslag van de dagcasus mag niet blijven staan als je daarna gaat oefenen */
   { naam: "oefenen-na-dagcasus-geen-oude-uitslag", stappen: async t => {
       await t.gok(await t.doel()); await t.sluitPopups();
@@ -250,6 +634,26 @@ const TESTS = [
   } },
 
   /* update 117 (c): de oefenkeuze blijft staan na een casus, na wegklikken en via Spelen › Oefenen (speler, 27 november) */
+  /* update 187 + 176 (SQL 083): elk gespeeld spel krijgt in het logboek de casusversie (v) en het begin van de casus (b).
+     Een dagcasus die je opent, wegklikt en later afmaakt, houdt het begin van de eerste keer (via de bewaarde stand). */
+  { naam: "logboek-casusversie-en-begin", op: ["telefoon"], stappen: async t => {
+      t.klopt(await t.app(() => casusVersie("aardmuis", 2) === 2 && casusVersie("aardmuis", 0) === 1 && casusVersie("das", 3) === 1),
+        "casusVersie: aardmuis casus 3 hoort versie 2, de rest versie 1");
+      const b0 = await t.app(() => S.b);
+      await t.gok(await t.fout(0)); await t.sluitPopups();
+      await t.page.clock.runFor(90 * 1000); await t.wacht(200);
+      await t.speelkring("oefen"); await t.wacht(300); await t.sluitPopups();
+      await t.app(() => geefOp()); await t.wacht(200); await t.sluitPopups();
+      await t.speelkring("dag"); await t.wacht(300); await t.sluitPopups();
+      t.klopt(await t.app(() => S.b) === b0, "de dagcasus kreeg na wegklikken een nieuw begin");
+      await t.gok(await t.doel()); await t.sluitPopups();
+      const log = await t.app(() => store.get().log.map(e => ({ m: e.m, s: e.s, k: e.k, v: e.v, b: e.b, t: e.t })));
+      const dag = log.find(e => e.m === "daily"), oef = log.find(e => e.m === "free");
+      t.klopt(dag && dag.b === b0 && dag.t - dag.b >= 90000 && dag.v === (dag.s === "aardmuis" && dag.k === 2 ? 2 : 1),
+        "dagcasus in het logboek zonder goed begin of versie: " + JSON.stringify(dag));
+      t.klopt(oef && oef.b > 0 && oef.b <= oef.t && oef.v >= 1, "oefencasus in het logboek zonder begin of versie: " + JSON.stringify(oef));
+  } },
+
   { naam: "oefenen-keuze-blijft-staan", op: ["telefoon"], stappen: async t => {
       await t.gok(await t.doel()); await t.sluitPopups();
       await t.speelkring("oefen"); await t.wacht(400); await t.sluitPopups();
@@ -340,7 +744,7 @@ const TESTS = [
       await t.speelkring("oefen"); await t.wacht(400); await t.sluitPopups();
       await t.app(() => { const st = store.get(); st.log = (st.log || []).concat({ t: S.t - 2 * 864e5, m: "free", s: S.target, k: 0, x: false, w: true, p: 1, c: 1, tw: 0, f: [] }); store.set(st); });
       await t.gok(await t.doel()); await t.wacht(600); await t.sluitPopups();
-      await t.app(() => { const b = document.querySelector(".boostnee"); if (b) b.scrollIntoView({ block: "center" }); }); await t.wacht(2500);
+      await t.app(() => { const b = document.querySelector(".boostnee"); if (b) b.scrollIntoView({ block: "center" }); }); await t.wacht(600);
       await t.beeld("uitslag-boost-telt-niet");
       await t.zie(".boostnee", "de uitleg waarom de XP-boost niet telt");
   } },
@@ -379,17 +783,57 @@ const TESTS = [
       await t.zie("#statsView", "de statistieken"); await t.beeld("statistieken");
   } },
 
+  /* update 150: ‘In één keer geraden’ in Statistieken. Zonder spelersnaam geen blok (geen XP); met spelersnaam het getal van
+     de server (hier nagebootst), en zonder verbinding een telling uit het logboek. */
+  { naam: "statistieken-een-keer-geraden", thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => { const st = store.get(), id = TARGETS[0].id; st.log = [];
+        for (let i = 0; i < 7; i++) st.log.push({ t: Date.now() - i * 864e5, m: i % 2 ? "free" : "daily", d: null, s: id, k: 0, x: i === 6, w: true, p: i < 4 ? 1 : 2, c: 1, tw: 0, f: [] });
+        st.log.push({ t: Date.now(), m: "duel", d: null, s: id, k: 0, x: false, w: true, p: 1, c: 1, tw: 0, f: [] });
+        store.set(st); Statistiek.toon(); });
+      await t.sluitPopups();
+      await t.nietZie("#stBoost", "‘In één keer geraden’ zonder spelersnaam");
+      /* zonder verbinding: 4 uit het logboek (expert, 2 pogingen en het duel tellen niet) */
+      await t.app(() => { online.player = () => ({ id: "x", key: "y", name: "Test" }); Boost.haal = async () => null; Boost.bewaard = () => null; Statistiek.toon(); });
+      await t.sluitPopups(); await t.zie("#stBoost", "‘In één keer geraden’");
+      let tekst = await t.page.locator("#stBoost").innerText();
+      t.klopt(/\b4\b[\s\S]*keer in één poging goed/.test(tekst) && /5e keer/.test(tekst) && /nog 1/.test(tekst), `logboektelling klopt niet: ${tekst}`);
+      /* met de server: 23 keer, 5 boosts, volgende bij de 25e */
+      await t.app(() => { Boost.haal = async () => ({ n: 23, k: 5, xp: 500 }); Statistiek.toon(); });
+      await t.wacht(300);
+      tekst = await t.page.locator("#stBoost").innerText();
+      t.klopt(/23/.test(tekst) && /500 XP/.test(tekst) && /25e keer/.test(tekst) && /nog 2/.test(tekst), `servercijfers kloppen niet: ${tekst}`);
+      await t.beeld("een-keer-geraden");
+  } },
+
   { naam: "spelregels", stappen: async t => {
       await t.klik("#menuBtn");
       const r = t.page.locator("#menu button, #menu a", { hasText: /Spelregels/ }).first();
       t.klopt(await r.count(), "geen knop ‘Spelregels’ in het menu");
       await r.click(); await t.wacht(300); await t.zie("#help", "de spelregels"); await t.beeld("spelregels");
+      /* Tom (19 november): wetenschappelijke namen lijnen uit, ook als de Nederlandse naam over twee regels loopt (nagekeken
+         bij update 139 + 142 met de lange namen van de nieuwe insecten) */
+      await t.app(() => { document.querySelector("details.register").open = true; }); await t.wacht(200);
+      const x = await t.app(() => [...document.querySelectorAll("#splist section")].filter(s => /Vlinders|Libellen|Kevers/.test(s.querySelector("h3").textContent))
+        .map(s => [...new Set([...s.querySelectorAll("i")].map(i => Math.round(i.getBoundingClientRect().left)))].filter(n => n > 0).length));
+      t.klopt(x.length === 3 && x.every(n => n === 1), `de wetenschappelijke namen lijnen niet uit bij vlinders, libellen en kevers (${x})`);
   } },
 
   /* elk voorbeeld uit de README moet zonder fouten openen */
   ...DEMO.map(d => ({ naam: `voorbeeld-${d}`, url: `?${d}=demo` + (d === "kerst" ? "&dag=12" : ""), thema: ["licht", "donker"],
     datum: d === "kerst" ? "2026-12-12T10:00:00" : undefined,
     stappen: async t => { await t.wacht(1200); await t.beeld("voorbeeld"); await t.sluitPopups(); } })),
+
+  /* update 177: onthulling niveau 2 (kaart omdraaien). Een tik slaat over: meteen de eindstand met tekst en knoppen. */
+  { naam: "onthulling-niveau2", url: "?onthul=demo&avatar=dg-walrus", thema: ["licht", "donker"], stappen: async t => {
+      await t.wacht(2000);
+      await t.zie("#n2Kaart", "de verhulde kaart");
+      t.klopt(await t.app(() => document.getElementById("n2Pop").classList.contains("n2bezig")), "de onthulling loopt niet");
+      await t.beeld("kaart");
+      await t.klik("#n2Kaart");
+      t.klopt(await t.app(() => document.getElementById("n2Pop").classList.contains("n2klaar")), "een tik slaat de onthulling niet over");
+      t.klopt(await t.app(() => getComputedStyle(document.getElementById("n2PopSluit")).opacity === "1"), "na overslaan zijn de knoppen niet zichtbaar");
+      await t.beeld("klaar");
+  } },
 
   /* het voorbeeld-duel (nepserver in de browser): via de speelkring naar het duelscherm, uitdaging aannemen, casus spelen */
   { naam: "duel-voorbeeld-spelen", url: "?duel=demo", thema: ["licht", "donker"], stappen: async t => {
@@ -414,10 +858,15 @@ const TESTS = [
       /* Vesti's entree: eerst zijn silhouet (‘er is iemand die je wil ontmoeten’), dan de onthulling */
       t.klopt(await t.app(() => document.getElementById("wrapped").dataset.kaart) === "psst", "de Wrapped begint niet met het silhouet van Vesti");
       await t.zie("#wrapped .plek-silhouet svg", "het silhouet van Vesti");
+      /* de tikvlakken zijn onzichtbaar, ook in donker (15 dec: ‘html.donker .verder’ gaf er een donker vlak aan) */
+      t.klopt(await t.app(() => getComputedStyle(document.querySelector("#wrapped .wr-tik.verder")).backgroundColor) === "rgba(0, 0, 0, 0)",
+        "het tikvlak ‘verder’ heeft een achtergrond en ligt zichtbaar over de kaart");
       const gezien = [];
       for (let n = 0; n < 15; n++){
         const k = await t.app(() => document.getElementById("wrapped").dataset.kaart);
         gezien.push(k); await t.beeld(k);
+        if (k === "favoriet"){ const tx = await t.app(() => document.querySelector("#wrapped .wr-in").innerText);
+          t.klopt(tx.includes("zat het vaakst in je hoofd") && tx.includes("34 keer ingevoerd, waarvan 21 keer goed"), `favorietkaart heeft niet de nieuwe tekst: ${tx.slice(0, 160)}`); }
         if (k === "slot") break;
         await t.klik("#wrapped .wr-tik.verder");
         await t.wacht(250);
@@ -431,6 +880,15 @@ const TESTS = [
       /* nemesis: boomkruiper en taigaboomkruiper (tweelingen) tellen in beide richtingen samen; das en vos lijken niet */
       const nm = await t.app(() => Wrapped.nemesis([{ a: "boomkruiper", b: "kortsnavelboomkruiper", n: 5 }, { a: "kortsnavelboomkruiper", b: "boomkruiper", n: 2 }, { a: "das", b: "vos", n: 3 }]));
       t.klopt(nm && nm.soort === "boomkruiper" && nm.met === "kortsnavelboomkruiper" && nm.n === 7, `nemesis klopt niet: ${JSON.stringify(nm)}`);
+      /* spelerstypen (sparmoment 9 dec): nieuwe volgorde, Durfal vanaf 25% expert en 20 casussen, Verzamelaar vanaf 100 platen */
+      const types = await t.app(() => [
+        Wrapped.spelerstype({ casussen: 40, gewonnen: 36, expert: 20, platen: 120, reeks: 30, per_spel: { spelersduel: 20 } }).naam,
+        Wrapped.spelerstype({ casussen: 40, gewonnen: 20, expert: 10, platen: 120, reeks: 30, per_spel: {} }).naam,
+        Wrapped.spelerstype({ casussen: 19, gewonnen: 10, expert: 19, platen: 50, reeks: 2, per_spel: {} }).naam,
+        Wrapped.spelerstype({ casussen: 40, gewonnen: 20, expert: 9, platen: 100, reeks: 30, per_spel: { spelersduel: 20 } }).naam,
+        Wrapped.spelerstype({ casussen: 40, gewonnen: 20, expert: 0, platen: 99, reeks: 30, per_spel: { spelersduel: 20 } }).naam]);
+      t.klopt(JSON.stringify(types) === JSON.stringify(["De Scherpe Blik", "De Durfal", "De Ontdekker", "De Verzamelaar", "De Duellist"]),
+        `spelerstypen kloppen niet met de nieuwe volgorde: ${types.join(", ")}`);
       /* de deelafbeelding wordt gemaakt */
       const grootte = await t.app(() => Wrapped.beeld().then(b => b ? b.size : 0));
       t.klopt(grootte > 20000, `de deelafbeelding is leeg of te klein (${grootte} bytes)`);
@@ -479,8 +937,89 @@ const TESTS = [
       await t.beeld("zonder-internet");
   } },
 
+  /* update 160: per keer openen hooguit twee pop-ups, eerst één losse en dan meteen de combi. Een tweede losse komt de
+     volgende keer en zijn kan() wordt niet eens aangeroepen (advent bewaart daar al dat je iets zag). */
+  { naam: "wachtrij-los-en-combi-na-elkaar", op: ["telefoon"], stappen: async t => {
+      await t.app(() => {
+        window.__wlog = [];
+        const pop = id => new Promise(res => {
+          const p = document.getElementById("wachtPop");
+          document.getElementById("wachtBody").innerHTML = `<h2 id="wachtH">${id}</h2><button class="btn" id="tstOk">ok</button>`;
+          p.hidden = false; window.__wlog.push(id);
+          document.getElementById("tstOk").onclick = () => { p.hidden = true; res(); };
+        });
+        Wachtrij.voeg({ id: "t-los1", prio: 0.01, kan: () => true, toon: () => pop("los1") });
+        Wachtrij.voeg({ id: "t-los2", prio: 0.02, kan: () => { window.__wlog.push("kan-los2"); return true; }, toon: () => pop("los2") });
+        Wachtrij.voeg({ id: "t-combi", prio: 1.99, combi: true, naam: "Combi", kan: () => true, toon: () => pop("combi") });
+        Wachtrij.opnieuw();
+      });
+      await t.zie("#wachtH:has-text('los1')", "de eerste losse pop-up");
+      await t.klik("#tstOk");
+      await t.zie("#wachtH:has-text('combi')", "de combi-pop-up meteen na het wegklikken");
+      await t.klik("#tstOk"); await t.wacht(1500);
+      const log = await t.app(() => window.__wlog);
+      t.klopt(JSON.stringify(log) === JSON.stringify(["los1", "combi"]), "er kwamen precies twee pop-ups, de tweede losse niet: " + JSON.stringify(log));
+  } },
+
+  /* bugcheck 15 december (C2): de XP-boostbanner (doorgaan) is geen losse pop-up. Daarna hoort een losse pop-up (bijv.
+     een duel) gewoon te komen, en dan de combi: drie dingen in beeld, waarvan twee pop-ups. */
+  { naam: "wachtrij-banner-telt-niet-als-los", op: ["telefoon"], stappen: async t => {
+      await t.app(() => {
+        window.__wlog = [];
+        const pop = id => new Promise(res => {
+          const p = document.getElementById("wachtPop");
+          document.getElementById("wachtBody").innerHTML = `<h2 id="wachtH">${id}</h2><button class="btn" id="tstOk">ok</button>`;
+          p.hidden = false; window.__wlog.push(id);
+          document.getElementById("tstOk").onclick = () => { p.hidden = true; res(); };
+        });
+        Wachtrij.voeg({ id: "t-banner", prio: 0.005, doorgaan: true, kan: () => !window.__wlog.includes("banner"), toon: () => { if (!window.__wlog.includes("banner")) window.__wlog.push("banner"); } });   // net als boost.js: na tonen gezien (de opstartronde kan ook nog lopen)
+        Wachtrij.voeg({ id: "t-los1", prio: 0.01, kan: () => true, toon: () => pop("los1") });
+        Wachtrij.voeg({ id: "t-combi", prio: 1.99, combi: true, naam: "Combi", kan: () => true, toon: () => pop("combi") });
+        Wachtrij.opnieuw();
+      });
+      await t.zie("#wachtH:has-text('los1')", "de losse pop-up na de banner");
+      await t.klik("#tstOk");
+      await t.zie("#wachtH:has-text('combi')", "de combi-pop-up na de losse");
+      await t.klik("#tstOk"); await t.wacht(1500);
+      const log = await t.app(() => window.__wlog);
+      t.klopt(JSON.stringify(log) === JSON.stringify(["banner", "los1", "combi"]), "niet banner → los → combi: " + JSON.stringify(log));
+  } },
+
+  /* bugcheck 15 december (C1): een lang logboek gaat ingekort mee naar de server, onder de 600.000 tekens (de server
+     neemt tot 1.000.000 aan), met de nieuwste spellen; een kort logboek blijft heel. Lokaal blijft alles staan. */
+  { naam: "voortgang-lang-logboek", op: ["laptop"], stappen: async t => {
+      const r = await t.app(() => {
+        const log = Array.from({ length: 5000 }, (_, i) => ({ k: "x" + i, m: "oefenen", s: "das", w: true, c: 3, p: 2, up: 1, t: 1765000000000 + i,
+          f: ["boommarter", "steenmarter", "otter"], sc: 120, d: "y".repeat(60) }));
+        const groot = online.voortgangVoorServer({ v: 2, dex: {}, log: log.slice() });
+        const klein = online.voortgangVoorServer({ v: 2, dex: {}, log: log.slice(0, 50) });
+        return { voor: JSON.stringify({ v: 2, dex: {}, log }).length, na: JSON.stringify(groot).length, n: groot.log.length,
+                 laatste: groot.log[groot.log.length - 1].k, klein: klein.log.length };
+      });
+      t.klopt(r.voor > 1000000, "het proeflogboek is niet groot genoeg (" + r.voor + ")");
+      t.klopt(r.na <= 600000 && r.n > 1000, `ingekort tot ${r.na} tekens en ${r.n} spellen`);
+      t.klopt(r.laatste === "x4999", "het nieuwste spel ging niet mee");
+      t.klopt(r.klein === 50, "een kort logboek werd ingekort");
+  } },
+
   { naam: "advent-december", datum: "2026-12-05T10:00:00", stappen: async t => {
       await t.wacht(800); await t.beeld("december"); await t.sluitPopups();
+  } },
+
+  /* 1 december: wie eerder ?kerst=demo testte, kreeg de echte adventkalender zonder uitleg en zonder aanvliegende mus,
+     want de demo zette de uitleg als gezien. Nu: de demo markeert niets, en de echte uitleg staat los van de oude sleutel. */
+  { naam: "advent-uitleg-na-demo", datum: "2026-12-01T08:00:00+01:00", op: ["telefoon"], stappen: async t => {
+      await t.sluitPopups();
+      await t.app(() => localStorage.setItem("vestigia:nieuw:advent", "1"));        // zoals een oude demo achterliet
+      await t.app(() => { Kerst.open(); });
+      await t.zie("#adventPop:not([hidden]) .nw-blokje", "het eerste uitlegblokje in de adventkalender");
+      t.klopt(await t.app(() => document.getElementById("adventGrid").classList.contains("mus-wacht")), "de kerst-mus wacht niet op de uitleg");
+      await t.beeld("uitleg");
+      await t.klik("#adventPop .nw-blokje .nw-volg"); await t.wacht(400);
+      await t.zie("#adventPop .nw-blokje", "het tweede uitlegblokje");
+      await t.klik("#adventPop .nw-blokje .nw-volg"); await t.wacht(1200);
+      t.klopt(await t.app(() => !document.getElementById("adventGrid").classList.contains("mus-wacht")), "de kerst-mus is na de uitleg niet aangevlogen");
+      t.klopt(await t.app(() => !!localStorage.getItem("vestigia:nieuw:adventkalender")), "de uitleg is niet als gezien bewaard");
   } },
 
   /* ---------- bugjacht 24 november 2026 (BUGJACHT.md): elke gevonden fout krijgt een test die hem nabootst ---------- */
@@ -525,6 +1064,53 @@ const TESTS = [
       await t.beeld("melding-2");
   } },
 
+  /* update 139 + 142: veertien nieuwe soorten. Allemaal te gokken en speelbaar, met de juiste plaat; de melding noemt ze, en
+     ‘Oefen met alle soorten’ geeft nooit meteen een van de nieuwe soorten. Op laptop en in donker voor de opmaak. */
+  { naam: "nieuwe-soorten-139-142", thema: ["licht", "donker"], stappen: async t => {
+      const ids = await t.app(() => SOORTEN139.slice());
+      t.klopt(ids.length === 14, `er horen 14 nieuwe soorten te zijn (nu ${ids.length})`);
+      const k = await t.app(ids => ids.map(id => KIESBAAR.some(s => s.id === id) && TARGETS.some(s => s.id === id) && BY_ID.get(id).cs.length === 4), ids);
+      t.klopt(k.every(Boolean), "elke nieuwe soort hoort te gokken en speelbaar te zijn, met vier casussen");
+      await t.gok("Gaffellibel");
+      await t.sluitPopups();
+      await t.app(() => { Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "soorten139")); });
+      await t.zie("#wachtPop:not([hidden])", "de melding over de nieuwe soorten");
+      const tekst1 = await t.page.locator("#wachtBody").innerText();
+      t.klopt(tekst1.includes("kleine dwergvleermuis") && tekst1.includes("153"), "de eerste stap noemt de kleine dwergvleermuis niet");
+      await t.beeld("melding-139-1");
+      await t.klik("#nwVolg");
+      t.klopt((await t.page.locator("#wachtBody").innerText()).includes("614"), "de tweede stap noemt de vlinders niet");
+      await t.beeld("melding-139-2");
+      await t.klik("#nwVolg");
+      const tekst3 = await t.page.locator("#wachtBody").innerText();
+      t.klopt(tekst3.includes("803") && !/vandaag|morgen|dagcasus/i.test(tekst1 + tekst3), "de derde stap noemt de kever niet, of een tekst verraadt een dagcasus");
+      await t.beeld("melding-139-3");
+  } },
+
+  /* update 144: Mart had alles vóór update 139. Zijn titels blijven goud, de trofee toont ‘+N nieuw’; als hij de nieuwe
+     soorten ook heeft, komt één keer ‘Weer compleet!’ (en daarna niet nog eens). */
+  { naam: "trofee-weer-compleet", thema: ["licht", "donker"], stappen: async t => {
+      await t.sluitPopups();
+      await t.app(() => { const st = store.get(), nieuw = new Set(SOORTEN139); st.dex = st.dex || {};
+        for (const x of TARGETS) if (!nieuw.has(x.id)) st.dex[x.id] = { w: 1, f: "2026-11-25" };
+        st.awards = {}; for (const k of ["T:Z","T:R","T:A","T:F","T:B","T:V","T:L","T:K","T:ALL"]) st.awards[k] = "2026-11-25";
+        store.set(st); });
+      await t.tab("dex"); await t.sluitPopups();
+      await t.app(() => { renderTrophies(store.get()); if ($("trofRij")) $("trofRij").open = true; document.querySelector(".trophies").scrollIntoView(); });
+      await t.wacht(300);
+      const st1 = await t.app(() => [...document.querySelectorAll(".award.erbij")].map(e => e.dataset.award + " " + e.querySelector(".ac").textContent));
+      t.klopt(st1.length === 5 && st1.some(x => x.startsWith("T:ALL") && x.includes("+14 nieuw")) && st1.some(x => x.startsWith("T:V") && x.includes("+8 nieuw")),
+        `verwacht 5 titels met ‘nieuw’ (zoogdieren, vlinders, libellen, kevers, alles): ${st1.join(" | ")}`);
+      t.klopt(await t.app(() => store.get().awards["T:ALL"] === "2026-11-25"), "de titel Veldheer van Vestigia is weggehaald");
+      await t.beeld("trofeeen-erbij");
+      const w = await t.app(() => { const st = store.get(); for (const id of SOORTEN139) st.dex[id] = { w: 1, f: "2026-12-02" }; const a = checkAwards(st).concat(weerCompleet(st)).filter(k => k.startsWith("W:")); store.set(st); return a; });
+      t.klopt(w.includes("W:T:ALL") && w.includes("W:T:V") && w.length === 5, `verwacht vijf keer ‘Weer compleet’, kreeg ${w}`);
+      t.klopt((await t.app(() => weerCompleet(store.get()))).length === 0, "‘Weer compleet’ komt een tweede keer");
+      await t.app(w => showAwards(w.filter(k => k === "W:T:V")), w); await t.wacht(500);
+      t.klopt(/weer compleet/i.test(await t.page.locator("#awardSheet").innerText()), "de pop-up ‘Weer compleet!’ verschijnt niet");
+      await t.beeld("weer-compleet");
+  } },
+
   { naam: "expert-verloren-namen", op: ["telefoon"], stappen: async t => {
       await t.klik("#modeExpert"); await t.sluitPopups();
       const a = await t.fout(0); await t.gok(a);
@@ -553,6 +1139,162 @@ const TESTS = [
       await t.klik("#valsOk");
       await t.nietZie("#wachtPop:not([hidden])", "de pop-up na ‘Begrepen’");
   } })),
+  /* update 94: telefoon liggend — welkom en rondleiding passen, het kaartje bedekt de lichtvlek nooit, invoer blijft bereikbaar */
+  ...["", "?uiterlijk=nieuw"].map(url => ({ naam: "liggend-welkom-en-uitleg" + (url ? "-nieuw" : ""), url, speler: false, op: ["liggend"], stappen: async t => {
+      /* update 207: in een lege app komt eerst ‘Speel je al Vestigia?’ */
+      await t.zie("#eerstNieuw", "de vraag ‘Speel je al Vestigia?’");
+      await t.klik("#eerstNieuw");
+      await t.zie(".wk-door", "het welkom (‘Doorgaan’)");
+      await t.page.locator(".wk-door").scrollIntoViewIfNeeded();
+      await t.beeld("welkom");
+      await t.klik(".wk-door");
+      for (let i = 0; i < 5; i++){
+        await t.zie(".ui-volgende", `stap ${i + 1} van de uitleg`);
+        await t.wacht(700);
+        const [spot, kaart] = await t.app(() => [".ui-spot", ".ui-kaart"].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
+        const raakt = spot.l < kaart.r - 1 && kaart.l < spot.r - 1 && spot.t < kaart.b - 1 && kaart.t < spot.b - 1;
+        t.klopt(!raakt, `stap ${i + 1}: het kaartje bedekt de lichtvlek (${JSON.stringify([spot, kaart].map(o => Object.values(o).map(Math.round)))})`);
+        t.klopt(kaart.t >= 0 && kaart.b <= 391, `stap ${i + 1}: het kaartje past niet op het scherm`);
+        await t.beeld("uitleg-stap" + (i + 1));
+        await t.klik(".ui-volgende");
+      }
+      await t.sluitPopups();
+      await t.zie("#gInput", "het invoerveld");
+      const [inv, tab] = await t.app(() => ["#gInput", "#tabbar"].map(s => document.querySelector(s).getBoundingClientRect().toJSON()));
+      t.klopt(inv.bottom <= tab.top + 1 || url === "", "het invoerveld zit onder de tabbalk");
+      t.klopt(tab.height <= 60, `de tabbalk is liggend ${Math.round(tab.height)} px hoog (hoort plat te zijn)`);
+  } })),
+  /* update 126: meesterschap per plaat. Randen en stippen in het Vestiarium, het blok in een open plaat, en het grote
+     moment Laag 2 in vier stappen (ring, trofee, lijst, tellers) */
+  /* bugcheck nieuw uiterlijk (20 dec): op de laptop staat de tabbalk bovenin; de speelkring moet dan naar beneden openen
+     en alle bolletjes moeten in beeld en klikbaar zijn (eerst vlogen ze boven het scherm uit) */
+  { naam: "speelkring-in-beeld-nieuw-uiterlijk", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
+      await t.klik('#tabbar [data-tab="spelen"]'); await t.wacht(600);
+      const uit = await t.app(() => [...document.querySelectorAll("#kringBellen .bel .bol")].filter(b => { const r = b.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth; }).length);
+      t.klopt(uit === 0, `${uit} bolletjes van de speelkring staan buiten beeld`);
+      await t.beeld("kring");
+      await t.klik('#kringBellen [data-bel="oefen"]'); await t.wacht(400);
+      t.klopt((await t.stand()).mode === "free", "Oefenen uit de speelkring start geen oefencasus");
+  } },
+
+  /* rij 228: plaatteller als chip in de kop (nieuw uiterlijk); tik = naar het Vestiarium; de kop blijft op één regel op 390 px */
+  { naam: "plaatteller-chip-nieuw-uiterlijk", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
+      await t.sluitPopups();
+      await t.app(() => { const st = store.get(); st.dex = {}; TARGETS.slice(0, 5).forEach(x => st.dex[x.id] = { w: 1 }); store.set(st); renderTiles(); });
+      await t.zie("#nwPlaten", "de plaatchip in de kop");
+      const c = await t.app(() => ({ tekst: $("nwPlaten").textContent, label: $("nwPlaten").getAttribute("aria-label"), pct: $("nwPlaten").style.getPropertyValue("--nw-pct"), n: DEX.length, h: document.querySelector(".mh-bar").offsetHeight }));
+      t.klopt(c.tekst.startsWith("5") && c.label.startsWith(`5 van ${c.n} platen`), `chip toont niet 5 platen: ${JSON.stringify(c)}`);
+      t.klopt(+c.pct === Math.round(500 / c.n), `ring klopt niet: ${c.pct}`);
+      t.klopt(c.h <= 52, `de kop past niet op één regel (${c.h} px)`);
+      await t.beeld("kop");
+      await t.klik("#nwPlaten"); await t.wacht(400);
+      t.klopt(await t.app(() => VIEW === "dex"), "tik op de chip opent het Vestiarium niet");
+  } },
+
+  { naam: "meesterschap", url: "?meester=demo", thema: ["licht", "donker"], stappen: async t => {
+      await t.sluitPopups();
+      await t.app(() => { const st = store.get(); st.dex = {}; for (const x of TARGETS) st.dex[x.id] = { w: 2, f: "2026-11-25" }; store.set(st); });
+      await t.tab("dex"); await t.sluitPopups();
+      const n = await t.app(() => ({ b: document.querySelectorAll(".plate.m-b").length, g: document.querySelectorAll(".plate.m-g").length, sam: !!$("mSam") }));
+      t.klopt(n.b > 0 && n.g > 0 && n.sam, `randen of samenvatting ontbreken: ${JSON.stringify(n)}`);
+      await t.beeld("vestiarium");
+      await t.app(() => openPlate("das")); await t.wacht(300);
+      t.klopt(await t.app(() => !!document.querySelector("#plateSheet .mblok")), "het blok meesterschap staat niet in de plaat");
+      await t.app(() => closePlate());
+      await t.app(() => { Meester.laag2(true); }); await t.wacht(400);
+      await t.zie("#meesterPop .l2-ring", "de ring van Laag 2");
+      await t.page.locator("#meesterPop").click(); await t.wacht(900);
+      await t.page.locator("#meesterPop").click(); await t.wacht(500);
+      await t.zie("#meesterPop .l2-2 h2", "stap 2 van Laag 2");
+      t.klopt(await t.app(() => /Afgelopen week/.test($("meesterPop").textContent) && !!document.querySelector("#meesterPop .l2-trofee")), "stap 2: tekst voor wie al vol had of de trofee ontbreekt");
+      await t.beeld("laag2-stap2");
+      await t.klik("#l2Verder"); await t.zie("#meesterPop .l2-avatar", "de lijst in stap 3");
+      await t.klik("#l2Verder"); await t.zie("#meesterPop .mlaag", "de tellers in stap 4");
+      await t.beeld("laag2-stap4");
+      await t.klik("#l2Verder");
+      t.klopt(await t.app(() => !$("meesterPop")), "Laag 2 ging niet dicht");
+  } },
+  /* update 162: voortgang naar brons, zilver en goud in de uitslag; tweede keer dezelfde soort op één dag telt niet */
+  { naam: "meesterschap-uitslag", url: "?meester=demo&uitslag=rand", stappen: async t => {
+      await t.sluitPopups();
+      await t.app(() => startFree()); await t.wacht(400);
+      await t.app(() => { const st = store.get(); st.dex = st.dex || {}; st.dex[S.target] = { w: 1, seen: 1 }; store.set(st); });
+      await t.gok(await t.doel()); await t.wacht(800); await t.sluitPopups();
+      await t.zie("#resultCard .mres.nieuw", "het moment ‘Nieuwe rand’ in de uitslag");
+      t.klopt(await t.app(() => /Nieuwe rand: brons/.test(document.querySelector("#resultCard .mres").textContent)), "tekst van de nieuwe rand klopt niet");
+      await t.beeld("nieuwe-rand");
+      /* zonder demo-uitslag: tweede goede casus van dezelfde soort vandaag → eerlijke tekst */
+      const id = await t.app(() => S.target);
+      await t.app(id => { history.replaceState(null, "", "?meester=demo&uitslag=x"); const st = store.get();
+        st.log = (st.log || []).concat({ t: Date.now(), m: "free", s: id, w: true }); store.set(st); renderResult(); }, id);
+      t.klopt(await t.app(() => /telde vandaag al mee/.test(document.querySelector("#resultCard .mres").textContent)), "tweede keer vandaag: tekst ‘telde vandaag al mee’ ontbreekt");
+  } },
+
+  /* update 227: actieve speeltijd (S.a). Nep-klok: Date.now springt, de teller telt stukjes van hooguit 2 minuten. */
+  { naam: "actieve-speeltijd-teller", op: ["telefoon"], stappen: async t => {
+      const mt = (fn, arg) => t.app(fn, arg);
+      /* nep-klok en een hulpje dat Date.now laat springen */
+      await mt(() => { window.__nu = Date.now(); Date.now = () => window.__nu; window.__ga = ms => { window.__nu += ms; }; });
+      await mt(() => { S._s = null; S.a = 0; Actief.hervat(); });
+      t.klopt(await mt(() => S._s !== null), "de teller start niet bij een casus in beeld");
+      /* 1 minuut, dan activiteit: 60 s telt */
+      await mt(() => { __ga(60000); Actief.bij(); });
+      t.klopt(await mt(() => S.a) === 60000, "1 minuut tussen twee activiteiten hoort 60 s te tellen");
+      /* 2 minuten pauze telt 2 minuten, 10 minuten pauze ook maar 2 minuten */
+      await mt(() => { __ga(120000); Actief.bij(); });
+      t.klopt(await mt(() => S.a) === 180000, "2 minuten pauze hoort 2 minuten te tellen");
+      await mt(() => { __ga(600000); Actief.bij(); });
+      t.klopt(await mt(() => S.a) === 300000, "10 minuten pauze hoort maar 2 minuten te tellen");
+      /* verborgen tabblad: stukje sluiten (max 2 min), daarna niets tellen tot het weer zichtbaar is */
+      await mt(() => { __ga(30000); Actief.pauze(); });
+      t.klopt(await mt(() => S.a) === 330000 && await mt(() => S._s === null), "verbergen hoort het stukje af te sluiten");
+      await mt(() => { __ga(3600000); Actief.bij(); });
+      t.klopt(await mt(() => S.a) === 330000, "een verborgen tabblad telt niet");
+      await mt(() => { Actief.hervat(); __ga(20000); Actief.bij(); });
+      t.klopt(await mt(() => S.a) === 350000, "na weer zichtbaar hoort het tellen door te gaan");
+      /* gok: telt als activiteit, bewaart en neemt a mee in de logregel; afronden sluit het laatste stukje */
+      await mt(() => { __ga(45000); });
+      await t.gok(await t.doel());
+      const klaar = await mt(() => ({ st: S.status, a: S.a, s: S._s, log: store.get().log.slice(-1)[0] }));
+      t.klopt(klaar.st === "won", "de casus is niet afgerond");
+      t.klopt(klaar.s === null, "na afronden hoort de teller te stoppen");
+      t.klopt(klaar.a === 395000 && klaar.log && klaar.log.a === 395000, `de logregel hoort a = 395000 te hebben (nu ${klaar.log && klaar.log.a}, S.a ${klaar.a})`);
+      /* de afgeronde dagcasus houdt a in de opslag en gaat mee in de upload */
+      const opgeslagen = await mt(() => Object.values(store.get().games).map(g => g.a));
+      t.klopt(opgeslagen.includes(395000), "de bewaarde dagcasus mist a");
+  } },
+
+  { naam: "actieve-speeltijd-oefenen-heropenen", op: ["telefoon"], stappen: async t => {
+      /* een oefencasus telt door na herladen, en een casus die je opgeeft terwijl hij niet in beeld is telt niets bij */
+      await t.app(() => { window.__nu = Date.now(); Date.now = () => window.__nu; startFree(); S._s = window.__nu; });
+      await t.app(() => { window.__nu += 50000; Actief.bij(); saveDaily(); });
+      const o = await t.app(() => store.get().oefen && store.get().oefen.a);
+      t.klopt(o === 50000, `de bewaarde oefencasus hoort a = 50000 te hebben (nu ${o})`);
+      await t.page.reload(); await t.wacht(1500); await t.sluitPopups();
+      await t.app(() => { startFree(); });
+      const terug = await t.app(() => ({ mode: S.mode, a: S.a }));
+      t.klopt(terug.mode === "free" && terug.a === 50000, `na herladen hoort a = 50000 terug te komen (nu ${terug.a})`);
+      /* ander scherm (bibliotheek) en dan 15 minuten later opgeven: die 15 minuten tellen niet mee */
+      await t.app(() => { window.__nu = Date.now(); Date.now = () => window.__nu; setView("dex"); });
+      const voor = await t.app(() => S.a);
+      await t.app(() => { window.__nu += 900000; geefLopendeOp(); });
+      const log = await t.app(() => store.get().log.slice(-1)[0]);
+      t.klopt(log && log.m === "free" && log.a === voor && voor >= 50000 && voor < 51000, `opgeven buiten beeld hoort niets bij te tellen (a = ${log && log.a}, voor = ${voor})`);
+  } },
+
+  { naam: "actieve-speeltijd-bewaren-en-begin", op: ["telefoon"], stappen: async t => {
+      /* controle 227, punt 4: oefencasus zonder gok, app weg (pagehide): de actieve tijd blijft bewaard */
+      await t.app(() => { window.__nu = Date.now(); Date.now = () => window.__nu; startFree(); S._s = window.__nu; window.__nu += 40000; window.dispatchEvent(new Event("pagehide")); });
+      const o = await t.app(() => ({ a: store.get().oefen && store.get().oefen.a, g: S.guesses.length }));
+      t.klopt(o.g === 0 && o.a === 40000, `oefencasus zonder gok hoort a = 40000 te bewaren (nu ${o.a})`);
+      /* punt 3: dagcasus begonnen, dan oefenen, dan alles opgeven vanuit de bibliotheek: het begin van de dagcasus blijft */
+      await t.app(() => { geefLopendeOp(); startDaily(); });
+      await t.gok(await t.fout(0));
+      const b = await t.app(() => S.b);
+      await t.app(() => { startFree(); setView("dex"); geefLopendeOp(); });
+      const log = await t.app(() => store.get().log.filter(e => e.m === "daily").slice(-1)[0]);
+      t.klopt(log && log.b === b, `opgegeven dagcasus hoort zijn eigen begin te houden (log ${log && log.b}, verwacht ${b})`);
+  } },
 ];
 
 /* ---------- draaien ---------- */

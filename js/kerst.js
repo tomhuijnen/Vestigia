@@ -115,7 +115,7 @@ const Kerst = (() => {
     if (isXp(item)) return `<span class="avk-xp${groot ? " groot" : ""}">${XPSTER}<b>${esc(v)}${groot ? " XP" : ""}</b></span>`;
     if (item === "token:herstel") return herstelMunt(groot ? 104 : 40, "avk-munt");
     if (item.startsWith("titel:")) return `<span class="avk-lint">${esc(v)}</span>`;
-    return avatarSVG(Object.assign({}, me, item.startsWith("kleur:") ? { color: v } : item.startsWith("avatar:") ? { avatar: v } : { frame: v }), "avk-av");
+    return avatarSVG(Object.assign({}, me, item.startsWith("kleur:") ? { color: v } : item.startsWith("avatar:") ? { avatar: v, niveau: 1 } : { frame: v }), "avk-av");
   }
   function klein(v){       // wat er in een geopend vakje in het rooster staat
     if (v.item && !v.item.startsWith("titel:")) return `<span class="avk-item">${itemBeeld(v.item)}</span>`;
@@ -435,13 +435,17 @@ const Kerst = (() => {
     stip();
     /* de eerste keer: uitlegblokjes in de kalender zelf (update 9). Het eerste blokje staat precies waar de kerst-mus zit;
        dan wacht de mus tot dat blokje weg is en vliegt hij daarna aan (Tom, 22 november) */
-    const uitleg = typeof Nieuw !== "undefined" && stand().vandaag && (demo() || !Nieuw.gezien("advent"));
-    if (uitleg) musWacht();
-    const alBezig = typeof Nieuw !== "undefined" && Nieuw.bezigMet("advent");   // de uitleg loopt al (kalender twee keer geopend)
-    if (typeof Nieuw !== "undefined" && stand().vandaag) Nieuw.blokjes("advent", [
+    /* 1 december: eigen sleutel ‘adventkalender’. De oude sleutel ‘advent’ kon al gezet zijn door het testen van ?kerst=demo,
+       en dan kwam de echte kalender zonder uitleg en zonder aanvliegende mus. Wie al een vakje opende, kent de kalender al. */
+    const s0 = stand();
+    const uitleg = typeof Nieuw !== "undefined" && s0.vandaag && !Nieuw.bezigMet("adventkalender")
+      && (demo() || (!Nieuw.gezien("adventkalender") && !(s0.geopend || []).length));
+    if (!uitleg) return;
+    musWacht();
+    Nieuw.blokjes("adventkalender", [
       { na: $("adventSub"), tekst: "Van 1 tot en met 24 december mag er elke dag één vakje open, alleen dat van vandaag. Een gemist vakje is weg. Open je ze alle 24, dan word je Adventkampioen." },
       { na: $("adventGo"), tekst: "Tik op ‘Open cadeau’. Er zitten eikels in, sporen in de sneeuw om te raden, winterweetjes en een paar dingen die je nergens anders krijgt." }
-    ], { altijd: demo(), wacht: 900 }).finally(() => { if (!alBezig) musLand(); });
+    ], { altijd: !!demo(), wacht: 900 }).finally(musLand);
   }
   /* kerst-mus: verstopt zolang het eerste uitlegblokje boven het rooster staat, daarna aanvliegen */
   let musKijk = null;
@@ -500,17 +504,22 @@ const Kerst = (() => {
   MENU_GO.advent = () => { closeMenu(true); open(); };
 
   /* in de wachtrij: het vakje van vandaag is nog dicht; hooguit één keer per dag vanzelf */
+  async function klaarVoorPop(){
+    if (!kalenderDag()) return false;
+    if (!demo() && !speler()) return false;
+    await haal();
+    if (!vandaagDicht()) return false;
+    const k = "vestigia:adventGetoond"; let g = null; try { g = localStorage.getItem(k); } catch(e){}
+    return !(g === String(todayIndex()) && !demo());
+  }
   Wachtrij.voeg({ id: "advent", prio: 1.2,      // update 79: vóór duel en weekpop-up, want een gemist vakje is weg
     async kan(){
-      if (!kalenderDag()) return false;
-      if (!demo() && !speler()) return false;
-      await haal();
-      if (!vandaagDicht()) return false;
-      const k = "vestigia:adventGetoond"; let g = null; try { g = localStorage.getItem(k); } catch(e){}
-      if (g === String(todayIndex()) && !demo()) return false;
-      try { localStorage.setItem(k, String(todayIndex())); } catch(e){}
+      if (!(await klaarVoorPop())) return false;
+      try { localStorage.setItem("vestigia:adventGetoond", String(todayIndex())); } catch(e){}
       return true;
     },
+    /* update 160: kwam de pop-up niet aan bod (er ging een andere los voor), dan een korte melding; zonder bijwerkingen */
+    async rest(){ return (await klaarVoorPop()) ? "Het adventvakje van vandaag is nog dicht." : null; },
     toon: open });
 
   versier();
