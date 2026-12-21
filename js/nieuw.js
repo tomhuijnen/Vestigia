@@ -501,7 +501,7 @@ Wachtrij.voeg({ id: "veldweekfout", prio: 1.1,
 Wachtrij.voeg({ id: "leerwinst2027", prio: 2.605, combi: true, naam: "Privacy en leerwinst",
   kan(){
     const nu = Date.now();
-    if (nu >= Date.parse("2027-01-18T00:00:00+01:00")) return false;
+    if (nu < Date.parse("2026-12-22T00:00:00+01:00") || nu >= Date.parse("2027-01-18T00:00:00+01:00")) return false;   // vanaf VANAF, tot de nulmeting
     try {
       if (localStorage.getItem("vestigia:nieuw:leerwinst2027")) return false;
       if (nu >= Date.parse("2027-01-01T00:00:00+01:00") && nu < Date.parse("2027-01-08T00:00:00+01:00") && !localStorage.getItem("vestigia:wrapped-gezien")) return false;
