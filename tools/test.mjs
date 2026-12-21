@@ -1212,6 +1212,58 @@ const TESTS = [
         st.log = (st.log || []).concat({ t: Date.now(), m: "free", s: id, w: true }); store.set(st); renderResult(); }, id);
       t.klopt(await t.app(() => /telde vandaag al mee/.test(document.querySelector("#resultCard .mres").textContent)), "tweede keer vandaag: tekst ‘telde vandaag al mee’ ontbreekt");
   } },
+
+  /* update 227: actieve speeltijd (S.a). Nep-klok: Date.now springt, de teller telt stukjes van hooguit 2 minuten. */
+  { naam: "actieve-speeltijd-teller", op: ["telefoon"], stappen: async t => {
+      const mt = (fn, arg) => t.app(fn, arg);
+      /* nep-klok en een hulpje dat Date.now laat springen */
+      await mt(() => { window.__nu = Date.now(); Date.now = () => window.__nu; window.__ga = ms => { window.__nu += ms; }; });
+      await mt(() => { S._s = null; S.a = 0; Actief.hervat(); });
+      t.klopt(await mt(() => S._s !== null), "de teller start niet bij een casus in beeld");
+      /* 1 minuut, dan activiteit: 60 s telt */
+      await mt(() => { __ga(60000); Actief.bij(); });
+      t.klopt(await mt(() => S.a) === 60000, "1 minuut tussen twee activiteiten hoort 60 s te tellen");
+      /* 2 minuten pauze telt 2 minuten, 10 minuten pauze ook maar 2 minuten */
+      await mt(() => { __ga(120000); Actief.bij(); });
+      t.klopt(await mt(() => S.a) === 180000, "2 minuten pauze hoort 2 minuten te tellen");
+      await mt(() => { __ga(600000); Actief.bij(); });
+      t.klopt(await mt(() => S.a) === 300000, "10 minuten pauze hoort maar 2 minuten te tellen");
+      /* verborgen tabblad: stukje sluiten (max 2 min), daarna niets tellen tot het weer zichtbaar is */
+      await mt(() => { __ga(30000); Actief.pauze(); });
+      t.klopt(await mt(() => S.a) === 330000 && await mt(() => S._s === null), "verbergen hoort het stukje af te sluiten");
+      await mt(() => { __ga(3600000); Actief.bij(); });
+      t.klopt(await mt(() => S.a) === 330000, "een verborgen tabblad telt niet");
+      await mt(() => { Actief.hervat(); __ga(20000); Actief.bij(); });
+      t.klopt(await mt(() => S.a) === 350000, "na weer zichtbaar hoort het tellen door te gaan");
+      /* gok: telt als activiteit, bewaart en neemt a mee in de logregel; afronden sluit het laatste stukje */
+      await mt(() => { __ga(45000); });
+      await t.gok(await t.doel());
+      const klaar = await mt(() => ({ st: S.status, a: S.a, s: S._s, log: store.get().log.slice(-1)[0] }));
+      t.klopt(klaar.st === "won", "de casus is niet afgerond");
+      t.klopt(klaar.s === null, "na afronden hoort de teller te stoppen");
+      t.klopt(klaar.a === 395000 && klaar.log && klaar.log.a === 395000, `de logregel hoort a = 395000 te hebben (nu ${klaar.log && klaar.log.a}, S.a ${klaar.a})`);
+      /* de afgeronde dagcasus houdt a in de opslag en gaat mee in de upload */
+      const opgeslagen = await mt(() => Object.values(store.get().games).map(g => g.a));
+      t.klopt(opgeslagen.includes(395000), "de bewaarde dagcasus mist a");
+  } },
+
+  { naam: "actieve-speeltijd-oefenen-heropenen", op: ["telefoon"], stappen: async t => {
+      /* een oefencasus telt door na herladen, en een casus die je opgeeft terwijl hij niet in beeld is telt niets bij */
+      await t.app(() => { window.__nu = Date.now(); Date.now = () => window.__nu; startFree(); S._s = window.__nu; });
+      await t.app(() => { window.__nu += 50000; Actief.bij(); saveDaily(); });
+      const o = await t.app(() => store.get().oefen && store.get().oefen.a);
+      t.klopt(o === 50000, `de bewaarde oefencasus hoort a = 50000 te hebben (nu ${o})`);
+      await t.page.reload(); await t.wacht(1500); await t.sluitPopups();
+      await t.app(() => { startFree(); });
+      const terug = await t.app(() => ({ mode: S.mode, a: S.a }));
+      t.klopt(terug.mode === "free" && terug.a === 50000, `na herladen hoort a = 50000 terug te komen (nu ${terug.a})`);
+      /* ander scherm (bibliotheek) en dan 15 minuten later opgeven: die 15 minuten tellen niet mee */
+      await t.app(() => { window.__nu = Date.now(); Date.now = () => window.__nu; setView("dex"); });
+      const voor = await t.app(() => S.a);
+      await t.app(() => { window.__nu += 900000; geefLopendeOp(); });
+      const log = await t.app(() => store.get().log.slice(-1)[0]);
+      t.klopt(log && log.m === "free" && log.a === voor && voor >= 50000 && voor < 51000, `opgeven buiten beeld hoort niets bij te tellen (a = ${log && log.a}, voor = ${voor})`);
+  } },
 ];
 
 /* ---------- draaien ---------- */

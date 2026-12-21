@@ -10,7 +10,9 @@ function inBeeld(el){
   el.classList.remove("viewin"); void el.offsetWidth; el.classList.add("viewin");
 }
 function setView(v){
-  const vorig = VIEW; VIEW = v;
+  const vorig = VIEW;
+  if (v !== "game" && typeof Actief !== "undefined") Actief.pauze();     // update 227: een casus die niet in beeld is telt niet
+  VIEW = v;
   for (const [k, id] of Object.entries(VIEWS)) $(id).hidden = v !== k;
   if (vorig !== v) inBeeld($(VIEWS[v]));
   closeMenu(true);
