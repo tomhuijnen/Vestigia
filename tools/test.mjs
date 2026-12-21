@@ -296,6 +296,16 @@ const TESTS = [
   /* 6 december 2026 (Tom, schermopname iPhone): na een tik in het register bleef de nieuwe bladzijde leeg tot je verder
      bladerde, en het omslaan was in ~0,4 s voorbij. Oorzaak: het scrollvak van de bladzijde zat in een 3D-ruimte
      (preserve-3d op .boek/.spread) en de klok van het omslaan liep al terwijl het blad nog werd opgebouwd. */
+  /* update 176 (21 dec): een soortpagina in de bibliotheek hoort in het bekeken-log te komen (online.bekeken met waar = bibliotheek) */
+  { naam: "bibliotheek-bekeken-log", op: ["telefoon"], stappen: async t => {
+      await t.app(() => { window.__bk = []; online.bekeken = (s, w) => { window.__bk.push(s + "|" + w); }; Bibliotheek.open(); }); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(0).click(); await t.wacht(8400);
+      for (let i = 0; i < 2; i++){ await f.locator("#volg").click(); await t.wacht(1600); }
+      await f.locator("#R [data-soort]").first().click(); await t.wacht(2500);
+      const bk = await t.app(() => window.__bk);
+      t.klopt(bk.some(x => x.endsWith("|bibliotheek")), `een soortpagina kwam niet in het bekeken-log (${JSON.stringify(bk)})`);
+  } },
   { naam: "bibliotheek-register-bladzijde", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
       await t.app(() => Bibliotheek.open()); await t.wacht(1500);
       const f = t.page.frameLocator(".bieblaag iframe");
