@@ -463,6 +463,18 @@ const TESTS = [
       await f.locator("#volg").click(); await t.wacht(1600); await f.locator("#vorigM").click(); await t.wacht(1600);
       t.klopt(await f.locator("#R li.hier").count() === 0, "de markering hoort weg te zijn als je het register uit bent geweest");
   } },
+  /* bladzijden met ‘later’ tonen tot die datum alleen naam en label */
+  { naam: "bibliotheek-bladzijde-later", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      await f.locator(".rug").nth(4).click(); await t.wacht(9000);   // vogels
+      const sel = '#R [data-soort="niet:Rode wouw"]';
+      for (let i = 0; i < 8 && !(await f.locator(sel).count()); i++){ await f.locator("#volg").click(); await t.wacht(1600); }
+      await f.locator(sel).last().click(); await t.wacht(1800);
+      const tekst = await f.locator("#R").innerText(); await t.beeld("rode-wouw");
+      t.klopt(/Rode wouw/.test(tekst) && /Deze bladzijde volgt later/.test(tekst), `bladzijde rode wouw: ${tekst.trim().slice(0, 80)}`);
+      t.klopt(!/doortrekker|Spanwijdte|Waarom niet/.test(tekst), "de tekst hoort verborgen te zijn");
+  } },
   /* bugjacht bibliotheek 6 december (2): op de laptop stond ‘Register’ ook naast het register zelf (register + lege
      bladzijde) en sloeg het blad dan om naar precies dezelfde dubbele bladzijde */
   { naam: "bibliotheek-register-laptop", op: ["laptop"], stappen: async t => {

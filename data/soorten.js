@@ -4289,7 +4289,7 @@ const SPECIES = [
       "Een jager pikt laag boven het water dode vis op; een hoog, trillend ‘pie-ie-ie’.",
       "Donkerbruin, met lange vleugels en een ondiep gevorkte staart die hij steeds bijdraait."
     ] },
-    { bron:"Vogelbescherming, vogelgids zwarte wouw", sl:{ i:4, t:"Een licht gevorkte staart. Bij de rode wouw is de staart diep gevorkt." }, wn:[
+    { bron:"Vogelbescherming, vogelgids zwarte wouw", sl:{ i:4, t:"Een licht gevorkte staart die hij voortdurend bijdraait." }, wn:[
       "Rivierengebied bij Nijmegen, juni. Een warme dag.",
       "Uiterwaarden langs de Rijn.",
       "Een oude populier aan een afgesneden rivierarm.",
@@ -5948,5 +5948,7 @@ const SPECIES = [
    én zet in de database een rij in casus_versies (soort, casus_no, versie, vanaf) met het tijdstip waarop het live gaat.
    Zo weten we later welke tekst een speler zag. Gaat mee naar game_results.casus_versie (SQL 083). */
 const CASUS_VERSIE = {
-  "aardmuis#3": 2      // aangepast 1 december 2026
+  "aardmuis#3": 2,     // aangepast 1 december 2026
+  "zwarte-wouw#2": 2,  // aangepast 21 december 2026
+  "zwarte-wouw#3": 2   // aangepast 21 december 2026 (toelichting en weetje)
 };
