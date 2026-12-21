@@ -66,7 +66,7 @@ Casussen voor het spelersduel: de server kiest ze uit de tabel `duel_casussen`. 
 3. Nieuwe soorten of casussen? `node tools/dagschema.mjs JJJJ-MM-DD` vult het dagschema aan. Bestaande dagen veranderen nooit.
 4. Iets nieuws in de app? Kijk de uitleg bij de eerste keer na (`js/uitleg.js`): hoort het erin, en is het voor een volledig nieuwe speler nog te volgen, logisch en duidelijk? Hooguit vijf stappen; iets nieuws krijgt een bijzin in een bestaande stap of uitleg op het moment zelf. Een melding ‘nieuw / staat nu hier’ (`Nieuw.blokjes` in `js/nieuw.js`) krijgt een datum in `VANAF`; is het een echte wijziging, dan ook in `WIJZIGING`. Zo zien alleen spelers die al een dagcasus speelden vóór die datum hem.
 5. `node tools/test.mjs` – speelt de app in een echte browser (zie hieronder). Alles groen? Dan pas live.
-6. `node tools/versie.mjs` – nieuw versienummer, anders krijgen geïnstalleerde apps de update niet.
+6. **Niet** zelf `node tools/versie.mjs` draaien. Het versienummer zet de workflow Live (`.github/workflows/live.yml`) bij elke push naar main, alleen in de gebouwde versie. Zo botsen PR's die tegelijk live gaan niet meer (rij 230). De test op GitHub faalt als een PR het versienummer toch verandert.
 7. `node tools/controle.mjs --vastleggen` – legt id's, platennummers, casussen en het dagschema vast voor de volgende controle.
 
 ## Tests in de browser

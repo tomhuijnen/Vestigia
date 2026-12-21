@@ -1,5 +1,5 @@
 /* Vestigia service worker: de app werkt offline; de ranglijst gaat altijd via het netwerk. */
-/* VERSION niet met de hand aanpassen: node tools/versie.mjs zet hem, en zet hetzelfde nummer achter de bestanden in index.html (?v=…).
+/* VERSION niet aanpassen, ook niet in een PR: de workflow Live zet hem bij het live zetten met tools/versie.mjs, en zet hetzelfde nummer achter de bestanden in index.html (?v=…).
    Zo haalt een geïnstalleerde app na een update nooit een nieuwe pagina met oude scripts uit de cache. */
 const VERSION = "vestigia-202612211419";
 const STAMP = VERSION.slice("vestigia-".length);
