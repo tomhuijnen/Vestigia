@@ -251,7 +251,7 @@ const online = (() => {
       let weg = false; try { weg = localStorage.getItem("vestigia:speeltAlsWeg") === "1"; } catch(e){}
       if (weg){ box.hidden = true; return; }
       box.innerHTML = `<button class="pbsluit" id="pbSluit" aria-label="Sluiten">×</button><p>Je speelt als <b>${esc(p.name)}</b>. Je dagscores en je ${NAAM.vestiarium} worden automatisch bewaard.
-        Je avatar, eikels, prestaties en je spelerscode (om op een ander apparaat verder te spelen) staan in <button class="linklike" id="pcProf">Mijn profiel</button>.</p>`;
+        Je avatar, eikels, prestaties en je spelerscode (om op een ander apparaat verder te spelen) staan in <span style="white-space:nowrap"><button class="linklike" id="pcProf">Mijn profiel</button>.</span></p>`;
       $("pcProf").onclick = () => showProfiel();
       $("pbSluit").onclick = () => { try { localStorage.setItem("vestigia:speeltAlsWeg", "1"); } catch(e){} box.hidden = true; };
     } else {
