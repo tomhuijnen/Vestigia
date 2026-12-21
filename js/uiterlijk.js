@@ -28,9 +28,40 @@ const Uiterlijk = (() => {
       reeks.setAttribute("aria-label", reeks.title);
     } catch(e){ reeks.hidden = true; }
   }
+  /* ── plaatteller (rij 228): vierde chip in de kop, met een mini-ring en je aantal platen; tik = naar het Vestiarium ── */
+  const platen = document.createElement("button");
+  platen.type = "button"; platen.className = "nw-platen"; platen.id = "nwPlaten"; platen.hidden = true;
+  platen.onclick = () => { try { showDex(); } catch(e){} };
+  $("eikelBtn").after(platen);
+  const OOG = `<svg class="nw-oog" aria-hidden="true" viewBox="0 0 22 22" width="11" height="11" fill="currentColor"><ellipse cx="11" cy="14" rx="4.2" ry="3.6"/><ellipse cx="5.5" cy="8.6" rx="1.7" ry="2.2"/><ellipse cx="9" cy="5.6" rx="1.7" ry="2.3"/><ellipse cx="13" cy="5.6" rx="1.7" ry="2.3"/><ellipse cx="16.5" cy="8.6" rx="1.7" ry="2.2"/></svg>`;
+  function tekenPlaten(){
+    try {
+      const dex = store.get().dex || {};
+      const n = DEX.filter(t => dex[t.id] && dex[t.id].w > 0).length, tot = DEX.length;
+      platen.hidden = false;
+      platen.style.setProperty("--nw-pct", Math.round(100 * n / Math.max(1, tot)));
+      platen.innerHTML = `<span class="nw-ring" aria-hidden="true">${OOG}</span><b>${n}<span class="nw-tot">/${tot}</span></b>`;
+      platen.setAttribute("aria-label", `${n} van ${tot} platen gedetermineerd. Naar het ${NAAM.vestiarium}`);
+      platen.title = `${n} van ${tot} platen gedetermineerd`;
+    } catch(e){ platen.hidden = true; }
+  }
+  /* past de kop niet op één regel (veel chips op een smalle telefoon, bijv. in december), dan worden eerst de chips compacter en
+     gaat pas daarna het woord ‘Vestigia’ weg (het logo blijft; de knop heeft zijn eigen aria-label). */
+  const bar = document.querySelector(".mh-bar");
+  function pasKop(){
+    if (!bar) return;
+    html.classList.remove("nw-kopsmal", "nw-kopklein");
+    if (bar.offsetHeight <= 52) return;
+    html.classList.add("nw-kopsmal");            /* eerst: chips en menuknop compacter */
+    if (bar.offsetHeight > 52) html.classList.add("nw-kopklein");   /* dan pas: ‘Vestigia’ weg, logo blijft */
+  }
+  if (bar){
+    addEventListener("resize", pasKop);
+    if (typeof MutationObserver !== "undefined") new MutationObserver(pasKop).observe(bar, { attributes: true, attributeFilter: ["hidden"], childList: true, characterData: true, subtree: true });
+  }
   if (typeof renderTiles === "function"){
     const oud = renderTiles;
-    window.renderTiles = function(){ const r = oud.apply(this, arguments); tekenReeks(); return r; };
+    window.renderTiles = function(){ const r = oud.apply(this, arguments); tekenReeks(); tekenPlaten(); pasKop(); return r; };
   }
 
   /* ── Vestiarium (fase 3): voortgangsring om het aantal, en elke plaat kent de kleur van zijn diergroep ── */

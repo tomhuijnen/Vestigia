@@ -176,8 +176,18 @@ html.nieuw .mh-name{order:1; color:var(--green); font-size:1.5rem}
 html.nieuw .series{display:none}
 html.nieuw .mh-title:focus-visible{outline-color:var(--green)}
 /* chips: reeks, eikels, en de knoppen voor veldmodus, dwaalgast en advent */
-html.nieuw .nw-reeks,html.nieuw .eikelbtn{display:inline-flex; align-items:center; gap:5px; height:34px; padding:0 10px; border-radius:999px; background:var(--leaf); border:2px solid var(--rule); box-shadow:none; color:var(--ink); font:900 .9rem var(--body); font-variant-numeric:tabular-nums}
-html.nieuw .nw-reeks[hidden],html.nieuw .eikelbtn[hidden]{display:none}
+html.nieuw .nw-reeks,html.nieuw .eikelbtn,html.nieuw .nw-platen{display:inline-flex; align-items:center; gap:5px; height:34px; padding:0 10px; border-radius:999px; background:var(--leaf); border:2px solid var(--rule); box-shadow:none; color:var(--ink); font:900 .9rem var(--body); font-variant-numeric:tabular-nums}
+html.nieuw .nw-reeks[hidden],html.nieuw .eikelbtn[hidden],html.nieuw .nw-platen[hidden]{display:none}
+/* plaatteller: mini-ring in dezelfde neutrale stijl als de ring in het Vestiarium (gedaan in de kleur van een diergroep die langzaam doorloopt, grijs voor de rest) */
+html.nieuw .nw-platen{cursor:pointer}
+html.nieuw .nw-platen:focus-visible{outline-color:var(--green)}
+@property --nw-kl{syntax:'<color>'; inherits:true; initial-value:#2e7267}
+@keyframes nw-kleurloop{0%,100%{--nw-kl:var(--g-Z)} 12.5%{--nw-kl:var(--g-R)} 25%{--nw-kl:var(--g-A)} 37.5%{--nw-kl:var(--g-F)} 50%{--nw-kl:var(--g-B)} 62.5%{--nw-kl:var(--g-V)} 75%{--nw-kl:var(--g-L)} 87.5%{--nw-kl:var(--g-K)}}
+html.nieuw .nw-ring{position:relative; flex:none; width:20px; height:20px; display:grid; place-items:center; --nw-kl:var(--green); color:var(--nw-kl); animation:nw-kleurloop 40s linear infinite}
+html.nieuw.donker .nw-ring{filter:brightness(1.5) saturate(1.1)}
+@media (prefers-reduced-motion:reduce){ html.nieuw .nw-ring{animation:none} }
+html.nieuw .nw-ring::before{content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--nw-kl) calc(var(--nw-pct, 0) * 1%), var(--none) 0); -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))}
+html.nieuw .nw-oog{position:relative}
 html.nieuw .nw-reeks.uit .vlam{filter:grayscale(1); opacity:.5}
 html.nieuw .eikelbtn:hover{background:var(--leaf)}
 html.nieuw .eikelbtn:focus-visible{outline-color:var(--green)}
@@ -186,7 +196,15 @@ html.nieuw .kerstbtn .stip{border-color:var(--leaf)}
 html.nieuw .veldpill{border:2px solid var(--rule); background:var(--leaf); color:var(--ink-2)}
 html.nieuw .menubtn{border-color:var(--rule); color:var(--green)}
 html.nieuw .avbtn{background:var(--mint)}
-@media (max-width:420px){ html.nieuw .mh-name{font-size:1.3rem} html.nieuw .mh-title::before{width:28px; height:28px; background-size:17px} html.nieuw .nw-reeks,html.nieuw .eikelbtn{padding:0 8px} }
+@media (max-width:420px){ html.nieuw .mh-name{font-size:1.3rem} html.nieuw .mh-title::before{width:28px; height:28px; background-size:17px} html.nieuw .nw-reeks,html.nieuw .eikelbtn,html.nieuw .nw-platen{padding:0 8px} }
+/* plaatteller op smalle schermen: alleen het aantal (het totaal staat in de aria-label en de title); past het nog niet, dan loopt de kop door naar een tweede regel in plaats van de menuknop uit beeld te duwen */
+@media (max-width:420px){ html.nieuw .nw-tot{display:none} html.nieuw .mh-bar{gap:6px; flex-wrap:wrap; row-gap:6px} html.nieuw .nw-platen{gap:4px} }
+html.nieuw.nw-kopklein .mh-name{display:none}
+html.nieuw.nw-kopklein .mh-title{gap:0}
+/* nog steeds te smal (bijv. 320 px in december met kerstchip): chips en menuknop wat compacter */
+html.nieuw.nw-kopsmal .mh-bar{gap:4px}
+html.nieuw.nw-kopsmal .nw-reeks,html.nieuw.nw-kopsmal .eikelbtn,html.nieuw.nw-kopsmal .nw-platen{padding:0 6px; font-size:.85rem; gap:4px}
+html.nieuw.nw-kopsmal .menubtn.avbtn{flex-basis:36px; width:36px; height:36px}
 
 /* ── dagcasuskaart ── */
 html.nieuw .nw-held{position:relative; overflow:hidden; border-radius:var(--r-l); color:var(--wit); margin:0 0 16px;
