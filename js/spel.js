@@ -885,16 +885,21 @@ $("geefOp").addEventListener("click", () => {
 });
 
 /* ---------- modi ----------
-   De gekozen modus (klassiek of expert) wordt onthouden. Schermwissels en het menu staan in js/kop.js. */
+   update 220: alles start in klassiek. De dagcasus opent altijd in klassiek (behalve als je hem vandaag al in expert
+   begon); bij oefenen en duels geldt een gekozen modus alleen tot de app opnieuw opent. Wisselen vóór de eerste stap
+   blijft mogelijk. Schermwissels en het menu staan in js/kop.js. */
+try { localStorage.removeItem("vestigia:expert"); } catch(e){}   // oude, blijvende voorkeur opruimen
+let sessieExpert = false;
 const pref = {
-  get expert(){ try { return localStorage.getItem("vestigia:expert") === "1"; } catch(e){ return false; } },
-  set expert(v){ try { localStorage.setItem("vestigia:expert", v ? "1" : "0"); } catch(e){} }
+  get expert(){ return sessieExpert; },
+  set expert(v){ sessieExpert = !!v; }
 };
 function showGame(){ setView("game"); Actief.hervat(); render(); }
-/* De dagcasus opent in de modus die je vandaag al speelde of begon (de andere zit op slot), anders in je voorkeur. */
-function startDaily(){
+/* De dagcasus opent in de modus die je vandaag al speelde of begon (de andere zit op slot), anders in klassiek (update 220).
+   naar = de modus waar je zelf naar wisselde. */
+function startDaily(naar){
   const wissel = S && S.mode !== "daily", eerst = begonnenModus(store.get(), todayIndex());   // update 82 (a)
-  S = loadDaily(eerst === null ? pref.expert : eerst); showGame(); if (wissel) inBeeld($("gameView"));
+  S = loadDaily(eerst !== null ? eerst : !!naar); showGame(); if (wissel) inBeeld($("gameView"));
 }
 /* keuze = { g, nieuw }; zonder keuze: bij oefenen dezelfde keuze als nu (of die je koos terwijl er nog een casus open
    stond), anders alle soorten. update 82 (b): staat er nog een oefencasus open, dan komt die terug. */
@@ -1022,7 +1027,7 @@ function setMode(expert){
   }
   pref.expert = expert;
   if (expert === S.expert) return;
-  if (S.mode === "daily") startDaily();
+  if (S.mode === "daily") startDaily(expert);
   /* update 82 (a, b): een oefencasus wisselt alleen ter plekke als je nog niets deed; daarna ligt hij vast tot hij af is */
   else if (S.guesses.length === 0 && S.revealed <= 1 && S.status === "playing"){ S.expert = expert; S.revealed = 1; saveDaily(); render(); }
   else if (S.status === "playing"){ toast(`Je bent deze oefencasus al begonnen in ${S.expert ? "expert" : "klassiek"}. Determineer hem eerst of geef hem op; de volgende speel je in ${expert ? "expert" : "klassiek"}.`, { duur: 6000 }); }
