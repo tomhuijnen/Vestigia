@@ -170,7 +170,7 @@ html.nieuw .mh-in{padding-top:calc(10px + env(safe-area-inset-top)); padding-bot
 html.nieuw .mh-bar{gap:8px}
 html.nieuw .mh-bar > *:not(.mh-title){margin-left:0 !important}
 html.nieuw .mh-title{margin-right:auto; flex-direction:row; align-items:center; gap:8px}
-html.nieuw .mh-title::before{content:""; flex:none; width:32px; height:32px; border-radius:var(--r-s); background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='white'%3E%3Cellipse cx='11' cy='14' rx='4.2' ry='3.6'/%3E%3Cellipse cx='5.5' cy='8.6' rx='1.7' ry='2.2'/%3E%3Cellipse cx='9' cy='5.6' rx='1.7' ry='2.3'/%3E%3Cellipse cx='13' cy='5.6' rx='1.7' ry='2.3'/%3E%3Cellipse cx='16.5' cy='8.6' rx='1.7' ry='2.2'/%3E%3C/svg%3E") center/20px no-repeat; box-shadow:none}
+html.nieuw .mh-title::before{content:""; flex:none; width:32px; height:32px; border-radius:var(--r-s); background:var(--green-vol) url("../icons/logo.svg") center/cover no-repeat; box-shadow:none}
 html.nieuw.donker .mh-title::before{background-color:var(--green-vol); box-shadow:none}
 html.nieuw .mh-name{order:1; color:var(--green); font-size:1.5rem}
 html.nieuw .series{display:none}
@@ -196,7 +196,7 @@ html.nieuw .kerstbtn .stip{border-color:var(--leaf)}
 html.nieuw .veldpill{border:2px solid var(--rule); background:var(--leaf); color:var(--ink-2)}
 html.nieuw .menubtn{border-color:var(--rule); color:var(--green)}
 html.nieuw .avbtn{background:var(--mint)}
-@media (max-width:420px){ html.nieuw .mh-name{font-size:1.3rem} html.nieuw .mh-title::before{width:28px; height:28px; background-size:17px} html.nieuw .nw-reeks,html.nieuw .eikelbtn,html.nieuw .nw-platen{padding:0 8px} }
+@media (max-width:420px){ html.nieuw .mh-name{font-size:1.3rem} html.nieuw .mh-title::before{width:28px; height:28px;} html.nieuw .nw-reeks,html.nieuw .eikelbtn,html.nieuw .nw-platen{padding:0 8px} }
 /* plaatteller op smalle schermen: alleen het aantal (het totaal staat in de aria-label en de title); past het nog niet, dan loopt de kop door naar een tweede regel in plaats van de menuknop uit beeld te duwen */
 @media (max-width:420px){ html.nieuw .nw-tot{display:none} html.nieuw .mh-bar{gap:6px; flex-wrap:wrap; row-gap:6px} html.nieuw .nw-platen{gap:4px} }
 html.nieuw.nw-kopklein .mh-name{display:none}
