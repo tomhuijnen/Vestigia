@@ -676,7 +676,13 @@ function soortPagina(s){
 /* nog niet in je Vestiarium: oefenen met de groep (niet met de soort zelf, dan weet je het antwoord al) */
 const oefenKnop = s => `<div class="oefen"><button class="knop" data-oefen="${s.g}">${esc(B.oefenLabel ? B.oefenLabel(s.g) : "Oefen met " + (GROUPS[s.g] || "deze groep").toLowerCase())}</button></div>`;
 /* een beschermde soort die niet in het spel zit */
+/* update 176 (leerwinstjaar): een bladzijde met ‘later’ toont tot die datum alleen naam en label */
+const vandaagNL = (() => { try { return new Intl.DateTimeFormat("en-CA", { timeZone:"Europe/Amsterdam" }).format(new Date()); } catch(e){ return new Date().toISOString().slice(0, 10); } })();
 function nietPagina(n){
+  if (n.later && vandaagNL < n.later) return `${kopregel(esc(n.fam || "Beschermd in Nederland"), "Niet in het spel")}<article class="soort niet">
+    <h2 class="naam">${esc(n.n)}</h2>${n.s ? `<p class="wet">${esc(n.s)}</p>` : ""}
+    <div class="labels">${label(n.r)}</div>
+    <p class="leeg">Deze bladzijde volgt later.</p></article>`;
   return `${kopregel(esc(n.fam || "Beschermd in Nederland"), "Niet in het spel")}<article class="soort niet">
     <h2 class="naam">${esc(n.n)}</h2>${n.s ? `<p class="wet">${esc(n.s)}</p>` : ""}
     <div class="labels">${label(n.r)}${n.rl ? `<span>Rode Lijst: ${esc(n.rl)}</span>` : ""}</div>${matenHtml(n.maten)}
