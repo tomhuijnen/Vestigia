@@ -63,7 +63,8 @@ const Nieuw = (() => {
     expert45: "2026-11-19",            // update 45: expert levert meer op; de dag van de livegang (zie EXPERT_VANAF)
     uitslagtabs: "2026-11-24", dexweergave: "2026-11-24",   // update 64: uitslag in tabbladen, compact Vestiarium (dag van de livegang)
     bibliotheek: "2026-12-06",         // update 50: de bibliotheek (live op 6 dec)
-    vleugels: "2026-12-03"             // update 49: vleugels in de shop; de lanceerdatum (gelijk houden met for_sale in shop_items)
+    vleugels: "2026-12-03",             // update 49: vleugels in de shop; de lanceerdatum (gelijk houden met for_sale in shop_items)
+    leerwinst2027: "2026-12-22"        // update 176 stap 3: privacy en leerwinst; de dag van de livegang (aanpassen als die later is)
   };
   const WIJZIGING = new Set(["bibliotheek", "vleugels", "zoekgroepen", "bronnen", "statistiek-na-casus", "verward-statistiek", "soorten14", "grotebosmuis", "patrijs", "scholekster", "soorten68", "soorten139", "weetjes", "expert45", "uitslagtabs", "dexweergave"]);
   /* speelde je al een dagcasus vóór die dag? (het logboek gaat via Supabase mee naar je andere apparaten) */
@@ -203,6 +204,13 @@ const Nieuw = (() => {
       stappen: [
         { ic: "xp", wat: "expert45", kop: "Nieuw: expert levert meer op", tekst: "In expert krijg je nu 7 punten als je na één waarneming goed zit; daarna 6 · 4 · 3 en 1 bij de vijfde. Zit je mis, dan gaan alle waarnemingen open en heb je nog één gok: goed levert 1 punt én de plaat op." },
         { ic: "lamp", wat: "weetjes", kop: "Nieuw: Wist je dat?", tekst: "Na elke casus staat een weetje over de soort, met de bron eronder. Elke casus heeft zijn eigen weetje: speel je een soort nog eens in een andere casus, dan leer je er weer iets nieuws over." }
+      ] },
+    /* update 176 stap 3: spelers informeren over het leerwinstjaar 2027 (zelfde tekst als Spelregels → Privacy en leerwinst) */
+    { id: "leerwinst2027", titel: "Privacy en leerwinst",
+      actie: { label: "Lees het in Spelregels", run: () => { openHelp(); requestAnimationFrame(() => { const h = $("helpPrivacy"); if (h) h.scrollIntoView({ block: "start" }); }); } },
+      stappen: [
+        { ic: "lamp", kop: "Wat leer je van Vestigia?", tekst: "In 2027 onderzoeken we een jaar lang hoeveel spelers leren van Vestigia. Daarvoor gebruiken we je speldata: welke casussen je speelt, of je ze goed hebt en hoe lang je erover doet. In januari, juli en januari 2028 komt er een korte Soortkennischeck, die je altijd kunt overslaan." },
+        { ic: "boek", kop: "Wat gebeurt er met je gegevens?", tekst: "We kijken alleen naar groepscijfers, nooit naar één speler. In de analyse staat een nummer in plaats van je naam en in verslagen komen geen namen voor. Niemand wordt op zijn resultaten beoordeeld, ook niet door een werkgever. Liever niet meedoen? Laat het weten via ‘Meld een fout’." }
       ] },
     { id: "levels", titel: "Levels", verborgen: () => !(typeof Levels !== "undefined" && Levels.zichtbaar()),   // pas vanaf de startdatum
       stappen: [
@@ -486,4 +494,21 @@ Wachtrij.voeg({ id: "veldweekfout", prio: 1.1,
     pop.classList.add("nieuw");
     pop.hidden = false;
     $("vwFoutOk").focus();
+  } });
+
+/* update 176 stap 3: één keer ‘Privacy en leerwinst’ voor wie al een dagcasus speelde. Tot de nulmeting (zo 17 januari);
+   tijdens de Wrapped-week (1–7 januari) pas nadat je de Wrapped zag, want vóór de Wrapped komt niets. */
+Wachtrij.voeg({ id: "leerwinst2027", prio: 2.605, combi: true, naam: "Privacy en leerwinst",
+  kan(){
+    const nu = Date.now();
+    if (nu < Date.parse("2026-12-22T00:00:00+01:00") || nu >= Date.parse("2027-01-18T00:00:00+01:00")) return false;   // vanaf VANAF, tot de nulmeting
+    try {
+      if (localStorage.getItem("vestigia:nieuw:leerwinst2027")) return false;
+      if (nu >= Date.parse("2027-01-01T00:00:00+01:00") && nu < Date.parse("2027-01-08T00:00:00+01:00") && !localStorage.getItem("vestigia:wrapped-gezien")) return false;
+    } catch(e){ return false; }
+    return Nieuw.veteraan("leerwinst2027");
+  },
+  toon(){
+    try { localStorage.setItem("vestigia:nieuw:leerwinst2027", "1"); } catch(e){}
+    return Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "leerwinst2027"));
   } });
