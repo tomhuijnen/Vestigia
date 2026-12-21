@@ -635,6 +635,18 @@ html.nieuw #opening .op-naam.naar{color:var(--green); text-shadow:none;
 html.nieuw.donker #opening{background-color:var(--green-diep)}
 html.nieuw.donker #opening:has(.op-naam.naar){background-color:var(--paper)}
 @media (prefers-reduced-motion:reduce){ html.nieuw #opening{transition:none} }
+/* update 209: de nieuwe opening (js/opening-nieuw.js) tekent alles zelf per beeld; geen overgangen en geen vaste hoogtelijnen.
+   De kleuren van tegel, poot en prenten zijn die van het logo (icons/logo.svg), daarom hier geen variabelen. */
+html.nieuw #opening.nw-op{transition:none}
+html.nieuw #opening.nw-op::before{display:none}
+html.nieuw .nw-op-doek{position:absolute; inset:0; width:100%; height:100%}
+html.nieuw .nw-op-sporen,html.nieuw .nw-op-papier{position:absolute; inset:0}
+html.nieuw .nw-op-sporen > div{position:absolute; color:#fffbef; opacity:0}
+html.nieuw .nw-op-merk{position:absolute; left:0; top:0; display:flex; align-items:center; transform-origin:0 0; will-change:transform}
+html.nieuw .nw-op-tegel{position:relative; flex:none; overflow:hidden}
+html.nieuw .nw-op-naam{white-space:nowrap; color:#fff}
+html.nieuw .nw-op-naam i{display:inline-block; font-style:normal; opacity:0}
+html.nieuw .nw-op-poot{transform-origin:256px 300px; opacity:0}
 
 /* ── update 94: telefoon liggend — invoerbalk op één regel (stippen, veld, knop) ── */
 @media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
