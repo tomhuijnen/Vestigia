@@ -1160,6 +1160,20 @@ const TESTS = [
       t.klopt((await t.stand()).mode === "free", "Oefenen uit de speelkring start geen oefencasus");
   } },
 
+  /* rij 228: plaatteller als chip in de kop (nieuw uiterlijk); tik = naar het Vestiarium; de kop blijft op één regel op 390 px */
+  { naam: "plaatteller-chip-nieuw-uiterlijk", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
+      await t.sluitPopups();
+      await t.app(() => { const st = store.get(); st.dex = {}; TARGETS.slice(0, 5).forEach(x => st.dex[x.id] = { w: 1 }); store.set(st); renderTiles(); });
+      await t.zie("#nwPlaten", "de plaatchip in de kop");
+      const c = await t.app(() => ({ tekst: $("nwPlaten").textContent, label: $("nwPlaten").getAttribute("aria-label"), pct: $("nwPlaten").style.getPropertyValue("--nw-pct"), n: DEX.length, h: document.querySelector(".mh-bar").offsetHeight }));
+      t.klopt(c.tekst.startsWith("5") && c.label.startsWith(`5 van ${c.n} platen`), `chip toont niet 5 platen: ${JSON.stringify(c)}`);
+      t.klopt(+c.pct === Math.round(500 / c.n), `ring klopt niet: ${c.pct}`);
+      t.klopt(c.h <= 52, `de kop past niet op één regel (${c.h} px)`);
+      await t.beeld("kop");
+      await t.klik("#nwPlaten"); await t.wacht(400);
+      t.klopt(await t.app(() => VIEW === "dex"), "tik op de chip opent het Vestiarium niet");
+  } },
+
   { naam: "meesterschap", url: "?meester=demo", thema: ["licht", "donker"], stappen: async t => {
       await t.sluitPopups();
       await t.app(() => { const st = store.get(); st.dex = {}; for (const x of TARGETS) st.dex[x.id] = { w: 2, f: "2026-11-25" }; store.set(st); });
