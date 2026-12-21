@@ -552,6 +552,23 @@ const TESTS = [
       const punten = await t.app(() => points()); t.klopt(punten === 1, `vangnet hoort 1 punt te geven, niet ${punten}`);
   } },
 
+  /* update 220: alles start in klassiek. Een oude blijvende voorkeur voor expert telt niet meer; een keuze geldt
+     bij oefenen en duels alleen tot de app opnieuw opent, de dagcasus opent altijd in klassiek. */
+  { naam: "modus-start-klassiek", op: ["telefoon"], stappen: async t => {
+      await t.app(() => localStorage.setItem("vestigia:expert", "1"));
+      await t.page.reload(); await t.wacht(800); await t.sluitPopups();
+      let s = await t.stand(); t.klopt(s.mode === "daily" && !s.expert, "de dagcasus hoort in klassiek te openen, ook met een oude voorkeur voor expert");
+      t.klopt(await t.app(() => localStorage.getItem("vestigia:expert") === null), "de oude voorkeur vestigia:expert is niet opgeruimd");
+      await t.klik("#modeExpert"); await t.sluitPopups();
+      s = await t.stand(); t.klopt(s.expert, "wisselen naar expert vóór de eerste stap hoort nog te kunnen");
+      await t.speelkring("oefen"); await t.sluitPopups();
+      s = await t.stand(); t.klopt(s.mode === "free" && s.expert, "in dezelfde sessie hoort de gekozen modus (expert) mee te gaan naar oefenen");
+      await t.page.reload(); await t.wacht(800); await t.sluitPopups();
+      await t.speelkring("dag"); await t.sluitPopups();
+      s = await t.stand(); t.klopt(s.mode === "daily" && !s.expert, "na opnieuw openen hoort de dagcasus weer in klassiek te staan");
+      t.klopt(await t.app(() => pref.expert === false), "na opnieuw openen hoort de keuze voor oefenen en duels weer klassiek te zijn");
+  } },
+
   /* tweelingsoort (bijv. bosmuis / grote bosmuis): alle waarnemingen gaan open en de gok telt niet als poging.
      De dagcasus van VANDAAG heeft geen tweeling, dus deze test speelt een oefencasus met een soort die er wel een heeft. */
   { naam: "tweelingsoort", stappen: async t => {
