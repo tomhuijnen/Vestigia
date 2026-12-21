@@ -70,6 +70,8 @@ const online = (() => {
                    x: !!e.x, w: !!e.w, p: e.p, n: e.c, sc: e.sc, tw: e.tw || 0,
                    /* update 187 en 176 (SQL 083): casusversie en begin van de casus; oude logregels hebben ze niet */
                    ...(e.v ? { v: e.v } : {}), ...(e.b ? { b: e.b } : {}),
+                   /* update 227 (SQL 087): actieve speeltijd in ms; oude logregels hebben hem niet */
+                   ...(Number.isInteger(e.a) && e.a >= 0 ? { a: e.a } : {}),
                    /* update 29a (SQL 024): de foute gokken, voor Vestigia Wrapped (‘je nemesis’, ‘meest verwarde soorten’) */
                    ...(Array.isArray(e.f) ? { f: e.f.slice(0, 10) } : {}) }; });
         await rpc("submit_games", { p_id: p.id, p_key: p.key, p_games: games });

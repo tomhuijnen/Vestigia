@@ -148,7 +148,7 @@ const Duel = (() => {
     const ronde = d.rondes[r];
     S = newGame("duel", !!d.expert, ronde.s, ronde.k, 0);
     S.duel = { id: d.id, ronde: r };
-    if (lok.r === r && lok.g && lok.g.s === ronde.s){ S.guesses = lok.g.guesses || []; S.revealed = lok.g.revealed || 1; S.status = lok.g.status || "playing"; }
+    if (lok.r === r && lok.g && lok.g.s === ronde.s){ S.guesses = lok.g.guesses || []; S.revealed = lok.g.revealed || 1; S.status = lok.g.status || "playing"; S.a = lok.g.a || 0; }
     else { lok = Object.assign({}, lok, { r, t0: Date.now(), g: null, ms: null, klaar: r }); spelZet(d.id, lok); }
     huidig = d;
     if (r === 0 && !lok.begon) meldBegonnen(d.id);
@@ -169,7 +169,7 @@ const Duel = (() => {
     if (!S || S.mode !== "duel") return;
     const lok = spel(S.duel.id) || { r: S.duel.ronde, t0: Date.now() };
     lok.r = S.duel.ronde;
-    lok.g = { s: S.target, guesses: S.guesses, revealed: S.revealed, status: S.status };
+    lok.g = { s: S.target, guesses: S.guesses, revealed: S.revealed, status: S.status, a: Actief.waarde() };
     if (S.status !== "playing" && !lok.ms) lok.ms = Date.now() - (lok.t0 || Date.now());
     spelZet(S.duel.id, lok);
   }
@@ -180,7 +180,7 @@ const Duel = (() => {
     bewaar();
     const id = S.duel.id, r = S.duel.ronde, lok = spel(id);
     const won = S.status === "won", tries = Math.min(usedTries(), MAX);
-    lok.stuur = (lok.stuur || []).filter(x => x.r !== r).concat({ r, won, tries: won ? tries : MAX, clues: S.revealed, ms: lok.ms || NIET_GESPEELD });
+    lok.stuur = (lok.stuur || []).filter(x => x.r !== r).concat({ r, won, tries: won ? tries : MAX, clues: S.revealed, ms: lok.ms || NIET_GESPEELD, a: Actief.waarde() });
     lok.klaar = r + 1;
     spelZet(id, lok);
     if (!demo) online.syncSoon();        // het logboek (statistieken) gaat mee naar je andere apparaten
@@ -208,7 +208,7 @@ const Duel = (() => {
     let d = null;
     try {
       for (const x of lok.stuur.slice().sort((a, b) => a.r - b.r)){
-        d = await rpc("duel_ronde", args({ p_duel: id, p_ronde: x.r, p_won: x.won, p_tries: x.tries, p_clues: x.clues, p_ms: Math.round(x.ms) }));
+        d = await rpc("duel_ronde", args({ p_duel: id, p_ronde: x.r, p_won: x.won, p_tries: x.tries, p_clues: x.clues, p_ms: Math.round(x.ms), ...(Number.isInteger(x.a) && x.a >= 0 ? { p_actief_ms: x.a } : {}) }));
         const nu = spel(id); nu.stuur = (nu.stuur || []).filter(y => y.r !== x.r); spelZet(id, nu);
       }
     } catch(e){

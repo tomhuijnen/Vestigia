@@ -15,8 +15,41 @@ const weetje = () => (typeof WEETJES !== "undefined" && WEETJES[`${S.target}:${S
 /* b = begin van de casus (update 176, speeltijd voor het leerwinstjaar). Een bewaarde dagcasus houdt zijn eigen b (saveDaily);
    bij oefenen is S.t al het begin. Alleen voor de analyse, nergens in beeld. */
 function newGame(mode, expert, targetId, k, caseNo){
-  return { mode, expert, target: targetId, k: k || 0, guesses: [], revealed: 1, status: "playing", caseNo, b: Date.now() };
+  return { mode, expert, target: targetId, k: k || 0, guesses: [], revealed: 1, status: "playing", caseNo, b: Date.now(), a: 0, _s: null };
 }
+/* update 227: actieve speeltijd. S.a = ms dat je echt met deze casus bezig was, S._s = begin van het lopende stukje (null als er niet
+   geteld wordt; wordt nooit bewaard). Elk stukje tussen twee activiteiten telt hooguit 2 minuten mee; een verborgen tabblad of een
+   ander scherm telt niet. Alleen voor de analyse (V5), nergens in beeld, en een fout hier mag het spel nooit storen. */
+const Actief = (() => {
+  const STUK = 120000;
+  const wil = () => !!S && S.status === "playing" && S._s == null && VIEW === "game" && document.visibilityState !== "hidden";
+  function bij(nu){                       // activiteit: het lopende stukje afsluiten en een nieuw beginnen
+    try {
+      nu = typeof nu === "number" ? nu : Date.now();
+      if (!S) return;
+      if (S._s != null){ S.a = (S.a || 0) + Math.max(0, Math.min(nu - S._s, STUK)); S._s = nu; }
+      else if (wil()) S._s = nu;           // eerste activiteit na laden of hervatten: vanaf nu tellen
+    } catch(e){}
+  }
+  function pauze(nu){                     // verborgen of ander scherm: stukje afsluiten, niet tellen tot hervatten
+    try { if (!S || S._s == null) return; bij(nu); S._s = null; } catch(e){}
+  }
+  function hervat(nu){ try { if (wil()) S._s = typeof nu === "number" ? nu : Date.now(); } catch(e){} }
+  function waarde(){                      // geheel getal in ms, of null (dan stuurt de app niets mee)
+    return S && Number.isFinite(S.a) && S.a >= 0 ? Math.round(S.a) : null;
+  }
+  function bewaar(){                      // sluiten of verbergen: wat er al staat bijwerken, maar nooit een nieuwe stand aanmaken
+    try {
+      if (!S || S.status !== "playing") return;
+      if (S.mode === "free") bewaarOefen();                 // ligt al vast vanaf het trekken (update 82 b): ook zonder gok bewaren
+      else if (S.guesses.length > 0 || S.revealed > 1) saveDaily();
+    } catch(e){}
+  }
+  for (const t of ["pointerdown", "keydown", "touchstart", "scroll", "input"]) document.addEventListener(t, () => bij(), { capture: true, passive: true });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden"){ pauze(); bewaar(); } else hervat(); });
+  window.addEventListener("pagehide", () => { pauze(); bewaar(); });
+  return { bij, pauze, hervat, waarde, sluit: () => pauze() };
+})();
 function dailyKey(i, expert){ return "d" + i + (expert ? "x" : ""); }
 
 function loadDaily(expert){
@@ -31,7 +64,7 @@ function saveDaily(){
   if (S.mode === "free"){ bewaarOefen(); return; }       // update 82 (b)
   if (S.mode !== "daily") return;
   const st = store.get(); st.games = st.games || {};
-  st.games[dailyKey(S.caseNo - 1, S.expert)] = { target:S.target, k:S.k, guesses:S.guesses, revealed:S.revealed, status:S.status, b:S.b };
+  st.games[dailyKey(S.caseNo - 1, S.expert)] = { target:S.target, k:S.k, guesses:S.guesses, revealed:S.revealed, status:S.status, b:S.b, a:Actief.waarde() };
   store.set(st);
 }
 /* update 82 (b): een getrokken oefencasus ligt vast tot je hem beantwoordt of opgeeft. Weggaan, een andere oefengroep
@@ -42,7 +75,7 @@ function bewaarOefen(){
   if (!S || S.mode !== "free") return;
   const st = store.get();
   if (S.status === "playing") st.oefen = { t: S.t, target: S.target, k: S.k, expert: !!S.expert, guesses: S.guesses, revealed: S.revealed,
-    groep: S.groep || null, nieuw: !!S.nieuw, ids: S.ids || null };
+    groep: S.groep || null, nieuw: !!S.nieuw, ids: S.ids || null, a: Actief.waarde() };
   else { if (st.oefen && st.oefen.t === S.t) delete st.oefen; st.oefenKlaar = Math.max(st.oefenKlaar || 0, S.t || 0); }
   store.set(st);
 }
@@ -67,11 +100,13 @@ function recordDex(){
   store.set(st);
 }
 function recordLog(){
+  Actief.sluit();                                      // update 227: laatste stukje actieve tijd afsluiten
   const st = store.get();
   const tw = S.guesses.filter(isTwin).length;
   st.log = (st.log || []).concat({ t: Date.now(), m: S.mode, d: S.mode === "daily" ? S.caseNo - 1 : null, s: S.target, k: S.k,
     x: !!S.expert, w: S.status === "won", p: Math.min(usedTries(), MAX), c: S.revealed, tw,
     v: casusVersie(S.target, S.k), b: S.mode === "free" ? (S.t || S.b) : S.b,     // update 187 en 176: casusversie en begin
+    ...(Actief.waarde() !== null ? { a: Actief.waarde() } : {}),     // update 227: actieve speeltijd (ms)
     f: S.guesses.filter(id => id !== S.target) });     // f: de foute gokken, voor ‘eigen fouten terugzien’ (update 2)
   store.set(st);
 }
@@ -160,6 +195,7 @@ function points(){
 /* ---------- acties ---------- */
 function submitGuess(id){
   if (S.status !== "playing") return;
+  Actief.bij();
   const g = BY_ID.get(id);
   if (!g){ setMsg("Kies een soort uit de lijst.", true); return; }
   if (S.guesses.includes(id)){ setMsg("Die soort heb je al geprobeerd.", true); return; }
@@ -298,6 +334,7 @@ function renderVerder(){
 }
 function moreClue(){
   if (!S.expert || S.status !== "playing" || S.revealed >= MAX) return;
+  Actief.bij();
   S.revealed++; freshClue = S.revealed - 1; saveDaily(); render();
 }
 
@@ -853,7 +890,7 @@ const pref = {
   get expert(){ try { return localStorage.getItem("vestigia:expert") === "1"; } catch(e){ return false; } },
   set expert(v){ try { localStorage.setItem("vestigia:expert", v ? "1" : "0"); } catch(e){} }
 };
-function showGame(){ setView("game"); render(); }
+function showGame(){ setView("game"); Actief.hervat(); render(); }
 /* De dagcasus opent in de modus die je vandaag al speelde of begon (de andere zit op slot), anders in je voorkeur. */
 function startDaily(){
   const wissel = S && S.mode !== "daily", eerst = begonnenModus(store.get(), todayIndex());   // update 82 (a)
@@ -866,7 +903,7 @@ function startFree(keuze){
   if (o){
     const vorige = S && S.mode === "free" && S.t === o.t, volgende = keuze || (S && S.mode === "free" && S.volgende) || null;
     S = Object.assign(newGame("free", o.expert, o.target, o.k, 0), { t: o.t, guesses: (o.guesses || []).slice(), revealed: o.revealed || 1,
-      groep: o.groep, nieuw: o.nieuw, ids: o.ids });
+      groep: o.groep, nieuw: o.nieuw, ids: o.ids, a: o.a || 0 });
     if (volgende) S.volgende = volgende;
     showGame(); inBeeld($("gameView"));
     if (!vorige) window.scrollTo({ top:0, behavior:"auto" });
@@ -942,10 +979,10 @@ function geefLopendeOp(){
     for (const c of lijst){
       if (c.inBeeld) continue;
       if (c.o) S = Object.assign(newGame("free", c.o.expert, c.o.target, c.o.k, 0), { t: c.o.t, guesses: (c.o.guesses || []).slice(),
-        revealed: c.o.revealed || 1, groep: c.o.groep, nieuw: c.o.nieuw, ids: c.o.ids });
-      else if (c.g) S = Object.assign(newGame("daily", c.x, c.g.target, c.g.k, c.i + 1), { guesses: (c.g.guesses || []).slice(), revealed: c.g.revealed || 1 });
+        revealed: c.o.revealed || 1, groep: c.o.groep, nieuw: c.o.nieuw, ids: c.o.ids, a: c.o.a || 0 });
+      else if (c.g) S = Object.assign(newGame("daily", c.x, c.g.target, c.g.k, c.i + 1), { guesses: (c.g.guesses || []).slice(), revealed: c.g.revealed || 1, a: c.g.a || 0, ...(c.g.b ? { b: c.g.b } : {}) });     // controle 227: begin niet kwijtraken
       else if (c.b){
-        S = Object.assign(newGame("duel", !!c.b.d.expert, c.b.ronde.s, c.b.ronde.k, 0), { guesses: (c.b.lok.g.guesses || []).slice(), revealed: c.b.lok.g.revealed || 1 });
+        S = Object.assign(newGame("duel", !!c.b.d.expert, c.b.ronde.s, c.b.ronde.k, 0), { guesses: (c.b.lok.g.guesses || []).slice(), revealed: c.b.lok.g.revealed || 1, a: c.b.lok.g.a || 0 });
         S.duel = { id: c.b.id, ronde: c.b.lok.r };
       } else continue;
       opgevenAfronden(true);
