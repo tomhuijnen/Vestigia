@@ -1,5 +1,6 @@
 /* Nieuw versienummer voor een release: zet VERSION in sw.js en hetzelfde nummer achter elk bestand in index.html.
-   Gebruik: node tools/versie.mjs        (draai daarna node tools/controle.mjs)
+   Draait vanzelf in .github/workflows/live.yml bij elke push naar main (rij 230), alleen in de gebouwde versie.
+   Niet zelf draaien in een PR: dan botst die PR met elke andere die tegelijk live gaat, en faalt de test.
    Zonder nieuw versienummer krijgen geïnstalleerde apps de update niet. */
 import fs from "fs";
 import path from "path";

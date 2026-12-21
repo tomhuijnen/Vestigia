@@ -4,12 +4,30 @@ name: Tests
 on:
   pull_request:
   workflow_dispatch:
+# Nieuwe push op dezelfde PR: de oude testrun stopt, zodat niemand op een verouderde uitslag wacht (rij 230).
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 30          # de testset duurt rond 20 minuten (update 126: meesterschap erbij)
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Versienummer niet aangeraakt
+        if: github.event_name == 'pull_request'
+        run: |
+          # Sinds rij 230 zet de workflow Live het versienummer bij het live zetten. Een PR die het zelf ophoogt,
+          # botst met elke andere PR die tegelijk live gaat. (HEAD is hier de PR samengevoegd met main.)
+          # De datacontrole checkt daarna dat de ?v= in index.html gelijk is aan VERSION.
+          basis="$(git show "origin/${{ github.base_ref }}:sw.js" | grep -o 'const VERSION = "[^"]*"')"
+          nu="$(grep -o 'const VERSION = "[^"]*"' sw.js)"
+          if [ "$basis" != "$nu" ]; then
+            echo "::error file=sw.js::Deze PR verandert het versienummer ($nu, op main $basis). Dat gebeurt nu vanzelf bij het live zetten. Zet VERSION in sw.js en de ?v= in index.html terug naar wat op main staat."
+            exit 1
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
