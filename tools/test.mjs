@@ -569,6 +569,22 @@ const TESTS = [
       t.klopt(await t.app(() => pref.expert === false), "na opnieuw openen hoort de keuze voor oefenen en duels weer klassiek te zijn");
   } },
 
+  /* update 176 stap 3: melding ‘Privacy en leerwinst’ (twee stappen, knop naar Spelregels) en de vaste tekst in Spelregels */
+  { naam: "privacy-leerwinst", thema: ["licht", "donker"], datum: "2026-12-28T12:00:00", stappen: async t => {
+      await t.sluitPopups();
+      t.app(() => { Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "leerwinst2027")); });
+      await t.zie("#wachtPop .nw-stap", "de melding ‘Privacy en leerwinst’"); await t.beeld("melding-1");
+      await t.klik("#nwVolg"); await t.beeld("melding-2");
+      await t.klik("#nwActie"); await t.wacht(400);
+      await t.zie("#helpPrivacy", "het kopje ‘Privacy en leerwinst’ in Spelregels"); await t.beeld("spelregels");
+  } },
+  { naam: "privacy-leerwinst-nieuw", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], datum: "2027-01-09T12:00:00", stappen: async t => {
+      await t.sluitPopups();
+      t.app(() => { Nieuw.toon(Nieuw.ONDERDELEN.find(o => o.id === "leerwinst2027")); });
+      await t.zie("#wachtPop .nw-stap", "de melding ‘Privacy en leerwinst’"); await t.beeld("melding-1");
+      await t.klik("#nwVolg"); await t.beeld("melding-2");
+      await t.klik("#nwActie"); await t.wacht(400); await t.beeld("spelregels");
+  } },
   /* tweelingsoort (bijv. bosmuis / grote bosmuis): alle waarnemingen gaan open en de gok telt niet als poging.
      De dagcasus van VANDAAG heeft geen tweeling, dus deze test speelt een oefencasus met een soort die er wel een heeft. */
   { naam: "tweelingsoort", stappen: async t => {
