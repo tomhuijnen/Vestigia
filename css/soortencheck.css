@@ -1,0 +1,60 @@
+/* Vestigia – Soortkennischeck (update 176, js/soortencheck.js). Kleuren uit het nieuwe uiterlijk (css/nieuw.css), met een
+   terugval voor als de noodknop het oude uiterlijk aanzet. */
+.sck{--k-bos:var(--bos,var(--green)); --k-knop:var(--actie-d,var(--green)); --k-tekst:var(--ink-2); --k-r:var(--r-m,14px);
+  position:fixed; inset:0; z-index:400; overflow-y:auto; overscroll-behavior:contain; background:var(--paper); color:var(--ink); font-family:var(--body); -webkit-tap-highlight-color:transparent}
+.sck-open, .sck-open body{overflow:hidden}
+.sck *{box-sizing:border-box}
+.sck [data-kop]:focus{outline:none}
+.sck button{font-family:inherit; cursor:pointer; touch-action:manipulation}
+.sck button:focus-visible{outline:3px solid var(--k-bos); outline-offset:2px}
+.sck-in{min-height:100%; display:flex; flex-direction:column; max-width:560px; margin:0 auto; padding:calc(22px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom))}
+.sck h1{font-family:inherit; font-size:29px; font-weight:900; letter-spacing:-.01em; line-height:1.15; margin:18px 0 8px; color:var(--ink)}
+.sck h2{font-family:inherit; font-size:20px; font-weight:900; line-height:1.3; margin:22px 0 0; color:var(--ink)}
+.sck-p{font-size:17px; line-height:1.5; margin:0 0 14px; color:var(--k-tekst)}
+.sck-kaart{background:var(--leaf); border:2px solid var(--rule); border-radius:var(--r-l,18px); padding:6px 18px; margin:8px 0 16px}
+.sck-kaart div{padding:13px 0; border-top:1px solid var(--rule); font-size:16px; line-height:1.42; font-weight:650}
+.sck-kaart div:first-child{border:0}
+.sck-knop{width:100%; min-height:56px; flex:none; border:0; border-radius:var(--k-r); background:var(--k-knop); color:var(--wit,#fff); font-size:17px; font-weight:900; margin-top:auto}
+.sck-link{width:100%; min-height:48px; flex:none; border:0; background:none; color:var(--k-tekst); font-size:16px; font-weight:800; margin-top:4px}
+.sck-laden{margin:auto; text-align:center; font-size:17px; color:var(--k-tekst)}
+.sck-midden{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center}
+.sck-av{width:210px; height:210px; margin-bottom:12px}
+.sck-top{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:14px; font-size:14px; font-weight:800; color:var(--k-tekst)}
+.sck-top button{justify-self:start; border:0; background:none; font-size:inherit; font-weight:inherit; color:inherit; min-height:44px; padding:0 8px 0 0}
+.sck-klok{justify-self:end; width:44px; height:44px; position:relative; display:grid; place-items:center; font-size:16px; color:var(--ink)}
+.sck-klok b{font-weight:900; font-variant-numeric:tabular-nums}
+.sck-klok svg{position:absolute; inset:0; transform:rotate(-90deg)}
+.sck-klok circle{fill:none; stroke:var(--none,var(--rule)); stroke-width:5}
+.sck-klok .loop{stroke:var(--k-bos); stroke-linecap:round}
+.sck-klok.bijna .loop{stroke:var(--gold-d,var(--k-bos))}
+.sck-balk{flex:none; height:8px; border-radius:9px; background:var(--none,var(--rule)); margin:10px 0 24px; overflow:hidden}
+.sck-balk i{display:block; height:100%; background:var(--k-bos); border-radius:9px}
+.sck-vb{font-weight:900; font-size:14px; color:var(--green); margin:0 0 10px}
+.sck-vraag{font-family:var(--lees,inherit); font-weight:500; font-size:23px; line-height:1.36; margin:0 0 6px}
+.sck-zin{font-weight:800; font-size:16px; margin:14px 0; color:var(--k-tekst)}
+.sck-opties{display:grid; gap:11px}
+.sck-opties button{min-height:58px; border-radius:var(--k-r); border:2px solid var(--rule); background:var(--leaf); color:var(--ink); font-size:17px; font-weight:800; text-align:left; padding:6px 18px}
+.sck .aan{border-color:var(--k-bos)!important; background:var(--mint)!important}
+.sck-opties.stil button:not(.aan){opacity:.62}
+.sck-na h2{font-size:18px; margin:24px 0 12px; text-align:center}
+.sck-drie{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+.sck-schaal{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:14px 0 8px}
+.sck-twee{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0 26px}
+.sck-drie button, .sck-schaal button, .sck-twee button{min-height:56px; border-radius:var(--k-r); border:2px solid var(--rule); background:var(--leaf); color:var(--green); font-size:16px; font-weight:900}
+.sck-uit{display:flex; justify-content:space-between; font-size:14px; color:var(--k-tekst)}
+.sck-nvt{border:2px solid transparent; border-radius:var(--k-r)}
+.sck-dlg{position:fixed; inset:0; background:var(--scrim,rgba(10,20,14,.55)); display:grid; place-items:center; padding:20px}
+.sck-dlg>div{background:var(--leaf); border-radius:var(--r-l,18px); padding:24px 22px 14px; max-width:420px; text-align:center}
+.sck-dlg h1{font-size:24px; margin:0 0 8px}
+@media (max-height:720px){
+  .sck-in{padding-top:calc(10px + env(safe-area-inset-top)); padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .sck h1{font-size:25px; margin-top:8px}
+  .sck-kaart div{padding:9px 0; font-size:15px}
+  .sck-p{font-size:16px; margin-bottom:10px}
+  .sck-klok{width:38px; height:38px}
+  .sck-balk{height:6px; margin:4px 0 12px}
+  .sck-vraag{font-size:19px; line-height:1.3}
+  .sck-zin{margin:7px 0 8px; font-size:15px}
+  .sck-opties{gap:7px} .sck-opties button{min-height:48px; font-size:16px}
+  .sck-na h2{margin:12px 0 7px; font-size:16px} .sck-drie button{min-height:48px}
+}

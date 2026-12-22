@@ -960,6 +960,60 @@ const TESTS = [
       await t.wacht(400);
       await t.nietZie("#wachtPop .vi-vesti", "Vesti die zich nóg een keer voorstelt");
   } },
+  /* update 176: de Soortkennischeck. Eerst het voorbeeld zonder server, dan de echte weg met een nagebootste server */
+  { naam: "soortencheck-voorbeeld", url: "?check=demo&uiterlijk=nieuw", datum: "2027-01-19T10:00:00", thema: ["licht", "donker"], stappen: async t => {
+      await t.zie("#soortencheck [data-voorbeeld]", "het startscherm van de check"); await t.beeld("1-start");
+      await t.wacht(350); await t.klik("[data-voorbeeld]"); await t.zie(".sck-vb", "de voorbeeldvraag"); await t.beeld("2-voorbeeld");
+      await t.wacht(300); await t.klik('[data-plek="2"]'); await t.zie("[data-zek]", "de zekerheidsvraag");
+      await t.wacht(350); await t.klik('[data-zek="zeker"]'); await t.zie("[data-ga]", "de startknop na het voorbeeld"); await t.beeld("3-na-voorbeeld");
+      await t.wacht(350); await t.klik("[data-ga]"); await t.zie('[data-plek="0"]', "vraag 1"); await t.beeld("4-vraag");
+      await t.wacht(350); await t.klik('[data-plek="1"]'); await t.zie("[data-zek]", "de zekerheidsvraag"); await t.beeld("5-zekerheid");
+      const s1 = await t.page.locator(".sck-klok b").textContent(); await t.wacht(1500);
+      t.klopt(s1 === await t.page.locator(".sck-klok b").textContent(), "de tijd loopt door na de keuze");
+      await t.klik('[data-zek="gok"]'); await t.zie(".sck-top span:has-text('Vraag 2 van 3')", "vraag 2");
+      await t.page.clock.fastForward(21000); await t.zie("[data-volgende]", "‘De tijd is om’"); await t.beeld("6-tijd-om");
+      t.klopt(await t.page.locator("[data-zek]").count() === 0, "zekerheidsvraag terwijl de tijd om was");
+      await t.wacht(350); await t.klik("[data-volgende]"); await t.zie(".sck-top span:has-text('Vraag 3 van 3')", "vraag 3");
+      await t.wacht(350); await t.klik("[data-stop]"); await t.zie(".sck-dlg", "de bevestiging bij stoppen"); await t.beeld("7-stoppen");
+      await t.klik("[data-door]"); await t.klik('[data-plek="2"]'); await t.wacht(350); await t.klik('[data-zek="zeker"]');
+      await t.zie("[data-zelf]", "de vragen over jou"); await t.beeld("8-over-jou");
+      await t.wacht(350); await t.klik('[data-zelf="4"]'); await t.klik('[data-bio="biologie"]'); await t.klik("[data-klaar]");
+      await t.zie(".sck-av", "de rups"); await t.beeld("9-bedankt");
+      await t.wacht(350); await t.klik("[data-dicht]"); await t.nietZie("#soortencheck", "de check na afsluiten");
+      t.klopt(await t.app(() => ![...document.body.children].some(e => e.inert)), "de app is na de check niet meer te bedienen");
+  } },
+  { naam: "soortencheck-met-server", op: ["telefoon"], datum: "2027-01-19T10:00:00", stappen: async t => {
+      const log = []; let uit = false, getoond = 0;
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
+        const fn = r.request().url().split("/rpc/")[1], a = r.request().postDataJSON();
+        if (!fn.startsWith("lw_check")) return r.abort("internetdisconnected");
+        if (uit) return r.abort("internetdisconnected");
+        log.push([fn, a]);
+        const geef = d => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(d) });
+        if (fn === "lw_check_status") return geef({ open: true, meetmoment: "jan2027", bezig: getoond > 0, aantal: 3, tot: "2027-01-24" });
+        if (fn === "lw_check_begin") return geef({ check: "c1", aantal: 3, volgende: getoond + 1, seconden: 20 });
+        if (fn === "lw_check_vraag"){ getoond = a.p_nr; return geef({ nr: a.p_nr, tekst: `Proefvraag ${a.p_nr}. Welke soort is het?`, opties: ["A", "B", "C", "D"] }); }
+        if (fn === "lw_check_klaar") return geef({ avatar: "lw-rups", zelfinschatting: false, achtergrond: false });
+        return r.fulfill({ status: 204, headers: { "access-control-allow-origin": "*" } });
+      });
+      await t.app(() => localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-1111-1111-111111111111", key: "a".repeat(64), name: "Testspeler" })));
+      await t.page.reload({ waitUntil: "load" });
+      await t.page.locator("#soortencheck").waitFor({ timeout: 20000 }); await t.wacht(350);
+      await t.klik("[data-voorbeeld]"); await t.wacht(350); await t.klik('[data-plek="2"]'); await t.wacht(350); await t.klik('[data-zek="zeker"]'); await t.wacht(350);
+      t.klopt(!log.some(l => /antwoord|begin/.test(l[0])), "de voorbeeldvraag ging naar de server");
+      await t.klik("[data-ga]"); await t.zie('[data-plek="0"]', "vraag 1"); await t.wacht(350);
+      /* internet weg midden in een vraag: het antwoord blijft bewaard en gaat later alsnog, met de tijd van toen */
+      uit = true; await t.klik('[data-plek="3"]'); await t.wacht(350); await t.klik('[data-zek="twijfel"]'); await t.wacht(1200);
+      await t.zie(".sck-laden", "‘Geen verbinding’"); uit = false;
+      await t.zie(".sck-top span:has-text('Vraag 2 van 3')", "vraag 2 na het herstel");
+      const a1 = log.filter(l => l[0] === "lw_check_antwoord").map(l => l[1]);
+      t.klopt(a1.length === 2 && a1[0].p_plek === 3 && a1[0].p_zekerheid === null && a1[1].p_zekerheid === "twijfel" && a1[1].p_ms === a1[0].p_ms, "het antwoord kwam niet goed aan: " + JSON.stringify(a1));
+      /* herladen tijdens vraag 2: verder bij vraag 3, nooit terug naar 2 */
+      await t.page.reload({ waitUntil: "load" }); await t.page.locator("#soortencheck").waitFor({ timeout: 20000 }); await t.wacht(350);
+      await t.klik("[data-ga]"); await t.zie(".sck-top span:has-text('Vraag 3 van 3')", "vraag 3 na herladen"); await t.wacht(350);
+      await t.klik('[data-plek="0"]'); await t.wacht(350); await t.klik('[data-zek="gok"]');
+      await t.zie(".sck-av", "de rups na de laatste vraag");
+  } },
   { naam: "wrapped-niet-voor-januari", stappen: async t => {
       await t.nietZie("#wrapped", "de Wrapped in november");
       t.klopt(await t.app(() => document.getElementById("menuWrappedRij").hidden), "‘Wrapped 2026’ staat al in het menu vóór 1 januari");
