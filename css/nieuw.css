@@ -749,20 +749,37 @@ html.nieuw :is(.clue p,.plate .nm,.dexgrid.klein .plate .nm,.splist div span,.op
 }
 
 /* PROTOTYPE 169 */
-.labsub{display:block; font-size:.86rem; color:var(--ink-2); line-height:1.3}
 .clue .lab{display:inline-block}
-.clue .labsub{display:inline; margin-left:7px}
+.clue .labsub{display:inline; margin-left:7px; font-size:.86rem; color:var(--ink-2); line-height:1.3; white-space:nowrap}
 .clue .labsub::before{content:"· "}
+/* O3: het slotje rechts in de rij, na de ondertitel */
+html.nieuw .clue.locked{position:relative; padding-right:26px}
+html.nieuw .clue.locked > div{display:flex; flex-wrap:wrap; align-items:baseline; gap:0}
+html.nieuw .clue.locked .lab{display:inline-block}
+html.nieuw .clue.locked .lab::after{position:absolute; right:4px; top:50%; margin-top:-6px}
 .detsub{font-size:.9rem; font-weight:500; color:var(--ink-2)}
-.vraag{flex:none; width:24px; height:24px; padding:0; border-radius:50%; border:1.5px solid var(--green); background:none; color:var(--green); font:700 .82rem/1 var(--sans, inherit); cursor:pointer; position:relative; margin-right:auto}
+.sechead{justify-content:flex-start !important; gap:10px !important; align-items:center !important}
+.sechead .vraag{margin-right:auto}
+/* O8: hetzelfde vraagteken en uitlegvak als op het duelscherm (182, css/vestigia.css); bij het bouwen vervalt dit blok */
+.vraag{flex:none; position:relative; width:24px; height:24px; padding:0; border:1.5px solid var(--green); border-radius:50%; background:none; color:var(--green); font:inherit; font-size:.82rem; font-weight:700; line-height:1; cursor:pointer}
 .vraag::after{content:""; position:absolute; inset:-11px}
-.sechead{justify-content:flex-start !important; gap:9px !important; align-items:center !important}
-.vraagwolk{background:var(--none); border-radius:var(--r-m); padding:10px 13px; margin:2px 0 8px; font-size:.95rem; line-height:1.45; color:var(--ink)}
+.vraag[aria-expanded="true"]{background:var(--green); color:var(--leaf)}
+.vraagwolk{margin:12px 0 14px; padding:12px 15px; border-radius:12px; background:rgba(28,51,38,.06); font-size:.95rem; line-height:1.45}
+html.donker .vraagwolk{background:rgba(255,255,255,.07)}
 html.geenexpert .nw-modus{display:none}
-html.eerstecasus #clues li:first-child{box-shadow:0 0 0 3px var(--act, #43a967), 0 14px 34px rgba(20,50,35,.22); border-radius:var(--r-l); padding:18px 16px; background:var(--leaf); transform:scale(1.02); border:0; position:relative; z-index:2}
-html.eerstecasus #clues li:first-child p{font-size:1.35rem; line-height:1.4; margin:8px 0 14px}
+/* O2: de uitgelichte waarneming krijgt eigen ruimte, los van de kop en van rij 2 */
+html.nieuw.eerstecasus #gameView #clues li:first-child{box-shadow:0 0 0 3px var(--act); border-radius:var(--r-m); padding:16px 14px; margin:12px 0 16px; background:var(--leaf); border:0}
+html.eerstecasus #clues li:first-child p{font-size:1.35rem; line-height:1.4; margin:8px 0 0}
+#raadNu{margin-top:18px}
 html.eerstecasus #clues li:not(:first-child), html.eerstecasus .work section:not(.det){opacity:.45}
 html.eerstecasus .det{opacity:.45; pointer-events:none}
 @media (max-width:899px){ html.eerstecasus .layout:not(.afgerond) .det{display:none} }
-html.nugokken .det{box-shadow:0 0 0 3px var(--act, #43a967), var(--schaduw) !important}
-#koppelregel{margin:0 0 12px; font-size:.95rem; color:var(--ink-2)}
+/* O5: alleen het veld krijgt een groene rand, niet ook de balk eromheen */
+html.nieuw.nugokken .combo input{border-color:var(--act); box-shadow:0 0 0 2px var(--act)}
+/* O6: korte lege tekst, zonder gat erboven */
+html.nieuw #gridEmpty{padding:4px 0 2px; margin:0}
+/* O4: ronde lichtvlek; ‘Aan de slag’ rechts, zoals ‘Volgende’ */
+html.nieuw .ui-spot.rond{border-radius:50%}
+.ui-knoppen .ui-volgende{margin-left:auto}
+/* O7 */
+#koppelregel{margin:0 0 12px; font-size:.95rem; color:var(--ink-2); display:flex; flex-wrap:wrap; gap:4px 16px}

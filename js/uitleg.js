@@ -19,13 +19,13 @@ const Uitleg = (() => {
   const balkBoven = () => { const b = $("tabbar").getBoundingClientRect(); return b.top + b.height / 2 < innerHeight / 2; };
   const chips = () => zichtbaar($("nwReeks")) && zichtbaar($("nwPlaten"));
   const STAPPEN = [
-    { doel: () => document.querySelector("#clues li"), kop: "Welk dier is dit?",
+    { id: "casus", doel: () => document.querySelector("#clues li"), kop: "Welk dier is dit?",
       tekst: "Je krijgt één waarneming uit de natuur. Raad je mis, dan komt er een bij. Elke waarneming verraadt meer." },
-    { doel: () => $("gInput").closest(".det-row"), kop: "Raad de soort",
+    { id: "raden", doel: () => $("gInput").closest(".det-row"), kop: "Raad de soort",
       tekst: "Typ een naam of een groep, zoals ‘uil’, en kies uit de lijst. Je hebt vijf pogingen." },
-    { doel: () => $("tabbar"), kop: "Meer dan de dagcasus",
+    { id: "balk", doel: () => $("tabbar"), kop: "Meer dan de dagcasus",
       tekst: () => `Elke dag is er een nieuwe casus. Hier vind je ook oefenen, de ranglijst en je ${NAAM.vestiarium}, met een plaat van elke soort die je vindt.` },
-    { doel: () => $("menuBtn"), kop: "Alles over jou",
+    { id: "jij", rond: true, doel: () => $("menuBtn"), kop: "Alles over jou",
       tekst: "Onder je avatar staan je profiel, de bibliotheek en de spelregels. Zie je een vraagteken in een rondje? Tik erop voor meer uitleg." }
   ];
   const NAV = "vestigia:nav-b";
@@ -57,9 +57,14 @@ const Uitleg = (() => {
   function plaats(){
     if (!root || !doelEl) return;
     const r = rechthoek(doelEl), pad = 8, spot = root.querySelector(".ui-spot"), kaart = root.querySelector(".ui-kaart");
-    Object.assign(spot.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
+    /* rond (de avatar): een cirkel om het midden, die nooit buiten beeld valt */
+    const rond = !!STAPPEN[stap].rond, mx = r.left + r.width / 2, my = r.top + r.height / 2;
+    const straal = rond ? Math.min(Math.max(r.width, r.height) / 2 + pad, mx - 6, innerWidth - mx - 6, my - 6) : 0;
+    spot.classList.toggle("rond", rond);
+    Object.assign(spot.style, rond ? { left: mx - straal + "px", top: my - straal + "px", width: straal * 2 + "px", height: straal * 2 + "px" }
+      : { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
     const kw = kaart.offsetWidth, kh = kaart.offsetHeight, gap = innerHeight < 500 ? 8 : 14, rand = 8;   // update 94: liggend minder ruimte
-    const midX = Math.min(Math.max(12, r.left + r.width / 2 - kw / 2), innerWidth - kw - 12);
+    const midX = innerWidth < 600 ? Math.round((innerWidth - kw) / 2) : Math.min(Math.max(12, r.left + r.width / 2 - kw / 2), innerWidth - kw - 12);
     const midY = Math.min(Math.max(rand, r.top - pad), innerHeight - kh - rand);
     let top, left, kant;
     if (r.bottom + pad + gap + kh <= innerHeight - rand){ kant = "onder"; top = r.bottom + pad + gap; left = midX; }
@@ -85,7 +90,7 @@ const Uitleg = (() => {
     }
     Object.assign(kaart.style, { top: top + "px", left: left + "px" });
     kaart.classList.toggle("boven", kant === "boven");
-    if (typeof Vesti !== "undefined") Vesti.tutorial(stap, vesti);
+    if (typeof Vesti !== "undefined") Vesti.tutorial(STAPPEN[stap].id, vesti, innerWidth < 900 ? null : kaart);
   }
   function toon(i){
     stap = i;

@@ -196,9 +196,9 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
       </section>
 
       <section aria-labelledby="gridH">
-        <div class="sechead"><h2 id="gridH">Jouw determinaties</h2><button type="button" class="vraag" data-vraag="tip" aria-label="Uitleg over tips">?</button><span class="caps">één tip per foute gok</span></div>
+        <div class="sechead"><h2 id="gridH">Jouw determinaties</h2><button type="button" class="vraag" data-vraag="tip" aria-label="Uitleg over tips">?</button></div>
         <ol class="tiplist" id="tipList"></ol>
-        <p class="empty" id="gridEmpty">Nog geen determinatie. Na elke foute determinatie krijg je hier één tip: iets wat jouw soort en de gezochte soort gemeen hebben, of waarin ze verschillen.</p>
+        <p class="empty" id="gridEmpty">Nog geen gok gedaan.</p>
         <details class="volledig" id="gridDetails" hidden>
           <summary id="gridSum">Bekijk de volledige vergelijking</summary>
           <p class="fine" id="gridUitleg" hidden>Je ziet per soort alleen wat de tip verteld heeft. Na afloop zie je de hele vergelijking.</p>
@@ -618,17 +618,31 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
 (() => {
   const T = { wn: "Bij elke foute gok komt er een waarneming bij. Ze worden steeds specifieker: van de streek tot een kenmerk van het dier.",
     det: "Determineren is de soort op naam brengen. Je hebt vijf pogingen; hoe eerder goed, hoe meer punten.",
-    tip: "Na elke foute gok zie je iets wat jouw soort en de gezochte soort gemeen hebben, of waarin ze verschillen." };
-  document.addEventListener("click", e => { const b = e.target.closest(".vraag"), o = document.querySelector(".vraagwolk"), z = o && o.dataset.v; if (o) o.remove();
-    if (!b || z === b.dataset.vraag) return; const w = document.createElement("div"); w.className = "vraagwolk"; w.dataset.v = b.dataset.vraag; w.textContent = T[b.dataset.vraag]; b.closest(".sechead").after(w); });
-  const n = () => (store.get().log || []).filter(x => x.m === "daily").length;
-  window.proto = () => { const eerste = n() === 0 && S.mode === "daily" && S.status === "playing" && !S.guesses.length && !document.querySelector(".uitleg"), d = document.documentElement;
-    d.classList.toggle("geenexpert", n() < 5); d.classList.toggle("eerstecasus", eerste && !window.gelezen);
-    const li = document.querySelector("#clues li"); if (!li) return; let k = document.getElementById("raadNu");
-    if (eerste && !window.gelezen && !k){ k = document.createElement("button"); k.id = "raadNu"; k.className = "btn"; k.type = "button"; k.textContent = "Ik doe een gok"; li.querySelector("div").append(k);
-      k.onclick = () => { window.gelezen = 1; k.remove(); d.classList.remove("eerstecasus"); d.classList.add("nugokken"); const g = document.getElementById("gInput"); g.placeholder = "Welk dier denk je?"; g.focus({ preventScroll: true }); }; } };
+    tip: "Na elke foute gok krijg je één tip: iets wat jouw soort en de gezochte soort gemeen hebben, of waarin ze verschillen." };
+  document.querySelectorAll(".vraag").forEach(b => b.setAttribute("aria-expanded", "false"));
+  document.addEventListener("click", e => { const b = e.target.closest(".vraag"), o = document.querySelector(".vraagwolk"), z = o && o.dataset.v;
+    if (o){ o.remove(); document.querySelectorAll(".vraag").forEach(x => x.setAttribute("aria-expanded", "false")); }
+    if (!b || z === b.dataset.vraag) return; const w = document.createElement("div"); w.className = "vraagwolk"; w.dataset.v = b.dataset.vraag; w.textContent = T[b.dataset.vraag]; b.closest(".sechead").after(w); b.setAttribute("aria-expanded", "true"); });
+  /* O9: wie vóór de livegang al speelde, had de Expert-knop en houdt hem; bij het bouwen de datum van de livegang invullen */
+  const EXPERT_VANAF = Date.parse("2027-01-11T00:00:00+01:00"), DAGCASUSSEN = 5;
+  const log = () => store.get().log || [], n = () => log().filter(x => x.m === "daily").length;
+  window.expertKnop = () => n() >= DAGCASUSSEN || log().some(x => (x.t || 0) < EXPERT_VANAF);
+  /* O1: pas na de tutorial (die markeert zichzelf bij het sluiten), nooit ernaast */
+  const tutorialKlaar = () => { try { return !!localStorage.getItem("vestigia:tutorial"); } catch(e){ return true; } };
+  window.proto = () => { const d = document.documentElement, vrij = tutorialKlaar() && !document.querySelector(".uitleg");
+    const eerste = vrij && n() === 0 && S.mode === "daily" && S.status === "playing" && !S.guesses.length && !window.gelezen;
+    d.classList.toggle("geenexpert", !expertKnop()); d.classList.toggle("eerstecasus", eerste);
+    const li = document.querySelector("#clues li"); let k = document.getElementById("raadNu");
+    if (!eerste && k) k.remove();
+    if (!eerste || !li || k) return;
+    k = document.createElement("button"); k.id = "raadNu"; k.className = "btn"; k.type = "button"; k.textContent = "Ik doe een gok"; li.querySelector("div").append(k);
+    k.onclick = () => { window.gelezen = 1; k.remove(); d.classList.remove("eerstecasus"); d.classList.add("nugokken"); const g = document.getElementById("gInput"); g.placeholder = "Welk dier denk je?"; g.focus({ preventScroll: true }); }; };
   const oud = window.render; if (typeof oud === "function") window.render = function(){ const r = oud.apply(this, arguments); proto(); return r; }; setInterval(proto, 200);
-  document.getElementById("welcomeLater").addEventListener("click", () => { let r = document.getElementById("koppelregel"); if (r) return; r = document.createElement("p"); r.id = "koppelregel"; r.innerHTML = 'Al speler of een naam kiezen? <button class="linklike" type="button">Openen</button>'; document.getElementById("welcome").after(r); });
+  /* O7: twee linkjes die zeggen wat er gebeurt */
+  document.getElementById("welcomeLater").addEventListener("click", () => { if (document.getElementById("koppelregel")) return; const r = document.createElement("p"); r.id = "koppelregel";
+    r.innerHTML = '<button class="linklike" type="button" data-k="code">Koppelcode invoeren</button><button class="linklike" type="button" data-k="naam">Kies een naam</button>';
+    r.onclick = e => { const k = e.target.dataset.k; if (k === "code") document.getElementById("welcomeKoppel").click(); if (k === "naam") document.getElementById("welcomeGo").click(); };
+    document.getElementById("welcome").after(r); });
 })();
 </script>
 </body>
