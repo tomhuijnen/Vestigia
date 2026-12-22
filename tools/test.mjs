@@ -1278,6 +1278,21 @@ const TESTS = [
       await t.nietZie("#misBalk", "de balk van de foute gok na een goede determinatie");
       await t.nietZie("#misRij", "het rijtje foute gokken na afloop");
   } },
+  /* 22 dec (Tom, browser binnen een andere app): het toetsenbord maakt de pagina 390 × 343, dus breder dan hoog. Dat is geen
+     liggende telefoon: het veld blijft breed, de tabbalk gaat weg en de foute gok past erboven */
+  { naam: "toetsenbord-maakt-pagina-laag", url: "?uiterlijk=nieuw", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.page.locator("#gInput").click(); await t.page.setViewportSize({ width: 390, height: 343 }); await t.wacht(400);
+      const m = await t.app(() => { const r = q => document.querySelector(q).getBoundingClientRect(); return { veld: r("#gInput").width, naast: r("#msg").bottom <= r("#gInput").top + 1, onder: r(".det").bottom, tab: getComputedStyle(document.querySelector("#tabbar")).display }; });
+      t.klopt(m.veld > 170, `het invoerveld is met het toetsenbord open maar ${Math.round(m.veld)} px breed`);
+      t.klopt(m.naast, "‘Nog 5 pogingen’ en het invoerveld lopen door elkaar");
+      t.klopt(m.tab === "none" && Math.abs(m.onder - 343) < 2, "de invoerbalk hoort op het toetsenbord te staan, zonder tabbalk ertussen");
+      await t.beeld("typen");
+      await t.gok(await t.fout(0)); await t.wacht(900);
+      await t.zie("#misBalk", "de foute gok met het toetsenbord open");
+      await t.beeld("fout");
+      await t.page.setViewportSize({ width: 390, height: 844 }); await t.wacht(300);
+      await t.zie("#tabbar", "de tabbalk nadat het toetsenbord dicht is");
+  } },
   { naam: "foute-gok-expert-vangnet", url: "?uiterlijk=nieuw", stappen: async t => {
       await t.klik("#modeExpert"); await t.sluitPopups();
       await t.gok(await t.fout(0)); await t.wacht(600);

@@ -85,7 +85,7 @@ const Spelen = (() => {
   function tekenKeuze(ic){
     const n = typeof Duel !== "undefined" ? Duel.aantal() : 0, gespeeld = dagGespeeld();
     /* laptop: ‘Spelen’ staat bovenin, maar de heuvel komt ook daar van onderen (Tom, 22 dec): midden onder in het venster */
-    const los = ic.top < innerHeight / 2, dwars = !los && innerHeight < 500;
+    const los = ic.top < innerHeight / 2, dwars = !los && innerHeight < 500 && innerWidth >= 560;
     const midden = los ? document.documentElement.clientWidth / 2 : ic.left + ic.width / 2, hoogte = los ? innerHeight + 16 : ic.top + ic.height / 2;
     /* plek van het midden van elk bolletje, gerekend vanaf het midden van de heuvel */
     const zij = Math.min(126, innerWidth / 2 - 58);
