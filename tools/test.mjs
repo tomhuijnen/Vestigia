@@ -824,6 +824,7 @@ const TESTS = [
           d("beide", { uitdager: ik, tegenstander: "Bram", status: "verlopen", aangenomen: nu - 140 * u, gemaakt: nu - 150 * u, klaar: nu - 3 * u, spel: { [ik]: sp(1, true) } }) ] }));
         Duel.open(); });
       await t.wacht(900); await t.sluitPopups();
+      await t.page.locator("#duelBody [data-du=weiger]").waitFor({ state: "visible", timeout: 15000 }); await t.sluitPopups();   // trage machine: de openingsanimatie staat er nog over
       const tx = await t.page.locator("#duelBody").innerText();
       for (const [re, wat] of [[/Joris daagt je uit[\s\S]*aannemen kan tot maandag 15:00/, "eindtijd om aan te nemen, over het weekend"], [/casus 2 van 3 · nog 18 uur/, "resterende tijd om te spelen"],
         [/Wacht op Sanne[\s\S]*nog niet aangenomen · tot maandag 15:00/, "wachten op aannemen"], [/Verloren van Femke[\s\S]*je was niet op tijd klaar/, "verlies op tijd"],
