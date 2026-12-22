@@ -12,7 +12,13 @@ const SHELL = ["./", "index.html", "config.js", "app.webmanifest",
 self.addEventListener("install", e => {
   /* cache: "reload": altijd vers van de server, nooit uit de browsercache (anders kon een oud icoon of manifest
      in de nieuwe versie belanden, zoals bij de snelkoppeling in november 2026) */
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))));
+  /* rij 175/188 (risico T3): Cloudflare Pages stuurt index.html en bibliotheek.html door naar het adres zonder .html. Een browser
+     weigert zo'n doorgestuurd antwoord later als pagina, dus bewaren we het schoon. Net als addAll: alles of niets. */
+  e.waitUntil(Promise.all(SHELL.map(async u => {
+    const r = await fetch(new Request(u, { cache: "reload" }));
+    if (!r.ok) throw new Error(u + " gaf " + r.status);
+    return [u, r.redirected ? new Response(await r.blob(), { status: 200, headers: r.headers }) : r];
+  })).then(async alles => { const c = await caches.open(VERSION); await Promise.all(alles.map(([u, r]) => c.put(u, r))); }));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== "vestigia-fonts").map(k => caches.delete(k))))
