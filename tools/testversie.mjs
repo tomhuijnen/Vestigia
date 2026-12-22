@@ -35,7 +35,7 @@ vervang("index.html", '<script src="config.js"></script>', `<style>
 .testbalk span{background:#ffcf33; padding:0 8px}
 /* de smalle koppen 10 px lager, zodat de balk de titel niet raakt */
 .kopklein .mh-in{padding-top:calc(18px + env(safe-area-inset-top))}
-.slim{padding-top:calc(17px + env(safe-area-inset-top))}
+.slimbar{padding-top:calc(17px + env(safe-area-inset-top))}
 .dexplak{top:calc(60px + env(safe-area-inset-top))}
 </style>
 <div class="testbalk" role="note"><span>TEST – telt niet mee</span></div>
