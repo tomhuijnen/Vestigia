@@ -744,6 +744,18 @@ const TESTS = [
       }
   } },
 
+  /* controle 22 dec: een soort die je al gokte nog eens typen + Enter mag nooit een andere soort in het veld zetten */
+  { naam: "zoeken-al-gegokte-soort", op: ["laptop"], stappen: async t => {
+      for (const naam of ["Das", "Bever", "Veldmuis"]){
+        await t.app(() => { S.target = "egel"; S.guesses = []; S.revealed = 1; S.status = "playing"; render(); });
+        await t.gok(naam); await t.page.locator("#gInput").fill(naam);
+        t.klopt(await t.app(() => optIdx === -1), `${naam}: er is een andere soort geselecteerd`);
+        await t.page.locator("#gInput").press("Enter"); await t.wacht(200);
+        const r = await t.app(() => ({ n: S.guesses.length, veld: $("gInput").value, tekst: $("msg").textContent }));
+        t.klopt(r.n === 1 && r.veld === "" && /al geprobeerd/.test(r.tekst), `${naam} nog eens + Enter: ${JSON.stringify(r)}`);
+      }
+  } },
+
   { naam: "oefenen-keuze-blijft-staan", op: ["telefoon"], stappen: async t => {
       await t.gok(await t.doel()); await t.sluitPopups();
       await t.speelkring("oefen"); await t.wacht(400); await t.sluitPopups();
@@ -1070,6 +1082,40 @@ const TESTS = [
       await t.app(() => localStorage.setItem("vestigia:wrapped-gezien", "1"));
       t.klopt(await aan(), "gaat mis: " + "Wrapped gezien: Vesti is aan");
   } },
+  /* controle 22 dec: wie pas in 2027 begon, krijgt de Wrapped van 2026 niet vanzelf (ook niet als hij al een plaat heeft) */
+  { naam: "wrapped-niet-voor-nieuwe-speler-2027", op: ["telefoon"], datum: "2027-01-10T12:00:00", stappen: async t => {
+      const komt = async log => {
+        await t.app(log => { ["vestigia:wrapped-gezien", "vestigia:nieuw:vesti"].forEach(k => localStorage.removeItem(k));
+          const s = store.get(); s.dex = { das: { w: 1, seen: 1 } };
+          s.log = log.map(x => ({ m: "daily", s: "das", k: 0, w: true, p: 1, n: 1, t: Date.parse(x), d: 60, up: 1 })); store.set(s); }, log);
+        await t.page.reload(); await t.wacht(9000);      // de wachtrij wacht eerst op de server
+        return t.app(() => { const w = document.querySelector("#wrapped"); return { wrapped: !!w && !w.hidden, vesti: Vesti.aan() }; });
+      };
+      let r = await komt(["2027-01-09T10:00:00+01:00"]);
+      t.klopt(!r.wrapped && r.vesti, `nieuwe speler van 2027: ${JSON.stringify(r)}`);
+      r = await komt(["2026-12-10T12:00:00+01:00", "2027-01-09T10:00:00+01:00"]);
+      t.klopt(r.wrapped && !r.vesti, `speelde al in 2026: ${JSON.stringify(r)}`);
+  } },
+  /* Tom, 22 dec: wie de Wrapped wegklikt vóór ‘Uitpakken’, krijgt hem hooguit één keer per dag terug */
+  { naam: "wrapped-een-keer-per-dag", op: ["telefoon"], datum: "2027-01-03T12:00:00", stappen: async t => {
+      const komt = async voor => {
+        await t.app(voor => { ["vestigia:wrapped-gezien", "vestigia:nieuw:vesti"].forEach(k => localStorage.removeItem(k));
+          if (voor === "gisteren") localStorage.setItem("vestigia:wrapped-dag", String(todayIndex() - 1));
+          const s = store.get(); s.log = [{ m: "daily", s: "das", k: 0, w: true, p: 1, n: 1, t: Date.parse("2026-12-10T12:00:00+01:00"), d: 34, up: 1 }]; store.set(s); }, voor);
+        await t.page.reload(); await t.wacht(9000);      // de wachtrij wacht eerst op de server
+        return t.app(() => { const w = document.querySelector("#wrapped"); return !!w && !w.hidden; });
+      };
+      t.klopt(await komt(), "de Wrapped komt de eerste keer niet vanzelf");
+      await t.klik("#wrDicht");
+      t.klopt(!(await t.app(() => localStorage.getItem("vestigia:wrapped-gezien"))), "weggeklikt vóór ‘Uitpakken’ telt niet als gezien");
+      t.klopt(!(await komt()), "weggeklikt: de Wrapped komt dezelfde dag nog eens vanzelf");
+      t.klopt(await komt("gisteren"), "de volgende dag hoort de Wrapped weer te komen");
+  } },
+  /* controle 22 dec: de dagcasuskaart mag niet kunnen verschuiven; stap 3 van de uitleg duwde de bovenste regel eruit */
+  { naam: "dagcasuskaart-schuift-niet", url: "?uiterlijk=nieuw", op: ["telefoon", "laptop", "liggend"], stappen: async t => {
+      const r = await t.app(() => { document.querySelector(".modebar").scrollIntoView({ block: "center" }); $("modeExpert").scrollIntoView({ block: "center", inline: "center" }); const k = $("nwHeld"); return [k.scrollLeft, k.scrollTop, k.scrollWidth - k.clientWidth, k.scrollHeight - k.clientHeight]; });
+      t.klopt(r.every(x => x === 0), `de dagcasuskaart kan verschuiven: ${r}`);
+  } },
   /* update 176: de Soortkennischeck. Eerst het voorbeeld zonder server, dan de echte weg met een nagebootste server */
   { naam: "soortencheck-voorbeeld", url: "?check=demo&uiterlijk=nieuw", datum: "2027-01-19T10:00:00", thema: ["licht", "donker"], stappen: async t => {
       await t.zie("#soortencheck [data-voorbeeld]", "het startscherm van de check"); await t.beeld("1-start");
@@ -1374,6 +1420,38 @@ const TESTS = [
         await t.klik(".ui-volgende");
       }
   } })),
+  /* rij 195: je gegevens downloaden, een verzoek doen en de melding als er antwoord is (server nagebootst) */
+  ...["", "?uiterlijk=nieuw"].map(url => ({ naam: "mijn-gegevens" + (url ? "-nieuw" : ""), url, thema: ["licht", "donker"], stappen: async t => {
+      const K = { contentType: "application/json", headers: { "access-control-allow-origin": "*" } }, gestuurd = []; let lijst = [], stuk = true;
+      const G = { gemaakt_op: "2026-11-24T10:00:00Z", account: { spelersnaam: "<b>Test</b>mees" }, casussen: [{ species: "das", won: true, played_at: "2026-11-23T10:00:00Z" }], iets_nieuws: [{ x: 1 }], voortgang: { dex: { das: {} } }, niet_in_dit_bestand: ["Je spelerscode"] };
+      await t.page.route(/rpc\/mijn_gegevens/, r => stuk ? r.fulfill({ status: 503, body: "{}", ...K }) : r.fulfill({ status: 200, body: JSON.stringify(G), ...K }));
+      await t.page.route(/rpc\/mijn_verzoeken/, r => r.fulfill({ status: 200, body: JSON.stringify(lijst), ...K }));
+      await t.page.route(/rpc\/verzoek_gezien/, r => { lijst = lijst.map(x => ({ ...x, gezien: !!x.antwoord })); return r.fulfill({ status: 204, body: "", ...K }); });
+      await t.page.route(/rpc\/verzoek_doen/, r => { const b = JSON.parse(r.request().postData()); gestuurd.push(b); lijst = [{ id: 1, soort: b.p_soort, op: "2026-11-24T10:00:00Z", uiterlijk: "2026-12-24T10:00:00Z" }]; return r.fulfill({ status: 204, body: "", ...K }); });
+      await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Testmees" })); navigator.canShare = undefined; showProfiel(); });
+      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });
+      await t.klik("#pfDown"); await t.klik("#accLees"); t.klopt(/lukte niet/.test(await t.page.locator("#accMsg").innerText()), "geen melding als ophalen mislukt");
+      stuk = false;
+      const bestand = async knop => { await t.klik(knop); await t.zie("#accBewaar", "‘Je bestand staat klaar’");
+        const [d] = await Promise.all([t.page.waitForEvent("download"), t.page.locator("#accBewaar").click()]);
+        return [d.suggestedFilename(), fs.readFileSync(await d.path(), "utf8")]; };
+      const [n1, html] = await bestand("#accLees"); await t.beeld("klaar");
+      t.klopt(/^mijn-vestigia-gegevens-2026-11-24\.html$/.test(n1) && html.includes("Das") && html.includes("Iets nieuws") && !html.includes("<b>Test") && !/<script/i.test(html), "de leesbare pagina klopt niet");
+      await t.klik("#accTerug"); const [n2, json] = await bestand("#accJson");
+      t.klopt(/\.json$/.test(n2) && JSON.parse(json).account.spelersnaam === "<b>Test</b>mees", "het json-bestand klopt niet");
+      await t.page.keyboard.press("Escape"); await t.nietZie("#accPop", "het venster na Esc");
+      await t.klik("#pfVerz"); await t.klik('[data-soort="onderzoek"]'); await t.beeld("onderzoek"); await t.klik("#accTerug"); t.klopt(!gestuurd.length, "Terug meldt je toch af");
+      await t.klik('[data-soort="vraag"]'); t.klopt(await t.page.locator("#accStuur").isDisabled(), "een leeg verzoek kan verstuurd worden");
+      await t.page.locator("#accTekst").fill("Wat bewaren jullie?"); await t.klik("#accStuur"); await t.zie("#accOk", "‘Je verzoek is verstuurd’"); await t.klik("#accOk");
+      t.klopt(gestuurd.length === 1 && gestuurd[0].p_soort === "vraag" && gestuurd[0].p_tekst === "Wat bewaren jullie?", "de server kreeg niet het goede verzoek");
+      await t.zie(".accverz li", "je verzoek in Mijn profiel");
+      /* er is antwoord: één keer een melding bij het openen */
+      lijst = [{ ...lijst[0], antwoord: "Alles staat in het bestand.", klaar_op: "2026-11-25T10:00:00Z" }];
+      await t.app(() => { localStorage.removeItem("vestigia:verzoek"); localStorage.removeItem("vestigia:verzoek-dag"); });   // een ander apparaat van dezelfde speler
+      await t.page.reload({ waitUntil: "load" }); await t.page.locator("#accOk").waitFor({ timeout: 15000 });
+      t.klopt(/Alles staat in het bestand/.test(await t.page.locator("#accBody").innerText()), "het antwoord staat niet in de melding"); await t.beeld("antwoord");
+      await t.klik("#accOk"); await t.page.reload({ waitUntil: "load" }); await t.wacht(8000); await t.nietZie("#accPop", "de melding een tweede keer");
+    } })),
   /* rij 195: je account zelf verwijderen. De server is nagebootst; er gaat niets naar de echte database */
   ...["", "?uiterlijk=nieuw"].map(url => ({ naam: "account-verwijderen" + (url ? "-nieuw" : ""), url, thema: ["licht", "donker"], stappen: async t => {
       const gevraagd = []; let antwoord = { status: 503, body: "{}" };
@@ -1450,6 +1528,19 @@ const TESTS = [
       t.klopt(open.length === 1 && open[0] === "accPop", "er staan meer vensters tegelijk open: " + open.join(", "));
       t.klopt(await t.app(() => !localStorage.getItem("vestigia:player") && !Object.keys(store.get().dex || {}).length), "op het tweede apparaat staat nog iets");
   } },
+  /* rij 256: het antwoord van de server is er eerder dan js/account.js (trage verbinding of drukke telefoon) */
+  ...["traag", "nooit"].map(hoe => ({ naam: "account-elders-script-" + hoe, op: ["telefoon"], stappen: async t => {
+      const kop = { contentType: "application/json", headers: { "access-control-allow-origin": "*" } };
+      await t.page.route(/rpc\/(player_name|get_progress)/, r => r.fulfill({ status: 403, body: JSON.stringify({ code: "28000", message: "Onbekende speler" }), ...kop }));
+      await t.page.route(/rpc\/account_is_verwijderd/, r => r.fulfill({ status: 200, body: "true", ...kop }));
+      await t.page.route(/js\/account\.js/, async r => { if (hoe === "nooit") return r.abort(); await new Promise(k => setTimeout(k, 2000)); await r.continue(); });
+      await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Testmees" })); const st = store.get(); st.dex = { das: { w: 1, seen: 1 } }; store.set(st); });
+      await t.page.reload({ waitUntil: "load" });
+      if (hoe === "traag") return t.zie("#accOpnieuw", "de melding ‘Je account is verwijderd’ bij een laat script");
+      const klaar = await t.page.evaluate(() => new Promise(k => { online.voortgangKlaar(1e9).then(() => k(true)); }));
+      t.klopt(klaar, "het ophalen van de voortgang blijft hangen zonder account.js");
+      t.klopt(await t.app(() => !!localStorage.getItem("vestigia:player") && !!store.get().dex.das), "gewist zonder account.js");
+  } })),
   /* update 94: telefoon liggend — welkom en rondleiding passen, het kaartje bedekt de lichtvlek nooit, invoer blijft bereikbaar */
   ...["", "?uiterlijk=nieuw"].map(url => ({ naam: "liggend-welkom-en-uitleg" + (url ? "-nieuw" : ""), url, speler: false, op: ["liggend"], stappen: async t => {
       /* update 207: in een lege app komt eerst ‘Speel je al Vestigia?’ */
