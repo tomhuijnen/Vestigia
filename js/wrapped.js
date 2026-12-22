@@ -485,10 +485,12 @@ const Wrapped = (() => {
   }
 
   /* ---------- vanzelf, menu ---------- */
-  /* vanzelf alleen voor wie in 2026 speelde (iets in het logboek of een plaat) */
+  /* vanzelf alleen voor wie in 2026 speelde: iets in het logboek van vóór 1 januari, of platen zonder logboek (heel oude voortgang).
+     Controle 22 dec: een plaat alleen is niet genoeg. Wie op 2 januari begon, kreeg op 3 januari ‘Je jaar is ingepakt!’.
+     Zelfde regel als wrappedTegoed in js/vesti.js. */
   function speeldeAl(){
-    const st = store.get();
-    return (st.log || []).some(e => (e.t || 0) < VANAF) || Object.keys(st.dex || {}).length > 0;
+    const st = store.get(), log = st.log || [];
+    return log.length ? log.some(e => (e.t || 0) < VANAF) : Object.keys(st.dex || {}).length > 0;
   }
   function vanzelfNodig(){
     if (demo) return u.get("vanzelf") === "1";
