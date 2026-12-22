@@ -7,7 +7,7 @@
 "use strict";
 
 const Eerste = (() => {
-  const EXPERT_VRIJ = Date.parse("2027-01-11T00:00:00+01:00"), DAGCASUSSEN = 5;   // de dag van de livegang van 169: op die dag aanpassen
+  const EXPERT_VRIJ = Date.parse("2026-12-23T00:00:00+01:00"), DAGCASUSSEN = 5;   // live op 22 december 2026: wie vóór middernacht al speelde, houdt de knop
   const KEY = "vestigia:eerstegok";
   const lees = k => { try { return localStorage.getItem(k); } catch(e){ return "1"; } };
   const html = document.documentElement;
