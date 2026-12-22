@@ -29,17 +29,31 @@ window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", t
 vervang("index.html", "<title>Vestigia</title>", '<title>TEST – Vestigia</title>\n<meta name="robots" content="noindex">');
 vervang("index.html", 'name="apple-mobile-web-app-title" content="Vestigia"', 'name="apple-mobile-web-app-title" content="Vestigia TEST"');
 vervang("index.html", '<script src="config.js"></script>', `<style>
-.testbalk{position:fixed; top:0; left:0; right:0; z-index:2147483647; pointer-events:none; padding-top:env(safe-area-inset-top, 0px);
+.testbalk{position:fixed; top:0; left:0; right:0; z-index:2147483647; cursor:pointer; padding-top:env(safe-area-inset-top, 0px);
   background:repeating-linear-gradient(135deg, #f2b705 0 14px, #ffcf33 14px 28px); color:#1d1a10; text-align:center;
   font:700 11px/16px Karla, system-ui, sans-serif; letter-spacing:.06em}
 .testbalk span{background:#ffcf33; padding:0 8px}
+#testmenu{position:fixed; z-index:2147483646; top:calc(16px + env(safe-area-inset-top)); left:0; right:0; max-width:460px; max-height:80vh; overflow:auto; margin:0 auto; padding:6px 16px 16px;
+  background:#fffaf0; color:#1d1a10; border-radius:0 0 16px 16px; box-shadow:0 10px 40px rgba(0,0,0,.45); font:500 15px/1.3 Karla, system-ui, sans-serif}
+#testmenu h3{margin:14px 0 6px; font:700 13px/1.2 Karla, system-ui, sans-serif; color:#6b5a1a}
+#testmenu button{display:block; width:100%; margin:0 0 6px; padding:11px 12px; text-align:left; border:1px solid #e2d3a0; border-radius:10px; background:#fff; color:inherit; font:inherit}
+#testmenu .sluit{margin-top:14px; text-align:center; background:#ffcf33; font-weight:700}
 /* de smalle koppen 10 px lager, zodat de balk de titel niet raakt */
 .kopklein .mh-in{padding-top:calc(18px + env(safe-area-inset-top))}
+html.nieuw .mh-in{padding-top:calc(22px + env(safe-area-inset-top))}
+.wr-balk{margin-top:14px} .wr-dicht{margin-top:14px}
 .slimbar{padding-top:calc(17px + env(safe-area-inset-top))}
 .dexplak{top:calc(60px + env(safe-area-inset-top))}
 </style>
-<div class="testbalk" role="note"><span>TEST – telt niet mee</span></div>
+<div class="testbalk" role="button" aria-label="Testversie, tik voor het testmenu"><span>TEST – tik voor testmenu</span></div>
+<script src="testmenu.js"></script>
 <script src="config.js"></script>`);
+fs.copyFileSync(path.join(ROOT, "tools/testversie/testmenu.js"), uit("testmenu.js"));
+vervang("sw.js", '"config.js", "app.webmanifest"', '"config.js", "testmenu.js", "app.webmanifest"');
+/* vooruitkijken (Tom, 22 dec): wat in januari 2027 vanzelf aangaat, staat hier al aan. De echte datums blijven in de app zelf staan. */
+vervang("index.html", '>="2027-01-01")n=true}', '>="2026-12-01")n=true}');
+vervang("js/vesti.js", 'const VANAF = Date.parse("2027-01-08T00:00:00+01:00");', 'const VANAF = Date.parse("2026-12-01T00:00:00+01:00");');
+vervang("js/wrapped.js", "const beschikbaar = () => demo || Date.now() >= VANAF;", "const beschikbaar = () => true;");
 const m = JSON.parse(fs.readFileSync(uit("app.webmanifest"), "utf8"));
 fs.writeFileSync(uit("app.webmanifest"), JSON.stringify({ ...m, name: "Vestigia TEST", short_name: "Vestigia TEST" }, null, 2));
 /* Cloudflare Pages leest _headers: niet vindbaar in zoekmachines, en alleen verbinding met de testdatabase */
