@@ -960,6 +960,51 @@ const TESTS = [
       await t.wacht(400);
       await t.nietZie("#wachtPop .vi-vesti", "Vesti die zich nóg een keer voorstelt");
   } },
+  /* rij 251: bij een volle kop valt het woord ‘Vestigia’ weg; de intro moet dan toch het hele merk tonen, midden in beeld */
+  { naam: "intro-volle-kop", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
+      for (const vol of [false, true]){
+        const r = await t.app(async vol => {
+          const html = document.documentElement;
+          document.getElementById("opening")?.remove();
+          const el = document.createElement("div"); el.id = "opening"; document.body.append(el);
+          sessionStorage.removeItem("vestigia:geopend"); html.classList.remove("geen-opening");
+          html.classList.toggle("nw-kopklein", vol);
+          window.__opHand = true; Opening.klok = null; Opening.run();
+          for (let i = 0; i < 100 && !Opening.klok; i++) await new Promise(r => setTimeout(r, 20));
+          if (!Opening.klok) return null;
+          Opening.klok.zet(1950);
+          const vak = s => { const b = el.querySelector(s).getBoundingClientRect(); return { l: b.left, r: b.right, w: b.width }; };
+          const uit = { tegel: vak(".nw-op-tegel"), naam: vak(".nw-op-naam"), klein: html.classList.contains("nw-kopklein"), W: innerWidth };
+          Opening.klok.zet(2460); uit.land = vak(".nw-op-tegel"); uit.zicht = +(el.querySelector(".nw-op-naam").style.opacity || 1);
+          const titel = document.querySelector("#masthead .mh-title"); uit.kop = titel.getBoundingClientRect().left + (parseFloat(getComputedStyle(titel).paddingLeft) || 0);
+          Opening.klok.einde(); html.classList.remove("nw-kopklein");
+          return uit;
+        }, vol);
+        t.klopt(r, "de intro is niet gestart"); if (!r) continue;
+        const wat = vol ? "volle kop" : "gewone kop";
+        t.klopt(r.naam.w > r.tegel.w * 1.5, `${wat}: het woord ‘Vestigia’ ontbreekt of het logo is te groot (logo ${Math.round(r.tegel.w)}, woord ${Math.round(r.naam.w)})`);
+        t.klopt(r.tegel.l > 0 && r.naam.r < r.W && Math.abs((r.tegel.l + r.naam.r) / 2 - r.W / 2) < 12, `${wat}: het merk staat niet in het midden`);
+        t.klopt(Math.abs(r.land.l - r.kop) < 3, `${wat}: het logo landt niet op zijn plek in de kop (${Math.round(r.land.l)} in plaats van ${Math.round(r.kop)})`);
+        t.klopt(r.klein === vol && (r.zicht === 0) === vol, `${wat}: de kop of de naam eindigt in de verkeerde stand`);
+      }
+  } },
+  /* rij 250: podium ook bij een gedeelde plaats, zolang plaats 1 t/m 3 precies drie spelers zijn */
+  { naam: "podium-gedeelde-plaats", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
+      for (const [pos, kolommen] of [["1234", "213"], ["1134", "123"], ["1224", "213"], ["1114", "123"], ["1233", ""], ["1333", ""]]){
+        const r = await t.app(pos => {
+          showRank();
+          const l = document.getElementById("rankList");
+          l.innerHTML = [...pos].map((p, i) => `<li data-n="Speler ${i}" data-pos="${p}"><span class="pos">${p}</span><span class="who"><b>Speler ${i}</b><span>5 van 5</span></span><span class="pts">${20 - p}<small>punten</small></span></li>`).join("");
+          podium(l);
+          const top = [...l.querySelectorAll(":scope > li")].slice(0, 3), b = top.map(li => li.getBoundingClientRect());
+          return { aan: l.classList.contains("nw-podium"), kol: top.map(li => [1, 2, 3].find(k => li.classList.contains("nw-k" + k)) || "").join(""), rij: Math.max(...b.map(x => x.bottom)) - Math.min(...b.map(x => x.bottom)) < 2, kop: b.map(x => Math.round(x.top)) };
+        }, pos);
+        t.klopt(r.aan === !!kolommen && r.kol === kolommen, `stand ${pos}: podium ${r.aan}, kolommen ${r.kol}, verwacht ${kolommen || "geen podium"}`);
+        if (kolommen) t.klopt(r.rij, `stand ${pos}: het podium staat niet op één lijn`);
+        if (pos === "1134") t.klopt(r.kop[0] === r.kop[1] && r.kop[0] < r.kop[2], "gedeelde 1e plaats hoort even hoog, en hoger dan de 3e");
+        if (pos === "1224") t.klopt(r.kop[1] === r.kop[2] && r.kop[0] < r.kop[1], "gedeelde 2e plaats hoort even hoog, en lager dan de 1e");
+      }
+  } },
   /* rij 249 (Tom, 22 dec): Vesti nooit in beeld vóór de Wrapped waarin hij zich voorstelt, ook niet tussen 8 en 15 januari */
   { naam: "vesti-wacht-op-wrapped", op: ["telefoon"], datum: "2027-01-09T12:00:00", stappen: async t => {
       const aan = () => t.app(() => Vesti.aan());
