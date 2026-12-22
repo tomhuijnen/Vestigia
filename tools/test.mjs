@@ -960,7 +960,7 @@ const TESTS = [
       await t.wacht(400);
       await t.nietZie("#wachtPop .vi-vesti", "Vesti die zich nóg een keer voorstelt");
   } },
-  /* rij 251: bij een volle kop valt het woord ‘Vestigia’ weg; de intro moet dan toch het hele merk tonen, midden in beeld */
+  /* rij 253: bij een volle kop valt het woord ‘Vestigia’ weg; de intro moet dan toch het hele merk tonen, midden in beeld */
   { naam: "intro-volle-kop", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
       for (const vol of [false, true]){
         const r = await t.app(async vol => {

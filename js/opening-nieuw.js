@@ -124,7 +124,7 @@
         const csT = getComputedStyle(titel, "::before"), csN = getComputedStyle(naamKop), rT = titel.getBoundingClientRect();
         /* Volle kop (pasKop in js/uiterlijk.js): het woord ‘Vestigia’ staat er dan niet in. De naam meten we met het woord even terug
            (zelfde beeld, dus niemand ziet dat); het logo landt op zijn echte plek en de naam vervaagt onderweg. Zonder dit is de
-           naam 0 breed en vult het logo het halve scherm (rij 251, gevonden op Toms iPhone, 22 december 2026). */
+           naam 0 breed en vult het logo het halve scherm (rij 253, gevonden op Toms iPhone, 22 december 2026). */
         const naamWeg = csN.display === "none", kopklein = html.classList.contains("nw-kopklein");
         const tegelK = parseFloat(csT.width), fsK = parseFloat(csN.fontSize);
         if (naamWeg) html.classList.remove("nw-kopklein");
