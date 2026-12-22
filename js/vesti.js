@@ -19,7 +19,8 @@ const Vesti = (() => {
   const WRAPPED_JAAR = Date.parse("2027-01-01T00:00:00+01:00"), WRAPPED_TOT = Date.parse("2027-01-16T00:00:00+01:00");
   function wrappedTegoed(){
     if (Date.now() >= WRAPPED_TOT) return false;
-    try { return (store.get().log || []).some(e => e && (e.t || 0) < WRAPPED_JAAR); } catch(e){ return false; }
+    /* zelfde regel als speeldeAl in js/wrapped.js */
+    try { const st = store.get(), log = st.log || []; return log.length ? log.some(e => e && (e.t || 0) < WRAPPED_JAAR) : Object.keys(st.dex || {}).length > 0; } catch(e){ return false; }
   }
   function aan(){
     if (typeof VESTI_TEKENING === "undefined") return false;
