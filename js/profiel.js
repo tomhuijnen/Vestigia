@@ -550,7 +550,9 @@ const Profiel = (() => {
   async function render(){
     const body = $("profielBody");
     if (!online.enabled){ body.innerHTML = `<p class="rankempty">Je profiel werkt alleen met de online ranglijst, en die is nog niet ingesteld voor deze versie.</p>`; return; }
-    if (!p()){ zonderNaam(body, "Met een naam verdien je eikels, kies je een avatar en zie je je prestaties."); $("pfSaldo").innerHTML = saldoHtml(null); return; }
+    if (!p()){ zonderNaam(body, "Met een naam verdien je eikels, kies je een avatar en zie je je prestaties.");
+      if (typeof Account !== "undefined" && online.koppeling()){ body.insertAdjacentHTML("beforeend", Account.sectie()); Account.bind(); }   // rij 195
+      $("pfSaldo").innerHTML = saldoHtml(null); return; }
     teken();
     await haalAlles();
     teken();
@@ -609,9 +611,11 @@ const Profiel = (() => {
       <section class="pfsec" aria-labelledby="pfCodeH"><h3 id="pfCodeH">Spelerscode</h3>
         <p class="fine">Met je spelerscode haal je alles terug als je browsergegevens gewist zijn. Een ander apparaat koppelen gaat makkelijker met <b>Koppel je apparaten</b>, bovenaan. Bewaar je spelerscode op een veilige plek en deel hem met niemand: met deze code speel je als jou.</p>
         <div class="actions"><button class="btn line" id="pfCode">Kopieer spelerscode</button><span class="msg" id="pfCodeMsg"></span></div>
-      </section>`;
+      </section>
+      ${typeof Account !== "undefined" ? Account.sectie() : ""}`;
     $("pfCode").onclick = () => { kopieerCode($("pfCodeMsg")); codeTip(); };
     if (typeof Apparaat !== "undefined") Apparaat.bind();
+    if (typeof Account !== "undefined") Account.bind();
     if ($("pfNaamBtn")) $("pfNaamBtn").onclick = wijzigNaam;
     if (naamRest === null && !naamGeprobeerd) haalNaamRest();
     body.querySelectorAll("details.pfklap").forEach(d => d.ontoggle = () => { klapOpen[d.dataset.k] = d.open; });

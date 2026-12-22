@@ -103,6 +103,7 @@ const online = (() => {
     const prog = voortgangVoorServer(progressData(st, true));
     try { await rpc("save_progress", { p_id: p.id, p_key: p.key, p_progress: prog, p_found: found, p_trophies: earned(st).length }); }
     catch(e){
+      if (typeof Account !== "undefined" && Account.onbekend(e) && await Account.elders(p)) return;   // rij 195: zelf verwijderd, geen fout
       /* geweigerd door de server (geen netwerkfout): één keer per sessie melden, zodat de beheercheck het ziet */
       if (e && e.status >= 400 && e.status < 500 && !opslagGemeld && typeof window.__meldFout === "function"){
         opslagGemeld = true; window.__meldFout("save_progress " + e.status + ": " + (e.message || ""), "syncNu");
@@ -414,7 +415,10 @@ const online = (() => {
       }
       const prog = await rpc("get_progress", { p_id: p.id, p_key: p.key });
       if (prog && (prog.dex || prog.dexId)){ mergeProgressData(prog); naSamenvoegen(); syncSoon(); }
-    } catch(e){}
+    } catch(e){
+      /* rij 195: op een ander apparaat je account verwijderd? Account kijkt dat eerst na bij de server */
+      if (typeof Account !== "undefined" && Account.onbekend(e)) await Account.elders(p);
+    }
   }
   /* na samenvoegen: kop, menu en Vestiarium bijwerken; speelde je de dagcasus al op een ander apparaat,
      dan staat hij hier ook als gespeeld (zolang je hier nog niets geprobeerd hebt) */
