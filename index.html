@@ -159,7 +159,7 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
       <button type="button" class="qbtn" id="modeHelp" aria-label="Wat is het verschil tussen klassiek en expert?">?</button>
     </div>
     <section class="notities" aria-labelledby="notesH">
-      <div class="sechead"><h2 id="notesH">Waarnemingen</h2><span class="caps" id="clueCount">1 van 5</span></div>
+      <div class="sechead"><h2 id="notesH">Waarnemingen</h2><button type="button" class="vraag" data-vraag="wn" aria-label="Uitleg over waarnemingen">?</button><span class="caps" id="clueCount">1 van 5</span></div>
       <ol class="clues" id="clues"></ol>
       <div class="expertbar" id="notesFoot" hidden>
         <span id="expertHint">Goed nu: 7 punten. Met de volgende waarneming: 6.</span>
@@ -174,7 +174,7 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
       </div>
 
       <section class="det" aria-labelledby="gLabel">
-        <div class="sechead"><h2 id="gLabel"><label for="gInput">Jouw determinatie</label></h2><span class="caps" id="leftLabel"></span></div>
+        <div class="sechead"><h2 id="gLabel"><label for="gInput">Jouw determinatie</label></h2><small class="detsub">raad welk dier het is</small><button type="button" class="vraag" data-vraag="det" aria-label="Uitleg over determineren">?</button><span class="caps" id="leftLabel"></span></div>
         <div class="det-row">
           <div class="combo">
             <input id="gInput" type="text" autocomplete="off" spellcheck="false" placeholder="Typ een soort of groep, bijv. ‘uil’"
@@ -196,7 +196,7 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
       </section>
 
       <section aria-labelledby="gridH">
-        <div class="sechead"><h2 id="gridH">Jouw determinaties</h2><span class="caps">één tip per foute gok</span></div>
+        <div class="sechead"><h2 id="gridH">Jouw determinaties</h2><button type="button" class="vraag" data-vraag="tip" aria-label="Uitleg over tips">?</button><span class="caps">één tip per foute gok</span></div>
         <ol class="tiplist" id="tipList"></ol>
         <p class="empty" id="gridEmpty">Nog geen determinatie. Na elke foute determinatie krijg je hier één tip: iets wat jouw soort en de gezochte soort gemeen hebben, of waarin ze verschillen.</p>
         <details class="volledig" id="gridDetails" hidden>
@@ -613,5 +613,23 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
 <script src="js/bibliotheek.js?v=202612211419"></script>
 <script src="js/uiterlijk.js?v=202612211419"></script>
 <script src="js/app.js?v=202612211419"></script>
+<script>
+/* PROTOTYPE 169, alleen voor beelden */
+(() => {
+  const T = { wn: "Bij elke foute gok komt er een waarneming bij. Ze worden steeds specifieker: van de streek tot een kenmerk van het dier.",
+    det: "Determineren is de soort op naam brengen. Je hebt vijf pogingen; hoe eerder goed, hoe meer punten.",
+    tip: "Na elke foute gok zie je iets wat jouw soort en de gezochte soort gemeen hebben, of waarin ze verschillen." };
+  document.addEventListener("click", e => { const b = e.target.closest(".vraag"), o = document.querySelector(".vraagwolk"), z = o && o.dataset.v; if (o) o.remove();
+    if (!b || z === b.dataset.vraag) return; const w = document.createElement("div"); w.className = "vraagwolk"; w.dataset.v = b.dataset.vraag; w.textContent = T[b.dataset.vraag]; b.closest(".sechead").after(w); });
+  const n = () => (store.get().log || []).filter(x => x.m === "daily").length;
+  window.proto = () => { const eerste = n() === 0 && S.mode === "daily" && S.status === "playing" && !S.guesses.length && !document.querySelector(".uitleg"), d = document.documentElement;
+    d.classList.toggle("geenexpert", n() < 5); d.classList.toggle("eerstecasus", eerste && !window.gelezen);
+    const li = document.querySelector("#clues li"); if (!li) return; let k = document.getElementById("raadNu");
+    if (eerste && !window.gelezen && !k){ k = document.createElement("button"); k.id = "raadNu"; k.className = "btn"; k.type = "button"; k.textContent = "Ik doe een gok"; li.querySelector("div").append(k);
+      k.onclick = () => { window.gelezen = 1; k.remove(); d.classList.remove("eerstecasus"); d.classList.add("nugokken"); const g = document.getElementById("gInput"); g.placeholder = "Welk dier denk je?"; g.focus({ preventScroll: true }); }; } };
+  const oud = window.render; if (typeof oud === "function") window.render = function(){ const r = oud.apply(this, arguments); proto(); return r; }; setInterval(proto, 200);
+  document.getElementById("welcomeLater").addEventListener("click", () => { let r = document.getElementById("koppelregel"); if (r) return; r = document.createElement("p"); r.id = "koppelregel"; r.innerHTML = 'Al speler of een naam kiezen? <button class="linklike" type="button">Openen</button>'; document.getElementById("welcome").after(r); });
+})();
+</script>
 </body>
 </html>

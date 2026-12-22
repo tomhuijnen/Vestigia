@@ -98,7 +98,7 @@ const Vesti = (() => {
     const poot = kaart.querySelector(".wk-poot");
     if (poot){ poot.className = "wk-vesti"; poot.innerHTML = ""; poot.appendChild(heel("uitleg", "")); }
     const h = kaart.querySelector("#welkomH"); if (h) h.innerHTML = "Hoi! Ik ben Vesti.<br>Welkom bij Vestigia!";
-    const f = kaart.querySelector(".wk-fijn"); if (f) f.textContent = "Hierna leg ik je de app uit in vijf stappen.";
+    const f = kaart.querySelector(".wk-fijn"); if (f) f.textContent = "Hierna een korte uitleg in vier stappen.";
     try { localStorage.setItem(INTRO, "1"); } catch(e){}   // een nieuwe speler leert Vesti hier kennen
   }
   /* update 81b: per situatie meerdere wolkjes; Vesti kiest er willekeurig één, nooit dezelfde als de vorige keer.

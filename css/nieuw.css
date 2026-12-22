@@ -747,3 +747,22 @@ html.nieuw :is(.clue p,.plate .nm,.dexgrid.klein .plate .nm,.splist div span,.op
 @supports not (hyphenate-limit-chars:8 4 4){
   html.nieuw :is(.plate .nm,.dexgrid.klein .plate .nm,.splist div span,.opts li[role="option"] span){hyphens:manual}
 }
+
+/* PROTOTYPE 169 */
+.labsub{display:block; font-size:.86rem; color:var(--ink-2); line-height:1.3}
+.clue .lab{display:inline-block}
+.clue .labsub{display:inline; margin-left:7px}
+.clue .labsub::before{content:"· "}
+.detsub{font-size:.9rem; font-weight:500; color:var(--ink-2)}
+.vraag{flex:none; width:24px; height:24px; padding:0; border-radius:50%; border:1.5px solid var(--green); background:none; color:var(--green); font:700 .82rem/1 var(--sans, inherit); cursor:pointer; position:relative; margin-right:auto}
+.vraag::after{content:""; position:absolute; inset:-11px}
+.sechead{justify-content:flex-start !important; gap:9px !important; align-items:center !important}
+.vraagwolk{background:var(--none); border-radius:var(--r-m); padding:10px 13px; margin:2px 0 8px; font-size:.95rem; line-height:1.45; color:var(--ink)}
+html.geenexpert .nw-modus{display:none}
+html.eerstecasus #clues li:first-child{box-shadow:0 0 0 3px var(--act, #43a967), 0 14px 34px rgba(20,50,35,.22); border-radius:var(--r-l); padding:18px 16px; background:var(--leaf); transform:scale(1.02); border:0; position:relative; z-index:2}
+html.eerstecasus #clues li:first-child p{font-size:1.35rem; line-height:1.4; margin:8px 0 14px}
+html.eerstecasus #clues li:not(:first-child), html.eerstecasus .work section:not(.det){opacity:.45}
+html.eerstecasus .det{opacity:.45; pointer-events:none}
+@media (max-width:899px){ html.eerstecasus .layout:not(.afgerond) .det{display:none} }
+html.nugokken .det{box-shadow:0 0 0 3px var(--act, #43a967), var(--schaduw) !important}
+#koppelregel{margin:0 0 12px; font-size:.95rem; color:var(--ink-2)}

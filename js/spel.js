@@ -383,7 +383,7 @@ function renderClues(){
     const open = i < S.revealed || showAll;
     const fresh = i === freshClue ? " fresh" : "";
     const sleutel = showAll && c.sl && c.sl.i === i ? " sleutel" : "";
-    return `<li class="clue${open ? "" : " locked"}${fresh}${sleutel}"><span class="num">${i+1}</span><div><span class="lab caps">${CLUE_TYPES[i]}${sleutel ? ` <span class="sltag">typisch</span>` : ""}</span><p>${open ? esc(txt) : "nog niet waargenomen"}</p></div></li>`;
+    return `<li class="clue${open ? "" : " locked"}${fresh}${sleutel}"><span class="num">${i+1}</span><div><span class="lab caps">${CLUE_TYPES[i]}</span><span class="labsub">${CLUE_SUB[i]}${sleutel ? ` <span class="sltag">typisch</span>` : ""}</span><p>${open ? esc(txt) : "nog niet waargenomen"}</p></div></li>`;
   }).join("") + (showAll && c.bron ? `<li class="bronregel"><span class="caps">Bron</span> ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.bron)}</a>` : esc(c.bron)}</li>` : "");
   $("clueCount").textContent = (showAll ? MAX : S.revealed) + " van " + MAX;
   $("notesFoot").hidden = !(S.expert && S.status === "playing" && !usedTries());

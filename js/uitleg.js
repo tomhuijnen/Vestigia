@@ -20,22 +20,13 @@ const Uitleg = (() => {
   const chips = () => zichtbaar($("nwReeks")) && zichtbaar($("nwPlaten"));
   const STAPPEN = [
     { doel: () => document.querySelector("#clues li"), kop: "Welk dier is dit?",
-      tekst: "Elke dag is er één dagcasus, voor iedereen dezelfde: een waarneming van een beschermde diersoort in Nederland. Je begint met één waarneming, de locatie en het seizoen. Bij elke foute gok komt er een waarneming bij, en die worden steeds specifieker: van het habitat tot een spoor, geluid of kenmerk." },
-    { doel: () => $("gInput").closest(".det-row"), kop: "Determineer de soort",
-      tekst: "Typ de Nederlandse of wetenschappelijke naam, of een groep zoals ‘uil’ of ‘vleermuis’, en kies de soort uit de lijst. Je hebt vijf pogingen. Na elke foute gok zie je ook wat jouw soort en de gezochte soort gemeen hebben, of waarin ze verschillen." },
-    { doel: () => document.querySelector(".modebar"), kop: "Klassiek of expert",
-      tekst: "Klassiek: vijf pogingen, en na elke foute gok een waarneming erbij. Expert: je opent zelf waarnemingen en hebt één poging, voor meer punten (en mis je, dan nog één gok voor 1 punt). Voor de ranglijst telt alleen de modus die je die dag als eerste speelt." },
-    { doel: () => $("tabbar"), kop: "Ranglijst, Spelen en Vestiarium",
-      tekst: () => `Met de balk ${balkBoven() ? "bovenin" : "onderaan het scherm"} ga je naar de rest van de app. Bij Ranglijst zie je hoe je het doet ten opzichte van andere spelers, ook in een eigen league. Via Spelen kies je de dagcasus of oefen je per diergroep${duelAan() ? ", en daag je iemand uit voor een spelersduel" : ""}. In het ${NAAM.vestiarium} krijgt elke soort die je vindt een eigen plaat.` },
-    { doel: () => [$("nwReeks"), $("eikelBtn"), $("nwPlaten"), $("menuBtn")], kop: () => chips() ? "Je stand en het menu" : "Je avatar en het menu",
-      tekst: () => (chips()
-        ? `Bovenin staan je reeks (het vlammetje: hoeveel dagen op rij je speelde) en het aantal platen dat je al hebt. ${naam()
-          ? `Daartussen staan je eikels: die verdien je met spelen en besteed je in de shop.${levelsAan() ? " De ring om je avatar toont je level." : ""}`
-          : `Kies je straks een spelersnaam, dan verdien je ook eikels voor de shop${levelsAan() ? " en ervaringspunten" : ""}.`}`
-        : naam()
-        ? `Rechtsboven staan je eikels en je avatar${levelsAan() ? ", met je level in de ring eromheen" : ""}. Eikels verdien je met spelen en besteed je in de shop.`
-        : `Kies je straks een spelersnaam, dan verdien je met spelen eikels${levelsAan() ? " en ervaringspunten" : ""}, en verschijnt je saldo naast je avatar. Eikels besteed je in de shop.`)
-       + " Tik op je avatar voor je profiel, de shop, de bibliotheek, je statistieken en de spelregels, waar je deze uitleg terugvindt." }
+      tekst: "Je krijgt één waarneming uit de natuur. Raad je mis, dan komt er een bij. Elke waarneming verraadt meer." },
+    { doel: () => $("gInput").closest(".det-row"), kop: "Raad de soort",
+      tekst: "Typ een naam of een groep, zoals ‘uil’, en kies uit de lijst. Je hebt vijf pogingen." },
+    { doel: () => $("tabbar"), kop: "Meer dan de dagcasus",
+      tekst: () => `Elke dag is er een nieuwe casus. Hier vind je ook oefenen, de ranglijst en je ${NAAM.vestiarium}, met een plaat van elke soort die je vindt.` },
+    { doel: () => $("menuBtn"), kop: "Alles over jou",
+      tekst: "Onder je avatar staan je profiel, de bibliotheek en de spelregels. Zie je een vraagteken in een rondje? Tik erop voor meer uitleg." }
   ];
   const NAV = "vestigia:nav-b";
   const gezien = () => { try { return !!localStorage.getItem(KEY); } catch(e){ return true; } };
@@ -173,9 +164,8 @@ const Uitleg = (() => {
       el.innerHTML = `<div class="wk-kaart" role="dialog" aria-modal="true" aria-labelledby="welkomH">
           <span class="wk-poot" aria-hidden="true"><svg viewBox="0 0 22 22" width="34" height="34" fill="currentColor"><ellipse cx="11" cy="14" rx="4.2" ry="3.6"/><ellipse cx="5.5" cy="8.6" rx="1.7" ry="2.2"/><ellipse cx="9" cy="5.6" rx="1.7" ry="2.3"/><ellipse cx="13" cy="5.6" rx="1.7" ry="2.3"/><ellipse cx="16.5" cy="8.6" rx="1.7" ry="2.2"/></svg></span>
           <h2 id="welkomH">Welkom bij Vestigia!</h2>
-          <p>Vestigia is een dagelijks determinatiespel over de beschermde dieren van Nederland. Elke dag herken je een soort aan waarnemingen in het veld: waar hij leeft, welke sporen hij achterlaat en hoe hij klinkt.</p>
-          <p><b>Op een leuke manier leren staat voorop.</b> Elke casus die je speelt, maakt je een betere soortkenner.</p>
-          <p class="wk-fijn">Hierna volgt een korte uitleg van de app in vijf stappen.</p>
+          <p>Elke dag herken je één beschermd dier van Nederland, aan sporen, geluiden en de plek waar het leeft.</p>
+          <p class="wk-fijn">Eerst een korte uitleg, in vier stappen.</p>
           <button class="btn wk-door" type="button">Doorgaan</button>
         </div>`;
       if (typeof Vesti !== "undefined") Vesti.welkom(el.querySelector(".wk-kaart"));   // update 81: Vesti stelt zich voor
