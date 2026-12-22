@@ -1293,6 +1293,11 @@ const TESTS = [
       const uit = await t.app(() => [...document.querySelectorAll("#kringBellen [data-bel]")].filter(b => { const r = b.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth; }).length);
       t.klopt(uit === 0, `${uit} keuzes van ‘Wat wil je spelen?’ staan buiten beeld`);
       await t.beeld("kring");
+      t.klopt(await t.app(() => [...document.querySelectorAll("#kringBellen [data-bel]")].every(b => b.getBoundingClientRect().top > innerHeight / 2)), "de speelkring hoort van onderen te komen, ook op de laptop");
+      if (await t.page.locator(".hv-sluit").count()){       // laptop: het kruisje onderin sluit de kring
+        await t.klik(".hv-sluit"); await t.wacht(300); await t.nietZie("#speelKring", "de speelkring na het kruisje");
+        await t.tab("spelen");
+      }
       await t.klik('#kringBellen [data-bel="oefen"]'); await t.wacht(400);
       t.klopt((await t.stand()).mode === "free", "Oefenen uit de speelkring start geen oefencasus");
   } },

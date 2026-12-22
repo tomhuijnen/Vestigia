@@ -68,12 +68,12 @@ const Spelen = (() => {
   }
   const dagGespeeld = () => { const st = store.get(), i = todayIndex(); return finished(st, i, false) || finished(st, i, true); };
   /* update 225 (Tom, 22 dec: rond houden, geen blokken): in het nieuwe uiterlijk groeit er een heuvel met hoogtelijnen uit de
-     Spelen-knop, met daarop alleen de drie bolletjes die je echt kunt kiezen. Op de laptop hangt hij onder de knop. */
+     Spelen-knop, met daarop alleen de drie bolletjes die je echt kunt kiezen. Op de laptop komt hij van de onderrand van het venster. */
   let lijnen = "";
   function heuvelLijnen(){
     if (lijnen) return lijnen;
-    for (let k = 0; k < 9; k++){
-      const r = 62 + k * 30; let d = "";
+    for (let k = 0; k < 8; k++){
+      const r = 62 + k * 28; let d = "";
       for (let i = 0; i < 360; i += 6){
         const a = i * Math.PI / 180, w = r * (1 + .05 * Math.sin(3 * a + k * .5) + .025 * Math.sin(7 * a + k));
         d += (i ? "L" : "M") + (300 + w * Math.cos(a)).toFixed(1) + " " + (300 + w * Math.sin(a)).toFixed(1);
@@ -84,19 +84,22 @@ const Spelen = (() => {
   }
   function tekenKeuze(ic){
     const n = typeof Duel !== "undefined" ? Duel.aantal() : 0, gespeeld = dagGespeeld();
-    const omlaag = ic.top < innerHeight / 2, dwars = !omlaag && innerHeight < 500;
-    const balk = $("tabbar").getBoundingClientRect(), midden = omlaag ? balk.left + balk.width / 2 : ic.left + ic.width / 2;   // op de laptop midden onder het hele menu
-    /* plek van het midden van elk bolletje, gerekend vanaf het midden van de knop */
-    const plek = omlaag ? { oefen: [-142, 98], dag: [0, 150], spelersduel: [142, 98] }
+    /* laptop: ‘Spelen’ staat bovenin, maar de heuvel komt ook daar van onderen (Tom, 22 dec): midden onder in het venster */
+    const los = ic.top < innerHeight / 2, dwars = !los && innerHeight < 500;
+    const midden = los ? document.documentElement.clientWidth / 2 : ic.left + ic.width / 2, hoogte = los ? innerHeight + 16 : ic.top + ic.height / 2;
+    /* plek van het midden van elk bolletje, gerekend vanaf het midden van de heuvel */
+    const zij = Math.min(126, innerWidth / 2 - 58);
+    const plek = los ? { oefen: [-168, -132], dag: [0, -208], spelersduel: [168, -132] }
       : dwars ? { oefen: [-150, -88], dag: [0, -120], spelersduel: [150, -88] }
-      : { oefen: [-Math.min(126, innerWidth / 2 - 58), -128], dag: [0, -206], spelersduel: [Math.min(126, innerWidth / 2 - 58), -128] };
-    const sub = { dag: gespeeld ? "gespeeld" : `#${todayIndex() + 1}`, oefen: "", spelersduel: n ? `${n} voor jou` : "" };
-    $("kringBellen").innerHTML = `<div class="heuvel${omlaag ? " omlaag" : ""}${dwars ? " dwars" : ""}" style="left:${midden}px;top:${ic.top + ic.height / 2}px">
+      : { oefen: [-zij, -128], dag: [0, -206], spelersduel: [zij, -128] };
+    const sub = { dag: gespeeld ? "gespeeld" : "nog te spelen", oefen: "onbeperkt", spelersduel: n ? `${n} voor jou` : "tegen elkaar" };
+    $("kringBellen").innerHTML = `<div class="heuvel${los ? " los" : ""}${dwars ? " dwars" : ""}" style="left:${midden}px;top:${hoogte}px">
       <div class="hv-vlak" aria-hidden="true">${heuvelLijnen()}</div>${["oefen", "dag", "spelersduel"].map((id, k) => {
         const b = BELLEN.find(x => x.id === id), later = isLater(b), [x, y] = plek[id], onder = later ? "binnenkort" : sub[id];
         return `<button type="button" class="hv ${id}${later ? " later" : ""}" data-bel="${id}" style="--x:${x}px;--y:${y}px;--d:${id === "dag" ? 40 : 90}ms"${later ? ' aria-disabled="true"' : ""}>
           <span class="hv-bol">${IC[id]}${id === "dag" && gespeeld ? `<span class="hv-merk vink" aria-hidden="true">✓</span>` : id === "spelersduel" && n && !later ? `<span class="hv-merk" aria-hidden="true">${n}</span>` : ""}</span>
-          <b>${esc(b.label)}</b>${onder ? `<small>${esc(onder)}</small>` : ""}</button>`; }).join("")}</div>`;
+          <b>${esc(b.label)}</b>${onder ? `<small>${esc(onder)}</small>` : ""}</button>`; }).join("")}${los ? `<button type="button" class="hv-sluit" aria-label="Sluiten"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>` : ""}</div>`;
+    if (los) $("kringBellen").querySelector(".hv-sluit").onclick = () => sluit();
   }
   /* het oude uiterlijk: bolletjes in een halve cirkel */
   function tekenBoog(ic){
@@ -129,6 +132,9 @@ const Spelen = (() => {
     if (!stil && terug && terug.focus) terug.focus({ preventScroll: true });
   }
   $("kringVlak").addEventListener("click", () => sluit());
+  /* wordt het venster breder of smaller (of draait de telefoon), dan klopt de plek van de bolletjes niet meer: sluiten */
+  let breed = innerWidth;
+  addEventListener("resize", () => { if (innerWidth !== breed){ breed = innerWidth; if (isOpen()) sluit(true); } });
 
   /* ---------- het bruine oefenkader in het oefenscherm ---------- */
   let kaderOpen = false;

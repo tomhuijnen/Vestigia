@@ -598,9 +598,9 @@ html.nieuw .kringvlak{background:color-mix(in srgb, var(--paper) 78%, transparen
 /* update 225: de heuvel met drie bolletjes */
 html.nieuw .kringvlak{background:var(--scrim); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px)}
 html.nieuw .kringbellen{position:absolute; inset:0; overflow:hidden}
-html.nieuw .heuvel{position:absolute; width:0; height:0; --hv-r:290px; --hv-bg:var(--kaart-2); --hv-ink:var(--wit)}
+html.nieuw .heuvel{position:absolute; width:0; height:0; --hv-r:290px; --hv-bg:var(--leaf); --hv-ink:var(--ink)}
 html.nieuw .hv-vlak{position:absolute; left:calc(-1 * var(--hv-r)); top:calc(-1 * var(--hv-r)); width:calc(2 * var(--hv-r)); height:calc(2 * var(--hv-r)); border-radius:50%; overflow:hidden;
-  background:radial-gradient(circle, var(--kaart-3) 0%, var(--kaart-1) 78%); color:color-mix(in srgb, var(--wit) 15%, transparent); box-shadow:0 0 0 1px var(--kaart-ring) inset;
+  background:var(--leaf); color:color-mix(in srgb, var(--green) 17%, transparent); box-shadow:0 0 0 1px var(--rule) inset, 0 -8px 30px -14px var(--sh-3);
   transform:scale(.1); opacity:0; transition:transform .34s cubic-bezier(.2,.9,.3,1), opacity .16s ease}
 html.nieuw .hv-vlak svg{width:100%; height:100%; display:block}
 html.nieuw .kring.open .hv-vlak{transform:none; opacity:1}
@@ -608,21 +608,25 @@ html.nieuw .hv{all:unset; box-sizing:border-box; position:absolute; left:-55px; 
   transform:scale(.3); opacity:0; transition:transform .36s cubic-bezier(.3,1.4,.5,1) var(--d), opacity .16s ease var(--d)}
 html.nieuw .kring.open .hv{transform:translate(var(--x), var(--y)); opacity:1}
 html.nieuw .hv{--hvk:var(--bos)} html.nieuw .hv.oefen{--hvk:var(--oef-2)} html.nieuw .hv.spelersduel{--hvk:var(--du)}
-html.nieuw .hv-bol{position:relative; width:80px; height:80px; margin-bottom:5px; border-radius:50%; display:grid; place-items:center; background:var(--wit); color:var(--hvk); --bold:var(--wit); --zwaardrand:var(--wit); transition:transform .15s}
+html.nieuw .hv-bol{position:relative; width:80px; height:80px; margin-bottom:5px; border-radius:50%; display:grid; place-items:center; background:var(--hvk); color:var(--wit); --bold:var(--hvk); --zwaardrand:var(--hvk); transition:transform .15s}
 html.nieuw .hv.dag .hv-bol{width:92px; height:92px; margin-top:-6px}
 html.nieuw .hv-bol > svg{width:42px; height:42px} html.nieuw .hv.dag .hv-bol > svg{width:50px; height:50px}
 html.nieuw .hv:hover .hv-bol{transform:scale(1.05)} html.nieuw .hv:active .hv-bol{transform:scale(.95)}
 html.nieuw .hv:focus-visible .hv-bol{outline:3px solid var(--gold); outline-offset:3px}
+html.nieuw :is(.hv b,.hv small){text-shadow:0 0 3px var(--hv-bg), 0 0 3px var(--hv-bg), 0 0 5px var(--hv-bg), 0 0 7px var(--hv-bg)}   /* hoogtelijnen lopen niet door de letters */
 html.nieuw .hv b{font-weight:900; font-size:1rem; line-height:1.15}
-html.nieuw .hv small{font-size:.84rem; font-weight:700; opacity:.9}
+html.nieuw .hv small{font-size:.84rem; font-weight:700; color:var(--ink-2)}
 html.nieuw .hv-merk{position:absolute; right:-3px; top:-3px; min-width:26px; height:26px; padding:0 6px; box-sizing:border-box; border-radius:999px; display:grid; place-items:center; background:var(--fout-d); color:var(--wit); font-weight:900; font-size:.85rem; box-shadow:0 0 0 3px var(--hv-bg)}
 html.nieuw .hv-merk.vink{background:var(--gold); color:var(--gold-op)}
 html.nieuw .hv.later{cursor:default} html.nieuw .hv.later .hv-bol{opacity:.55}
-html.nieuw .heuvel.omlaag{--hv-r:262px}
-html.nieuw .heuvel.omlaag .hv-vlak{box-shadow:0 0 0 2px var(--wit-2) inset, 0 18px 40px -18px var(--sh-3)}
+html.nieuw .heuvel.los{--hv-r:320px}
+html.nieuw.donker .heuvel{--hv-bg:var(--leaf-2)} html.nieuw.donker .hv-vlak{background:var(--leaf-2)}
+html.nieuw .hv-sluit{all:unset; box-sizing:border-box; position:absolute; left:-25px; top:-88px; width:50px; height:50px; border-radius:50%; display:grid; place-items:center; background:var(--act-d); color:var(--wit); cursor:pointer; opacity:0; transition:opacity .2s ease .1s, background .12s}
+html.nieuw .kring.open .hv-sluit{opacity:1} html.nieuw .hv-sluit:hover{background:var(--green-diep)}
+html.nieuw .hv-sluit:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
 html.nieuw .heuvel.dwars{--hv-r:230px} html.nieuw .heuvel.dwars .hv-bol{width:62px; height:62px} html.nieuw .heuvel.dwars .hv-bol > svg{width:34px; height:34px}
 @media (min-width:900px){ html.nieuw body:has(#speelKring.open) .tabbar{z-index:18} }
-@media (prefers-reduced-motion:reduce){ html.nieuw :is(.hv,.hv-vlak,.hv-bol){transition:none} }
+@media (prefers-reduced-motion:reduce){ html.nieuw :is(.hv,.hv-vlak,.hv-bol,.hv-sluit){transition:none} }
 
 /* update 170: foute gok */
 html.nieuw .misbalk{display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:var(--r-m); background:color-mix(in srgb, var(--fout) 12%, var(--leaf)); box-shadow:0 0 0 2px var(--fout) inset; color:var(--ink)}
