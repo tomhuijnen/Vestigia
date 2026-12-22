@@ -1,7 +1,7 @@
 /* Vesti, de mascotte (update 81): een scout-eekhoorn met vest die de uitleg geeft en meeleeft.
    Waar hij staat (Tom, 22–23 november 2026):
    - welkom voor nieuwe spelers: groot, stelt zich voor (‘Hoi! Ik ben Vesti.’);
-   - tutorial: zijn koppie over de rand van het oplichtende kader (of van het kaartje als dat erboven staat), met een wolkje;
+   - tutorial: zijn koppie over de rand van het oplichtende kader (of van het kaartje als daar meer ruimte is), met een wolkje;
    - uitleg-pop-ups (tweelingsoort) en de meldingen in de wachtrij met een wolkje (VESTI_WOLKJES): op de telefoon koppie over
      de bovenrand, op de laptop staat hij naast de melding en kijkt ernaar;
    - uitslag van een casus: juicht bij goed, teleurgesteld bij niet gedetermineerd;
@@ -114,14 +114,17 @@ const Vesti = (() => {
     laatst[id] = i; try { localStorage.setItem(KEUZE, JSON.stringify(laatst)); } catch(e){}
     return lijst[i];
   }
-  /* Tutorial: over het oplichtende kader; staat het kaartje erboven, dan over het kaartje */
-  function tutorial(i, spot, kaart, boven){
+  /* Tutorial: over het oplichtende kader of over het kaartje. js/uitleg.js kiest waar er ruimte is (rij 252); past hij
+     nergens helemaal in beeld, dan is doel null en blijft hij bij deze stap weg. */
+  const tutorialBreed = () => laptop() ? 96 : 100;
+  const tutorialHoogte = () => aan() ? Math.ceil(tutorialBreed() * KIJK_H * RAND) : 0;   // zoveel steekt hij boven de rand uit
+  function tutorial(i, doel){
     if (!aan()) return;
-    const w = kies("tutorial-" + (i + 1));
-    const doel = boven ? kaart : spot;
-    if (actief && actief.sleutel === "t" + i + (boven ? "b" : "")) return;
-    bij(() => doel.isConnected ? doel : null, w, { breed: laptop() ? 96 : 100, rechts: 18 });
-    if (actief) actief.sleutel = "t" + i + (boven ? "b" : "");
+    if (!doel){ weg(); return; }
+    const sleutel = "t" + i + doel.className.split(" ")[0];
+    if (actief && actief.sleutel === sleutel) return;
+    bij(() => doel.isConnected ? doel : null, kies("tutorial-" + (i + 1)), { breed: tutorialBreed(), rechts: 18 });
+    if (actief) actief.sleutel = sleutel;
   }
   /* Een melding in #wachtPop of de uitleg over tweelingsoorten */
   function melding(id, pop, poging, r){
@@ -191,5 +194,5 @@ const Vesti = (() => {
   }
   if (typeof Wachtrij !== "undefined") Wachtrij.voeg({ id: "vestivoorstellen", prio: 0.9, kan: voorstellenNodig, toon: voorstellen });
 
-  return { aan, welkom, tutorial, melding, uitslag, prestatie, slaapt, weg, voorstellen };
+  return { aan, welkom, tutorial, tutorialHoogte, melding, uitslag, prestatie, slaapt, weg, voorstellen };
 })();
