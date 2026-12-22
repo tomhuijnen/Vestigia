@@ -1347,6 +1347,7 @@ const TESTS = [
       const G = { gemaakt_op: "2026-11-24T10:00:00Z", account: { spelersnaam: "<b>Test</b>mees" }, casussen: [{ species: "das", won: true, played_at: "2026-11-23T10:00:00Z" }], iets_nieuws: [{ x: 1 }], voortgang: { dex: { das: {} } }, niet_in_dit_bestand: ["Je spelerscode"] };
       await t.page.route(/rpc\/mijn_gegevens/, r => stuk ? r.fulfill({ status: 503, body: "{}", ...K }) : r.fulfill({ status: 200, body: JSON.stringify(G), ...K }));
       await t.page.route(/rpc\/mijn_verzoeken/, r => r.fulfill({ status: 200, body: JSON.stringify(lijst), ...K }));
+      await t.page.route(/rpc\/verzoek_gezien/, r => { lijst = lijst.map(x => ({ ...x, gezien: !!x.antwoord })); return r.fulfill({ status: 204, body: "", ...K }); });
       await t.page.route(/rpc\/verzoek_doen/, r => { const b = JSON.parse(r.request().postData()); gestuurd.push(b); lijst = [{ id: 1, soort: b.p_soort, op: "2026-11-24T10:00:00Z", uiterlijk: "2026-12-24T10:00:00Z" }]; return r.fulfill({ status: 204, body: "", ...K }); });
       await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Testmees" })); navigator.canShare = undefined; showProfiel(); });
       await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });
@@ -1367,6 +1368,7 @@ const TESTS = [
       await t.zie(".accverz li", "je verzoek in Mijn profiel");
       /* er is antwoord: één keer een melding bij het openen */
       lijst = [{ ...lijst[0], antwoord: "Alles staat in het bestand.", klaar_op: "2026-11-25T10:00:00Z" }];
+      await t.app(() => { localStorage.removeItem("vestigia:verzoek"); localStorage.removeItem("vestigia:verzoek-dag"); });   // een ander apparaat van dezelfde speler
       await t.page.reload({ waitUntil: "load" }); await t.page.locator("#accOk").waitFor({ timeout: 15000 });
       t.klopt(/Alles staat in het bestand/.test(await t.page.locator("#accBody").innerText()), "het antwoord staat niet in de melding"); await t.beeld("antwoord");
       await t.klik("#accOk"); await t.page.reload({ waitUntil: "load" }); await t.wacht(8000); await t.nietZie("#accPop", "de melding een tweede keer");

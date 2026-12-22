@@ -56,6 +56,8 @@ const Account = (() => {
     verzoeken();
   }
 
+  const nietNu = (e, wat) => e && e.status === 404 ? "Dat kan nu nog niet. Probeer het later opnieuw." : wat + foutTekst(e);
+
   /* ---------- mijn gegevens downloaden ---------- */
   function download1(){
     toon(kop("Mijn gegevens downloaden", "Je gegevens") + `
@@ -81,7 +83,7 @@ const Account = (() => {
     bezig = true; uit(true); $("accMsg").textContent = "Even geduld, we zoeken alles op…";
     let g;
     try { g = await online.rpc("mijn_gegevens", { p_id: p.id, p_key: p.key }); if (!g || !g.account) throw new Error("leeg"); }
-    catch(e){ bezig = false; uit(false); $("accMsg").textContent = "Ophalen lukte niet. " + foutTekst(e); return; }
+    catch(e){ bezig = false; uit(false); $("accMsg").textContent = nietNu(e, "Ophalen lukte niet. "); return; }
     bezig = false;
     const html = vorm === "html", dag = new Date().toLocaleDateString("sv-SE");
     const bestand = new File([html ? pagina(g) : JSON.stringify(g, null, 2)], `mijn-vestigia-gegevens-${dag}.${vorm}`, { type: html ? "text/html" : "application/json" });
@@ -92,9 +94,12 @@ const Account = (() => {
     $("accBewaar").onclick = () => bewaar(bestand);
     $("accBewaar").focus({ preventScroll: true });
   }
+  let deelt = false;                   // twee keer tikken: het deelvenster staat al open
   async function bewaar(bestand){
+    if (deelt) return;
     if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [bestand] })){
-      try { await navigator.share({ files: [bestand] }); return; } catch(e){ if (e && e.name === "AbortError") return; }
+      deelt = true;
+      try { await navigator.share({ files: [bestand] }); return; } catch(e){ if (e && /^(AbortError|InvalidStateError)$/.test(e.name)) return; } finally { deelt = false; }
     }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(bestand); a.download = bestand.name;
@@ -107,7 +112,7 @@ const Account = (() => {
     casussen: "Gespeelde casussen", dagcasus_punten: "Punten voor de dagcasus", duels: "Duels", duelrondes: "Rondes in duels", leagues: "Leagues", uitnodigingen: "Spelers die jij uitnodigde",
     aankopen: "Aankopen", avatars_gedragen: "Avatars die je droeg", prestaties: "Prestaties", mijlpalen: "Mijlpalen", prijzen: "Prijzen in de ranglijst", meesterschap_open: "Meesterschap",
     hersteltokens: "Hersteltokens", advent: "Adventkalender", bibliotheek_la: "La in de bibliotheek", dwaalgasten: "Dwaalgasten", eigen_meldingen: "Fouten die je meldde", verzoeken: "Je verzoeken",
-    eerlijk_spelen: "Eerlijk spelen", uitleg_bekeken: "Uitleg die je opende", soortkennischecks: "Soortkennischecks", checks_overgeslagen: "Checks die je oversloeg", check_beloningen: "Beloningen voor een check",
+    eerlijk_spelen: "Eerlijk spelen", wrapped_top3: "Je plek in de gezamenlijke Wrapped", uitleg_bekeken: "Uitleg die je opende", soortkennischecks: "Soortkennischecks", checks_overgeslagen: "Checks die je oversloeg", check_beloningen: "Beloningen voor een check",
     onderzoek_uitgesloten: "Afgemeld voor het leerwinstonderzoek", duel_herinneringen: "Herinneringen voor duels", league_pogingen: "Pogingen om bij een league te komen", nachtegaal: "De nachtegaal", nachtegaal_vraag: "Vraag over de nachtegaal" };
   const VELD = { day: "dag", won: "goed", tries: "pogingen", clues: "waarnemingen", points: "punten", created_at: "ontvangen op", played_at: "gespeeld op", started_at: "begonnen op", actief_ms: "actieve tijd (ms)",
     species: "soort", grp: "groep", case_no: "casus", game: "spelvorm", twin_guesses: "tweelingsoort gegokt", fout: "foute gokken", ms: "tijd (ms)", item: "wat", price: "prijs", eerst: "eerste keer", laatst: "laatste keer", als_app: "als app", xp: "XP", pct: "op weg naar het volgende level (%)",
@@ -115,6 +120,8 @@ const Account = (() => {
   function pagina(g){
     const e = x => String(x).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
     const naam = k => { const t = String(VELD[k] || k).replace(/_/g, " "); return t[0].toUpperCase() + t.slice(1); };
+    const GRP = { jan2027: "januari 2027", apr2027: "april 2027", jul2027: "juli 2027", okt2027: "oktober 2027", jan2028: "januari 2028", start: "eerste check", na_casus: "na een casus", oefenen: "oefenen",
+      spelersduel: "duel", top_dag: "beste dag", top_reeks: "langste reeks", top_platen: "meeste platen" };
     const soort = id => { const t = BY_ID.get(id); return t ? t.n : id; };
     const waarde = (x, k) => {
       if (x === null || x === undefined || x === "") return "";
@@ -122,7 +129,7 @@ const Account = (() => {
       if (Array.isArray(x)) return x.length && typeof x[0] === "object" ? tabel(x) : x.map(y => waarde(y, k)).join(", ");
       if (typeof x === "object") return lijst(x);
       if (/^\d{4}-\d\d-\d\dT/.test(x)) return e(new Date(x).toLocaleString("nl-NL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }));
-      return e(/^(species|soort|fout)$/.test(k) ? soort(x) : x);
+      return e(/^(species|soort|fout)$/.test(k) ? soort(x) : GRP[x] || x);
     };
     const tabel = r => { const ks = [...new Set(r.flatMap(Object.keys))];
       return `<div class="t"><table><thead><tr>${ks.map(k => `<th>${e(naam(k))}</th>`).join("")}</tr></thead><tbody>${r.map(x => `<tr>${ks.map(k => `<td>${waarde(x[k], k)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; };
@@ -178,7 +185,7 @@ ${platen.length ? `<details><summary>Je Vestiarium <small>(${platen.length})</sm
     const p = online.account(); if (!p || bezig) return;
     bezig = true; $("accStuur").disabled = true; $("accMsg").textContent = "Even geduld…";
     try { await online.rpc("verzoek_doen", { p_id: p.id, p_key: p.key, p_soort: k, p_tekst: tekst }); }
-    catch(e){ bezig = false; $("accStuur").disabled = false; $("accMsg").textContent = "Versturen lukte niet. " + foutTekst(e); return; }
+    catch(e){ bezig = false; $("accStuur").disabled = false; $("accMsg").textContent = nietNu(e, "Versturen lukte niet. "); return; }
     bezig = false;
     if (tekst) try { localStorage.setItem(WACHT, p.id); } catch(e){}
     toon(kop(tekst ? "Je verzoek is verstuurd" : "Je doet niet meer mee", "Je gegevens") + `<p>${tekst
@@ -188,22 +195,22 @@ ${platen.length ? `<details><summary>Je Vestiarium <small>(${platen.length})</sm
     verzoeken();
   }
   /* je verzoeken en de antwoorden, onder de knoppen */
-  const WACHT = "vestigia:verzoek";   // er loopt een verzoek vanaf dit apparaat; zo vraagt niet elke app er elke keer naar
+  /* is er antwoord op een verzoek? Op elk apparaat van je account: hooguit één keer per dag vragen, en bij elke keer openen op het
+     apparaat waar je het verzoek deed. De server onthoudt dat je het las, dus je ziet het maar één keer. */
+  const WACHT = "vestigia:verzoek", DAG = "vestigia:verzoek-dag";
   let nieuwAntwoord = [];
   async function kanMelden(){
-    const p = online.account(); let w = null; try { w = localStorage.getItem(WACHT); } catch(e){}
-    if (!p || w !== p.id) return false;
+    const p = online.account(); if (!p || klaar) return false;
+    const dag = p.id + ":" + todayIndex();
+    try { if (localStorage.getItem(WACHT) !== p.id && localStorage.getItem(DAG) === dag) return false; } catch(e){}
     const r = await online.rpc("mijn_verzoeken", { p_id: p.id, p_key: p.key });
-    const gezien = lees(GEZIEN);
-    nieuwAntwoord = r.filter(x => x.antwoord && !gezien.includes(x.id));
-    if (!nieuwAntwoord.length && !r.some(x => !x.klaar_op)) localStorage.removeItem(WACHT);
+    try { localStorage.setItem(DAG, dag); if (!r.some(x => !x.klaar_op)) localStorage.removeItem(WACHT); } catch(e){}
+    nieuwAntwoord = r.filter(x => x.antwoord && !x.gezien);
     return nieuwAntwoord.length > 0;
   }
-  const GEZIEN = "vestigia:verzoek-gezien";
-  const lees = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch(e){ return []; } };
-  const zag = r => { try { localStorage.setItem(GEZIEN, JSON.stringify([...new Set([...lees(GEZIEN), ...r.map(x => x.id)])])); } catch(e){} };
+  function zag(){ const p = online.account(); if (p) online.rpc("verzoek_gezien", { p_id: p.id, p_key: p.key }).catch(() => {}); }
   function toonAntwoord(){
-    const r = nieuwAntwoord; zag(r);
+    const r = nieuwAntwoord; zag();
     toon(kop(r.length > 1 ? "Antwoord op je verzoeken" : "Antwoord op je verzoek", "Je gegevens") + r.map(x => `<div class="acclijst"><h3>${esc((SOORT[x.soort] || ["Verzoek"])[0])}</h3><p>${esc(x.antwoord)}</p></div>`).join("") +
       `<p class="fine">Je leest dit terug in Mijn profiel, onder Je gegevens.</p><div class="actions"><button class="btn" id="accOk" type="button">Klaar</button></div>`);
     $("accOk").onclick = sluit; $("accOk").focus({ preventScroll: true });
@@ -213,7 +220,7 @@ ${platen.length ? `<details><summary>Je Vestiarium <small>(${platen.length})</sm
     const p = online.account(); if (!p || !$("pfVerzLijst")) return;
     let rijen; try { rijen = await online.rpc("mijn_verzoeken", { p_id: p.id, p_key: p.key }); } catch(e){ return; }
     if (!$("pfVerzLijst") || !Array.isArray(rijen) || !rijen.length) return;
-    zag(rijen.filter(r => r.antwoord));
+    if (rijen.some(r => r.antwoord && !r.gezien)) zag();
     const dag = d => new Date(d).toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
     $("pfVerzLijst").innerHTML = `<ul class="accverz">${rijen.map(r => `<li><b>${esc((SOORT[r.soort] || ["Verzoek"])[0])}</b>
       <small>${r.antwoord ? `Beantwoord op ${dag(r.klaar_op)}` : r.klaar_op ? `Verwerkt op ${dag(r.klaar_op)}` : `Verstuurd op ${dag(r.op)}, antwoord uiterlijk ${dag(r.uiterlijk)}`}</small>
