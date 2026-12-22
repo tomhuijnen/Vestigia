@@ -1387,6 +1387,38 @@ const TESTS = [
         await t.klik(".ui-volgende");
       }
   } })),
+  /* rij 195: je gegevens downloaden, een verzoek doen en de melding als er antwoord is (server nagebootst) */
+  ...["", "?uiterlijk=nieuw"].map(url => ({ naam: "mijn-gegevens" + (url ? "-nieuw" : ""), url, thema: ["licht", "donker"], stappen: async t => {
+      const K = { contentType: "application/json", headers: { "access-control-allow-origin": "*" } }, gestuurd = []; let lijst = [], stuk = true;
+      const G = { gemaakt_op: "2026-11-24T10:00:00Z", account: { spelersnaam: "<b>Test</b>mees" }, casussen: [{ species: "das", won: true, played_at: "2026-11-23T10:00:00Z" }], iets_nieuws: [{ x: 1 }], voortgang: { dex: { das: {} } }, niet_in_dit_bestand: ["Je spelerscode"] };
+      await t.page.route(/rpc\/mijn_gegevens/, r => stuk ? r.fulfill({ status: 503, body: "{}", ...K }) : r.fulfill({ status: 200, body: JSON.stringify(G), ...K }));
+      await t.page.route(/rpc\/mijn_verzoeken/, r => r.fulfill({ status: 200, body: JSON.stringify(lijst), ...K }));
+      await t.page.route(/rpc\/verzoek_gezien/, r => { lijst = lijst.map(x => ({ ...x, gezien: !!x.antwoord })); return r.fulfill({ status: 204, body: "", ...K }); });
+      await t.page.route(/rpc\/verzoek_doen/, r => { const b = JSON.parse(r.request().postData()); gestuurd.push(b); lijst = [{ id: 1, soort: b.p_soort, op: "2026-11-24T10:00:00Z", uiterlijk: "2026-12-24T10:00:00Z" }]; return r.fulfill({ status: 204, body: "", ...K }); });
+      await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Testmees" })); navigator.canShare = undefined; showProfiel(); });
+      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });
+      await t.klik("#pfDown"); await t.klik("#accLees"); t.klopt(/lukte niet/.test(await t.page.locator("#accMsg").innerText()), "geen melding als ophalen mislukt");
+      stuk = false;
+      const bestand = async knop => { await t.klik(knop); await t.zie("#accBewaar", "‘Je bestand staat klaar’");
+        const [d] = await Promise.all([t.page.waitForEvent("download"), t.page.locator("#accBewaar").click()]);
+        return [d.suggestedFilename(), fs.readFileSync(await d.path(), "utf8")]; };
+      const [n1, html] = await bestand("#accLees"); await t.beeld("klaar");
+      t.klopt(/^mijn-vestigia-gegevens-2026-11-24\.html$/.test(n1) && html.includes("Das") && html.includes("Iets nieuws") && !html.includes("<b>Test") && !/<script/i.test(html), "de leesbare pagina klopt niet");
+      await t.klik("#accTerug"); const [n2, json] = await bestand("#accJson");
+      t.klopt(/\.json$/.test(n2) && JSON.parse(json).account.spelersnaam === "<b>Test</b>mees", "het json-bestand klopt niet");
+      await t.page.keyboard.press("Escape"); await t.nietZie("#accPop", "het venster na Esc");
+      await t.klik("#pfVerz"); await t.klik('[data-soort="onderzoek"]'); await t.beeld("onderzoek"); await t.klik("#accTerug"); t.klopt(!gestuurd.length, "Terug meldt je toch af");
+      await t.klik('[data-soort="vraag"]'); t.klopt(await t.page.locator("#accStuur").isDisabled(), "een leeg verzoek kan verstuurd worden");
+      await t.page.locator("#accTekst").fill("Wat bewaren jullie?"); await t.klik("#accStuur"); await t.zie("#accOk", "‘Je verzoek is verstuurd’"); await t.klik("#accOk");
+      t.klopt(gestuurd.length === 1 && gestuurd[0].p_soort === "vraag" && gestuurd[0].p_tekst === "Wat bewaren jullie?", "de server kreeg niet het goede verzoek");
+      await t.zie(".accverz li", "je verzoek in Mijn profiel");
+      /* er is antwoord: één keer een melding bij het openen */
+      lijst = [{ ...lijst[0], antwoord: "Alles staat in het bestand.", klaar_op: "2026-11-25T10:00:00Z" }];
+      await t.app(() => { localStorage.removeItem("vestigia:verzoek"); localStorage.removeItem("vestigia:verzoek-dag"); });   // een ander apparaat van dezelfde speler
+      await t.page.reload({ waitUntil: "load" }); await t.page.locator("#accOk").waitFor({ timeout: 15000 });
+      t.klopt(/Alles staat in het bestand/.test(await t.page.locator("#accBody").innerText()), "het antwoord staat niet in de melding"); await t.beeld("antwoord");
+      await t.klik("#accOk"); await t.page.reload({ waitUntil: "load" }); await t.wacht(8000); await t.nietZie("#accPop", "de melding een tweede keer");
+    } })),
   /* rij 195: je account zelf verwijderen. De server is nagebootst; er gaat niets naar de echte database */
   ...["", "?uiterlijk=nieuw"].map(url => ({ naam: "account-verwijderen" + (url ? "-nieuw" : ""), url, thema: ["licht", "donker"], stappen: async t => {
       const gevraagd = []; let antwoord = { status: 503, body: "{}" };
