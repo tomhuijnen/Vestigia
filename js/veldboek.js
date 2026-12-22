@@ -531,7 +531,7 @@ function casusSlot(){
 function casusSlotBlok(slot, n){
   const wat = slot.dag && slot.duel ? "je dagcasus en je duelcasus" : slot.dag ? "je dagcasus" : "je duelcasus";
   return `<h3>Waarnemingen uit ${n > 1 ? "je casussen" : "de casus"}</h3>
-    <div class="casusslot">${SLOTJE}<p>Na ${wat} weer te lezen</p><button type="button" class="linklike" id="plaatSpeel">${slot.dag ? "Naar je dagcasus" : "Speel verder"}</button></div>`;
+    <div class="casusslot">${SLOTJE}<div><p>Na ${wat} weer te lezen</p><button type="button" class="linklike" id="plaatSpeel">${slot.dag ? "Naar je dagcasus" : "Speel verder"}</button></div></div>`;
 }
 
 let plateReturn = null;

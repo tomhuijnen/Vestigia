@@ -277,7 +277,7 @@ tr.enter td:nth-child(7){animation-delay:.65s} tr.enter td:nth-child(8){animatio
 .status-line[open] .meer{display:none}
 .status-line p{margin:6px 0 0; font-size:.93rem; color:var(--ink-2)}
 dl.traits{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px 18px; margin:0; padding:12px 0; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule)}
-dl.traits div{display:grid}
+dl.traits div{display:grid; align-content:start}
 dl.traits dt{font-family:var(--caps); text-transform:uppercase; letter-spacing:.06em; font-size:.76rem; color:var(--ink-2)}
 dl.traits dd{margin:0; font-family:var(--sans); font-size:.95rem}
 .stats{display:flex; gap:28px; flex-wrap:wrap}
@@ -398,9 +398,11 @@ details.register[open] summary .caps::after{content:" ↑"}
 .sheet ol.cl{margin:0; padding-left:22px; display:grid; gap:6px}
 .sheet ol.cl li::marker{color:var(--ochre); font-weight:700}
 /* rij 181: casusteksten dicht tot je dagcasus of duelcasus af is */
-.casusslot{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:11px 14px; border-radius:10px; background:rgba(28,51,38,.06); color:var(--ink-2)}
-.casusslot svg{flex:0 0 15px; width:15px; height:15px}
-.casusslot p{margin:0; flex:1 1 auto}
+.casusslot{display:flex; align-items:flex-start; gap:10px; padding:11px 14px; border-radius:10px; background:rgba(28,51,38,.06); color:var(--ink-2)}
+.casusslot svg{flex:0 0 15px; width:15px; height:15px; margin-top:.3em}
+/* tekst en link samen naast het slotje: past de link er niet meer naast, dan komt hij onder de tekst */
+.casusslot > div{flex:1; min-width:0; display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px}
+.casusslot p{margin:0}
 html.donker .casusslot{background:rgba(255,255,255,.07)}
 /* felicitatie */
 .award-pop{max-width:440px; text-align:center; justify-items:center; position:relative; overflow:hidden auto; max-height:88vh; max-height:88dvh; overscroll-behavior:contain; padding:30px 28px 24px}
