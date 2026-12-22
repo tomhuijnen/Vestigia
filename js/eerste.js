@@ -34,7 +34,7 @@ const Eerste = (() => {
 
   /* ---------- de eerste waarneming in beeld ---------- */
   const actief = () => html.classList.contains("nieuw") && !!lees("vestigia:tutorial") && !lees(KEY) && !document.querySelector(".uitleg")
-    && !!S && S.mode === "daily" && !S.expert && S.status === "playing" && !S.guesses.length && !log().length;
+    && !!S && S.mode === "daily" && !S.expert && S.status === "playing" && !S.guesses.length && !gespeeld();
   function door(vanzelf){
     if (!html.classList.contains("eerstecasus")) return;
     try { localStorage.setItem(KEY, "1"); } catch(e){}
@@ -43,6 +43,18 @@ const Eerste = (() => {
     if (vanzelf) return;
     $("gInput").focus({ preventScroll: true });
   }
+  /* de knop mag nooit onder de rand vallen (kleine telefoon, telefoon dwars, een veldweekblok erboven); de rest van de pagina kan
+     nog verschuiven, dus een paar keer kijken en ophouden zodra de speler zelf scrolt */
+  let kijkt = 0;
+  function inZicht(){
+    const nr = ++kijkt, kijk = () => {
+      const k = $("raadNu"), b = $("tabbar"); if (nr !== kijkt || !k || VIEW !== "game") return;
+      const r = k.getBoundingClientRect(), t = b.getBoundingClientRect(), rand = t.top > innerHeight / 2 ? t.top : innerHeight;
+      if (r.bottom > rand - 12) window.scrollBy({ top: r.bottom - rand + 24, behavior: "auto" });
+    };
+    [50, 400, 1000, 2000].forEach(ms => setTimeout(kijk, ms));
+  }
+  for (const e of ["touchmove", "wheel", "keydown"]) addEventListener(e, () => { kijkt++; }, { passive: true });
   $("gInput").addEventListener("input", () => door(true));       // laptop: wie meteen typt, hoeft niet eerst op de knop
 
   /* na elke render, en als de uitleg open- of dichtgaat */
@@ -56,6 +68,7 @@ const Eerste = (() => {
       const k = document.createElement("button");
       k.id = "raadNu"; k.className = "btn"; k.type = "button"; k.textContent = "Ik doe een gok"; k.onclick = () => door(false);
       li.querySelector("div").append(k);
+      inZicht();
     }
     const wat = S ? [S.mode, S.caseNo, S.target, !!S.expert, S.status].join() : "";
     if (wat !== casus){ casus = wat; dicht(); }

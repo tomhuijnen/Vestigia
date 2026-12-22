@@ -443,6 +443,8 @@ const online = (() => {
       }
     }
     renderTiles(); renderMenu(); if (VIEW === "dex") renderDex();
+    /* rij 169: met de opgehaalde voortgang ben je geen nieuwe speler meer (Expert-knop terug, invoerbalk in beeld) */
+    if (typeof Eerste !== "undefined") Eerste.werkBij();
   }
   /* code om een ander apparaat te koppelen: je spelerscode, of (zonder naam) de code van een verborgen account */
   async function koppelcode(){
@@ -617,6 +619,9 @@ function toonWelkom(){
         $("welcomeText").innerHTML = `<b>Ben je al speler?</b> Was je uitgelogd of speel je op een ander apparaat? Koppel met een koppelcode, dan houd je je naam en voortgang.<br><b>Nieuw?</b> Kies een spelersnaam en je dagscore komt in de ranglijst.`;
     }
     if (link || !localStorage.getItem("vestigia:welcomeLater")) $("welcome").hidden = false;
+    /* bij je allereerste casus geen grote balk erboven: dan valt de waarneming op een telefoon uit beeld. De ene regel volstaat; de
+       uitslag vraagt om een naam en de balk komt de volgende keer openen */
+    if (Eerste.actief()) $("welcome").hidden = true;
     koppelregel();
   } catch(e){}
 }

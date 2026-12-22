@@ -221,8 +221,8 @@ const TESTS = [
       const los = await t.app(() => { const r = q => document.querySelector(q).getBoundingClientRect(), a = r("#clues li"), b = r("#clues li:nth-child(2)"), h = r("#notesH"); return a.top - 3 >= h.bottom && b.top >= a.bottom + 3; });
       t.klopt(los, "de uitgelichte waarneming valt over de kop of over rij 2");
       await t.beeld("eerste");
-      /* ‘Later’: één regel met twee linkjes, ook na herladen */
-      await t.klik("#welcomeLater"); await t.nietZie("#welcome", "de welkomstbalk na ‘Later’"); await t.zie("#krCode", "‘Koppelcode invoeren’"); await t.zie("#krNaam", "‘Kies een naam’");
+      /* geen grote welkomstbalk boven je allereerste casus, wel één regel met twee linkjes; ook na herladen */
+      await t.nietZie("#welcome", "de grote welkomstbalk boven de eerste casus"); await t.zie("#krCode", "‘Koppelcode invoeren’"); await t.zie("#krNaam", "‘Kies een naam’");
       const rij = await t.app(() => [...document.querySelectorAll("#clues li")].slice(1).map(l => { const s = l.querySelector(".labsub"), a = l.querySelector(".lab").getBoundingClientRect(), b = s.getBoundingClientRect(); return Math.abs(a.bottom - b.bottom) < 6; }));
       t.klopt(rij.every(Boolean), "een ondertitel breekt af naar een nieuwe regel");
       await t.beeld("koppelregel");
@@ -239,6 +239,34 @@ const TESTS = [
       t.klopt((await t.stand()).guesses === 1 && !(await t.app(() => /nugokken|eerstecasus/.test(document.documentElement.className))), "na de eerste gok blijft het accent staan");
       await t.page.reload({ waitUntil: "load" }); await t.wacht(3500); await t.sluitPopups();
       await t.nietZie("#raadNu", "‘Ik doe een gok’ bij de tweede keer");
+      /* de volgende keer openen komt de welkomstbalk wel; na ‘Later’ blijft er weer één regel over */
+      await t.zie("#welcome", "de welkomstbalk na de eerste casus"); await t.klik("#welcomeLater"); await t.nietZie("#welcome", "de welkomstbalk na ‘Later’"); await t.zie("#krNaam", "de koppelregel na ‘Later’");
+  } },
+  /* 22 december (controle-agent): op een telefoon met browserbalken of dwars viel de knop onder de rand, en de invoerbalk is er dan nog niet */
+  { naam: "eerste-casus-knop-in-beeld", url: "?uiterlijk=nieuw&vesti=demo", speler: false, op: ["telefoon"], datum: "2027-01-05T12:00:00", stappen: async t => {
+      for (const [w, h] of [[390, 664], [360, 640], [320, 568], [844, 390], [390, 844]]){
+        await t.app(() => localStorage.clear()); await t.page.setViewportSize({ width: w, height: h }); await t.page.reload({ waitUntil: "load" });
+        await t.klik("#eerstNieuw"); await t.klik(".wk-door"); await t.wacht(900);
+        for (let i = 0; i < 4; i++){ await t.klik(".ui-volgende"); await t.wacht(400); }
+        await t.zie("#raadNu", "‘Ik doe een gok’"); await t.wacht(2600);
+        const m = await t.app(() => { const k = $("raadNu").getBoundingClientRect(), b = $("tabbar").getBoundingClientRect(), x = document.elementFromPoint(k.left + k.width / 2, k.top + k.height / 2); return { boven: k.top, onder: k.bottom, rand: b.top, raak: x === $("raadNu") }; });
+        t.klopt(m.boven >= 0 && m.onder <= m.rand && m.raak, `${w}×${h}: ‘Ik doe een gok’ staat niet in beeld: ${JSON.stringify(m)}`);
+        await t.beeld("klein-" + w + "x" + h);
+      }
+  } },
+  /* 22 december (controle-agent): wie op een nieuw toestel koppelt, is geen nieuwe speler */
+  { naam: "eerste-casus-weg-na-koppelen", url: "?uiterlijk=nieuw", datum: "2027-01-20T12:00:00", stappen: async t => {
+      await t.sluitPopups(); await t.app(() => { localStorage.removeItem("vestigia:eerstegok"); render(); });
+      await t.zie("#raadNu", "‘Ik doe een gok’ in een leeg toestel"); await t.nietZie(".modebar", "de Expert-knop in een leeg toestel");
+      const code = "VSP-11111111-1111-1111-1111-111111111111." + "a".repeat(64);
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, r => { const fn = r.request().url().split("/rpc/")[1], geef = d => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(d) });
+        const log = [{ t: Date.parse("2026-12-01T12:00:00Z"), m: "daily", d: 25, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }];
+        if (fn === "get_progress") return geef({ log, dex: { das: { w: 1, seen: 1, f: "2026-12-01", b: 1, ks: [0] } }, games: {} });
+        if (fn === "player_name") return geef("Testspeler");
+        return r.abort("internetdisconnected"); });
+      await t.app(c => online.koppel(c).catch(e => e.message), code); await t.wacht(1500);
+      t.klopt(await t.app(() => (store.get().log || []).length === 1), "de voortgang kwam niet binnen (test klopt niet)");
+      await t.nietZie("#raadNu", "‘Ik doe een gok’ na het koppelen"); await t.zie("#modeExpert", "de Expert-knop na het koppelen"); await t.zie("#gInput", "de invoerbalk na het koppelen");
   } },
   /* rij 169/176: de starttest komt pas bij de volgende keer openen na de eerste dagcasus, nooit over de uitleg, de casus of de uitslag */
   { naam: "starttest-na-eerste-dagcasus", url: "?uiterlijk=nieuw&vesti=demo", speler: false, op: ["telefoon"], datum: "2027-02-02T10:00:00", stappen: async t => {
