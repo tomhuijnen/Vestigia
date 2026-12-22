@@ -1768,6 +1768,11 @@ html.donker .duelkaart{--dw-rand:#7fb894; --dw-kop:#a9d6b8; --dw-tint:rgba(127,1
 .dutotaal small{display:block; font-family:var(--caps); text-transform:uppercase; letter-spacing:.05em; font-size:var(--fs-xs); color:var(--ink-2)}
 .dutotaal b{font-family:var(--display); font-weight:800; font-size:2.6rem; line-height:1; font-variant-numeric:tabular-nums}
 .dutotaal > span{font-family:var(--caps); text-transform:uppercase; letter-spacing:.08em; font-size:var(--fs-xs); color:var(--ink-2); padding-bottom:6px}
+/* rij 182: verloren of gewonnen op tijd: de reden bovenaan, en geen puntentotaal */
+.dulaat{margin:0; padding:10px 14px; border-radius:8px; background:var(--mint); text-align:center}
+.dutotaal.laat{grid-template-columns:1fr 1fr; gap:10px}
+.dutotaal.laat b{font-size:1.25rem; line-height:1.3}
+.duelkaart .dk-tijd{margin:0}
 .duoordeel{display:grid; gap:4px; text-align:center; justify-items:center; opacity:0; transform:scale(.9); transition:opacity .35s ease, transform .45s cubic-bezier(.3,1.4,.5,1)}
 .duelpop.af .duoordeel{opacity:1; transform:none}
 .duoordeel h2{font-size:2.1rem}
@@ -1846,6 +1851,10 @@ html.donker .induel .toelbtn[aria-expanded="true"]{background:var(--dn); color:v
 html.donker #wachtPop.duelnieuw .sheet{background:radial-gradient(120% 70% at 50% 0%, var(--dn-kop) 0%, var(--dn-bg) 62%)}
 html.donker #wachtPop.duelnieuw .nw-stap h2{color:var(--dn-l)}
 html.donker #wachtPop.duelnieuw .nw-kop .caps{color:var(--dn-l)}
+html.donker #wachtPop.duelnieuw .linklike{color:var(--dn-l)}
+html.donker #wachtPop.duelnieuw .nw-stip i{background:color-mix(in srgb, var(--dn) 60%, var(--dn-bg))}
+html.donker #wachtPop.duelnieuw .nw-stip i.klaar{background:var(--dn)}
+html.donker #wachtPop.duelnieuw .nw-stip i.nu{background:var(--dn-l)}
 html.donker #wachtPop.duelnieuw .btn{background:var(--dn); color:var(--dn-bg)}
 html.donker #wachtPop.duelnieuw .btn.line{background:transparent; color:var(--dn-l); border-color:var(--dn-l)}
 @media (prefers-reduced-motion:reduce){ #wachtPop.duelnieuw .sheet, #wachtPop.duelnieuw .sheet::before, #wachtPop.duelnieuw .nw-ic{animation:none} }
@@ -1855,7 +1864,7 @@ html.donker #wachtPop.duelnieuw .btn.line{background:transparent; color:var(--dn
 html.donker #duelPop{--green:var(--dn); --green-d:var(--dn-l); --mint:var(--dn-vlak); --leaf:var(--dn-bg); --moss:var(--dn); --rule:var(--dn-rule)}
 html.donker #duelPop .btn:not(.line){color:var(--dn-bg)}
 html.donker #duelPop .sheet{background:var(--dn-bg)}
-html.donker #duelPop .duronde{background:var(--dn-vlak)}
+html.donker #duelPop .duronde, html.donker #duelPop .dulaat{background:var(--dn-vlak)}
 html.donker #duelPop .drspeler{background:var(--dn-bg)}
 
 /* donker: het duel moet duidelijk afsteken tegen de zwarte achtergrond (feedback Tom 12 november) */

@@ -871,8 +871,8 @@ const TESTS = [
       await t.wacht(900); await t.sluitPopups();
       await t.page.locator("#duelBody [data-du=weiger]").waitFor({ state: "visible", timeout: 15000 }); await t.sluitPopups();   // trage machine: de openingsanimatie staat er nog over
       const tx = await t.page.locator("#duelBody").innerText();
-      for (const [re, wat] of [[/Joris daagt je uit[\s\S]*aannemen kan tot maandag 15:00/, "eindtijd om aan te nemen, over het weekend"], [/casus 2 van 3 · nog 18 uur/, "resterende tijd om te spelen"],
-        [/Wacht op Sanne[\s\S]*nog niet aangenomen · tot maandag 15:00/, "wachten op aannemen"], [/Verloren van Femke[\s\S]*je was niet op tijd klaar/, "verlies op tijd"],
+      for (const [re, wat] of [[/Joris daagt je uit\s+klassiek · drie casussen\s+Aannemen kan tot maandag 15:00/, "eindtijd om aan te nemen, over het weekend"], [/casus 2 van 3\s+Nog 18 uur/, "resterende tijd om te spelen"],
+        [/Wacht op Sanne[\s\S]*nog niet aangenomen\s+Aannemen kan tot maandag 15:00/, "wachten op aannemen"], [/Verloren van Femke[\s\S]*je was niet op tijd klaar/, "verlies op tijd"],
         [/Daan nam het duel niet aan/, "niet aangenomen"], [/Geen van jullie was op tijd klaar/, "allebei te laat"]]) t.klopt(re.test(tx), `${wat} ontbreekt: ${tx.slice(0, 900)}`);
       t.klopt(await t.app(() => document.querySelectorAll('[data-du="weiger"]').length) === 1, "Afwijzen hoort alleen bij een duel dat je nog niet aannam");
       await t.beeld("lijst");
@@ -883,7 +883,7 @@ const TESTS = [
       /* de uitslag bij te laat: uitleg, geen eikels */
       await t.app(() => document.querySelector('[data-du="onthul"][data-id="laat"]').click()); await t.wacht(4500);
       const ut = await t.page.locator("#duelPopBody").innerText();
-      t.klopt(/Femke wint/i.test(ut) && /niet op tijd klaar/.test(ut) && !/eikel/.test(ut), `uitslag bij te laat klopt niet: ${ut}`);
+      t.klopt(/Femke wint/i.test(ut) && /niet op tijd klaar/.test(ut) && !/eikel/.test(ut) && !/\b(10|0)\s*\n?\s*punten/i.test(ut) && ut.search(/niet op tijd klaar/) < ut.search(/casus 1/i), `uitslag bij te laat klopt niet: ${ut}`);
       await t.beeld("te-laat"); await t.klik("#duPopSluit");
       /* openen = aannemen: de speelklok begint, en afwijzen kan niet meer */
       await t.app(() => document.querySelector('[data-du="speel"][data-id="nieuw"]').click()); await t.wacht(900);
@@ -894,6 +894,9 @@ const TESTS = [
       await t.page.clock.setFixedTime(new Date("2026-12-10T12:00:00+01:00"));
       await t.app(() => showGame()); await t.app(() => { S.mode = "daily"; Duel.speel({ id: "x", rondes: ["das", "otter", "adder"].map(s => ({ s, k: 0 })), mijn: [], verloopt: Date.now() - 1000 }); });
       t.klopt(await t.app(() => S.mode !== "duel"), "een verlopen duel begint toch");
+      /* ook niet als de server het duel al sloot terwijl de eindtijd nog niet om is (bijv. de ander verwijderde zijn account) */
+      await t.app(() => { S.mode = "daily"; Duel.speel({ id: "y", status: "verlopen", rondes: ["das", "otter", "adder"].map(s => ({ s, k: 0 })), mijn: [], verloopt: Date.now() + 36e5 }); });
+      t.klopt(await t.app(() => S.mode !== "duel"), "een gesloten duel begint toch");
   } },
   { naam: "duelklok-teksten", url: "?duel=demo&uiterlijk=nieuw", thema: ["licht", "donker"], datum: "2026-11-26T15:00:00+01:00", stappen: async t => {
       await t.speelkring("spelersduel");
@@ -904,6 +907,8 @@ const TESTS = [
       await t.page.reload({ waitUntil: "load" }); await t.wacht(3000);
       await t.zie("#duelPop", "de pop-up met de uitdaging");
       t.klopt(/Aannemen kan tot maandag 12:00\. Tik je op ‘Speel nu’, dan heb je 48 uur/.test(await t.page.locator("#duelPopBody").innerText()), "de pop-up zegt niet dat spelen aannemen is");
+      const vet = await t.app(() => { const k = e => { const m = getComputedStyle(e).color.match(/[\d.]+/g).map(Number); return m[0] + m[1] + m[2]; }; const tel = document.querySelector("#tabbar .duelstip"); return { knop: k($("duJa")), tel: tel ? k(tel) : 765, klein: !!document.querySelector("#duelPopBody > p.fine") }; });
+      t.klopt(vet.knop > 700 && vet.tel === 765 && !vet.klein, "pop-up met de uitdaging: " + JSON.stringify(vet));
       await t.beeld("uitdaging");
   } },
   /* wie al speelde vóór de nieuwe klok, leest op het duelscherm één keer wat er veranderde; een nieuwe speler niet */
@@ -916,7 +921,7 @@ const TESTS = [
       }, oud);
       await t.sluitPopups(); await naar(false); await t.wacht(2500); await t.nietZie(".nw-blokje", "de melding bij een nieuwe speler");
       await t.app(() => { showGame(); }); await naar(true); await t.wacht(2500);
-      await t.zie(".nw-blokje", "de melding over de nieuwe klok"); await t.beeld("melding");
+      await t.zie(".nw-blokje", "de melding over de nieuwe klok"); t.klopt(!/van 1/i.test(await t.page.locator(".nw-blokje .caps").innerText()), "‘1 van 1’ hoort weg bij één blokje"); await t.beeld("melding");
       await t.klik(".nw-blokje .nw-volg"); await t.wacht(400); await t.nietZie(".nw-blokje", "de melding na ‘Begrepen’");
   } },
   { naam: "duel-afgelopen-op-volgorde", url: "?duel=demo", op: ["telefoon"], stappen: async t => {

@@ -89,6 +89,7 @@ html.nieuw #gBtn,html.nieuw :is(.award-pop,.belpop) .btn:not(.line){box-shadow:0
 html.nieuw #gBtn:active:not(:disabled),html.nieuw :is(.award-pop,.belpop) .btn:not(.line):active:not(:disabled){transform:translateY(3px); box-shadow:0 1px 0 var(--act-kant)}
 html.nieuw #gBtn:disabled{box-shadow:0 4px 0 var(--edge)}
 html.nieuw.donker .btn{color:var(--wit)}
+html.nieuw.donker #duelPop .btn:not(.line){color:var(--wit)}   /* rij 182: groene knop, dus witte letters zoals de andere */
 html.nieuw.donker .btn.line{color:var(--green)}
 html.nieuw.donker .btn:disabled{color:var(--ink-3)}
 html.nieuw .qbtn,html.nieuw .iconbtn{border:2px solid var(--rule); background:var(--leaf); color:var(--green)}
@@ -154,6 +155,7 @@ html.nieuw.donker .tabbar{background:var(--leaf-2); border-top-color:color-mix(i
 html.nieuw.donker .tabbar .mid .ic{border-color:var(--leaf-2)}
 html.nieuw.donker .tabbar *{color:var(--ink-2)}
 html.nieuw.donker .tabbar button.on *{color:var(--green)}
+html.nieuw .tabbar button .duelstip,html.nieuw.donker .tabbar button.mid .ic .duelstip{color:#fff}   /* in donker kreeg het cijfer de tabkleur */
 html.nieuw.donker .tabbar .mid .ic,html.nieuw.donker .tabbar .mid .ic *{color:var(--wit)}
 html.nieuw.donker .tabbar .mid .ic{background:var(--act)}
 
@@ -668,6 +670,9 @@ html.nieuw .pfopt.prestige{border-color:var(--gold-rand); box-shadow:none}
   html.nieuw .tabbar .ic{width:auto; height:auto; background:transparent !important}
   html.nieuw .tabbar .mid .ic{width:auto; height:auto; margin:0; border:0; box-shadow:none; color:inherit; background:transparent !important}
   html.nieuw .tabbar .mid .ic svg{width:20px; height:20px}
+  /* rij 182: het telletje op de hoek van de knop, niet over het pootje */
+  html.nieuw .tabbar .ic{position:static}
+  html.nieuw .tabbar .duelstip{right:-4px; top:-7px; border-color:var(--none)}
   html.nieuw .tabbar button.on{background:var(--leaf); color:var(--green); box-shadow:none}
   html.nieuw.donker .tabbar{background:var(--none)}
   html.nieuw.donker .tabbar button.on{background:var(--leaf-2)}

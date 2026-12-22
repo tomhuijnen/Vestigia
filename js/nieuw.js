@@ -276,7 +276,7 @@ const Nieuw = (() => {
       const el = document.createElement("div");
       el.className = "nw-blokje" + (opties.rood ? " rood" : "");
       el.setAttribute("role", "note");
-      el.innerHTML = `<span class="nw-pijl" aria-hidden="true"></span><span class="caps">${i === 0 && opties.nieuw ? "Nieuw" : "Uitleg"} · ${i + 1} van ${stappen.length}</span><p>${esc(s.tekst)}</p>
+      el.innerHTML = `<span class="nw-pijl" aria-hidden="true"></span><span class="caps">${i === 0 && opties.nieuw ? "Nieuw" : "Uitleg"}${stappen.length > 1 ? ` · ${i + 1} van ${stappen.length}` : ""}</span><p>${esc(s.tekst)}</p>
         <div class="nw-bk"><button class="linklike" type="button" data-x>${laatste ? "" : "Overslaan"}</button><button class="nw-volg" type="button">${laatste ? "Begrepen" : "Volgende"}</button></div>`;
       if (laatste) el.querySelector("[data-x]").remove();
       s.na.insertAdjacentElement("afterend", el);

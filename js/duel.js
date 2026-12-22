@@ -1,6 +1,6 @@
 /* Vestigia – spelersduel (update 16, aan vanaf maandag 23 november 2026).
    Twee spelers spelen dezelfde drie casussen. De uitdager kiest klassiek of expert. Update 74 (16 november): het duel
-   ligt eerst vast en daarna spelen jullie allebei, in je eigen tempo. Rij 182 (SQL 098): de uitgedaagde heeft 48 uur om aan te
+   ligt eerst vast en daarna spelen jullie allebei, in je eigen tempo. Rij 182 (SQL 099): de uitgedaagde heeft 48 uur om aan te
    nemen (je eerste casus openen telt als aannemen), daarna hebben jullie allebei 48 uur om te spelen; zaterdag en zondag
    tellen niet mee. Niet aangenomen = vervalt; te laat = verlies; allebei te laat = vervalt. Een link staat op ‘wacht’ tot
    iemand hem aanneemt. Zo kun je niet eerst spelen en dan kiezen wie je
@@ -130,9 +130,12 @@ const Duel = (() => {
     const d = new Date(ms);
     return `tot ${d.toLocaleDateString("nl-NL", { weekday: "long" })} ${d.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" })}`;
   }
+  const hoofd = t => t.charAt(0).toUpperCase() + t.slice(1);
   /* nog niet aangenomen (alleen bij de nieuwe regels; een duel van ervoor kent dat niet) */
   const open_ = d => d.regels >= 2 && !d.aangenomen && !(d.ik === "tegenstander" && (spel(d.id) || {}).begon);
   const voorbij = d => !!d.verloopt && d.verloopt <= Date.now();
+  /* de server sloot het duel al (te laat, afgewezen, of de ander verwijderde zijn account): geen casus meer beginnen */
+  const dicht = d => ["klaar", "verlopen", "geweigerd"].includes(d.status);
   const NIET_GESPEELD = 3600000;
 
   /* ---------- de casussen moeten in deze versie van de app staan ---------- */
@@ -151,7 +154,7 @@ const Duel = (() => {
   function speel(d){
     if (!kent(d)) return teOud();
     /* rij 182: na de klok telt een casus niet meer mee, dus dan niet meer laten beginnen */
-    if (voorbij(d)){ toast("De tijd voor dit duel is om.", { duur: 5000 }); return open(); }
+    if (voorbij(d) || dicht(d)){ toast(dicht(d) ? "Dit duel is al afgelopen." : "De tijd voor dit duel is om.", { duur: 5000 }); return open(); }
     let lok = spel(d.id) || {};
     const r = Math.max((d.mijn || []).length, lok.klaar || 0);
     if (r >= 3) return open();
@@ -258,6 +261,8 @@ const Duel = (() => {
     const d = huidig || {}, tegen = d.tegen ? esc(d.tegen) : "je tegenstander";
     const stip = Array.from({ length: 3 }, (_, i) => `<i class="${i <= r ? "klaar" : ""}"></i>`).join("");
     const kop = `<div class="dvkop"><span class="caps">Spelersduel · ${esc(modus(d))}</span><span class="dustip" aria-label="${r + 1} van 3 casussen gespeeld">${stip}</span></div>`;
+    if (r < 2 && (dicht(d) || voorbij(d))) return `${kop}<p>${voorbij(d) || teLaat(d) ? "De tijd voor dit duel is om." : "Dit duel is afgelopen."}</p>
+      <div class="actions">${d.status === "klaar" ? `<button class="btn" id="duUitslag">Bekijk de uitslag</button>` : ""}<button class="btn line" id="duNaar">Naar je duels</button></div>`;
     if (r === 0) return `${kop}<p>Casus 1 van 3 gespeeld. Wat ${tegen} deed, zie je pas als jullie allebei klaar zijn.</p>
       <div class="actions"><button class="btn" id="duVolgende">Volgende casus</button></div>`;
     const n = d.hun_aantal || 0;
@@ -424,7 +429,8 @@ const Duel = (() => {
     const mijn = Math.max((d.mijn || []).length, (spel(d.id) || {}).klaar || 0), ikDaag = d.ik === "uitdager";
     const wie = ikDaag ? ((d.link || (d.regels >= 2 && d.aangenomen)) && !mijn ? `${esc(d.tegen)} nam je duel aan` : `Jij tegen ${tegenNaam(d)}`) : `${esc(d.tegen)} daagt je uit`;
     return `<article class="lgcard duelkaart beurt">
-      <div class="dk-top">${av(ikDaag ? (d.tegen || null) : d.tegen)}<div><h4>${wie}</h4><p class="fine">${esc(modus(d))} · ${mijn ? `casus ${mijn + 1} van 3` : "drie casussen"} · ${open_(d) ? (ikDaag ? `nog niet aangenomen, kan ${esc(totWanneer(d.verloopt))}` : `aannemen kan ${esc(totWanneer(d.verloopt))}`) : esc(totWanneer(d.verloopt))}</p></div></div>
+      <div class="dk-top">${av(ikDaag ? (d.tegen || null) : d.tegen)}<div><h4>${wie}</h4><p class="fine">${esc(modus(d))} · ${mijn ? `casus ${mijn + 1} van 3` : "drie casussen"}</p>
+        <p class="fine dk-tijd">${open_(d) ? (ikDaag ? `Nog niet aangenomen, kan ${esc(totWanneer(d.verloopt))}` : `Aannemen kan ${esc(totWanneer(d.verloopt))}`) : esc(hoofd(totWanneer(d.verloopt)))}</p></div></div>
       <div class="actions"><button class="btn" data-du="speel" data-id="${esc(d.id)}">${mijn ? "Ga verder" : "Speel"}</button>
         ${!ikDaag && !mijn && (open_(d) || !(d.regels >= 2)) ? `<button class="btn line" data-du="weiger" data-id="${esc(d.id)}">Afwijzen</button>` : ""}<span class="msg"></span></div>${mijnCasussen(d)}</article>`;
   }
@@ -438,7 +444,8 @@ const Duel = (() => {
     const deelKnoppen = vrij || !n ? `<div class="actions"><a class="btn line wa" href="${esc(waLink(deelTekst(d)))}" target="_blank" rel="noopener">${WA_IC}WhatsApp</a><button class="btn line" data-du="deel" data-id="${esc(d.id)}">${deelAnders()}</button><span class="msg"></span></div>` : "";
     return `<article class="lgcard duelkaart">
       <div class="dk-top">${av(d.tegen || null)}<div><h4>${vrij ? "Duel met een link" : `Wacht op ${esc(d.tegen)}`}</h4>
-        <p class="fine">${esc(modus(d))} · ${vrij ? "nog door niemand aangenomen" : open_(d) ? "nog niet aangenomen" : n ? `${esc(d.tegen)} speelde ${n} van 3` : d.hun_begonnen ? `${esc(d.tegen)} is begonnen` : "nog niet begonnen"} · ${esc(totWanneer(d.verloopt))}</p></div></div>
+        <p class="fine">${esc(modus(d))} · ${vrij ? "nog door niemand aangenomen" : open_(d) ? "nog niet aangenomen" : n ? `${esc(d.tegen)} speelde ${n} van 3` : d.hun_begonnen ? `${esc(d.tegen)} is begonnen` : "nog niet begonnen"}</p>
+        <p class="fine dk-tijd">${open_(d) ? `Aannemen kan ${esc(totWanneer(d.verloopt))}` : esc(hoofd(totWanneer(d.verloopt)))}</p></div></div>
       ${deelKnoppen}${mijnCasussen(d)}</article>`;
   }
   /* update 107: in een lopend duel je eigen casussen terugzien (soort, goed of niet, punten); van de ander niets */
@@ -565,12 +572,12 @@ const Duel = (() => {
     const naam = esc(d.tegen);
     const oordeel = d.uitslag === "gewonnen" ? "Je wint!" : d.uitslag === "verloren" ? `${naam} wint` : "Gelijkspel";
     const laat = teLaat(d);
-    const waarom = laat === "ik" ? "Je was niet op tijd klaar met je drie casussen. Volgende keer beter!"
-      : laat ? `${d.tegen} was niet op tijd klaar, dus de winst is voor jou.` : berichtje(d.uitslag, pu, d.tegen);
+    /* rij 182: bij te laat tellen de punten niet, dus dan de reden bovenaan en geen puntentotaal (10–0 voor jou en toch verliezen is verwarrend) */
+    const waarom = laat === "ik" ? "Volgende keer beter!" : laat ? "De winst is voor jou." : berichtje(d.uitslag, pu, d.tegen);
     const eik = d.eikels !== undefined && d.eikels !== null ? +d.eikels : 3 + pu + (d.uitslag === "gewonnen" ? 10 : d.uitslag === "gelijk" ? 5 : 0);
     const rondes = d.rondes.map((ro, i) => {
       const t = BY_ID.get(ro.s), a = mijn.find(x => x.r === i), b = hun.find(x => x.r === i);
-      const beste = a && b ? (a.punten > b.punten ? "a" : b.punten > a.punten ? "b" : "") : "";
+      const beste = !laat && a && b ? (a.punten > b.punten ? "a" : b.punten > a.punten ? "b" : "") : "";
       return `<li class="duronde" style="--i:${i}"><div class="drsoort"><span class="caps">Casus ${i + 1}</span><b>${esc(t.n)}</b><i>${esc(t.s)}</i></div>
         <div class="drspeler${beste === "a" ? " beste" : ""}"><small>Jij</small>${regel(a, d.expert)}</div>
         <div class="drspeler${beste === "b" ? " beste" : ""}"><small>${naam}</small>${regel(b, d.expert)}</div></li>`;
@@ -580,8 +587,10 @@ const Duel = (() => {
     body.innerHTML = `
       <div class="top"><span class="caps">Spelersduel · ${esc(modus(d))}${demo ? " · voorbeeld" : ""}</span><button class="iconbtn" id="duPopX" aria-label="Sluiten"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
       <div class="duwie"><div>${av(true, "mid")}<b>Jij</b></div><span class="duvs">tegen</span><div>${av(d.tegen, "mid")}<b>${naam}</b></div></div>
+      ${laat ? `<p class="dulaat"><b>${laat === "ik" ? "Je was" : `${naam} was`} niet op tijd klaar.</b> Dan tellen de punten niet.</p>` : ""}
       <ol class="durondes">${rondes}</ol>
-      <div class="dutotaal"><div><small>Jij</small><b data-tel="${pu}">0</b></div><span>punten</span><div><small>${naam}</small><b data-tel="${ph}">0</b></div></div>
+      ${laat ? `<div class="dutotaal laat"><div><small>Jij</small><b>${laat === "ik" ? "niet op tijd" : "op tijd"}</b></div><div><small>${naam}</small><b>${laat === "ik" ? "op tijd" : "niet op tijd"}</b></div></div>`
+        : `<div class="dutotaal"><div><small>Jij</small><b data-tel="${pu}">0</b></div><span>punten</span><div><small>${naam}</small><b data-tel="${ph}">0</b></div></div>`}
       <div class="duoordeel ${kls}"><h2 id="duelPopH">${oordeel}</h2><p>${esc(waarom)}</p>
         <p class="eikelline" id="duEikels"${!d.gezien && laat !== "ik" ? "" : " hidden"}>${EIKEL} +${eik} ${eik === 1 ? "eikel" : "eikels"} · +${d.uitslag === "gewonnen" ? 20 : 10} XP</p>
         <p class="fine">Onderling: jij ${st.w}, ${naam} ${st.v}${st.g ? `, ${st.g} gelijk` : ""}.</p></div>
@@ -663,8 +672,7 @@ const Duel = (() => {
                : vrij ? `Drie casussen in <b>${esc(modus(d))}</b>. Neem je de uitdaging aan, dan hebben jullie allebei 48 uur.`
                : open_(d) ? `Drie casussen in <b>${esc(modus(d))}</b>. Aannemen kan ${esc(totWanneer(d.verloopt))}. Tik je op ‘Speel nu’, dan heb je 48 uur.`
                : `Drie casussen in <b>${esc(modus(d))}</b>. ${esc(d.tegen)} speelt dezelfde casussen; jullie hebben ${esc(totWanneer(d.verloopt))}.`}${d.regels >= 2 ? " Te laat is verlies." : ""}</p></div>
-        <div class="actions"><button class="btn" id="duJa">${vrij ? "Neem de uitdaging aan" : "Speel nu"}</button>${!vrij && !aangenomen ? `<button class="btn line" id="duNee">Afwijzen</button>` : ""}<button class="linklike" id="duLater">Later</button><span class="msg" id="duPopMsg"></span></div>
-        <p class="fine">Wat de ander deed, zie je pas als jullie allebei klaar zijn. Een duel telt niet voor de ranglijst.</p>`;
+        <div class="actions"><button class="btn" id="duJa">${vrij ? "Neem de uitdaging aan" : "Speel nu"}</button>${!vrij && !aangenomen ? `<button class="btn line" id="duNee">Afwijzen</button>` : ""}<button class="linklike" id="duLater">Later</button><span class="msg" id="duPopMsg"></span></div>`;
       pop.hidden = false; $("duJa").focus({ preventScroll: true });
       /* ook sluiten via de achtergrond of Escape telt als een keuze (‘later’) */
       sluitHaak = () => { keuze(); klaar(); };
@@ -814,7 +822,7 @@ const Duel = (() => {
     const punten = (ex, r) => !r.won ? 0 : ex ? expertPunten(r.clues, r.tries) : Math.max(1, 6 - r.tries);
     const fout = (msg, status) => { throw Object.assign(new Error(msg), { status: status || 400 }); };
     const nu = () => Date.now();
-    /* zoals _vestigia_duel_einde (SQL 098), hier in de tijd van het toestel: 48 uur zonder zaterdag en zondag */
+    /* zoals _vestigia_duel_einde (SQL 099), hier in de tijd van het toestel: 48 uur zonder zaterdag en zondag */
     function einde(ms){
       const d = new Date(ms), dag = () => (d.getDay() + 6) % 7;              // maandag = 0
       if (dag() >= 5){ d.setDate(d.getDate() + 7 - dag()); d.setHours(0, 0, 0, 0); }
