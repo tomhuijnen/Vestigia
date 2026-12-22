@@ -240,6 +240,27 @@ const TESTS = [
       await t.page.reload({ waitUntil: "load" }); await t.wacht(3500); await t.sluitPopups();
       await t.nietZie("#raadNu", "‘Ik doe een gok’ bij de tweede keer");
   } },
+  /* rij 169/176: de starttest komt pas bij de volgende keer openen na de eerste dagcasus, nooit over de uitleg, de casus of de uitslag */
+  { naam: "starttest-na-eerste-dagcasus", url: "?uiterlijk=nieuw&vesti=demo", speler: false, op: ["telefoon"], datum: "2027-02-02T10:00:00", stappen: async t => {
+      let gespeeld = false, vragen = 0;
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
+        const fn = r.request().url().split("/rpc/")[1], geef = d => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(d) });
+        /* zoals de server (_vestigia_lw_moment): zonder dagcasus geen check */
+        if (fn === "lw_check_status"){ vragen++; return geef(gespeeld ? { open: true, meetmoment: "start", bezig: false, aantal: 16, tot: "2028-01-01" } : { open: false }); }
+        return r.abort("internetdisconnected");
+      });
+      const geen = wat => t.nietZie("#soortencheck", "de starttest " + wat);
+      await t.klik("#eerstNieuw"); await t.klik(".wk-door"); await t.wacht(900);
+      await t.app(() => localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-1111-1111-111111111111", key: "a".repeat(64), name: "Testspeler" })));
+      for (let i = 0; i < 4; i++){ await geen("tijdens de uitleg"); await t.klik(".ui-volgende"); await t.wacht(500); }
+      await t.wacht(9000); await geen("vóór de eerste dagcasus"); await t.sluitPopups();
+      await t.klik("#raadNu"); await t.gok(await t.doel()); gespeeld = true;
+      await t.wacht(9000); await geen("boven op de uitslag");
+      const voor = vragen;
+      await t.page.reload({ waitUntil: "load" }); await t.page.locator("#soortencheck").waitFor({ timeout: 25000 });
+      t.klopt(vragen > voor && !(await t.page.locator(".uitleg, #raadNu, .overlay:not([hidden])").filter({ visible: true }).count()), "de starttest ligt over iets anders heen");
+      await t.wacht(500); await t.beeld("starttest");
+  } },
   /* rij 169: nieuwe spelers krijgen de Expert-knop na 5 dagcasussen, wie hem al had houdt hem */
   { naam: "expert-knop-na-vijf", url: "?uiterlijk=nieuw", datum: "2027-01-20T12:00:00", thema: ["licht", "donker"], stappen: async t => {
       const zet = (n, dag) => t.app(([n, dag]) => { localStorage.removeItem("vestigia:nieuw:expertknop"); localStorage.setItem("vestigia:wrapped-gezien", "1"); localStorage.setItem("vestigia:nieuw:zoekgroepen", "1");
