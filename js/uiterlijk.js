@@ -180,16 +180,21 @@ const Uiterlijk = (() => {
   };
   if (typeof ResizeObserver !== "undefined"){ const ro = new ResizeObserver(zetMaat); ro.observe(det); if ($("tabbar")) ro.observe($("tabbar")); }
   addEventListener("resize", zetMaat);
-  /* toetsenbord: op de iPhone blijft de pagina even hoog en schuift alleen het zichtbare deel; het verschil is het toetsenbord */
-  if (window.visualViewport){
-    const vv = window.visualViewport;
-    const kb = () => {
-      const h = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
-      html.style.setProperty("--nw-kb", h + "px");
-      html.classList.toggle("nw-toetsenbord", h > 80);
-    };
-    vv.addEventListener("resize", kb); vv.addEventListener("scroll", kb);
-  }
+  /* toetsenbord: op de iPhone blijft de pagina even hoog en schuift alleen het zichtbare deel; het verschil is het toetsenbord.
+     Sommige browsers (o.a. een browser binnen een andere app) maken de pagina zelf lager (Tom, 22 dec: 390 × 343). Dan is er
+     geen verschil: we vergelijken met de grootste hoogte bij deze breedte, zolang het invoerveld de focus heeft. */
+  let kbBreed = innerWidth, kbHoog = innerHeight;
+  const kb = () => {
+    if (innerWidth !== kbBreed){ kbBreed = innerWidth; kbHoog = innerHeight; }
+    kbHoog = Math.max(kbHoog, innerHeight);
+    const vv = window.visualViewport, h = vv ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0;
+    const krap = document.activeElement === $("gInput") && kbHoog - innerHeight > 150 && matchMedia("(pointer: coarse)").matches;
+    html.style.setProperty("--nw-kb", h + "px");
+    html.classList.toggle("nw-toetsenbord", h > 80 || krap);
+  };
+  if (window.visualViewport){ visualViewport.addEventListener("resize", kb); visualViewport.addEventListener("scroll", kb); }
+  addEventListener("resize", kb);
+  if ($("gInput")) ["focus", "blur"].forEach(e => $("gInput").addEventListener(e, () => setTimeout(kb, 60)));
 
   function hoogtelijnen(){
     let p = "";
