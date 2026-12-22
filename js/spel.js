@@ -869,7 +869,9 @@ function openOpts(){
   /* update 229: staat de getypte naam er precies in, dan is die geselecteerd. Anders koos Enter bij ‘Bever’ de eerste kever
      (‘bever’ lijkt op het groepswoord ‘kever’) en telde de gok niet. */
   const exact = matchExact($("gInput").value);
-  optIdx = Math.max(0, optList.findIndex(x => x.id === exact));
+  /* controle 22 dec: heb je die soort al gegokt, dan staat hij niet in de lijst. Dan is er niets geselecteerd en zegt Enter ‘Die soort
+     heb je al geprobeerd’. Eerst zette Enter een andere soort in het veld (‘Das’ werd ‘Meervleermuis’), en nog een Enter gokte die. */
+  optIdx = used.has(exact) ? -1 : Math.max(0, optList.findIndex(x => x.id === exact));
   const li = (x, i) => `<li role="option" id="opt${i}" data-n="${esc(x.id)}" aria-selected="${i === optIdx}"><span>${esc(x.n)}</span><i>${esc(x.s)}</i></li>`;
   const groepKop = (naam, n, cls) => `<li class="optgroep${cls ? " " + cls : ""}" role="presentation"><span>${esc(naam)}</span><i>${n} ${n === 1 ? "soort" : "soorten"}</i></li>`;
   let html = leden.length ? groepKop(gs.map((z, i) => i ? z.naam.toLowerCase() : z.naam).join(" en "), leden.length) + leden.map(li).join("") : "", nr = leden.length;
@@ -877,10 +879,12 @@ function openOpts(){
   if (leden.length && los.length) html += `<li class="optgroep los" role="presentation"><span>Andere soorten</span></li>`;
   html += los.map(x => li(x, nr++)).join("");
   ul.innerHTML = html;
-  ul.hidden = false; $("gInput").setAttribute("aria-expanded","true"); $("gInput").setAttribute("aria-activedescendant", "opt" + optIdx);
+  ul.hidden = false; $("gInput").setAttribute("aria-expanded","true");
+  if (optIdx < 0) $("gInput").removeAttribute("aria-activedescendant"); else $("gInput").setAttribute("aria-activedescendant", "opt" + optIdx);
 }
 function moveOpt(d){
   if (!optList.length) return;
+  if (optIdx < 0 && d < 0) optIdx = 0;                  // nog niets geselecteerd: omhoog = de laatste
   optIdx = (optIdx + d + optList.length) % optList.length;
   [...$("gOpts").querySelectorAll('[role="option"]')].forEach((li, i) => li.setAttribute("aria-selected", i === optIdx));
   $("gInput").setAttribute("aria-activedescendant", "opt" + optIdx);

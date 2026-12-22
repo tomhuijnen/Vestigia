@@ -92,6 +92,14 @@ const online = (() => {
     while (n > 0 && JSON.stringify(prog).length > VOORTGANG_MAX){ n = Math.floor(n * 0.8); prog.log = log.slice(log.length - n); }
     return prog;
   }
+  /* rij 256: online.js laadt vóór account.js, en een snel antwoord van de server kan er eerder zijn dan dat script.
+     Bij DOMContentLoaded zijn alle scripts geweest, ook als er een niet laadde, dus hier blijft niets op hangen.
+     Geeft true als je je account zelf op een ander apparaat verwijderde; Account vraagt dat eerst na bij de server. */
+  async function zelfVerwijderd(e, p){
+    if (typeof Account === "undefined" && document.readyState === "loading")
+      await new Promise(klaar => document.addEventListener("DOMContentLoaded", klaar, { once: true }));
+    return typeof Account !== "undefined" && Account.onbekend(e) && await Account.elders(p);
+  }
   async function syncNu(){
     const p = account(); if (!enabled || !p) return;
     clearTimeout(syncT);
@@ -103,7 +111,7 @@ const online = (() => {
     const prog = voortgangVoorServer(progressData(st, true));
     try { await rpc("save_progress", { p_id: p.id, p_key: p.key, p_progress: prog, p_found: found, p_trophies: earned(st).length }); }
     catch(e){
-      if (typeof Account !== "undefined" && Account.onbekend(e) && await Account.elders(p)) return;   // rij 195: zelf verwijderd, geen fout
+      if (await zelfVerwijderd(e, p)) return;   // rij 195: zelf verwijderd, geen fout
       /* geweigerd door de server (geen netwerkfout): één keer per sessie melden, zodat de beheercheck het ziet */
       if (e && e.status >= 400 && e.status < 500 && !opslagGemeld && typeof window.__meldFout === "function"){
         opslagGemeld = true; window.__meldFout("save_progress " + e.status + ": " + (e.message || ""), "syncNu");
@@ -416,8 +424,8 @@ const online = (() => {
       const prog = await rpc("get_progress", { p_id: p.id, p_key: p.key });
       if (prog && (prog.dex || prog.dexId)){ mergeProgressData(prog); naSamenvoegen(); syncSoon(); }
     } catch(e){
-      /* rij 195: op een ander apparaat je account verwijderd? Account kijkt dat eerst na bij de server */
-      if (typeof Account !== "undefined" && Account.onbekend(e)) await Account.elders(p);
+      /* rij 195: op een ander apparaat je account verwijderd? */
+      await zelfVerwijderd(e, p);
     }
   }
   /* na samenvoegen: kop, menu en Vestiarium bijwerken; speelde je de dagcasus al op een ander apparaat,

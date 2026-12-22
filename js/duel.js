@@ -215,6 +215,17 @@ const Duel = (() => {
       return ronde && ronde.s === lok.g.s ? { id, d, lok, ronde } : null;
     }).filter(Boolean);
   }
+  /* rij 181: het duel met een geopende casus die nog niet af is (ook zonder gok), of null. Voor de casusteksten op je platen.
+     Alleen zolang dat duel volgens de laatst bekende lijst loopt en niet verlopen is, zodat een oud duel nooit iets op slot houdt. */
+  function openCasus(){
+    if (demo || !p()) return null;
+    const a = spelAlle();
+    return cache().find(d => {
+      const lok = a[d.id];
+      return lok && lok.t0 && d.status === "bezig" && !(d.verloopt && d.verloopt <= Date.now())
+        && lok.r < 3 && (lok.klaar || 0) <= lok.r && (d.mijn || []).length <= lok.r && !(lok.g && lok.g.status !== "playing");
+    }) || null;
+  }
   /* wat nog niet bij de server is, op volgorde versturen; zonder verbinding de volgende keer */
   async function stuur(id){
     const lok = spel(id); if (!lok || !(lok.stuur || []).length || !p()) return null;
@@ -941,5 +952,5 @@ const Duel = (() => {
   }
   const cijfersBewaard = () => p() ? lees(D + "duelcijfers") : null;
 
-  return { demo, zichtbaar, actief, aantal, open, render, speel, bewaar, naCasus, lopendBewaard, vervolg, bindVervolg, balk, onthul, verwerkLink, naNaam, welkomTekst, start, badge, cijfers, cijfersBewaard, _groepen: groepen };      // _groepen: alleen voor de tests (update 117 a)
+  return { demo, zichtbaar, actief, aantal, open, render, speel, bewaar, naCasus, lopendBewaard, openCasus, vervolg, bindVervolg, balk, onthul, verwerkLink, naNaam, welkomTekst, start, badge, cijfers, cijfersBewaard, _groepen: groepen };      // _groepen: alleen voor de tests (update 117 a)
 })();
