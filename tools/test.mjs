@@ -876,7 +876,9 @@ const TESTS = [
         [/Daan nam het duel niet aan/, "niet aangenomen"], [/Geen van jullie was op tijd klaar/, "allebei te laat"]]) t.klopt(re.test(tx), `${wat} ontbreekt: ${tx.slice(0, 900)}`);
       t.klopt(await t.app(() => document.querySelectorAll('[data-du="weiger"]').length) === 1, "Afwijzen hoort alleen bij een duel dat je nog niet aannam");
       await t.beeld("lijst");
-      await t.nietZie("#duelRegels", "de volledige regels vóór een tik op het vraagteken"); await t.klik("#duelVraag");
+      await t.nietZie("#duelRegels", "de volledige regels vóór een tik op het vraagteken"); await t.sluitPopups();
+      if (await t.page.locator("#duelPop").isVisible()) await t.klik("#duPopX");      // trage machine: de uitdaging kan er nog overheen komen
+      await t.klik("#duelVraag");
       t.klopt(/allebei te laat, dan vervalt het/.test(await t.page.locator("#duelRegels").innerText()), "de volledige regels staan niet achter het vraagteken");
       await t.beeld("regels"); await t.klik("#duelVraag"); await t.nietZie("#duelRegels", "de regels na nog een tik");
       await t.app(() => document.querySelector(".duelsec:last-of-type").scrollIntoView()); await t.beeld("afgelopen");
@@ -897,6 +899,10 @@ const TESTS = [
       /* ook niet als de server het duel al sloot terwijl de eindtijd nog niet om is (bijv. de ander verwijderde zijn account) */
       await t.app(() => { S.mode = "daily"; Duel.speel({ id: "y", status: "verlopen", rondes: ["das", "otter", "adder"].map(s => ({ s, k: 0 })), mijn: [], verloopt: Date.now() + 36e5 }); });
       t.klopt(await t.app(() => S.mode !== "duel"), "een gesloten duel begint toch");
+      /* sluit de server het duel terwijl je aan je derde casus zit, dan belooft de app geen uitslag meer */
+      await t.app(() => { Duel.speel({ id: "z", status: "bezig", regels: 2, aangenomen: true, tegen: "Bram", rondes: ["das", "otter", "adder"].map(s => ({ s, k: 0 })), mijn: [{ r: 0 }, { r: 1 }], verloopt: Date.now() + 36e5 }); });
+      const na = await t.app(() => { const d = { id: "z", status: "verlopen", regels: 2, tegen: "Bram", mijn: [{ r: 0 }, { r: 1 }], hun: [] }; Duel._zetHuidig(d); const x = document.createElement("div"); x.innerHTML = Duel.vervolg(); return x.innerText; });
+      t.klopt(/afgelopen|tijd voor dit duel is om/.test(na) && !/De uitslag zie je/.test(na), "tekst na de derde casus in een vervallen duel: " + na);
   } },
   { naam: "duelklok-teksten", url: "?duel=demo&uiterlijk=nieuw", thema: ["licht", "donker"], datum: "2026-11-26T15:00:00+01:00", stappen: async t => {
       await t.speelkring("spelersduel");

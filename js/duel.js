@@ -261,7 +261,7 @@ const Duel = (() => {
     const d = huidig || {}, tegen = d.tegen ? esc(d.tegen) : "je tegenstander";
     const stip = Array.from({ length: 3 }, (_, i) => `<i class="${i <= r ? "klaar" : ""}"></i>`).join("");
     const kop = `<div class="dvkop"><span class="caps">Spelersduel · ${esc(modus(d))}</span><span class="dustip" aria-label="${r + 1} van 3 casussen gespeeld">${stip}</span></div>`;
-    if (r < 2 && (dicht(d) || voorbij(d))) return `${kop}<p>${voorbij(d) || teLaat(d) ? "De tijd voor dit duel is om." : "Dit duel is afgelopen."}</p>
+    if ((r < 2 && (dicht(d) || voorbij(d))) || (dicht(d) && d.status !== "klaar")) return `${kop}<p>${voorbij(d) || teLaat(d) ? "De tijd voor dit duel is om." : "Dit duel is afgelopen."}</p>
       <div class="actions">${d.status === "klaar" ? `<button class="btn" id="duUitslag">Bekijk de uitslag</button>` : ""}<button class="btn line" id="duNaar">Naar je duels</button></div>`;
     if (r === 0) return `${kop}<p>Casus 1 van 3 gespeeld. Wat ${tegen} deed, zie je pas als jullie allebei klaar zijn.</p>
       <div class="actions"><button class="btn" id="duVolgende">Volgende casus</button></div>`;
@@ -960,5 +960,5 @@ const Duel = (() => {
   }
   const cijfersBewaard = () => p() ? lees(D + "duelcijfers") : null;
 
-  return { demo, zichtbaar, actief, aantal, open, render, speel, bewaar, naCasus, lopendBewaard, openCasus, vervolg, bindVervolg, balk, onthul, verwerkLink, naNaam, welkomTekst, start, badge, cijfers, cijfersBewaard, _groepen: groepen };      // _groepen: alleen voor de tests (update 117 a)
+  return { demo, zichtbaar, actief, aantal, open, render, speel, bewaar, naCasus, lopendBewaard, openCasus, vervolg, bindVervolg, balk, onthul, verwerkLink, naNaam, welkomTekst, start, badge, cijfers, cijfersBewaard, _groepen: groepen, _zetHuidig: d => { huidig = d; } };      // met _: alleen voor de tests (update 117 a, rij 182)
 })();

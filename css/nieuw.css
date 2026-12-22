@@ -155,7 +155,7 @@ html.nieuw.donker .tabbar{background:var(--leaf-2); border-top-color:color-mix(i
 html.nieuw.donker .tabbar .mid .ic{border-color:var(--leaf-2)}
 html.nieuw.donker .tabbar *{color:var(--ink-2)}
 html.nieuw.donker .tabbar button.on *{color:var(--green)}
-html.nieuw .tabbar button .duelstip,html.nieuw.donker .tabbar button.mid .ic .duelstip{color:#fff}   /* in donker kreeg het cijfer de tabkleur */
+html.nieuw .tabbar button .duelstip,html.nieuw.donker .tabbar button.mid .ic .duelstip{color:var(--wit)}   /* in donker kreeg het cijfer de tabkleur */
 html.nieuw.donker .tabbar .mid .ic,html.nieuw.donker .tabbar .mid .ic *{color:var(--wit)}
 html.nieuw.donker .tabbar .mid .ic{background:var(--act)}
 
