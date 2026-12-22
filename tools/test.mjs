@@ -309,7 +309,16 @@ const TESTS = [
       const dicht = (r, wat, bij) => t.klopt(!r.tekst && r.slot === wat && r.kenmerken && r.meld, `${bij}: ${JSON.stringify(r)}`);
       const open = (r, bij) => t.klopt(r.tekst && !r.slot, `${bij}: ${JSON.stringify(r)}`);
       await t.tab("dex"); await t.sluitPopups();
-      dicht(await plaat(), "Na je dagcasus weer te lezen", "dagcasus open"); await beeld("dagcasus-open");
+      dicht(await plaat(), "Na je dagcasus weer te lezen", "dagcasus open");
+      /* 22 december 2026: link op één lijn met de tekst, vlak zoals ‘Verwar niet met’, kenmerken bovenaan uitgelijnd */
+      const maat = await t.app(() => {
+        const q = x => document.querySelector("#plateSheet " + x), r = x => q(x).getBoundingClientRect(), c = x => getComputedStyle(q(x));
+        const p = r(".casusslot p"), l = r("#plaatSpeel");
+        return { los: l.top >= p.bottom - 1 && Math.abs(l.left - p.left) > 1.5, rond: c(".casusslot").borderRadius === c(".confuse").borderRadius, vlak: c(".casusslot").backgroundColor === c(".confuse").backgroundColor,
+          zweeft: [...document.querySelectorAll("#plateSheet .traits > div")].filter(d => d.children[1].getBoundingClientRect().top - d.children[0].getBoundingClientRect().bottom > 3).length };
+      });
+      t.klopt(!maat.los && maat.rond && maat.vlak && !maat.zweeft, "opmaak van de plaat: " + JSON.stringify(maat));
+      await beeld("dagcasus-open");
       /* de knop brengt je naar de dagcasus */
       await plaat(); await t.klik("#plaatSpeel"); await t.zie("#gInput", "de dagcasus na ‘Naar je dagcasus’");
       await t.gok(await t.doel()); await t.wacht(600); await t.sluitPopups();
