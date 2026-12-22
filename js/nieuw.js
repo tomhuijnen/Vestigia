@@ -205,12 +205,12 @@ const Nieuw = (() => {
         { ic: "xp", wat: "expert45", kop: "Nieuw: expert levert meer op", tekst: "In expert krijg je nu 7 punten als je na één waarneming goed zit; daarna 6 · 4 · 3 en 1 bij de vijfde. Zit je mis, dan gaan alle waarnemingen open en heb je nog één gok: goed levert 1 punt én de plaat op." },
         { ic: "lamp", wat: "weetjes", kop: "Nieuw: Wist je dat?", tekst: "Na elke casus staat een weetje over de soort, met de bron eronder. Elke casus heeft zijn eigen weetje: speel je een soort nog eens in een andere casus, dan leer je er weer iets nieuws over." }
       ] },
-    /* update 176 stap 3: spelers informeren over het leerwinstjaar 2027 (zelfde tekst als Spelregels → Privacy en leerwinst) */
+    /* update 176 stap 3: spelers informeren over het leerwinstjaar 2027 (kort; de volledige tekst staat in Spelregels → Privacy en leerwinst) */
     { id: "leerwinst2027", titel: "Privacy en leerwinst",
       actie: { label: "Lees het in Spelregels", run: () => { openHelp(); requestAnimationFrame(() => { const h = $("helpPrivacy"); if (h) h.scrollIntoView({ block: "start" }); }); } },
       stappen: [
-        { ic: "lamp", kop: "Wat leer je van Vestigia?", tekst: "In 2027 onderzoeken we een jaar lang hoeveel spelers leren van Vestigia. Daarvoor gebruiken we je speldata: welke casussen je speelt, of je ze goed hebt en hoe lang je erover doet. In januari, april, juli en oktober 2027 en in januari 2028 komt er een korte Soortkennischeck, die je altijd kunt overslaan." },
-        { ic: "boek", kop: "Wat gebeurt er met je gegevens?", tekst: "We kijken alleen naar groepscijfers, nooit naar één speler. In de analyse staat een nummer in plaats van je naam en in verslagen komen geen namen voor. Niemand wordt op zijn resultaten beoordeeld, ook niet door een werkgever. Liever niet meedoen? Laat het weten via ‘Meld een fout’." }
+        { ic: "lamp", kop: "Wat leer je van Vestigia?", tekst: "In 2027 onderzoeken we hoeveel spelers leren van Vestigia. Daarvoor gebruiken we je speldata en een paar korte checks. Die checks mag je overslaan." },
+        { ic: "boek", kop: "Wat gebeurt er met je gegevens?", tekst: "We kijken alleen naar groepscijfers, nooit naar één speler. Liever niet meedoen? Laat het weten via ‘Meld een fout’. In de Spelregels lees je precies wat we bewaren." }
       ] },
     { id: "levels", titel: "Levels", verborgen: () => !(typeof Levels !== "undefined" && Levels.zichtbaar()),   // pas vanaf de startdatum
       stappen: [
