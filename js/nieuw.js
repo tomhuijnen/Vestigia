@@ -210,7 +210,7 @@ const Nieuw = (() => {
       actie: { label: "Lees het in Spelregels", run: () => { openHelp(); requestAnimationFrame(() => { const h = $("helpPrivacy"); if (h) h.scrollIntoView({ block: "start" }); }); } },
       stappen: [
         { ic: "lamp", kop: "Wat leer je van Vestigia?", tekst: "In 2027 onderzoeken we hoeveel spelers leren van Vestigia. Daarvoor gebruiken we je speldata en een paar korte checks. Die checks mag je overslaan." },
-        { ic: "boek", kop: "Wat gebeurt er met je gegevens?", tekst: "We kijken alleen naar groepscijfers, nooit naar één speler. Liever niet meedoen? Laat het weten via ‘Meld een fout’. In de Spelregels lees je precies wat we bewaren." }
+        { ic: "boek", kop: "Wat gebeurt er met je gegevens?", tekst: "We kijken alleen naar groepscijfers, nooit naar één speler. Liever niet meedoen? Meld je af onderaan Mijn profiel. In de Spelregels lees je precies wat we bewaren." }
       ] },
     { id: "levels", titel: "Levels", verborgen: () => !(typeof Levels !== "undefined" && Levels.zichtbaar()),   // pas vanaf de startdatum
       stappen: [

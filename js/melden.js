@@ -44,7 +44,8 @@ $("repCopy").addEventListener("click", async () => {
     $("repCopy").disabled = true; $("repMsg").textContent = "Versturen…";
     try {
       await online.rpc("submit_report", { p_name: online.player()?.name || null, p_species: t.n, p_part: $("repPart").selectedOptions[0].textContent,
-        p_quote: quote, p_body: $("repText").value.trim(), p_source: $("repSrc").value.trim() || null });
+        p_quote: quote, p_body: $("repText").value.trim(), p_source: $("repSrc").value.trim() || null,
+        p_id: online.account()?.id || null, p_key: online.account()?.key || null });   // rij 195: zo hoort de melding bij jou, ook na een nieuwe naam
       $("repMsg").textContent = "Verstuurd. Dank je wel!"; $("repCopy").disabled = false;
       setTimeout(closeReport, 1400); return;
     } catch(e){ $("repCopy").disabled = false; $("repMsg").textContent = "Versturen lukte niet. De melding is daarom gekopieerd."; }
