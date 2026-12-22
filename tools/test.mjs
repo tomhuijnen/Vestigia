@@ -1063,6 +1063,21 @@ const TESTS = [
       r = await komt(["2026-12-10T12:00:00+01:00", "2027-01-09T10:00:00+01:00"]);
       t.klopt(r.wrapped && !r.vesti, `speelde al in 2026: ${JSON.stringify(r)}`);
   } },
+  /* Tom, 22 dec: wie de Wrapped wegklikt vóór ‘Uitpakken’, krijgt hem hooguit één keer per dag terug */
+  { naam: "wrapped-een-keer-per-dag", op: ["telefoon"], datum: "2027-01-03T12:00:00", stappen: async t => {
+      const komt = async voor => {
+        await t.app(voor => { ["vestigia:wrapped-gezien", "vestigia:nieuw:vesti"].forEach(k => localStorage.removeItem(k));
+          if (voor === "gisteren") localStorage.setItem("vestigia:wrapped-dag", String(todayIndex() - 1));
+          const s = store.get(); s.log = [{ m: "daily", s: "das", k: 0, w: true, p: 1, n: 1, t: Date.parse("2026-12-10T12:00:00+01:00"), d: 34, up: 1 }]; store.set(s); }, voor);
+        await t.page.reload(); await t.wacht(9000);      // de wachtrij wacht eerst op de server
+        return t.app(() => { const w = document.querySelector("#wrapped"); return !!w && !w.hidden; });
+      };
+      t.klopt(await komt(), "de Wrapped komt de eerste keer niet vanzelf");
+      await t.klik("#wrDicht");
+      t.klopt(!(await t.app(() => localStorage.getItem("vestigia:wrapped-gezien"))), "weggeklikt vóór ‘Uitpakken’ telt niet als gezien");
+      t.klopt(!(await komt()), "weggeklikt: de Wrapped komt dezelfde dag nog eens vanzelf");
+      t.klopt(await komt("gisteren"), "de volgende dag hoort de Wrapped weer te komen");
+  } },
   /* controle 22 dec: de dagcasuskaart mag niet kunnen verschuiven; stap 3 van de uitleg duwde de bovenste regel eruit */
   { naam: "dagcasuskaart-schuift-niet", url: "?uiterlijk=nieuw", op: ["telefoon", "laptop", "liggend"], stappen: async t => {
       const r = await t.app(() => { document.querySelector(".modebar").scrollIntoView({ block: "center" }); $("modeExpert").scrollIntoView({ block: "center", inline: "center" }); const k = $("nwHeld"); return [k.scrollLeft, k.scrollTop, k.scrollWidth - k.clientWidth, k.scrollHeight - k.clientHeight]; });

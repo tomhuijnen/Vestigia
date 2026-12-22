@@ -1,7 +1,7 @@
 /* Vestigia Wrapped 2026 (update 29): je jaar in Vestigia, in kaarten waar je doorheen tikt, met Vesti als gids.
    Afspraken (Tom, 24 november 2026):
-   - Vanaf 1 januari 2027. Tot en met 15 januari komt hij één keer vanzelf (wachtrij, vóór alles); daarna en daarna
-     altijd via ‘Wrapped 2026’ in het menu.
+   - Vanaf 1 januari 2027. Tot en met 15 januari komt hij vanzelf (wachtrij, vóór alles) tot je hem uitpakte, hooguit één
+     keer per dag (Tom, 22 december); daarna altijd via ‘Wrapped 2026’ in het menu.
    - Vesti stelt zich in de eerste kaart voor en moedigt je op elke kaart aan. Wie de Wrapped zag, heeft Vesti daarna
      aan in de app (vestigia:wrapped-gezien, js/vesti.js), ook op je andere apparaten (GEZIEN_VLAG in js/veldboek.js).
    - Een eigen Wrapped vanaf 5 gespeelde casussen in 2026. Minder, of nog geen naam: alleen ‘Vestigia in 2026’
@@ -28,6 +28,7 @@ const Wrapped = (() => {
   /* window.WRAPPED_VOORBEELD: de losse voorbeeldpagina zet hier bijv. "?wrapped=demo&weinig=1" (geen adresbalk daar) */
   const u = new URLSearchParams(window.WRAPPED_VOORBEELD || location.search);
   const demo = u.get("wrapped") === "demo";
+  const GETOOND = "vestigia:wrapped-dag";   // de dag waarop hij het laatst vanzelf kwam (alleen op dit apparaat)
   const lees = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
   const zet = (k, v) => { try { localStorage.setItem(k, v); } catch(e){} };
   const beschikbaar = () => demo || Date.now() >= VANAF;
@@ -494,10 +495,11 @@ const Wrapped = (() => {
   }
   function vanzelfNodig(){
     if (demo) return u.get("vanzelf") === "1";
+    if (lees(GETOOND) === String(todayIndex())) return false;   // weggeklikt vóór ‘Uitpakken’: morgen weer
     return Date.now() >= VANAF && Date.now() < VANZELF_TOT && !lees(GEZIEN) && speeldeAl();
   }
   if (typeof Wachtrij !== "undefined") Wachtrij.voeg({ id: "wrapped", prio: 0.8, kan: vanzelfNodig,
-    toon: () => new Promise(ok => { klaarBelofte = ok; open(); }) });
+    toon: () => new Promise(ok => { klaarBelofte = ok; if (!demo) zet(GETOOND, String(todayIndex())); open(); }) });
   function menu(){
     const rij = $("menuWrappedRij"); if (rij) rij.hidden = !beschikbaar();
   }
