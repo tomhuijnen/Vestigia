@@ -960,6 +960,19 @@ const TESTS = [
       await t.wacht(400);
       await t.nietZie("#wachtPop .vi-vesti", "Vesti die zich nóg een keer voorstelt");
   } },
+  /* rij 249 (Tom, 22 dec): Vesti nooit in beeld vóór de Wrapped waarin hij zich voorstelt, ook niet tussen 8 en 15 januari */
+  { naam: "vesti-wacht-op-wrapped", op: ["telefoon"], datum: "2027-01-09T12:00:00", stappen: async t => {
+      const aan = () => t.app(() => Vesti.aan());
+      const speel = tijd => t.app(tijd => { const s = store.get(); s.log = [{ m: "free", s: "das", k: 0, w: true, p: 1, n: 1, t: Date.parse(tijd), d: 34, up: 1 }]; store.set(s); }, tijd);
+      await t.app(() => localStorage.removeItem("vestigia:wrapped-gezien"));
+      await speel("2026-12-10T12:00:00+01:00");
+      t.klopt(!(await aan()), "gaat mis: " + "speelde in 2026 en zag de Wrapped nog niet: Vesti wacht");
+      await speel("2027-01-09T11:00:00+01:00");
+      t.klopt(await aan(), "gaat mis: " + "nieuwe speler van 2027: Vesti is er meteen");
+      await speel("2026-12-10T12:00:00+01:00");
+      await t.app(() => localStorage.setItem("vestigia:wrapped-gezien", "1"));
+      t.klopt(await aan(), "gaat mis: " + "Wrapped gezien: Vesti is aan");
+  } },
   /* update 176: de Soortkennischeck. Eerst het voorbeeld zonder server, dan de echte weg met een nagebootste server */
   { naam: "soortencheck-voorbeeld", url: "?check=demo&uiterlijk=nieuw", datum: "2027-01-19T10:00:00", thema: ["licht", "donker"], stappen: async t => {
       await t.zie("#soortencheck [data-voorbeeld]", "het startscherm van de check"); await t.beeld("1-start");

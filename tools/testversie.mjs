@@ -52,7 +52,8 @@ fs.copyFileSync(path.join(ROOT, "tools/testversie/testmenu.js"), uit("testmenu.j
 vervang("sw.js", '"config.js", "app.webmanifest"', '"config.js", "testmenu.js", "app.webmanifest"');
 /* vooruitkijken (Tom, 22 dec): wat in januari 2027 vanzelf aangaat, staat hier al aan. De echte datums blijven in de app zelf staan. */
 vervang("index.html", '>="2027-01-01")n=true}', '>="2026-12-01")n=true}');
-vervang("js/vesti.js", 'const VANAF = Date.parse("2027-01-08T00:00:00+01:00");', 'const VANAF = Date.parse("2026-12-01T00:00:00+01:00");');
+/* Vesti niet eerder aanzetten: hij komt na de Wrapped, net als op 1 januari (Tom, 22 dec: anders is de volgorde verkeerd) */
+vervang("js/wrapped.js", "return Date.now() >= VANAF && Date.now() < VANZELF_TOT && !lees(GEZIEN) && speeldeAl();", "return !lees(GEZIEN) && speeldeAl();");
 vervang("js/wrapped.js", "const beschikbaar = () => demo || Date.now() >= VANAF;", "const beschikbaar = () => true;");
 const m = JSON.parse(fs.readFileSync(uit("app.webmanifest"), "utf8"));
 fs.writeFileSync(uit("app.webmanifest"), JSON.stringify({ ...m, name: "Vestigia TEST", short_name: "Vestigia TEST" }, null, 2));
