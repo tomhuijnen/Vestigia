@@ -41,6 +41,7 @@ const REGIME_INFO = {
   NB: "Niet beschermd door de soortenregels van de Omgevingswet. Wel geldt voor alle dieren de zorgplicht: je mag ze niet zomaar schade doen."
 };
 
+const CLUE_SUB = ["waar, wanneer","het landschap","het plekje zelf","poot, keutel, roep","waaraan je hem herkent"];
 const CLUE_TYPES = ["Locatie & seizoen","Habitat","Microhabitat","Spoor of geluid","Kenmerk"];
 
 const GROUPS = { Z:"Zoogdieren", R:"Reptielen", A:"Amfibieën", F:"Vissen", B:"Vogels", V:"Vlinders", L:"Libellen", K:"Kevers" };

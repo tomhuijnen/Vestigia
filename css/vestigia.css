@@ -277,7 +277,7 @@ tr.enter td:nth-child(7){animation-delay:.65s} tr.enter td:nth-child(8){animatio
 .status-line[open] .meer{display:none}
 .status-line p{margin:6px 0 0; font-size:.93rem; color:var(--ink-2)}
 dl.traits{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px 18px; margin:0; padding:12px 0; border-top:1px solid var(--rule); border-bottom:1px solid var(--rule)}
-dl.traits div{display:grid}
+dl.traits div{display:grid; align-content:start}
 dl.traits dt{font-family:var(--caps); text-transform:uppercase; letter-spacing:.06em; font-size:.76rem; color:var(--ink-2)}
 dl.traits dd{margin:0; font-family:var(--sans); font-size:.95rem}
 .stats{display:flex; gap:28px; flex-wrap:wrap}
@@ -398,9 +398,11 @@ details.register[open] summary .caps::after{content:" ↑"}
 .sheet ol.cl{margin:0; padding-left:22px; display:grid; gap:6px}
 .sheet ol.cl li::marker{color:var(--ochre); font-weight:700}
 /* rij 181: casusteksten dicht tot je dagcasus of duelcasus af is */
-.casusslot{display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:11px 14px; border-radius:10px; background:rgba(28,51,38,.06); color:var(--ink-2)}
-.casusslot svg{flex:0 0 15px; width:15px; height:15px}
-.casusslot p{margin:0; flex:1 1 auto}
+.casusslot{display:flex; align-items:flex-start; gap:10px; padding:11px 14px; border-radius:10px; background:rgba(28,51,38,.06); color:var(--ink-2)}
+.casusslot svg{flex:0 0 15px; width:15px; height:15px; margin-top:.3em}
+/* tekst en link samen naast het slotje: past de link er niet meer naast, dan komt hij onder de tekst */
+.casusslot > div{flex:1; min-width:0; display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px}
+.casusslot p{margin:0}
 html.donker .casusslot{background:rgba(255,255,255,.07)}
 /* felicitatie */
 .award-pop{max-width:440px; text-align:center; justify-items:center; position:relative; overflow:hidden auto; max-height:88vh; max-height:88dvh; overscroll-behavior:contain; padding:30px 28px 24px}
@@ -2599,13 +2601,15 @@ html.donker .vesti{filter:drop-shadow(0 0 .8px #f3e0bd) drop-shadow(0 0 .8px #f3
 @keyframes v-opduik{from{transform:translateY(46px)}}
 @keyframes v-poten{from{opacity:0;transform:translateY(-6px)}}
 /* wolkje: spraak (met puntje) of gedachte (met bolletjes), altijd links van Vesti */
-.vesti-wolk{position:fixed; z-index:61; max-width:200px; box-sizing:border-box; padding:9px 13px; border-radius:16px; background:#fffdf7; color:#22302a; border:1.5px solid #2a1a10; font-size:14px; font-weight:600; line-height:1.35; box-shadow:0 3px 10px rgba(0,0,0,.18); pointer-events:none; animation:v-wolk .35s .6s cubic-bezier(.3,1.4,.5,1) both}
+.vesti-wolk{position:fixed; z-index:61; max-width:200px; box-sizing:border-box; padding:9px 13px; border-radius:16px; background:#fffdf7; color:#22302a; border:1.5px solid #2a1a10; font-size:14px; font-weight:600; line-height:1.35; box-shadow:0 3px 10px rgba(0,0,0,.18); pointer-events:none; animation:v-wolk-op .35s .15s cubic-bezier(.3,1.4,.5,1) both}
 html.donker .vesti-wolk{background:#f3eee2; color:#1d2620}
 .vesti-wolk.spraak::after{content:""; position:absolute; width:12px; height:12px; background:inherit; border:1.5px solid #2a1a10; border-left:0; border-top:0; transform:rotate(-45deg); right:-7.5px; bottom:14px}
 .vesti-wolk.gedachte{border-radius:22px}
 .vesti-wolk.gedachte::before, .vesti-wolk.gedachte::after{content:""; position:absolute; background:inherit; border:1.5px solid #2a1a10; border-radius:50%}
 .vesti-wolk.gedachte::before{width:11px; height:11px; right:-14px; bottom:4px}
 .vesti-wolk.gedachte::after{width:6px; height:6px; right:-23px; bottom:-2px}
+/* 22 december 2026: het wolkje is meteen dekkend en schaalt alleen; wie snel doortikte, zag hem half doorzichtig */
+@keyframes v-wolk-op{from{transform:scale(.6) translateY(6px)}}
 @keyframes v-wolk{from{opacity:0; transform:scale(.6) translateY(6px)}}
 /* koppie over de rand (boven alles, ook boven de tutorial) en ‘opzij’ (laptop: achter de melding, boven de achtergrond) */
 .vesti-kijkt{position:fixed; z-index:60}

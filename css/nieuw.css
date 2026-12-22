@@ -355,7 +355,7 @@ html.nieuw.donker .account .verdict{color:var(--green)}
 html.nieuw .account.lost .verdict{color:var(--fout-ink)}
 html.nieuw.donker .account.lost .verdict{color:var(--fout-ink)}
 html.nieuw .account p.score + p,html.nieuw .account .punten{color:var(--ink-2)}
-html.nieuw .sleutelbox,html.nieuw .confuse,html.nieuw .toelbox{background:var(--none); border-left:0; border-radius:var(--r-m); padding:10px 14px}
+html.nieuw .sleutelbox,html.nieuw .confuse,html.nieuw .toelbox,html.nieuw .casusslot{background:var(--none); border-left:0; border-radius:var(--r-m); padding:10px 14px}
 html.nieuw .sleutelbox .caps,html.nieuw .confuse .caps,html.nieuw .toelbox .caps{color:var(--ink-2)}
 html.nieuw #resultCard .mres{border-radius:var(--r-m); padding:10px 14px}   /* update 162 */
 html.nieuw .clue.sleutel,html.nieuw.donker .clue.sleutel{background:var(--none); box-shadow:none; border-radius:var(--r-s)}
@@ -752,3 +752,39 @@ html.nieuw :is(.clue p,.plate .nm,.dexgrid.klein .plate .nm,.splist div span,.op
 @supports not (hyphenate-limit-chars:8 4 4){
   html.nieuw :is(.plate .nm,.dexgrid.klein .plate .nm,.splist div span,.opts li[role="option"] span){hyphens:manual}
 }
+
+/* ── rij 169: onboarding, je eerste casus speel je mee (js/eerste.js) ── */
+.sechead.metvraag{justify-content:flex-start; align-items:center}
+.sechead.metvraag .vraag{margin-right:auto}
+.detsub{font-size:.9rem; font-weight:500; color:var(--ink-2)}
+/* ondertitel in gewone taal naast de kop van een waarneming; het slotje staat rechts in de rij */
+.clue .lab{display:inline-block}
+.clue .labsub{margin-left:7px; font-size:.86rem; color:var(--ink-2); line-height:1.3; white-space:nowrap}
+.clue .labsub::before{content:"· "}
+html:not(.nieuw) .clue.locked .labsub{margin-left:0}
+html.nieuw .clue.locked{position:relative; padding-right:26px}
+html.nieuw .clue.locked > div{display:flex; flex-wrap:wrap; align-items:baseline; gap:0}
+html.nieuw .clue.locked .lab{display:inline-block}
+html.nieuw .clue.locked .lab::after{position:absolute; right:4px; top:50%; margin-top:-6px}
+/* nieuwe spelers krijgen klassiek/expert pas na 5 dagcasussen; wie toch in expert speelt (duel) mist niets */
+html.geenexpert .modebar{display:none}
+/* de eerste waarneming springt in beeld, los van de kop en van rij 2 */
+html.nieuw.eerstecasus #gameView #clues li:first-child{box-shadow:0 0 0 3px var(--act); border-radius:var(--r-m); padding:16px 14px; margin:12px 0 16px; background:var(--leaf); border:0}
+html.nieuw.eerstecasus #clues li:first-child p{font-size:1.35rem; line-height:1.4; margin:8px 0 0}
+#raadNu{margin-top:18px}
+html.eerstecasus #clues li:not(:first-child),html.eerstecasus .work section:not(.det){opacity:.45}
+html.eerstecasus .det{opacity:.45; pointer-events:none}
+@media (max-width:899px){ html.eerstecasus .layout:not(.afgerond) .det{display:none} }
+html.nieuw.nugokken .combo input{border-color:var(--act); box-shadow:0 0 0 2px var(--act)}
+html.nieuw #gridEmpty{padding:4px 0 2px; margin:0}
+/* uitleg: ronde lichtvlek om de avatar; de laatste knop staat rechts, net als ‘Volgende’ */
+.ui-spot.rond,html.nieuw .ui-spot.rond{border-radius:50%}
+.ui-knoppen .ui-volgende{margin-left:auto}
+/* op de telefoon is de kop van ‘Jouw determinatie’ tijdens het spelen alleen voor schermlezers; dan ook geen onzichtbare knop */
+@media (max-width:899px),(orientation:landscape) and (min-width:560px) and (max-height:500px) and (max-width:1100px){ html.nieuw .layout:not(.afgerond) .det .vraag{display:none} }
+/* na afloop staat het antwoord eronder: ondertitel en vraagteken weg */
+.layout.afgerond .detsub,.layout.afgerond .det .vraag{display:none}
+@media (max-width:380px){ .clue .labsub{font-size:.76rem; margin-left:5px} }
+/* na ‘Later’: één regel in plaats van de welkomstbalk */
+.koppelregel{margin:0 0 12px; font-size:.95rem; display:flex; flex-wrap:wrap; gap:4px 16px}
+.koppelregel[hidden]{display:none}

@@ -383,7 +383,7 @@ function renderClues(){
     const open = i < S.revealed || showAll;
     const fresh = i === freshClue ? " fresh" : "";
     const sleutel = showAll && c.sl && c.sl.i === i ? " sleutel" : "";
-    return `<li class="clue${open ? "" : " locked"}${fresh}${sleutel}"><span class="num">${i+1}</span><div><span class="lab caps">${CLUE_TYPES[i]}${sleutel ? ` <span class="sltag">typisch</span>` : ""}</span><p>${open ? esc(txt) : "nog niet waargenomen"}</p></div></li>`;
+    return `<li class="clue${open ? "" : " locked"}${fresh}${sleutel}"><span class="num">${i+1}</span><div><span class="lab caps">${CLUE_TYPES[i]}${sleutel ? ` <span class="sltag">typisch</span>` : ""}</span><span class="labsub">${CLUE_SUB[i]}</span><p>${open ? esc(txt) : "nog niet waargenomen"}</p></div></li>`;
   }).join("") + (showAll && c.bron ? `<li class="bronregel"><span class="caps">Bron</span> ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.bron)}</a>` : esc(c.bron)}</li>` : "");
   $("clueCount").textContent = (showAll ? MAX : S.revealed) + " van " + MAX;
   $("notesFoot").hidden = !(S.expert && S.status === "playing" && !usedTries());
@@ -749,7 +749,7 @@ function renderHead(){
   $("gBtn").disabled = !matchExact(inp.value) || S.status !== "playing";
 }
 
-function render(){ if (!(S.status === "playing" && S.guesses.length && isTwin(S.guesses[S.guesses.length - 1]))) tweelingFlits(false); renderHead(); renderBalk(); renderClues(); renderGrid(); renderPips(); renderMis(); renderResult(); tipZoekgroepen(); }
+function render(){ if (!(S.status === "playing" && S.guesses.length && isTwin(S.guesses[S.guesses.length - 1]))) tweelingFlits(false); renderHead(); renderBalk(); renderClues(); renderGrid(); renderPips(); renderMis(); renderResult(); tipZoekgroepen(); if (typeof Eerste !== "undefined") Eerste.werkBij(); }
 /* Eenmalige uitleg bij zoeken op een groep (update 12): bij de eerstvolgende casus die je speelt (dag of oefen), zodra er
    geen pop-up, uitleg of openingsanimatie meer in beeld is. Daarna nooit meer (Nieuw.blokjes onthoudt het). */
 let zoekTipBezig = false;
@@ -761,7 +761,7 @@ function tipZoekgroepen(){
   const probeer = () => {
     const rij = document.querySelector(".det-row");
     const klaar = VIEW === "game" && S.status === "playing" && rij && rij.offsetParent !== null
-      && !(typeof Wachtrij !== "undefined" && Wachtrij.ietsOpen()) && !document.querySelector(".nw-blokje");
+      && !(typeof Wachtrij !== "undefined" && Wachtrij.ietsOpen()) && !document.querySelector(".nw-blokje") && !Eerste.actief();
     if (!klaar){ if (++poging < 90) setTimeout(probeer, 2000); else zoekTipBezig = false; return; }
     const n = typeof ZOEKGROEPEN !== "undefined" ? ZOEKGROEPEN.length : 60;
     Nieuw.blokjes("zoekgroepen", [
