@@ -3329,8 +3329,6 @@ html.donker .pfopt.n2klaar{box-shadow:0 0 0 2px rgba(127,199,154,.25)}
 .wachtrij-av.n2nw{align-items:center; color:var(--ink-2); font-weight:700; font-size:1.2rem}
 .wachtrij-av.n2nw > .laurier{margin:0 8px}
 
-.wachtrij-av.n2nw > .laurier{margin:0 8px}
-
 /* klein vraagteken naast een kop: extra uitleg achter een tik (Tom, 22 december 2026). Raakvlak 44 px via ::after. */
 .metvraag{display:flex; align-items:center; gap:10px}
 .vraag{flex:none; position:relative; width:24px; height:24px; padding:0; border:1.5px solid var(--green); border-radius:50%; background:none; color:var(--green); font:inherit; font-size:.82rem; font-weight:700; line-height:1; cursor:pointer}
