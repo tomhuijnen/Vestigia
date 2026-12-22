@@ -1,4 +1,5 @@
-/* Vestigia – je account zelf verwijderen (rij 195, SQL 093 in Vestigia-database).
+/* Vestigia – je gegevens: downloaden en verzoeken (SQL 097), en je account zelf verwijderen (SQL 093). Rij 195.
+   Over het verwijderen:
    Onderaan Mijn profiel. Twee keer bevestigen: eerst lezen wat weggaat en wat blijft, dan je spelersnaam typen.
    De server haalt het account leeg (account_verwijderen); daarna wist de app alles van Vestigia op dit apparaat.
    Je andere apparaten merken het bij het ophalen van je voortgang (elders): alleen als de server bevestigt dat jij je account
@@ -63,7 +64,7 @@ const Account = (() => {
         <li>Je gespeelde casussen, duels en leagues</li>
         <li>Je ${NAAM.vestiarium}, eikels, prestaties en aankopen</li>
         <li>Je antwoorden op de Soortkennischeck en welke uitleg je opende</li></ul></div>
-      <p class="fine">Je spelerscode staat er niet in. Bewaar het bestand op een veilige plek: er staat in wat en wanneer je speelde.</p>
+      <p class="fine">In het bestand lees je ook wat er niet in staat, zoals je spelerscode. Bewaar het bestand op een veilige plek: er staat in wat en wanneer je speelde.</p>
       <span class="msg" id="accMsg" aria-live="polite"></span>
       <div class="apkeus">
         <button class="apkeusknop" id="accLees" type="button"><b>Om zelf te lezen</b><small>Opent als pagina, met tabellen</small></button>
@@ -71,6 +72,73 @@ const Account = (() => {
     $("accLees").onclick = () => haal("html");
     $("accJson").onclick = () => haal("json");
     $("accLees").focus({ preventScroll: true });
+  }
+
+  /* het bestand komt van de server (mijn_gegevens). Bewaren is een aparte tik: een iPhone deelt een bestand alleen meteen na een tik */
+  async function haal(vorm){
+    const p = online.account(); if (!p || bezig) return;
+    const uit = ja => ["accLees", "accJson"].forEach(id => { if ($(id)) $(id).disabled = ja; });
+    bezig = true; uit(true); $("accMsg").textContent = "Even geduld, we zoeken alles op…";
+    let g;
+    try { g = await online.rpc("mijn_gegevens", { p_id: p.id, p_key: p.key }); if (!g || !g.account) throw new Error("leeg"); }
+    catch(e){ bezig = false; uit(false); $("accMsg").textContent = "Ophalen lukte niet. " + foutTekst(e); return; }
+    bezig = false;
+    const html = vorm === "html", dag = new Date().toLocaleDateString("sv-SE");
+    const bestand = new File([html ? pagina(g) : JSON.stringify(g, null, 2)], `mijn-vestigia-gegevens-${dag}.${vorm}`, { type: html ? "text/html" : "application/json" });
+    toon(kop("Je bestand staat klaar", "Je gegevens") + `<p><b>${esc(bestand.name)}</b> (${Math.max(1, Math.round(bestand.size / 1024))} kB)</p>
+      <span class="msg" id="accMsg" aria-live="polite"></span>
+      <div class="actions acckeus"><button class="btn line" id="accTerug" type="button">Terug</button><button class="btn" id="accBewaar" type="button">Bewaar het bestand</button></div>`);
+    $("accTerug").onclick = download1;
+    $("accBewaar").onclick = () => bewaar(bestand);
+    $("accBewaar").focus({ preventScroll: true });
+  }
+  async function bewaar(bestand){
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [bestand] })){
+      try { await navigator.share({ files: [bestand] }); return; } catch(e){ if (e && e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(bestand); a.download = bestand.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    if ($("accMsg")) $("accMsg").textContent = "Het bestand staat in je downloads.";
+  }
+  /* de leesbare versie: één losse pagina zonder scripts. Wat hier geen eigen naam heeft, staat er toch in (nooit iets stil weglaten) */
+  const KOP = { account: "Je account", eikels: "Eikels", level: "Level", apparaten: "Apparaten", meldingen_aan: "Apparaten met meldingen aan", meldingsvraag: "De vraag om meldingen",
+    casussen: "Gespeelde casussen", dagcasus_punten: "Punten voor de dagcasus", duels: "Duels", duelrondes: "Rondes in duels", leagues: "Leagues", uitnodigingen: "Spelers die jij uitnodigde",
+    aankopen: "Aankopen", avatars_gedragen: "Avatars die je droeg", prestaties: "Prestaties", mijlpalen: "Mijlpalen", prijzen: "Prijzen in de ranglijst", meesterschap_open: "Meesterschap",
+    hersteltokens: "Hersteltokens", advent: "Adventkalender", bibliotheek_la: "La in de bibliotheek", dwaalgasten: "Dwaalgasten", eigen_meldingen: "Fouten die je meldde", verzoeken: "Je verzoeken",
+    eerlijk_spelen: "Eerlijk spelen", uitleg_bekeken: "Uitleg die je opende", soortkennischecks: "Soortkennischecks", checks_overgeslagen: "Checks die je oversloeg", check_beloningen: "Beloningen voor een check",
+    onderzoek_uitgesloten: "Afgemeld voor het leerwinstonderzoek", duel_herinneringen: "Herinneringen voor duels", league_pogingen: "Pogingen om bij een league te komen", nachtegaal: "De nachtegaal", nachtegaal_vraag: "Vraag over de nachtegaal" };
+  const VELD = { day: "dag", won: "goed", tries: "pogingen", clues: "waarnemingen", points: "punten", created_at: "ontvangen op", played_at: "gespeeld op", started_at: "begonnen op", actief_ms: "actieve tijd (ms)",
+    species: "soort", grp: "groep", case_no: "casus", game: "spelvorm", twin_guesses: "tweelingsoort gegokt", fout: "foute gokken", ms: "tijd (ms)", item: "wat", price: "prijs", eerst: "eerste keer", laatst: "laatste keer", als_app: "als app" };
+  function pagina(g){
+    const e = x => String(x).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+    const naam = k => { const t = String(VELD[k] || k).replace(/_/g, " "); return t[0].toUpperCase() + t.slice(1); };
+    const soort = id => { const t = BY_ID.get(id); return t ? t.n : id; };
+    const waarde = (x, k) => {
+      if (x === null || x === undefined || x === "") return "";
+      if (typeof x === "boolean") return x ? "ja" : "nee";
+      if (Array.isArray(x)) return x.length && typeof x[0] === "object" ? tabel(x) : x.map(y => waarde(y, k)).join(", ");
+      if (typeof x === "object") return lijst(x);
+      if (/^\d{4}-\d\d-\d\dT/.test(x)) return e(new Date(x).toLocaleString("nl-NL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }));
+      return e(/^(species|soort|fout)$/.test(k) ? soort(x) : x);
+    };
+    const tabel = r => { const ks = [...new Set(r.flatMap(Object.keys))];
+      return `<div class="t"><table><thead><tr>${ks.map(k => `<th>${e(naam(k))}</th>`).join("")}</tr></thead><tbody>${r.map(x => `<tr>${ks.map(k => `<td>${waarde(x[k], k)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; };
+    const lijst = o => `<dl>${Object.entries(o).map(([k, x]) => `<dt>${e(naam(k))}</dt><dd>${waarde(x, k)}</dd>`).join("")}</dl>`;
+    const los = new Set(["gemaakt_op", "voortgang", "niet_in_dit_bestand"]);
+    const platen = Object.keys((g.voortgang && (g.voortgang.dexId || g.voortgang.dex)) || {}).map(soort).sort((a, b) => a.localeCompare(b, "nl"));
+    const deel = Object.entries(g).filter(([k, x]) => !los.has(k) && !(Array.isArray(x) && !x.length) && !(x && typeof x === "object" && !Object.keys(x).length));
+    return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mijn gegevens bij Vestigia</title><style>
+body{font:16px/1.5 system-ui,sans-serif;color:#1d2a24;background:#fdfcf7;max-width:900px;margin:0 auto;padding:24px 16px 60px}h1{color:#2c5c40;line-height:1.2}
+details{border-top:1px solid #d9d6c8;padding:12px 0}summary{font-weight:700;font-size:1.1rem;cursor:pointer}summary small{font-weight:400;color:#5c6b63}
+.t{overflow-x:auto}table{border-collapse:collapse;font-size:.88rem;margin:10px 0}th,td{text-align:left;padding:6px 12px 6px 0;border-bottom:1px solid #e6e3d6;vertical-align:top;white-space:nowrap}
+dl{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:4px 16px;margin:10px 0}dt{color:#5c6b63}dd{margin:0;overflow-wrap:anywhere;min-width:0}@media print{details>*{display:block}}
+</style></head><body><h1>Mijn gegevens bij Vestigia</h1><p>Gemaakt op ${waarde(g.gemaakt_op)}. Tik op een onderdeel om het te openen.</p>
+${deel.map(([k, x], i) => `<details${i ? "" : " open"}><summary>${e(KOP[k] || naam(k))}${Array.isArray(x) ? ` <small>(${x.length})</small>` : ""}</summary>${waarde(x, k)}</details>`).join("\n")}
+${platen.length ? `<details><summary>Je Vestiarium <small>(${platen.length})</small></summary><p>${platen.map(e).join(", ")}</p></details>` : ""}
+<h2>Wat staat hier niet in?</h2><ul>${(g.niet_in_dit_bestand || []).map(x => `<li>${e(x)}</li>`).join("")}<li>De opgeslagen stand van het spel zelf (instellingen en het logboek van de app). Die zit wel in het JSON-bestand.</li></ul>
+</body></html>`;
   }
 
   /* ---------- een verzoek doen ---------- */
@@ -92,7 +160,7 @@ const Account = (() => {
     toon(kop(titel, "Een verzoek doen") + (vraag
       ? `<label class="flab" for="accTekst">${vraag}</label>
          <textarea id="accTekst" class="accin acctekst" rows="5" maxlength="1000"></textarea>
-         <p class="fine">Je krijgt binnen een maand antwoord, hier in Mijn profiel. We laten het je weten als het er is.</p>`
+         <p class="fine">Je krijgt binnen een maand antwoord in Mijn profiel. Je ziet een melding als het er is.</p>`
       : `<p>Je speeldata en je antwoorden op de Soortkennischeck tellen dan niet meer mee in het onderzoek. Dat gaat meteen in.</p>
          <p>Je speelt gewoon verder. Je voortgang, eikels en plek in de ranglijst veranderen niet. Wel krijg je geen Soortkennischeck meer.</p>`) + `
       <span class="msg" id="accMsg" aria-live="polite"></span>
@@ -109,6 +177,7 @@ const Account = (() => {
     try { await online.rpc("verzoek_doen", { p_id: p.id, p_key: p.key, p_soort: k, p_tekst: tekst }); }
     catch(e){ bezig = false; $("accStuur").disabled = false; $("accMsg").textContent = "Versturen lukte niet. " + foutTekst(e); return; }
     bezig = false;
+    if (tekst) try { localStorage.setItem(WACHT, p.id); } catch(e){}
     toon(kop(tekst ? "Je verzoek is verstuurd" : "Je doet niet meer mee", "Je gegevens") + `<p>${tekst
       ? "Je krijgt binnen een maand antwoord. Dat vind je in Mijn profiel, onder Je gegevens." : "Je gegevens tellen niet meer mee in het leerwinstonderzoek."}</p>
       <div class="actions"><button class="btn" id="accOk" type="button">Klaar</button></div>`);
@@ -116,10 +185,32 @@ const Account = (() => {
     verzoeken();
   }
   /* je verzoeken en de antwoorden, onder de knoppen */
+  const WACHT = "vestigia:verzoek";   // er loopt een verzoek vanaf dit apparaat; zo vraagt niet elke app er elke keer naar
+  let nieuwAntwoord = [];
+  async function kanMelden(){
+    const p = online.account(); let w = null; try { w = localStorage.getItem(WACHT); } catch(e){}
+    if (!p || w !== p.id) return false;
+    const r = await online.rpc("mijn_verzoeken", { p_id: p.id, p_key: p.key });
+    const gezien = lees(GEZIEN);
+    nieuwAntwoord = r.filter(x => x.antwoord && !gezien.includes(x.id));
+    if (!nieuwAntwoord.length && !r.some(x => !x.klaar_op)) localStorage.removeItem(WACHT);
+    return nieuwAntwoord.length > 0;
+  }
+  const GEZIEN = "vestigia:verzoek-gezien";
+  const lees = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch(e){ return []; } };
+  const zag = r => { try { localStorage.setItem(GEZIEN, JSON.stringify([...new Set([...lees(GEZIEN), ...r.map(x => x.id)])])); } catch(e){} };
+  function toonAntwoord(){
+    const r = nieuwAntwoord; zag(r);
+    toon(kop(r.length > 1 ? "Antwoord op je verzoeken" : "Antwoord op je verzoek", "Je gegevens") + r.map(x => `<div class="acclijst"><h3>${esc((SOORT[x.soort] || ["Verzoek"])[0])}</h3><p>${esc(x.antwoord)}</p></div>`).join("") +
+      `<p class="fine">Je leest dit terug in Mijn profiel, onder Je gegevens.</p><div class="actions"><button class="btn" id="accOk" type="button">Klaar</button></div>`);
+    $("accOk").onclick = sluit; $("accOk").focus({ preventScroll: true });
+  }
+  if (typeof Wachtrij !== "undefined") Wachtrij.voeg({ id: "verzoek", prio: 1.65, kan: kanMelden, toon: toonAntwoord });
   async function verzoeken(){
     const p = online.account(); if (!p || !$("pfVerzLijst")) return;
     let rijen; try { rijen = await online.rpc("mijn_verzoeken", { p_id: p.id, p_key: p.key }); } catch(e){ return; }
     if (!$("pfVerzLijst") || !Array.isArray(rijen) || !rijen.length) return;
+    zag(rijen.filter(r => r.antwoord));
     const dag = d => new Date(d).toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
     $("pfVerzLijst").innerHTML = `<ul class="accverz">${rijen.map(r => `<li><b>${esc((SOORT[r.soort] || ["Verzoek"])[0])}</b>
       <small>${r.antwoord ? `Beantwoord op ${dag(r.klaar_op)}` : r.klaar_op ? `Verwerkt op ${dag(r.klaar_op)}` : `Verstuurd op ${dag(r.op)}, antwoord uiterlijk ${dag(r.uiterlijk)}`}</small>
