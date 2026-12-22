@@ -26,9 +26,36 @@ const League = (() => {
     if (!van && !code) return;
     if (van.length >= 2 && van.length <= 20) zet(K.van, van);
     if (CODE.test(code)) zet(K.uit, normCode(code));
-    url.searchParams.delete("van"); url.searchParams.delete("league");
-    try { history.replaceState(history.state, "", url.pathname + (url.search || "") + url.hash); } catch(e){}
+    /* rij 219: heb je nog geen naam, dan blijft de uitnodiging in het adres staan. ‘Open in Safari’ vanuit WhatsApp en de app op
+       het iPhone-beginscherm hebben een eigen geheugen; zonder dit raakt de uitnodiging daar kwijt (zo miste Mart zijn beloning). */
+    let speler = null; try { speler = localStorage.getItem("vestigia:player"); } catch(e){}
+    if (speler) uitAdres(); else inManifest(url);
   })();
+  function uitAdres(){
+    try {
+      const url = new URL(location.href);
+      if (url.searchParams.has("van") || url.searchParams.has("league")){
+        url.searchParams.delete("van"); url.searchParams.delete("league");
+        history.replaceState(history.state, "", url.pathname + (url.search || "") + url.hash);
+      }
+      const l = document.querySelector('link[rel="manifest"]');
+      if (l && l.dataset.gewoon){ l.setAttribute("href", l.dataset.gewoon); delete l.dataset.gewoon; }
+    } catch(e){}
+  }
+  /* alleen op de iPhone en iPad: het beginscherm neemt daar de start_url uit het manifest (zoals bij de koppelcode, update 179) */
+  async function inManifest(url){
+    if (!iosSafari()) return;
+    try {
+      const link = document.querySelector('link[rel="manifest"]'), gewoon = link.getAttribute("href"), basis = new URL(gewoon, location.href), abs = x => new URL(x, basis).href;
+      const m = await (await fetch(basis.href)).json(), start = new URL("./", basis);
+      for (const k of ["van", "league"]) if (url.searchParams.get(k)) start.searchParams.set(k, url.searchParams.get(k));
+      if (!lees(K.van) && !lees(K.uit)) return;        // intussen al een naam gekozen
+      m.start_url = start.href; m.id = abs(m.id || "./"); m.scope = abs(m.scope || "./");
+      m.icons = (m.icons || []).map(i => Object.assign({}, i, { src: abs(i.src) }));
+      link.dataset.gewoon = gewoon;
+      link.setAttribute("href", URL.createObjectURL(new Blob([JSON.stringify(m)], { type: "application/manifest+json" })));
+    } catch(e){}
+  }
   const pendingVan = () => lees(K.van);
   const pendingCode = () => lees(K.uit);
 
@@ -82,7 +109,7 @@ const League = (() => {
     if (van && nieuw){
       try { if (await online.rpc("register_invite", args({ p_inviter: van }))) zin += ` Je bent uitgenodigd door ${van}.`; } catch(e){}
     }
-    zet(K.van, null);
+    zet(K.van, null); uitAdres();
     const code = pendingCode();
     if (code){
       try { const l = await doeMee(code); zin += ` Je doet mee met de league ${l.name}.`; }
@@ -94,7 +121,7 @@ const League = (() => {
      Een uitnodigingslink voor een bestaande speler doet niets (je kunt maar één keer uitgenodigd worden). */
   function verwerk(){
     if (!p()){ return; }
-    zet(K.van, null);
+    zet(K.van, null); uitAdres();
     const code = pendingCode();
     if (code) openVraag(code);
   }

@@ -225,6 +225,28 @@ const TESTS = [
       t.klopt(m && /\?koppel=K7M3QP$/.test(m.start_url) && /^http/.test(m.icons[0].src), `het manifest start niet op de koppelcode: ${JSON.stringify(m && m.start_url)}`);
       await t.beeld("uitleg");
   } },
+  /* rij 219: een uitnodiging raakte kwijt in een ander geheugen (WhatsApp → Safari, of de app op het beginscherm) */
+  { naam: "uitnodiging-gaat-mee", url: "", op: ["telefoon"], stappen: async t => {
+      const basis = t.page.url().split("?")[0], IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+      await t.page.addInitScript(ua => Object.defineProperty(navigator, "userAgent", { get: () => ua }), IPHONE);
+      const start = () => t.app(async () => { const l = document.querySelector('link[rel="manifest"]'); return new URL((await (await fetch(l.href)).json()).start_url, l.href.startsWith("blob:") ? location.href : l.href).search; });
+      await t.page.goto(basis + "?van=Mart&league=DAS-7K2", { waitUntil: "load" }); await t.wacht(1200);
+      t.klopt(await t.app(() => location.search) === "?van=Mart&league=DAS-7K2", "de uitnodiging verdwijnt uit het adres vóór je een naam hebt");
+      t.klopt(await start() === "?van=Mart&league=DAS-7K2", "de app op het beginscherm neemt de uitnodiging niet mee: " + await start());
+      /* naam gekozen: de uitnodiging is gebruikt, dus overal weg, en het gewone manifest terug */
+      const na = await t.app(async () => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-1111-1111-111111111111", key: "a".repeat(64), name: "Testspeler" }));
+        await League.naNaam(true); return { zoek: location.search, van: localStorage.getItem("vestigia:van"), man: document.querySelector('link[rel="manifest"]').getAttribute("href") }; });
+      t.klopt(na.zoek === "" && na.van === null && na.man === "app.webmanifest", "na het kiezen van een naam blijft de uitnodiging staan: " + JSON.stringify(na));
+      /* wie al een naam heeft: meteen uit het adres, zoals voorheen */
+      await t.page.goto(basis + "?van=Mart", { waitUntil: "load" }); await t.wacht(800);
+      t.klopt(await t.app(() => location.search) === "", "bij een bestaande speler blijft de uitnodiging in het adres staan");
+      /* de app op het beginscherm, leeg, met een meegekomen uitnodiging: eerst ‘Speel je al Vestigia?’ */
+      await t.app(() => localStorage.clear());
+      await t.page.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
+      await t.page.goto(basis + "?van=Mart", { waitUntil: "load" });
+      await t.zie("#eerstNieuw", "de vraag ‘Speel je al Vestigia?’ in de app op het beginscherm");
+      t.klopt(await t.app(() => JSON.parse(localStorage.getItem("vestigia:van"))) === "Mart", "de app op het beginscherm kent de uitnodiger niet");
+  } },
   { naam: "beginscherm-app-koppelt-vanzelf", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
       await t.page.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
       await t.page.goto(t.page.url().split("?")[0] + "?koppel=K7M3QP", { waitUntil: "load" }); await t.wacht(2000);

@@ -221,7 +221,7 @@ const Apparaat = (() => {
       history.replaceState(null, "", location.pathname + "?" + u.toString());
       const link = document.querySelector('link[rel="manifest"]');
       if (link){
-        const basis = new URL(link.getAttribute("href"), location.href), abs = x => new URL(x, basis).href;
+        const basis = new URL(link.dataset.gewoon || link.getAttribute("href"), location.href), abs = x => new URL(x, basis).href;
         const m = await (await fetch(basis.href)).json();
         m.start_url = abs("./?koppel=" + r.code); m.id = abs(m.id || "./"); m.scope = abs(m.scope || "./");
         m.icons = (m.icons || []).map(i => Object.assign({}, i, { src: abs(i.src) }));
