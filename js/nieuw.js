@@ -64,9 +64,10 @@ const Nieuw = (() => {
     uitslagtabs: "2026-11-24", dexweergave: "2026-11-24",   // update 64: uitslag in tabbladen, compact Vestiarium (dag van de livegang)
     bibliotheek: "2026-12-06",         // update 50: de bibliotheek (live op 6 dec)
     vleugels: "2026-12-03",             // update 49: vleugels in de shop; de lanceerdatum (gelijk houden met for_sale in shop_items)
-    leerwinst2027: "2026-12-22"        // update 176 stap 3: privacy en leerwinst; de dag van de livegang (aanpassen als die later is)
+    leerwinst2027: "2026-12-22",       // update 176 stap 3: privacy en leerwinst; de dag van de livegang (aanpassen als die later is)
+    duelklok: "2027-01-04"             // rij 182: 48 uur na aannemen, te laat = verlies; voorstel, op de dag van de livegang aanpassen
   };
-  const WIJZIGING = new Set(["bibliotheek", "vleugels", "zoekgroepen", "bronnen", "statistiek-na-casus", "verward-statistiek", "soorten14", "grotebosmuis", "patrijs", "scholekster", "soorten68", "soorten139", "weetjes", "expert45", "uitslagtabs", "dexweergave"]);
+  const WIJZIGING = new Set(["bibliotheek", "vleugels", "zoekgroepen", "bronnen", "statistiek-na-casus", "verward-statistiek", "soorten14", "grotebosmuis", "patrijs", "scholekster", "soorten68", "soorten139", "weetjes", "expert45", "uitslagtabs", "dexweergave", "duelklok"]);
   /* speelde je al een dagcasus vóór die dag? (het logboek gaat via Supabase mee naar je andere apparaten) */
   function veteraan(id){
     const d = VANAF[id]; if (!d) return true;
@@ -132,7 +133,7 @@ const Nieuw = (() => {
     { id: "spelersduel", titel: "Spelersduel", klasse: "duelnieuw", verborgen: () => !(typeof Duel !== "undefined" && Duel.zichtbaar()),   // update 16, vanaf 23 november
       stappen: [
         { ic: "duel", kop: "Nieuw: het spelersduel!", tekst: "Daag een andere speler uit, op naam of met een link. Jullie spelen dezelfde drie casussen, in de modus die de uitdager kiest." },
-        { ic: "zwaarden", kop: "Wie verslaat de ander?", tekst: "Jullie spelen allebei, in je eigen tempo, binnen 48 uur. Met een link begint het duel zodra iemand hem aanneemt. Wat de ander deed, zie je pas als jullie allebei klaar zijn. Dan gaan de casussen één voor één open." },
+        { ic: "zwaarden", kop: "Wie verslaat de ander?", tekst: "Na een uitdaging heb je 48 uur om hem aan te nemen; je eerste casus openen telt als aannemen. Daarna hebben jullie allebei 48 uur om te spelen. Zaterdag en zondag tellen niet mee. Ben je te laat, dan verlies je. Wat de ander deed, zie je pas als jullie allebei klaar zijn. Dan gaan de casussen één voor één open." },
         { ic: "xp", kop: "Wie wint?", tekst: "Per casus krijg je punten zoals bij de dagcasus. Meeste punten wint; gelijke punten is gelijkspel. Ook hier zijn eikels te verdienen! En er zijn eigen prestaties en ondertitels. Een duel telt niet voor de ranglijst." }
       ] },
     /* update 21: voor iedereen één keer, via de wachtrij (js/apparaat.js); stappen met wat: "app" of "koppel" vallen weg
