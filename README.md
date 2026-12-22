@@ -77,6 +77,7 @@ Casussen voor het spelersduel: de server kiest ze uit de tabel `duel_casussen`. 
 
 - `node tools/test.mjs dagcasus` draait alleen de tests met ‘dagcasus’ in de naam; `--lijst` toont alle namen.
 - `node tools/test.mjs --beelden` bewaart ook schermafbeeldingen in `test-uit/` (staat niet in git), om zelf na te kijken.
+- GitHub verdeelt de tests over 3 machines (`--deel=1/3`, `2/3`, `3/3`). Samen is dat de hele testset.
 - De tests praten **nooit** met Supabase: alle verzoeken naar de database worden geblokkeerd, en de datum staat vast (`VANDAAG` bovenin het script).
 - Iets nieuws gebouwd? Zet er een test bij in `TESTS` onderaan `tools/test.mjs`; de uitleg staat bovenin het bestand. Een fout die een speler vond, krijgt een test die hem nabootst (zoals `oefenen-na-dagcasus-geen-oude-uitslag` voor update 111).
 - Nodig: Node en Playwright (`npm i -g playwright`, eenmalig `npx playwright install chromium`).

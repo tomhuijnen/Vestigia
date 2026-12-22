@@ -7,6 +7,7 @@
              node tools/test.mjs dagcasus        alleen tests met ‘dagcasus’ in de naam
              node tools/test.mjs --beelden       ook schermafbeeldingen in test-uit/ (om zelf na te kijken)
              node tools/test.mjs --lijst         alleen de namen van de tests
+             node tools/test.mjs --deel=1/3      alleen het eerste van drie delen (zo verdeelt GitHub de tests, update 229)
    Nodig: Playwright (npm i -g playwright, en eenmalig npx playwright install chromium).
 
    Veilig: de tests praten NOOIT met Supabase. Alle verzoeken naar supabase.co worden geblokkeerd, dus er komt niets
@@ -35,6 +36,9 @@ const APPARATEN = {
   liggend:  { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }   // update 94: telefoon dwars
 };
 const args = process.argv.slice(2), filter = args.find(a => !a.startsWith("--")) || "";
+/* update 229: --deel=i/n draait elke n-de ronde (test × apparaat × thema), zodat n machines samen alles doen */
+const DEEL = (args.find(a => a.startsWith("--deel=")) || "--deel=1/1").slice(7).split("/").map(Number);
+if (!(DEEL.length === 2 && DEEL.every(Number.isInteger) && DEEL[0] >= 1 && DEEL[0] <= DEEL[1])){ console.error("--deel hoort als 1/3"); process.exit(1); }
 const BEELDEN = args.includes("--beelden"), UIT = path.join(ROOT, "test-uit");
 
 /* ---------- Playwright vinden (zelfde manier als tools/avatarcontrast.mjs) ---------- */
@@ -690,6 +694,21 @@ const TESTS = [
       t.klopt(dag && dag.b === b0 && dag.t - dag.b >= 90000 && dag.v === (dag.s === "aardmuis" && dag.k === 2 ? 2 : 1),
         "dagcasus in het logboek zonder goed begin of versie: " + JSON.stringify(dag));
       t.klopt(oef && oef.b > 0 && oef.b <= oef.t && oef.v >= 1, "oefencasus in het logboek zonder begin of versie: " + JSON.stringify(oef));
+  } },
+
+  /* update 229: elke volledige naam (en wetenschappelijke naam) die je typt, is met Enter meteen je gok */
+  { naam: "zoeken-exacte-naam-is-geselecteerd", op: ["laptop"], stappen: async t => {
+      const mis = await t.app(() => KIESBAAR.flatMap(s => [s.n, s.s].filter(naam => {
+        $("gInput").value = naam; openOpts(); return !optList[optIdx] || optList[optIdx].id !== matchExact(naam); })));
+      t.klopt(!mis.length, `Enter kiest een andere soort bij: ${mis.join(", ")}`);
+      for (const naam of ["Bever", "Veldmuis"]){
+        await t.app(() => { closeOpts(); $("gInput").value = ""; });
+        const voor = (await t.stand()).guesses;
+        if (await t.app(n => BY_ID.get(S.target).n !== n, naam)){
+          await t.gok(naam);
+          t.klopt((await t.stand()).guesses === voor + 1, `${naam} typen en Enter telt niet als gok`);
+        }
+      }
   } },
 
   { naam: "oefenen-keuze-blijft-staan", op: ["telefoon"], stappen: async t => {
@@ -1447,7 +1466,8 @@ const TESTS = [
   /* update 162: voortgang naar brons, zilver en goud in de uitslag; tweede keer dezelfde soort op één dag telt niet */
   { naam: "meesterschap-uitslag", url: "?meester=demo&uitslag=rand", stappen: async t => {
       await t.sluitPopups();
-      await t.app(() => startFree()); await t.wacht(400);
+      /* update 229: een vaste soort. Een willekeurige kon in de demo al goud hebben, dan klopt de tekst hieronder niet. */
+      await t.app(() => { startFree(); S.target = "egel"; S.k = 0; bewaarOefen(); render(); }); await t.wacht(400);
       await t.app(() => { const st = store.get(); st.dex = st.dex || {}; st.dex[S.target] = { w: 1, seen: 1 }; store.set(st); });
       await t.gok(await t.doel()); await t.wacht(800); await t.sluitPopups();
       await t.zie("#resultCard .mres.nieuw", "het moment ‘Nieuwe rand’ in de uitslag");
@@ -1536,7 +1556,8 @@ const s = await server(), base = `http://127.0.0.1:${s.address().port}`;
 const browser = await chromium.launch(fs.existsSync("/usr/bin/google-chrome") ? { executablePath: "/usr/bin/google-chrome" } : {});
 let goed = 0; const mis = [];
 const begin = Date.now();
-for (const test of gekozen) for (const apparaat of test.op || ["telefoon", "laptop"]) for (const thema of test.thema || ["licht"]){
+const rondes = gekozen.flatMap(test => (test.op || ["telefoon", "laptop"]).flatMap(apparaat => (test.thema || ["licht"]).map(thema => [test, apparaat, thema])));
+for (const [test, apparaat, thema] of rondes.filter((r, i) => i % DEEL[1] === DEEL[0] - 1)){
   const fouten = await draai(browser, base, test, apparaat, thema);
   const label = `${test.naam} (${apparaat}, ${thema})`;
   if (fouten.length){ mis.push([label, fouten]); console.log(`✗ ${label}\n    ${[...new Set(fouten)].join("\n    ")}`); }

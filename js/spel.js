@@ -866,6 +866,10 @@ function openOpts(){
     neven.sort((a, b) => Math.min(...a.ids.map(x => score(x))) - Math.min(...b.ids.map(x => score(x))) || a.ids.length - b.ids.length);
   }
   optList = leden.concat(...neven.map(n => n.ids), los);
+  /* update 229: staat de getypte naam er precies in, dan is die geselecteerd. Anders koos Enter bij ‘Bever’ de eerste kever
+     (‘bever’ lijkt op het groepswoord ‘kever’) en telde de gok niet. */
+  const exact = matchExact($("gInput").value);
+  optIdx = Math.max(0, optList.findIndex(x => x.id === exact));
   const li = (x, i) => `<li role="option" id="opt${i}" data-n="${esc(x.id)}" aria-selected="${i === optIdx}"><span>${esc(x.n)}</span><i>${esc(x.s)}</i></li>`;
   const groepKop = (naam, n, cls) => `<li class="optgroep${cls ? " " + cls : ""}" role="presentation"><span>${esc(naam)}</span><i>${n} ${n === 1 ? "soort" : "soorten"}</i></li>`;
   let html = leden.length ? groepKop(gs.map((z, i) => i ? z.naam.toLowerCase() : z.naam).join(" en "), leden.length) + leden.map(li).join("") : "", nr = leden.length;
@@ -873,7 +877,7 @@ function openOpts(){
   if (leden.length && los.length) html += `<li class="optgroep los" role="presentation"><span>Andere soorten</span></li>`;
   html += los.map(x => li(x, nr++)).join("");
   ul.innerHTML = html;
-  ul.hidden = false; $("gInput").setAttribute("aria-expanded","true"); $("gInput").setAttribute("aria-activedescendant","opt0");
+  ul.hidden = false; $("gInput").setAttribute("aria-expanded","true"); $("gInput").setAttribute("aria-activedescendant", "opt" + optIdx);
 }
 function moveOpt(d){
   if (!optList.length) return;
