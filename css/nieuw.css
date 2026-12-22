@@ -213,7 +213,7 @@ html.nieuw .nw-held{position:relative; overflow:hidden; border-radius:var(--r-l)
   background:radial-gradient(120% 90% at 85% 0%, var(--kaart-1) 0%, var(--kaart-2) 45%, var(--kaart-3) 100%); box-shadow:0 0 0 1px var(--kaart-ring) inset, var(--schaduw)}
 html.nieuw body.oefenen .nw-held{background:radial-gradient(120% 90% at 85% 0%, var(--oef-1) 0%, var(--oef-2) 50%, var(--oef-3) 100%)}
 html.nieuw .nw-held.duel{background:radial-gradient(120% 90% at 85% 0%, var(--duel-1) 0%, var(--duel-2) 50%, var(--duel-3) 100%)}
-html.nieuw .nw-topo{position:absolute; inset:0; opacity:.13; pointer-events:none}
+html.nieuw .nw-topo{position:absolute; inset:0; overflow:hidden; opacity:.13; pointer-events:none}   /* overflow hier: anders kan scrollIntoView (uitleg, stap 3) de kaart zelf verschuiven */
 html.nieuw .nw-topo svg{position:absolute; right:-80px; top:-60px; width:560px; height:auto}
 html.nieuw .nw-held-in{position:relative; padding:16px 16px 14px; display:grid; gap:11px}
 html.nieuw .nw-rij{display:flex; justify-content:space-between; gap:10px; font-size:.78rem; font-weight:900; letter-spacing:.07em; text-transform:uppercase}
