@@ -110,7 +110,8 @@ const Account = (() => {
     eerlijk_spelen: "Eerlijk spelen", uitleg_bekeken: "Uitleg die je opende", soortkennischecks: "Soortkennischecks", checks_overgeslagen: "Checks die je oversloeg", check_beloningen: "Beloningen voor een check",
     onderzoek_uitgesloten: "Afgemeld voor het leerwinstonderzoek", duel_herinneringen: "Herinneringen voor duels", league_pogingen: "Pogingen om bij een league te komen", nachtegaal: "De nachtegaal", nachtegaal_vraag: "Vraag over de nachtegaal" };
   const VELD = { day: "dag", won: "goed", tries: "pogingen", clues: "waarnemingen", points: "punten", created_at: "ontvangen op", played_at: "gespeeld op", started_at: "begonnen op", actief_ms: "actieve tijd (ms)",
-    species: "soort", grp: "groep", case_no: "casus", game: "spelvorm", twin_guesses: "tweelingsoort gegokt", fout: "foute gokken", ms: "tijd (ms)", item: "wat", price: "prijs", eerst: "eerste keer", laatst: "laatste keer", als_app: "als app" };
+    species: "soort", grp: "groep", case_no: "casus", game: "spelvorm", twin_guesses: "tweelingsoort gegokt", fout: "foute gokken", ms: "tijd (ms)", item: "wat", price: "prijs", eerst: "eerste keer", laatst: "laatste keer", als_app: "als app", xp: "XP", pct: "op weg naar het volgende level (%)",
+    trofeeen: "trofeeën", trofeeen_gevraagd: "trofeeën gevraagd", expert: "expert", avatar: "avatar", periode: "periode (dag van het spel)", bedrag: "eikels" };
   function pagina(g){
     const e = x => String(x).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
     const naam = k => { const t = String(VELD[k] || k).replace(/_/g, " "); return t[0].toUpperCase() + t.slice(1); };
@@ -126,9 +127,11 @@ const Account = (() => {
     const tabel = r => { const ks = [...new Set(r.flatMap(Object.keys))];
       return `<div class="t"><table><thead><tr>${ks.map(k => `<th>${e(naam(k))}</th>`).join("")}</tr></thead><tbody>${r.map(x => `<tr>${ks.map(k => `<td>${waarde(x[k], k)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; };
     const lijst = o => `<dl>${Object.entries(o).map(([k, x]) => `<dt>${e(naam(k))}</dt><dd>${waarde(x, k)}</dd>`).join("")}</dl>`;
+    const volg = Object.keys(KOP), plek = k => volg.indexOf(k) < 0 ? 99 : volg.indexOf(k);
     const los = new Set(["gemaakt_op", "voortgang", "niet_in_dit_bestand"]);
     const platen = Object.keys((g.voortgang && (g.voortgang.dexId || g.voortgang.dex)) || {}).map(soort).sort((a, b) => a.localeCompare(b, "nl"));
-    const deel = Object.entries(g).filter(([k, x]) => !los.has(k) && !(Array.isArray(x) && !x.length) && !(x && typeof x === "object" && !Object.keys(x).length));
+    const deel = Object.entries(g).filter(([k, x]) => !los.has(k) && !(Array.isArray(x) && !x.length) && !(x && typeof x === "object" && !Object.keys(x).length))
+      .sort(([a], [b]) => plek(a) - plek(b));
     return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mijn gegevens bij Vestigia</title><style>
 body{font:16px/1.5 system-ui,sans-serif;color:#1d2a24;background:#fdfcf7;max-width:900px;margin:0 auto;padding:24px 16px 60px}h1{color:#2c5c40;line-height:1.2}
 details{border-top:1px solid #d9d6c8;padding:12px 0}summary{font-weight:700;font-size:1.1rem;cursor:pointer}summary small{font-weight:400;color:#5c6b63}
