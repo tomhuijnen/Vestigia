@@ -26,23 +26,105 @@ const Account = (() => {
     if (!el || bezig || klaar) return;
     document.removeEventListener("keydown", toets, true);
     el.remove(); el = null;
-    if ($("pfWeg")) $("pfWeg").focus({ preventScroll: true });
+    if ($(vanaf)) $(vanaf).focus({ preventScroll: true });
   }
   function toets(e){
     if (!el) return;
     if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); sluit(); }
     else if (e.key === "Tab"){
-      const f = [...el.querySelectorAll("button:not([disabled]), input")]; if (!f.length) return;
+      const f = [...el.querySelectorAll("button:not([disabled]), input, textarea")]; if (!f.length) return;
       const i = f.indexOf(document.activeElement);
       e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
     }
   }
 
   /* ---------- in Mijn profiel ---------- */
-  const sectie = () => `<section class="pfsec" aria-labelledby="pfWegH"><h3 id="pfWegH">Account verwijderen</h3>
+  const sectie = () => `<section class="pfsec" aria-labelledby="pfGegH"><h3 id="pfGegH">Je gegevens</h3>
+      <p class="fine">Bekijk wat we van je bewaren, laat iets aanpassen of maak bezwaar.</p>
+      <div class="apkeus">
+        <button class="apkeusknop" id="pfDown" type="button" aria-haspopup="dialog"><b>Mijn gegevens downloaden</b><small>Alles wat we van je bewaren, in één bestand</small></button>
+        <button class="apkeusknop" id="pfVerz" type="button" aria-haspopup="dialog"><b>Een verzoek doen</b><small>Iets laten verbeteren, bezwaar maken of een vraag stellen</small></button>
+      </div><div id="pfVerzLijst"></div></section>
+    <section class="pfsec" aria-labelledby="pfWegH"><h3 id="pfWegH">Account verwijderen</h3>
       <p class="fine">Stop je met Vestigia? Dan kun je je account en je gegevens hier zelf weghalen.</p>
       <div class="actions"><button class="linklike accweg" id="pfWeg" type="button" aria-haspopup="dialog">Account verwijderen</button></div></section>`;
-  function bind(){ if ($("pfWeg")) $("pfWeg").onclick = stap1; }
+  let vanaf = "pfWeg";                 // hierheen gaat de focus terug na sluiten
+  function bind(){
+    const op = (id, f) => { if ($(id)) $(id).onclick = () => { vanaf = id; f(); }; };
+    op("pfWeg", stap1); op("pfDown", download1); op("pfVerz", verzoek1);
+    verzoeken();
+  }
+
+  /* ---------- mijn gegevens downloaden ---------- */
+  function download1(){
+    toon(kop("Mijn gegevens downloaden", "Je gegevens") + `
+      <div class="acclijst"><h3>Dit zit erin</h3><ul>
+        <li>Je account, instellingen en apparaten</li>
+        <li>Je gespeelde casussen, duels en leagues</li>
+        <li>Je ${NAAM.vestiarium}, eikels, prestaties en aankopen</li>
+        <li>Je antwoorden op de Soortkennischeck en welke uitleg je opende</li></ul></div>
+      <p class="fine">Je spelerscode staat er niet in. Bewaar het bestand op een veilige plek: er staat in wat en wanneer je speelde.</p>
+      <span class="msg" id="accMsg" aria-live="polite"></span>
+      <div class="apkeus">
+        <button class="apkeusknop" id="accLees" type="button"><b>Om zelf te lezen</b><small>Opent als pagina, met tabellen</small></button>
+        <button class="apkeusknop" id="accJson" type="button"><b>Om over te zetten</b><small>JSON, voor een ander programma</small></button></div>`);
+    $("accLees").onclick = () => haal("html");
+    $("accJson").onclick = () => haal("json");
+    $("accLees").focus({ preventScroll: true });
+  }
+
+  /* ---------- een verzoek doen ---------- */
+  const SOORT = {
+    verbeteren: ["Iets laten verbeteren", "Wat klopt er niet, en wat moet het zijn?"],
+    onderzoek: ["Niet meedoen aan het leerwinstonderzoek", ""],
+    bezwaar: ["Bezwaar maken tegen ander gebruik", "Waartegen maak je bezwaar, en waarom?"],
+    vraag: ["Een vraag over mijn gegevens", "Wat wil je weten?"]
+  };
+  function verzoek1(){
+    toon(kop("Een verzoek doen", "Je gegevens") + `
+      <div class="apkeus">${Object.entries(SOORT).map(([k, v]) => `<button class="apkeusknop" data-soort="${k}" type="button"><b>${v[0]}</b></button>`).join("")}</div>
+      <p class="fine">Je gegevens inzien of verwijderen kan meteen zelf, in Mijn profiel.</p>`);
+    document.querySelectorAll("#accBody [data-soort]").forEach(b => b.onclick = () => verzoek2(b.dataset.soort));
+    document.querySelector("#accBody [data-soort]").focus({ preventScroll: true });
+  }
+  function verzoek2(k){
+    const [titel, vraag] = SOORT[k];
+    toon(kop(titel, "Een verzoek doen") + (vraag
+      ? `<label class="flab" for="accTekst">${vraag}</label>
+         <textarea id="accTekst" class="accin acctekst" rows="5" maxlength="1000"></textarea>
+         <p class="fine">Je krijgt binnen een maand antwoord, hier in Mijn profiel. We laten het je weten als het er is.</p>`
+      : `<p>Je speeldata en je antwoorden op de Soortkennischeck tellen dan niet meer mee in het onderzoek. Dat gaat meteen in.</p>
+         <p>Je speelt gewoon verder. Je voortgang, eikels en plek in de ranglijst veranderen niet. Wel krijg je geen Soortkennischeck meer.</p>`) + `
+      <span class="msg" id="accMsg" aria-live="polite"></span>
+      <div class="actions acckeus"><button class="btn line" id="accTerug" type="button">Terug</button><button class="btn" id="accStuur" type="button"${vraag ? " disabled" : ""}>${vraag ? "Verstuur" : "Niet meer meedoen"}</button></div>`);
+    const veld = $("accTekst");
+    if (veld) veld.addEventListener("input", () => { $("accStuur").disabled = veld.value.trim().length < 5; });
+    $("accTerug").onclick = verzoek1;
+    $("accStuur").onclick = () => stuur(k, veld ? veld.value.trim() : null);
+    (veld || $("accTerug")).focus({ preventScroll: true });
+  }
+  async function stuur(k, tekst){
+    const p = online.account(); if (!p || bezig) return;
+    bezig = true; $("accStuur").disabled = true; $("accMsg").textContent = "Even geduld…";
+    try { await online.rpc("verzoek_doen", { p_id: p.id, p_key: p.key, p_soort: k, p_tekst: tekst }); }
+    catch(e){ bezig = false; $("accStuur").disabled = false; $("accMsg").textContent = "Versturen lukte niet. " + foutTekst(e); return; }
+    bezig = false;
+    toon(kop(tekst ? "Je verzoek is verstuurd" : "Je doet niet meer mee", "Je gegevens") + `<p>${tekst
+      ? "Je krijgt binnen een maand antwoord. Dat vind je in Mijn profiel, onder Je gegevens." : "Je gegevens tellen niet meer mee in het leerwinstonderzoek."}</p>
+      <div class="actions"><button class="btn" id="accOk" type="button">Klaar</button></div>`);
+    $("accOk").onclick = sluit; $("accOk").focus({ preventScroll: true });
+    verzoeken();
+  }
+  /* je verzoeken en de antwoorden, onder de knoppen */
+  async function verzoeken(){
+    const p = online.account(); if (!p || !$("pfVerzLijst")) return;
+    let rijen; try { rijen = await online.rpc("mijn_verzoeken", { p_id: p.id, p_key: p.key }); } catch(e){ return; }
+    if (!$("pfVerzLijst") || !Array.isArray(rijen) || !rijen.length) return;
+    const dag = d => new Date(d).toLocaleDateString("nl-NL", { day: "numeric", month: "long" });
+    $("pfVerzLijst").innerHTML = `<ul class="accverz">${rijen.map(r => `<li><b>${esc((SOORT[r.soort] || ["Verzoek"])[0])}</b>
+      <small>${r.antwoord ? `Beantwoord op ${dag(r.klaar_op)}` : r.klaar_op ? `Verwerkt op ${dag(r.klaar_op)}` : `Verstuurd op ${dag(r.op)}, antwoord uiterlijk ${dag(r.uiterlijk)}`}</small>
+      ${r.antwoord ? `<p>${esc(r.antwoord)}</p>` : ""}</li>`).join("")}</ul>`;
+  }
 
   /* ---------- de twee stappen ---------- */
   /* ook een koppeling zonder spelersnaam (een verborgen account) kan weg; die heeft geen naam om te typen */
