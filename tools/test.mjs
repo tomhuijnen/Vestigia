@@ -1495,6 +1495,19 @@ const TESTS = [
       t.klopt(open.length === 1 && open[0] === "accPop", "er staan meer vensters tegelijk open: " + open.join(", "));
       t.klopt(await t.app(() => !localStorage.getItem("vestigia:player") && !Object.keys(store.get().dex || {}).length), "op het tweede apparaat staat nog iets");
   } },
+  /* rij 256: het antwoord van de server is er eerder dan js/account.js (trage verbinding of drukke telefoon) */
+  ...["traag", "nooit"].map(hoe => ({ naam: "account-elders-script-" + hoe, op: ["telefoon"], stappen: async t => {
+      const kop = { contentType: "application/json", headers: { "access-control-allow-origin": "*" } };
+      await t.page.route(/rpc\/(player_name|get_progress)/, r => r.fulfill({ status: 403, body: JSON.stringify({ code: "28000", message: "Onbekende speler" }), ...kop }));
+      await t.page.route(/rpc\/account_is_verwijderd/, r => r.fulfill({ status: 200, body: "true", ...kop }));
+      await t.page.route(/js\/account\.js/, async r => { if (hoe === "nooit") return r.abort(); await new Promise(k => setTimeout(k, 2000)); await r.continue(); });
+      await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Testmees" })); const st = store.get(); st.dex = { das: { w: 1, seen: 1 } }; store.set(st); });
+      await t.page.reload({ waitUntil: "load" });
+      if (hoe === "traag") return t.zie("#accOpnieuw", "de melding ‘Je account is verwijderd’ bij een laat script");
+      const klaar = await t.page.evaluate(() => new Promise(k => { online.voortgangKlaar(1e9).then(() => k(true)); }));
+      t.klopt(klaar, "het ophalen van de voortgang blijft hangen zonder account.js");
+      t.klopt(await t.app(() => !!localStorage.getItem("vestigia:player") && !!store.get().dex.das), "gewist zonder account.js");
+  } })),
   /* update 94: telefoon liggend — welkom en rondleiding passen, het kaartje bedekt de lichtvlek nooit, invoer blijft bereikbaar */
   ...["", "?uiterlijk=nieuw"].map(url => ({ naam: "liggend-welkom-en-uitleg" + (url ? "-nieuw" : ""), url, speler: false, op: ["liggend"], stappen: async t => {
       /* update 207: in een lege app komt eerst ‘Speel je al Vestigia?’ */
