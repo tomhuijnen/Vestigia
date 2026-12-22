@@ -59,8 +59,9 @@ const Vesti = (() => {
     d.textContent = w.tekst;
     return d;
   }
+  /* boven: houd Vesti horizontaal bij dit element (het uitlegkaartje), terwijl hij over de rand van doel kijkt */
   /* doel(): het element waar Vesti over kijkt; opzij: op de laptop naast de melding staan (achter de rand) */
-  function bij(doel, w, { opzij = false, breed = laptop() ? 100 : 108, rechts = 22, achter = null } = {}){
+  function bij(doel, w, { opzij = false, breed = laptop() ? 100 : 108, rechts = 22, achter = null, boven = null } = {}){
     weg();
     const el = doel(); if (!el) return;
     const gezicht = w ? w.gezicht : "leest";
@@ -77,7 +78,7 @@ const Vesti = (() => {
         Object.assign(v.style, { width: bw + "px", left: (r.left - bw * .66) + "px", top: (r.bottom - h * VOET - 14) + "px" });
       } else {
         const h = breed * KIJK_H;
-        Object.assign(v.style, { width: breed + "px", left: (r.right - rechts - breed) + "px", top: (r.top - h * RAND) + "px" });
+        Object.assign(v.style, { width: breed + "px", left: ((boven || t).getBoundingClientRect().right - rechts - breed) + "px", top: (r.top - h * RAND) + "px" });
       }
       if (b){
         const vr = v.getBoundingClientRect();
@@ -99,7 +100,7 @@ const Vesti = (() => {
     const poot = kaart.querySelector(".wk-poot");
     if (poot){ poot.className = "wk-vesti"; poot.innerHTML = ""; poot.appendChild(heel("uitleg", "")); }
     const h = kaart.querySelector("#welkomH"); if (h) h.innerHTML = "Hoi! Ik ben Vesti.<br>Welkom bij Vestigia!";
-    const f = kaart.querySelector(".wk-fijn"); if (f) f.textContent = "Hierna leg ik je de app uit in vijf stappen.";
+    const f = kaart.querySelector(".wk-fijn"); if (f) f.textContent = "Hierna een korte uitleg in vier stappen.";
     try { localStorage.setItem(INTRO, "1"); } catch(e){}   // een nieuwe speler leert Vesti hier kennen
   }
   /* update 81b: per situatie meerdere wolkjes; Vesti kiest er willekeurig één, nooit dezelfde als de vorige keer.
@@ -119,12 +120,15 @@ const Vesti = (() => {
      nergens helemaal in beeld, dan is doel null en blijft hij bij deze stap weg. */
   const tutorialBreed = () => laptop() ? 96 : 100;
   const tutorialHoogte = () => aan() ? Math.ceil(tutorialBreed() * KIJK_H * RAND) : 0;   // zoveel steekt hij boven de rand uit
-  function tutorial(i, doel){
+  /* onderwerp: de id van de stap, zodat een opmerking bij zijn onderwerp blijft als de stappen veranderen.
+     kaart: op een breed scherm staat Vesti boven het kaartje in plaats van helemaal rechts op een breed kader. */
+  function tutorial(onderwerp, doel, kaart){
     if (!aan()) return;
     if (!doel){ weg(); return; }
-    const sleutel = "t" + i + doel.className.split(" ")[0];
+    const sleutel = "t" + onderwerp + doel.className.split(" ")[0];
     if (actief && actief.sleutel === sleutel) return;
-    bij(() => doel.isConnected ? doel : null, kies("tutorial-" + (i + 1)), { breed: tutorialBreed(), rechts: 18 });
+    bij(() => doel.isConnected ? doel : null, kies("tutorial-" + onderwerp), { breed: tutorialBreed(),
+      rechts: 18, boven: kaart });
     if (actief) actief.sleutel = sleutel;
   }
   /* Een melding in #wachtPop of de uitleg over tweelingsoorten */

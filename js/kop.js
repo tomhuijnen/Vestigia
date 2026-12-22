@@ -111,7 +111,7 @@ const VLAM = `<svg class="vlam" aria-hidden="true" viewBox="0 0 16 16" width="15
 const TILES = [
   { id: "dag", go: () => goDaily(), render(st){
     const i = todayIndex(), c = finished(st, i, false), x = finished(st, i, true);
-    if (!c && !x) return { label: `Dagcasus #${i + 1}`, value: "Nog te spelen", sub: "klassiek of expert" };
+    if (!c && !x) return { label: `Dagcasus #${i + 1}`, value: "Nog te spelen", sub: typeof Eerste === "undefined" || Eerste.expert() ? "klassiek of expert" : "elke dag een nieuwe" };
     const p = dayPoints(st, i);
     const eerst = eersteModus(st, i), op = m => (eerst !== null && eerst !== m) ? ` <span class="tslot" role="img" aria-label="op slot">${SLOTJE}</span>` : "";
     return { label: `Dagcasus #${i + 1}`, value: `${p} ${p === 1 ? "punt" : "punten"}`, subHtml: `klassiek${c ? " ✓" : op(false)} · expert${x ? " ✓" : op(true)}` };

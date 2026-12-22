@@ -124,39 +124,33 @@ export const svgBeweging = (e, label = "") =>
 export const GEZICHTEN = ["leest", "geheim", "verlegen", "dromerig", "verbaasd", "trots", "knipoog", "lacht"];
 /* Wolkjes: per situatie een lijst teksten, Vesti kiest er willekeurig één (nooit twee keer achter elkaar dezelfde).
  Goedgekeurd door Tom: de eerste tekst per situatie op 23 nov 2026, de rest op 1 dec 2026 (update 81b).
- Sleutel = id van de melding in de wachtrij, ‘tutorial-1’ … ‘tutorial-5’ of ‘tweeling’. Nooit iets over de dagcasus. */
+ Sleutel = id van de melding in de wachtrij, ‘tutorial-’ met het onderwerp van de stap (casus, raden, balk, jij) of ‘tweeling’. Nooit iets over de dagcasus. */
 export const WOLKJES = {
-  "tutorial-1": [
+  "tutorial-casus": [
     { tekst: "Ik weet het al… maar ik verklap niks.", soort: "gedachte", gezicht: "geheim" },
     { tekst: "Lees goed. Elk spoor vertelt iets.", soort: "spraak", gezicht: "knipoog" },
     { tekst: "Ssst… ik mag niks zeggen. Echt niet.", soort: "gedachte", gezicht: "geheim" },
     { tekst: "Eén waarneming en een locatie. Meer had ik vroeger ook niet.", soort: "spraak", gezicht: "trots" }
   ],
-  "tutorial-2": [
+  "tutorial-raden": [
     { tekst: "Vijf pogingen. Bij mijn eerste vleermuis had ik er zes nodig.", soort: "spraak", gezicht: "verlegen" },
     { tekst: "Mis je? Geen ramp. Dan krijg je er een waarneming bij.", soort: "spraak", gezicht: "lacht" },
     { tekst: "Ik gokte ooit ‘das’ bij een egel. Zeg maar niks.", soort: "spraak", gezicht: "verlegen" },
     { tekst: "Vijf kansen… soms heb ik er maar één nodig. Soms.", soort: "gedachte", gezicht: "knipoog" }
   ],
-  "tutorial-3": [
-    { tekst: "Expert? Jij durft, zeg.", soort: "gedachte", gezicht: "verbaasd" },
-    { tekst: "Ik speel zelf klassiek. Lekker rustig.", soort: "spraak", gezicht: "lacht" },
-    { tekst: "Eén poging? Mijn pootjes gaan ervan zweten.", soort: "gedachte", gezicht: "verbaasd" },
-    { tekst: "Expert is voor als je het zeker weet. Of voor durfals.", soort: "spraak", gezicht: "knipoog" }
-  ],
-  "tutorial-4": [
+  "tutorial-balk": [
     { tekst: "Ik sta zelf niet in de ranglijst. Ik ben de scheidsrechter.", soort: "spraak", gezicht: "trots" },
     { tekst: "Het Vestiarium is mijn lievelingsplek. Al die platen!", soort: "gedachte", gezicht: "dromerig" },
     { tekst: "Een league met je vrienden? Dan wordt het pas spannend.", soort: "spraak", gezicht: "knipoog" },
     { tekst: "Oefenen mag zo vaak je wilt. Ik kijk niet mee.", soort: "spraak", gezicht: "lacht" }
   ],
-  "tutorial-5": [
-    { tekst: "Eikels sparen? Daar weet ik alles van.", soort: "gedachte", gezicht: "dromerig" },
-    { tekst: "Ik heb er ooit honderd begraven. Nog niet allemaal teruggevonden.", soort: "spraak", gezicht: "verlegen" },
-    { tekst: "Je eikels zijn hier veilig. Ik heb ze niet begraven.", soort: "spraak", gezicht: "knipoog" },
-    { tekst: "Jij verdient eikels met spelen. Ik met zoeken.", soort: "spraak", gezicht: "trots" }
+  "tutorial-jij": [
+    { tekst: "In de bibliotheek zit ik zelf ook graag te lezen.", soort: "gedachte", gezicht: "dromerig" },
+    { tekst: "Zie je een vraagteken? Tik maar. Ik vertel graag.", soort: "spraak", gezicht: "knipoog" },
+    { tekst: "Kies jij straks een avatar? Ik blijf gewoon eekhoorn.", soort: "spraak", gezicht: "trots" },
+    { tekst: "De spelregels lezen? Dat doet bijna niemand. Ik wel.", soort: "spraak", gezicht: "lacht" }
   ],
-  "tweeling": [
+ "tweeling": [
     { tekst: "Ik haal ze zelf ook weleens door elkaar. Niet verder vertellen!", soort: "spraak", gezicht: "verlegen" },
     { tekst: "Twee soorten, bijna hetzelfde. Let op de details!", soort: "spraak", gezicht: "knipoog" },
     { tekst: "Tweelingen… ik moet altijd twee keer kijken.", soort: "gedachte", gezicht: "verbaasd" },
