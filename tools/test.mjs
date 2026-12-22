@@ -1308,6 +1308,39 @@ const TESTS = [
       await t.klik("#valsOk");
       await t.nietZie("#wachtPop:not([hidden])", "de pop-up na ‘Begrepen’");
   } })),
+  /* rij 252: de uitleg in het nieuwe uiterlijk — Vesti en zijn wolkje altijd heel in beeld en nooit over het aangewezen onderdeel,
+     de tekst noemt de goede plek van de balk en de chips in de kop, met en zonder spelersnaam */
+  ...["gast", "naam"].map(wie => ({ naam: "uitleg-nieuw-uiterlijk-" + wie, url: "?uiterlijk=nieuw&vesti=demo", datum: "2027-01-20T12:00:00", op: ["telefoon", "laptop", "liggend"], thema: ["licht", "donker"], stappen: async t => {
+      if (wie === "naam"){
+        await t.app(() => {
+          localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Test" }));
+          localStorage.setItem("vestigia:xp", JSON.stringify({ actief: true, level: 12, in_level: 40, stap: 100 }));
+          localStorage.setItem("vestigia:wallet", JSON.stringify({ saldo: 1240 }));
+        });
+        await t.page.reload({ waitUntil: "load" }); await t.wacht(3500); await t.sluitPopups();
+      }
+      await t.app(() => { Uitleg.start(); });
+      for (let i = 1; i <= 5; i++){
+        await t.wacht(1200);
+        const m = await t.app(() => { const r = q => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
+          return { vesti: r(".vesti-kijkt"), wolk: r(".vesti-wolk"), kaart: r(".ui-kaart"), spot: r(".ui-spot"), hoog: innerHeight, breed: innerWidth, kop: document.querySelector("#uitlegH").textContent, tekst: document.querySelector(".ui-tekst").textContent }; });
+        const raakt = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
+        t.klopt(!raakt(m.kaart, m.spot), `stap ${i}: het kaartje bedekt de lichtvlek`);
+        t.klopt(m.kaart.t >= 0 && m.kaart.b <= m.hoog, `stap ${i}: het kaartje past niet op het scherm`);
+        t.klopt(m.vesti || t.info.apparaat === "liggend", `stap ${i}: Vesti ontbreekt`);
+        if (m.vesti){
+          t.klopt(m.vesti.t >= 0 && m.vesti.r <= m.breed, `stap ${i}: Vesti valt buiten beeld (boven ${Math.round(m.vesti.t)})`);
+          t.klopt(m.wolk.t >= 0 && !raakt(m.wolk, m.spot) && !raakt(m.wolk, m.kaart), `stap ${i}: het wolkje ligt over de lichtvlek of het kaartje`);
+        }
+        if (i === 4) t.klopt(m.tekst.includes(t.info.apparaat === "laptop" ? "balk bovenin" : "balk onderaan het scherm"), "stap 4 noemt de verkeerde plek van de balk");
+        if (i === 5){
+          t.klopt(/je reeks/.test(m.tekst) && /platen/.test(m.tekst), "stap 5 noemt de reeks en de platen niet");
+          if (wie === "naam") t.klopt(/staan je eikels/.test(m.tekst) && /level/.test(m.tekst), "stap 5 noemt de eikels of het level niet");
+        }
+        await t.beeld("stap" + i);
+        await t.klik(".ui-volgende");
+      }
+  } })),
   /* update 94: telefoon liggend — welkom en rondleiding passen, het kaartje bedekt de lichtvlek nooit, invoer blijft bereikbaar */
   ...["", "?uiterlijk=nieuw"].map(url => ({ naam: "liggend-welkom-en-uitleg" + (url ? "-nieuw" : ""), url, speler: false, op: ["liggend"], stappen: async t => {
       /* update 207: in een lege app komt eerst ‘Speel je al Vestigia?’ */

@@ -15,6 +15,9 @@ const Uitleg = (() => {
   const levelsAan = () => typeof Levels !== "undefined" && Levels.zichtbaar && Levels.zichtbaar();
   const duelAan = () => typeof Duel !== "undefined" && Duel.zichtbaar && Duel.zichtbaar();
   const naam = () => online.enabled && !!online.player();
+  /* rij 252: in het nieuwe uiterlijk staat de balk op de laptop bovenin, en staan er chips (reeks, platen) in de kop */
+  const balkBoven = () => { const b = $("tabbar").getBoundingClientRect(); return b.top + b.height / 2 < innerHeight / 2; };
+  const chips = () => zichtbaar($("nwReeks")) && zichtbaar($("nwPlaten"));
   const STAPPEN = [
     { doel: () => document.querySelector("#clues li"), kop: "Welk dier is dit?",
       tekst: "Elke dag is er één dagcasus, voor iedereen dezelfde: een waarneming van een beschermde diersoort in Nederland. Je begint met één waarneming, de locatie en het seizoen. Bij elke foute gok komt er een waarneming bij, en die worden steeds specifieker: van het habitat tot een spoor, geluid of kenmerk." },
@@ -23,9 +26,13 @@ const Uitleg = (() => {
     { doel: () => document.querySelector(".modebar"), kop: "Klassiek of expert",
       tekst: "Klassiek: vijf pogingen, en na elke foute gok een waarneming erbij. Expert: je opent zelf waarnemingen en hebt één poging, voor meer punten (en mis je, dan nog één gok voor 1 punt). Voor de ranglijst telt alleen de modus die je die dag als eerste speelt." },
     { doel: () => $("tabbar"), kop: "Ranglijst, Spelen en Vestiarium",
-      tekst: () => `Met de balk onderaan het scherm ga je naar de rest van de app. Bij Ranglijst zie je hoe je het doet ten opzichte van andere spelers, ook in een eigen league. Via Spelen kies je de dagcasus of oefen je per diergroep${duelAan() ? ", en daag je iemand uit voor een spelersduel" : ""}. In het ${NAAM.vestiarium} krijgt elke soort die je vindt een eigen plaat.` },
-    { doel: () => [$("eikelBtn"), $("menuBtn")], kop: "Je avatar en het menu",
-      tekst: () => (naam()
+      tekst: () => `Met de balk ${balkBoven() ? "bovenin" : "onderaan het scherm"} ga je naar de rest van de app. Bij Ranglijst zie je hoe je het doet ten opzichte van andere spelers, ook in een eigen league. Via Spelen kies je de dagcasus of oefen je per diergroep${duelAan() ? ", en daag je iemand uit voor een spelersduel" : ""}. In het ${NAAM.vestiarium} krijgt elke soort die je vindt een eigen plaat.` },
+    { doel: () => [$("nwReeks"), $("eikelBtn"), $("nwPlaten"), $("menuBtn")], kop: () => chips() ? "Je stand en het menu" : "Je avatar en het menu",
+      tekst: () => (chips()
+        ? `Bovenin staan je reeks (het vlammetje: hoeveel dagen op rij je speelde) en het aantal platen dat je al hebt. ${naam()
+          ? `Daartussen staan je eikels: die verdien je met spelen en besteed je in de shop.${levelsAan() ? " De ring om je avatar toont je level." : ""}`
+          : `Kies je straks een spelersnaam, dan verdien je ook eikels voor de shop${levelsAan() ? " en ervaringspunten" : ""}.`}`
+        : naam()
         ? `Rechtsboven staan je eikels en je avatar${levelsAan() ? ", met je level in de ring eromheen" : ""}. Eikels verdien je met spelen en besteed je in de shop.`
         : `Kies je straks een spelersnaam, dan verdien je met spelen eikels${levelsAan() ? " en ervaringspunten" : ""}, en verschijnt je saldo naast je avatar. Eikels besteed je in de shop.`)
        + " Tik op je avatar voor je profiel, de shop, de bibliotheek, je statistieken en de spelregels, waar je deze uitleg terugvindt." }
@@ -51,7 +58,9 @@ const Uitleg = (() => {
     return { left, top, right, bottom, width: right - left, height: bottom - top };
   }
   /* Het kaartje mag de lichtvlek nooit bedekken (12 november 2026). Volgorde: eronder, erboven, ernaast (breed scherm);
-     past het nergens, dan schuift de pagina één keer zo dat het doel bovenin staat, en dan opnieuw proberen. */
+     past het nergens, dan schuift de pagina één keer zo dat het doel bovenin staat, en dan opnieuw proberen.
+     Vesti (rij 252) kijkt over de rand van de lichtvlek of van het kaartje. Is daar boven te weinig ruimte, dan zakt het kaartje
+     en kijkt hij daaroverheen; past ook dat niet (telefoon dwars), dan blijft hij bij deze stap weg. Nooit half buiten beeld. */
   let geschoven = false;
   const rustig = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   function plaats(){
@@ -73,9 +82,19 @@ const Uitleg = (() => {
       if (scrollY !== voor){ requestAnimationFrame(plaats); return; }
     }
     if (!kant){ kant = "onder"; top = Math.max(rand, innerHeight - kh - rand); left = midX; }   // laatste uitweg
+    /* update 81: Vesti met zijn koppie over de rand, met wolkje */
+    const vh = typeof Vesti !== "undefined" ? Vesti.tutorialHoogte() : 0;
+    let vesti = null;   // het element waar hij overheen kijkt
+    if (vh){
+      if (kant !== "boven" && r.top - pad - vh >= rand) vesti = spot;
+      else {
+        const laag = kant === "onder" ? r.bottom + pad + gap + vh : vh + rand;   // zo hoog mag het kaartje hooguit staan
+        if (kant === "boven" ? top >= laag : laag + kh <= innerHeight - rand){ top = Math.max(top, laag); vesti = kaart; }
+      }
+    }
     Object.assign(kaart.style, { top: top + "px", left: left + "px" });
     kaart.classList.toggle("boven", kant === "boven");
-    if (typeof Vesti !== "undefined") Vesti.tutorial(stap, spot, kaart, kant === "boven");   // update 81: koppie over de rand, met wolkje
+    if (typeof Vesti !== "undefined") Vesti.tutorial(stap, vesti);
   }
   function toon(i){
     stap = i;
@@ -85,7 +104,7 @@ const Uitleg = (() => {
     const eerste = (Array.isArray(doelEl) ? doelEl : [doelEl]).find(zichtbaar);
     if (eerste) eerste.scrollIntoView({ block: "center", behavior: "auto" });
     root.querySelector(".ui-teller").textContent = `Stap ${i + 1} van ${STAPPEN.length}`;
-    root.querySelector("#uitlegH").textContent = s.kop;
+    root.querySelector("#uitlegH").textContent = typeof s.kop === "function" ? s.kop() : s.kop;
     root.querySelector(".ui-tekst").textContent = typeof s.tekst === "function" ? s.tekst() : s.tekst;
     const volg = root.querySelector(".ui-volgende");
     volg.textContent = i === STAPPEN.length - 1 ? "Aan de slag" : "Volgende";
