@@ -16,7 +16,7 @@ const data = {
 const uit = `/* Gemaakt door tools/vesti.mjs – niet met de hand aanpassen. Vesti, de mascotte (update 81). */
 const VESTI_TEKENING = ${JSON.stringify(data)};
 /* Wolkjes bij een melding: tekst, soort (spraak of gedachte) en het gezicht dat erbij past. Sleutel = id van de melding
-   in de wachtrij, ‘tutorial-1’ … ‘tutorial-5’ of ‘tweeling’. Per situatie een lijst; Vesti kiest er een (update 81b). */
+   in de wachtrij, ‘tutorial-’ met het onderwerp van de stap of ‘tweeling’. Per situatie een lijst; Vesti kiest er een (update 81b). */
 const VESTI_WOLKJES = ${JSON.stringify(WOLKJES, null, 1)};
 `;
 writeFileSync(new URL("../data/vesti.js", import.meta.url), uit);

@@ -316,7 +316,7 @@ const online = (() => {
   async function welkom(r){
     setPlayer({ id: r.id, key: r.key, name: r.name }); setAanmelding(null); toch = "";
     const nap = (f) => { try { const x = f(); return x && x.catch ? x.catch(() => {}) : x; } catch(e){} };
-    try { $("welcome").hidden = true; } catch(e){}
+    try { $("welcome").hidden = true; $("koppelregel").hidden = true; } catch(e){}
     /* eerst een uitnodiging en league uit een link: de server neemt een uitnodiging alleen aan vóór je eerste resultaat */
     let extra = "";
     try { extra = (await League.naNaam(true)) || ""; } catch(e){}
@@ -394,7 +394,7 @@ const online = (() => {
   }
   /* na het koppelen met een code: welkom, en alles wat op een naam wacht */
   async function naKoppel(name){
-    if (name){ $("welcome").hidden = true; renderRank(); renderMenu(); const extra = await League.naNaam(false); prof("naNaam"); if (typeof Duel !== "undefined") Duel.naNaam(); toast(`Welkom terug, ${name}! Je ${NAAM.vestiarium} is bijgewerkt.${extra}`); }
+    if (name){ $("welcome").hidden = true; $("koppelregel").hidden = true; renderRank(); renderMenu(); const extra = await League.naNaam(false); prof("naNaam"); if (typeof Duel !== "undefined") Duel.naNaam(); toast(`Welkom terug, ${name}! Je ${NAAM.vestiarium} is bijgewerkt.${extra}`); }
     else { renderRank(); toast("Gekoppeld. Dit apparaat blijft nu gelijk met je andere apparaat."); }
   }
 
@@ -416,7 +416,7 @@ const online = (() => {
       /* koos je op een ander apparaat een naam voor dit gekoppelde account, dan speel je hier nu ook onder die naam */
       const naam = await rpc("player_name", { p_id: p.id, p_key: p.key });
       if (!player()){
-        if (naam && !String(naam).startsWith("~")){ setPlayer({ id: p.id, key: p.key, name: naam }); setKoppeling(null); $("welcome").hidden = true; prof("naNaam"); toast(`Je speelt nu als ${naam}, net als op je andere apparaat.`); }
+        if (naam && !String(naam).startsWith("~")){ setPlayer({ id: p.id, key: p.key, name: naam }); setKoppeling(null); $("welcome").hidden = true; $("koppelregel").hidden = true; prof("naNaam"); toast(`Je speelt nu als ${naam}, net als op je andere apparaat.`); }
       } else if (naam && !String(naam).startsWith("~") && naam !== player().name){
         /* naam gewijzigd op een ander apparaat */
         setPlayer(Object.assign({}, player(), { name: naam })); renderRank(); renderMenu(); if (VIEW === "profiel") prof("naNaam");
@@ -443,6 +443,8 @@ const online = (() => {
       }
     }
     renderTiles(); renderMenu(); if (VIEW === "dex") renderDex();
+    /* rij 169: met de opgehaalde voortgang ben je geen nieuwe speler meer (Expert-knop terug, invoerbalk in beeld) */
+    if (typeof Eerste !== "undefined") Eerste.werkBij();
   }
   /* code om een ander apparaat te koppelen: je spelerscode, of (zonder naam) de code van een verborgen account */
   async function koppelcode(){
@@ -552,7 +554,14 @@ $("welcomeGo").addEventListener("click", () => {
     else if ($("pName")) $("pName").focus();
   }, 50);
 });
-$("welcomeLater").addEventListener("click", () => { $("welcome").hidden = true; try { localStorage.setItem("vestigia:welcomeLater", "1"); localStorage.setItem("vestigia:welcomeLater:app", "1"); } catch(e){} });
+$("welcomeLater").addEventListener("click", () => { $("welcome").hidden = true; try { localStorage.setItem("vestigia:welcomeLater", "1"); localStorage.setItem("vestigia:welcomeLater:app", "1"); } catch(e){} koppelregel(); });
+/* rij 169: na ‘Later’ krimpt de welkomstbalk tot één regel met twee linkjes, zolang je nog geen naam hebt */
+function koppelregel(){
+  $("koppelregel").hidden = !online.enabled || !!online.player() || !$("welcome").hidden;
+  $("krCode").hidden = !!online.koppeling();
+}
+$("krCode").addEventListener("click", () => Apparaat.invoer());
+$("krNaam").addEventListener("click", () => $("welcomeGo").click());
 /* update 207: een lege app (nieuwe telefoon, het iPhone-beginscherm, opgeruimde opslag) toonde eerst ‘Welkom bij Vestigia!’ en
    vijf uitlegstappen, en pas daarna ‘Ben je al speler?’. Wie al speelde, dacht dan dat hij uitgelogd was en kwam niet aan de
    vraag toe. Nu komt die vraag als eerste, vóór het welkom. ‘Nee, ik ben nieuw’ gaat door naar welkom en uitleg; na een
@@ -610,6 +619,10 @@ function toonWelkom(){
         $("welcomeText").innerHTML = `<b>Ben je al speler?</b> Was je uitgelogd of speel je op een ander apparaat? Koppel met een koppelcode, dan houd je je naam en voortgang.<br><b>Nieuw?</b> Kies een spelersnaam en je dagscore komt in de ranglijst.`;
     }
     if (link || !localStorage.getItem("vestigia:welcomeLater")) $("welcome").hidden = false;
+    /* bij je allereerste casus geen grote balk erboven: dan valt de waarneming op een telefoon uit beeld. De ene regel volstaat; de
+       uitslag vraagt om een naam en de balk komt de volgende keer openen */
+    if (Eerste.actief()) $("welcome").hidden = true;
+    koppelregel();
   } catch(e){}
 }
 if (!online.enabled){ ["menuLeague", "menuInvite", "menuShop"].forEach(id => $(id).parentElement.hidden = true); document.querySelector('#tabbar [data-tab="rank"]').hidden = true; }

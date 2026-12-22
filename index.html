@@ -141,6 +141,8 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
     <p id="welcomeText"><b>Speel mee met andere spelers.</b> Kies een spelersnaam en je dagscore komt in de ranglijst.</p>
     <div class="actions"><button class="btn line" id="welcomeKoppel" hidden>Ik heb een koppelcode</button><button class="btn" id="welcomeGo">Kies een spelersnaam</button><button class="linklike" id="welcomeLater">Later</button></div>
   </div>
+  <!-- rij 169: na ‘Later’ blijft er één regel over -->
+  <p class="koppelregel" id="koppelregel" hidden><button class="linklike" type="button" id="krCode">Koppelcode invoeren</button><button class="linklike" type="button" id="krNaam">Kies een naam</button></p>
   <div class="welcome" id="codeTip" hidden>
     <p><b>Bewaar je spelerscode.</b> Daarmee speel je verder op een ander apparaat, of haal je je voortgang terug als je browsergegevens gewist zijn. Je vindt hem altijd in Mijn profiel.</p>
     <div class="actions"><button class="btn" id="codeTipCopy">Kopieer spelerscode</button><button class="linklike" id="codeTipLater">Later</button><span class="msg" id="codeTipMsg"></span></div>
@@ -157,7 +159,8 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
       <button type="button" class="qbtn" id="modeHelp" aria-label="Wat is het verschil tussen klassiek en expert?">?</button>
     </div>
     <section class="notities" aria-labelledby="notesH">
-      <div class="sechead"><h2 id="notesH">Waarnemingen</h2><span class="caps" id="clueCount">1 van 5</span></div>
+      <div class="sechead metvraag"><h2 id="notesH">Waarnemingen</h2><button type="button" class="vraag" data-vraag="wn" aria-expanded="false" aria-controls="vraagWn" aria-label="Hoe werken de waarnemingen?">?</button><span class="caps" id="clueCount">1 van 5</span></div>
+      <p class="vraagwolk" id="vraagWn" hidden></p>
       <ol class="clues" id="clues"></ol>
       <div class="expertbar" id="notesFoot" hidden>
         <span id="expertHint">Goed nu: 7 punten. Met de volgende waarneming: 6.</span>
@@ -172,7 +175,8 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
       </div>
 
       <section class="det" aria-labelledby="gLabel">
-        <div class="sechead"><h2 id="gLabel"><label for="gInput">Jouw determinatie</label></h2><span class="caps" id="leftLabel"></span></div>
+        <div class="sechead metvraag"><h2 id="gLabel"><label for="gInput">Jouw determinatie</label></h2><small class="detsub">raad welk dier het is</small><button type="button" class="vraag" data-vraag="det" aria-expanded="false" aria-controls="vraagDet" aria-label="Wat is determineren?">?</button><span class="caps" id="leftLabel"></span></div>
+        <p class="vraagwolk" id="vraagDet" hidden></p>
         <div class="det-row">
           <div class="combo">
             <input id="gInput" type="text" autocomplete="off" spellcheck="false" placeholder="Typ een soort of groep, bijv. ‘uil’"
@@ -194,9 +198,10 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
       </section>
 
       <section aria-labelledby="gridH">
-        <div class="sechead"><h2 id="gridH">Jouw determinaties</h2><span class="caps">één tip per foute gok</span></div>
+        <div class="sechead metvraag"><h2 id="gridH">Jouw determinaties</h2><button type="button" class="vraag" data-vraag="tip" aria-expanded="false" aria-controls="vraagTip" aria-label="Welke tips krijg je?">?</button></div>
+        <p class="vraagwolk" id="vraagTip" hidden></p>
         <ol class="tiplist" id="tipList"></ol>
-        <p class="empty" id="gridEmpty">Nog geen determinatie. Na elke foute determinatie krijg je hier één tip: iets wat jouw soort en de gezochte soort gemeen hebben, of waarin ze verschillen.</p>
+        <p class="empty" id="gridEmpty">Nog geen gok gedaan.</p>
         <details class="volledig" id="gridDetails" hidden>
           <summary id="gridSum">Bekijk de volledige vergelijking</summary>
           <p class="fine" id="gridUitleg" hidden>Je ziet per soort alleen wat de tip verteld heeft. Na afloop zie je de hele vergelijking.</p>
@@ -414,7 +419,7 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
 <div class="overlay" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpH">
   <div class="sheet">
     <div class="top"><h2 id="helpH">Spelregels</h2><button class="closebtn" id="closeHelp">Sluiten</button></div>
-    <p class="helpuitleg"><button class="btn line" id="helpUitleg" type="button">Bekijk de uitleg opnieuw</button> <span class="fine">Een korte rondleiding langs het spel in vijf stappen.</span></p>
+    <p class="helpuitleg"><button class="btn line" id="helpUitleg" type="button">Bekijk de uitleg opnieuw</button> <span class="fine">Een korte rondleiding langs het spel in vier stappen.</span></p>
     <div class="helpnieuw"><span class="caps">Uitleg bij nieuwe onderdelen</span><div class="helpnieuwrij" id="helpNieuw"></div></div>
     <p>Elke casus is een waarneming in het veld. Je begint met de locatie en het seizoen. Bij elke foute determinatie komt er een waarneming bij. De waarnemingen zijn kaal: je krijgt alleen wat je ziet of hoort, de interpretatie is aan jou. Je hebt vijf pogingen, en het kan best dat je de soort niet vindt.</p>
     <p>Zoeken kan op de Nederlandse of de wetenschappelijke naam, ook met een tikfout. Typ je een groep, zoals ‘uil’, ‘hert’, ‘vlinder’ of ‘roofvogel’, dan zie je alle soorten uit die groep, ook als het woord niet in hun naam staat.</p>
@@ -581,6 +586,7 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
 <script src="js/opening-nieuw.js?v=202612211419"></script>
 <script src="data/vesti.js?v=202612211419"></script>
 <script src="js/uitleg.js?v=202612211419"></script>
+<script src="js/eerste.js?v=202612211419"></script>
 <script src="js/online.js?v=202612211419"></script>
 <script src="js/league.js?v=202612211419"></script>
 <script src="data/avatars.js?v=202612211419"></script>
