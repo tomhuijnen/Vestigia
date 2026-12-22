@@ -140,7 +140,7 @@ async function draai(browser, base, test, apparaat, thema){
   if (test.speler !== false) await page.addInitScript(() => {
     if (sessionStorage.getItem("test:klaar")) return;         // alleen bij de eerste keer laden, niet na herladen
     sessionStorage.setItem("test:klaar", "1");
-    for (const k of ["vestigia:tutorial", "vestigia:nav-b", "vestigia:welcomeLater", "vestigia:welcomeLater:app"]) localStorage.setItem(k, "1");
+    for (const k of ["vestigia:tutorial", "vestigia:nav-b", "vestigia:welcomeLater", "vestigia:welcomeLater:app", "vestigia:eerstegok"]) localStorage.setItem(k, "1");
   });
   const info = { naam: test.naam, apparaat, thema };
   const t = maakHulp(page, info);
@@ -192,8 +192,8 @@ const TESTS = [
       await t.zie("#welkomH", "het welkom (‘Doorgaan’)");
       await t.beeld("welkom");
       await t.klik(".wk-door");
-      /* de rondleiding (js/uitleg.js): vijf stappen met ‘Volgende’, de laatste heet ‘Aan de slag’ */
-      for (let i = 0; i < 5; i++){
+      /* de rondleiding (js/uitleg.js): vier stappen met ‘Volgende’, de laatste heet ‘Aan de slag’ */
+      for (let i = 0; i < 4; i++){
         await t.zie(".ui-volgende", `stap ${i + 1} van de uitleg`);
         if (i === 1) await t.beeld("uitleg-stap2");
         await t.klik(".ui-volgende"); await t.wacht(300);
@@ -210,6 +210,48 @@ const TESTS = [
       await t.zie("#apIn", "het veld voor de koppelcode");
   } },
 
+  /* rij 169: je eerste casus speel je mee. Na de uitleg eerst de waarneming, dan pas raden */
+  { naam: "eerste-casus-speel-je-mee", url: "?uiterlijk=nieuw&vesti=demo", speler: false, datum: "2027-01-20T12:00:00", thema: ["licht", "donker"], stappen: async t => {
+      await t.klik("#eerstNieuw"); await t.klik(".wk-door"); await t.wacht(900);
+      for (let i = 0; i < 4; i++){ t.klopt(!(await t.page.locator("#raadNu").count()), "‘Ik doe een gok’ staat al in beeld tijdens de uitleg"); await t.beeld("uitleg" + (i + 1)); await t.klik(".ui-volgende"); await t.wacht(700); }
+      await t.zie("#raadNu", "‘Ik doe een gok’ na de uitleg");
+      await t.nietZie(".modebar", "de Expert-knop bij een nieuwe speler");
+      const tel = t.info.apparaat === "telefoon";
+      if (tel) await t.nietZie("#gInput", "de invoerbalk vóór ‘Ik doe een gok’");
+      const los = await t.app(() => { const r = q => document.querySelector(q).getBoundingClientRect(), a = r("#clues li"), b = r("#clues li:nth-child(2)"), h = r("#notesH"); return a.top - 3 >= h.bottom && b.top >= a.bottom + 3; });
+      t.klopt(los, "de uitgelichte waarneming valt over de kop of over rij 2");
+      await t.beeld("eerste");
+      /* ‘Later’: één regel met twee linkjes, ook na herladen */
+      await t.klik("#welcomeLater"); await t.nietZie("#welcome", "de welkomstbalk na ‘Later’"); await t.zie("#krCode", "‘Koppelcode invoeren’"); await t.zie("#krNaam", "‘Kies een naam’");
+      const rij = await t.app(() => [...document.querySelectorAll("#clues li")].slice(1).map(l => { const s = l.querySelector(".labsub"), a = l.querySelector(".lab").getBoundingClientRect(), b = s.getBoundingClientRect(); return Math.abs(a.bottom - b.bottom) < 6; }));
+      t.klopt(rij.every(Boolean), "een ondertitel breekt af naar een nieuwe regel");
+      await t.beeld("koppelregel");
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(4000); await t.sluitPopups();
+      await t.zie("#raadNu", "‘Ik doe een gok’ na herladen"); await t.zie("#krNaam", "de koppelregel na herladen");
+      await t.klik("#raadNu"); await t.zie("#gInput", "het invoerveld na ‘Ik doe een gok’");
+      t.klopt(await t.app(() => document.activeElement === $("gInput") && !$("raadNu")), "na ‘Ik doe een gok’ staat de cursor niet in het veld");
+      await t.beeld("gok");
+      await t.klik('.vraag[data-vraag="wn"]'); await t.zie("#vraagWn", "de uitleg achter het vraagteken"); await t.beeld("vraag");
+      await t.klik('.vraag[data-vraag="tip"]'); await t.nietZie("#vraagWn", "de vorige uitleg als je een andere opent"); await t.zie("#vraagTip", "de uitleg over tips");
+      await t.klik('.vraag[data-vraag="tip"]'); await t.nietZie("#vraagTip", "de uitleg na nog een tik");
+      /* een foute gok: het accent is weg en het spel loopt gewoon door */
+      await t.gok(await t.fout()); await t.wacht(600);
+      t.klopt((await t.stand()).guesses === 1 && !(await t.app(() => /nugokken|eerstecasus/.test(document.documentElement.className))), "na de eerste gok blijft het accent staan");
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(3500); await t.sluitPopups();
+      await t.nietZie("#raadNu", "‘Ik doe een gok’ bij de tweede keer");
+  } },
+  /* rij 169: nieuwe spelers krijgen de Expert-knop na 5 dagcasussen, wie hem al had houdt hem */
+  { naam: "expert-knop-na-vijf", url: "?uiterlijk=nieuw", datum: "2027-01-20T12:00:00", thema: ["licht", "donker"], stappen: async t => {
+      const zet = (n, dag) => t.app(([n, dag]) => { localStorage.removeItem("vestigia:nieuw:expertknop"); localStorage.setItem("vestigia:wrapped-gezien", "1"); localStorage.setItem("vestigia:nieuw:zoekgroepen", "1");
+        const st = store.get(); st.games = {}; st.log = Array.from({ length: n }, (_, i) => ({ t: Date.parse(dag) + i * 864e5, m: "daily", d: 60 + i, s: "das", k: 0, x: false, w: true, p: 1, c: 1 })); store.set(st); startDaily(); }, [n, dag]);
+      await t.sluitPopups();
+      await zet(4, "2027-01-13T12:00:00Z"); await t.nietZie(".modebar", "de Expert-knop na 4 dagcasussen"); await t.wacht(2500); await t.nietZie(".nw-blokje", "de expertuitleg na 4 dagcasussen");
+      await zet(1, "2026-12-20T12:00:00Z"); await t.zie("#modeExpert", "de Expert-knop bij wie vóór de livegang al speelde"); await t.wacht(2500); await t.nietZie(".nw-blokje", "de expertuitleg bij wie de knop al had");
+      await zet(5, "2027-01-13T12:00:00Z"); await t.zie("#modeExpert", "de Expert-knop na 5 dagcasussen");
+      await t.sluitPopups(); await t.zie(".nw-blokje", "de uitleg over expert"); await t.beeld("blokje");
+      await t.klik(".nw-blokje .nw-volg"); await t.wacht(500); await t.nietZie(".nw-blokje", "de uitleg na ‘Begrepen’");
+      await t.klik("#modeExpert"); t.klopt((await t.stand()).expert, "expert start niet");
+  } },
   /* update 179: op de iPhone gaat je account mee naar de app op het beginscherm (code in het adres én in het manifest) */
   { naam: "beginscherm-iphone-code-klaar", url: "?apparaat=demo", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
       await t.page.addInitScript(() => {
@@ -1437,7 +1479,7 @@ const TESTS = [
         await t.page.reload({ waitUntil: "load" }); await t.wacht(3500); await t.sluitPopups();
       }
       await t.app(() => { Uitleg.start(); });
-      for (let i = 1; i <= 5; i++){
+      for (let i = 1; i <= 4; i++){
         await t.wacht(1200);
         const m = await t.app(() => { const r = q => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return { l: b.left, t: b.top, r: b.right, b: b.bottom }; };
           return { vesti: r(".vesti-kijkt"), wolk: r(".vesti-wolk"), kaart: r(".ui-kaart"), spot: r(".ui-spot"), hoog: innerHeight, breed: innerWidth, kop: document.querySelector("#uitlegH").textContent, tekst: document.querySelector(".ui-tekst").textContent }; });
@@ -1449,11 +1491,11 @@ const TESTS = [
           t.klopt(m.vesti.t >= 0 && m.vesti.r <= m.breed, `stap ${i}: Vesti valt buiten beeld (boven ${Math.round(m.vesti.t)})`);
           t.klopt(m.wolk.t >= 0 && !raakt(m.wolk, m.spot) && !raakt(m.wolk, m.kaart), `stap ${i}: het wolkje ligt over de lichtvlek of het kaartje`);
         }
-        if (i === 4) t.klopt(m.tekst.includes(t.info.apparaat === "laptop" ? "balk bovenin" : "balk onderaan het scherm"), "stap 4 noemt de verkeerde plek van de balk");
-        if (i === 5){
-          t.klopt(/je reeks/.test(m.tekst) && /platen/.test(m.tekst), "stap 5 noemt de reeks en de platen niet");
-          if (wie === "naam") t.klopt(/staan je eikels/.test(m.tekst) && /level/.test(m.tekst), "stap 5 noemt de eikels of het level niet");
-        }
+        /* rij 169: het wolkje hoort bij het onderwerp van de stap, en Vesti staat boven het kaartje (op de laptop niet ver rechts) */
+        const id = await t.app(i => Uitleg.STAPPEN[i - 1].id, i);
+        if (m.wolk) t.klopt(await t.app(id => VESTI_WOLKJES["tutorial-" + id].some(w => w.tekst === document.querySelector(".vesti-wolk").textContent), id), `stap ${i}: de opmerking van Vesti hoort bij een andere stap`);
+        if (m.vesti) t.klopt(m.vesti.l < m.kaart.r && m.vesti.r > m.kaart.l, `stap ${i}: Vesti staat ver van het kaartje`);
+        if (i === 4) t.klopt(await t.app(() => { const r = document.querySelector(".ui-spot").getBoundingClientRect(); return Math.abs(r.width - r.height) < 1 && r.top >= 0 && r.right <= innerWidth && getComputedStyle(document.querySelector(".ui-spot")).borderRadius === "50%"; }), "stap 4: de lichtvlek om de avatar is niet rond of valt buiten beeld");
         await t.beeld("stap" + i);
         await t.klik(".ui-volgende");
       }
@@ -1588,7 +1630,7 @@ const TESTS = [
       await t.page.locator(".wk-door").scrollIntoViewIfNeeded();
       await t.beeld("welkom");
       await t.klik(".wk-door");
-      for (let i = 0; i < 5; i++){
+      for (let i = 0; i < 4; i++){
         await t.zie(".ui-volgende", `stap ${i + 1} van de uitleg`);
         await t.wacht(700);
         const [spot, kaart] = await t.app(() => [".ui-spot", ".ui-kaart"].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
@@ -1599,6 +1641,7 @@ const TESTS = [
         await t.klik(".ui-volgende");
       }
       await t.sluitPopups();
+      if (await t.page.locator("#raadNu").isVisible()) await t.klik("#raadNu");      // rij 169: de invoerbalk komt pas na ‘Ik doe een gok’
       await t.zie("#gInput", "het invoerveld");
       const [inv, tab] = await t.app(() => ["#gInput", "#tabbar"].map(s => document.querySelector(s).getBoundingClientRect().toJSON()));
       t.klopt(inv.bottom <= tab.top + 1 || url === "", "het invoerveld zit onder de tabbalk");

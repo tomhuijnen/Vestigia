@@ -1,4 +1,4 @@
-/* Vestigia – uitleg bij de eerste keer: vijf korte kaartjes die naar het echte onderdeel wijzen (een rondleiding).
+/* Vestigia – uitleg bij de eerste keer: vier korte kaartjes die naar het echte onderdeel wijzen (een rondleiding).
    De rest van het scherm wordt donkerder. Steeds ‘Volgende’ en ‘Overslaan’; Esc slaat ook over.
    Start vanzelf alleen bij nieuwe spelers (nog niets gespeeld en geen spelersnaam). Wie al speelde, krijgt eenmalig
    een melding dat de uitleg in het menu staat. Daar staat hij ook voor iedereen: ‘Uitleg opnieuw bekijken’. */
@@ -6,36 +6,22 @@
 
 const Uitleg = (() => {
   const KEY = "vestigia:tutorial";
-  /* Vijf stappen, een korte maar volledige rondleiding voor iemand die Vestigia nog nooit zag (12 november 2026).
+  /* Vier stappen van één of twee zinnen (rij 169, 22 december 2026; eerder vijf). Klassiek en expert staan er niet meer in: de
+     Expert-knop komt pas na 5 dagcasussen (js/eerste.js). Meer uitleg zit achter de vraagtekens op het scherm.
      Werkregel: bij elk nieuw onderdeel hier kijken of het erin hoort en of het geheel nog te volgen is. Langer dan
      vijf stappen wordt het niet: iets nieuws krijgt een bijzin in een bestaande stap, of uitleg op het moment zelf
      (js/nieuw.js). Wat nog niet aan staat (levels, spelersduel), noemt de uitleg ook niet. De dwaalgast noemt hij
      bewust niet: die moet een verrassing blijven tot je hem voor het eerst ziet.
      tekst mag een functie zijn; doel mag een lijst elementen geven (de lichtvlek omvat ze dan allemaal). */
-  const levelsAan = () => typeof Levels !== "undefined" && Levels.zichtbaar && Levels.zichtbaar();
-  const duelAan = () => typeof Duel !== "undefined" && Duel.zichtbaar && Duel.zichtbaar();
-  const naam = () => online.enabled && !!online.player();
-  /* rij 252: in het nieuwe uiterlijk staat de balk op de laptop bovenin, en staan er chips (reeks, platen) in de kop */
-  const balkBoven = () => { const b = $("tabbar").getBoundingClientRect(); return b.top + b.height / 2 < innerHeight / 2; };
-  const chips = () => zichtbaar($("nwReeks")) && zichtbaar($("nwPlaten"));
   const STAPPEN = [
-    { doel: () => document.querySelector("#clues li"), kop: "Welk dier is dit?",
-      tekst: "Elke dag is er één dagcasus, voor iedereen dezelfde: een waarneming van een beschermde diersoort in Nederland. Je begint met één waarneming, de locatie en het seizoen. Bij elke foute gok komt er een waarneming bij, en die worden steeds specifieker: van het habitat tot een spoor, geluid of kenmerk." },
-    { doel: () => $("gInput").closest(".det-row"), kop: "Determineer de soort",
-      tekst: "Typ de Nederlandse of wetenschappelijke naam, of een groep zoals ‘uil’ of ‘vleermuis’, en kies de soort uit de lijst. Je hebt vijf pogingen. Na elke foute gok zie je ook wat jouw soort en de gezochte soort gemeen hebben, of waarin ze verschillen." },
-    { doel: () => document.querySelector(".modebar"), kop: "Klassiek of expert",
-      tekst: "Klassiek: vijf pogingen, en na elke foute gok een waarneming erbij. Expert: je opent zelf waarnemingen en hebt één poging, voor meer punten (en mis je, dan nog één gok voor 1 punt). Voor de ranglijst telt alleen de modus die je die dag als eerste speelt." },
-    { doel: () => $("tabbar"), kop: "Ranglijst, Spelen en Vestiarium",
-      tekst: () => `Met de balk ${balkBoven() ? "bovenin" : "onderaan het scherm"} ga je naar de rest van de app. Bij Ranglijst zie je hoe je het doet ten opzichte van andere spelers, ook in een eigen league. Via Spelen kies je de dagcasus of oefen je per diergroep${duelAan() ? ", en daag je iemand uit voor een spelersduel" : ""}. In het ${NAAM.vestiarium} krijgt elke soort die je vindt een eigen plaat.` },
-    { doel: () => [$("nwReeks"), $("eikelBtn"), $("nwPlaten"), $("menuBtn")], kop: () => chips() ? "Je stand en het menu" : "Je avatar en het menu",
-      tekst: () => (chips()
-        ? `Bovenin staan je reeks (het vlammetje: hoeveel dagen op rij je speelde) en het aantal platen dat je al hebt. ${naam()
-          ? `Daartussen staan je eikels: die verdien je met spelen en besteed je in de shop.${levelsAan() ? " De ring om je avatar toont je level." : ""}`
-          : `Kies je straks een spelersnaam, dan verdien je ook eikels voor de shop${levelsAan() ? " en ervaringspunten" : ""}.`}`
-        : naam()
-        ? `Rechtsboven staan je eikels en je avatar${levelsAan() ? ", met je level in de ring eromheen" : ""}. Eikels verdien je met spelen en besteed je in de shop.`
-        : `Kies je straks een spelersnaam, dan verdien je met spelen eikels${levelsAan() ? " en ervaringspunten" : ""}, en verschijnt je saldo naast je avatar. Eikels besteed je in de shop.`)
-       + " Tik op je avatar voor je profiel, de shop, de bibliotheek, je statistieken en de spelregels, waar je deze uitleg terugvindt." }
+    { id: "casus", doel: () => document.querySelector("#clues li"), kop: "Welk dier is dit?",
+      tekst: "Je krijgt één waarneming uit de natuur. Raad je mis, dan komt er een bij. Elke waarneming verraadt meer." },
+    { id: "raden", doel: () => $("gInput").closest(".det-row"), kop: "Raad de soort",
+      tekst: "Typ een naam of een groep, zoals ‘uil’, en kies uit de lijst. Je hebt vijf pogingen." },
+    { id: "balk", doel: () => $("tabbar"), kop: "Meer dan de dagcasus",
+      tekst: () => `Elke dag is er een nieuwe casus. Hier vind je ook oefenen, de ranglijst en je ${NAAM.vestiarium}, met een plaat van elke soort die je vindt.` },
+    { id: "jij", rond: true, doel: () => $("menuBtn"), kop: "Alles over jou",
+      tekst: "Onder je avatar staan je profiel, de bibliotheek en de spelregels. Zie je een vraagteken in een rondje? Tik erop voor meer uitleg." }
   ];
   const NAV = "vestigia:nav-b";
   const gezien = () => { try { return !!localStorage.getItem(KEY); } catch(e){ return true; } };
@@ -66,9 +52,14 @@ const Uitleg = (() => {
   function plaats(){
     if (!root || !doelEl) return;
     const r = rechthoek(doelEl), pad = 8, spot = root.querySelector(".ui-spot"), kaart = root.querySelector(".ui-kaart");
-    Object.assign(spot.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
+    /* rond (de avatar): een cirkel om het midden, die nooit buiten beeld valt */
+    const rond = !!STAPPEN[stap].rond, mx = r.left + r.width / 2, my = r.top + r.height / 2;
+    const straal = rond ? Math.min(Math.max(r.width, r.height) / 2 + pad, mx - 6, innerWidth - mx - 6, my - 6) : 0;
+    spot.classList.toggle("rond", rond);
+    Object.assign(spot.style, rond ? { left: mx - straal + "px", top: my - straal + "px", width: straal * 2 + "px", height: straal * 2 + "px" }
+      : { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
     const kw = kaart.offsetWidth, kh = kaart.offsetHeight, gap = innerHeight < 500 ? 8 : 14, rand = 8;   // update 94: liggend minder ruimte
-    const midX = Math.min(Math.max(12, r.left + r.width / 2 - kw / 2), innerWidth - kw - 12);
+    const midX = innerWidth < 600 ? Math.round((innerWidth - kw) / 2) : Math.min(Math.max(12, r.left + r.width / 2 - kw / 2), innerWidth - kw - 12);
     const midY = Math.min(Math.max(rand, r.top - pad), innerHeight - kh - rand);
     let top, left, kant;
     if (r.bottom + pad + gap + kh <= innerHeight - rand){ kant = "onder"; top = r.bottom + pad + gap; left = midX; }
@@ -94,7 +85,7 @@ const Uitleg = (() => {
     }
     Object.assign(kaart.style, { top: top + "px", left: left + "px" });
     kaart.classList.toggle("boven", kant === "boven");
-    if (typeof Vesti !== "undefined") Vesti.tutorial(stap, vesti);
+    if (typeof Vesti !== "undefined") Vesti.tutorial(STAPPEN[stap].id, vesti, innerWidth < 900 ? null : kaart);
   }
   function toon(i){
     stap = i;
@@ -122,6 +113,7 @@ const Uitleg = (() => {
     setInert(false);
     window.scrollTo({ top: 0, behavior: "auto" });
     $("menuBtn").focus({ preventScroll: true });
+    Eerste.werkBij();
     const k = klaar; klaar = null; if (k) k();
   }
   function toets(e){
@@ -154,6 +146,7 @@ const Uitleg = (() => {
         setTimeout(() => root && root.classList.remove("intro"), 1100);
       }
       document.body.appendChild(root);
+      Eerste.werkBij();                                 // de uitgelichte eerste waarneming wacht tot na de uitleg
       /* de achtergrond van de welkomstmelding heeft dezelfde tint als de lichtvlek: meteen weg, dan wordt het nooit dubbel donker */
       if (intro && intro.el){ intro.el.style.background = "transparent"; setTimeout(() => intro.el.remove(), 400); }
       setInert(true);
@@ -173,9 +166,8 @@ const Uitleg = (() => {
       el.innerHTML = `<div class="wk-kaart" role="dialog" aria-modal="true" aria-labelledby="welkomH">
           <span class="wk-poot" aria-hidden="true"><svg viewBox="0 0 22 22" width="34" height="34" fill="currentColor"><ellipse cx="11" cy="14" rx="4.2" ry="3.6"/><ellipse cx="5.5" cy="8.6" rx="1.7" ry="2.2"/><ellipse cx="9" cy="5.6" rx="1.7" ry="2.3"/><ellipse cx="13" cy="5.6" rx="1.7" ry="2.3"/><ellipse cx="16.5" cy="8.6" rx="1.7" ry="2.2"/></svg></span>
           <h2 id="welkomH">Welkom bij Vestigia!</h2>
-          <p>Vestigia is een dagelijks determinatiespel over de beschermde dieren van Nederland. Elke dag herken je een soort aan waarnemingen in het veld: waar hij leeft, welke sporen hij achterlaat en hoe hij klinkt.</p>
-          <p><b>Op een leuke manier leren staat voorop.</b> Elke casus die je speelt, maakt je een betere soortkenner.</p>
-          <p class="wk-fijn">Hierna volgt een korte uitleg van de app in vijf stappen.</p>
+          <p>Elke dag herken je één beschermd dier van Nederland, aan sporen, geluiden en de plek waar het leeft.</p>
+          <p class="wk-fijn">Eerst een korte uitleg, in vier stappen.</p>
           <button class="btn wk-door" type="button">Doorgaan</button>
         </div>`;
       if (typeof Vesti !== "undefined") Vesti.welkom(el.querySelector(".wk-kaart"));   // update 81: Vesti stelt zich voor

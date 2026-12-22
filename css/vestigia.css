@@ -3328,3 +3328,15 @@ html.donker .n2niv[aria-pressed="true"]{background:var(--mint)}
 html.donker .pfopt.n2klaar{box-shadow:0 0 0 2px rgba(127,199,154,.25)}
 .wachtrij-av.n2nw{align-items:center; color:var(--ink-2); font-weight:700; font-size:1.2rem}
 .wachtrij-av.n2nw > .laurier{margin:0 8px}
+
+.wachtrij-av.n2nw > .laurier{margin:0 8px}
+
+/* klein vraagteken naast een kop: extra uitleg achter een tik (Tom, 22 december 2026). Raakvlak 44 px via ::after. */
+.metvraag{display:flex; align-items:center; gap:10px}
+.vraag{flex:none; position:relative; width:24px; height:24px; padding:0; border:1.5px solid var(--green); border-radius:50%; background:none; color:var(--green); font:inherit; font-size:.82rem; font-weight:700; line-height:1; cursor:pointer}
+.vraag::after{content:""; position:absolute; inset:-11px}
+.vraag[aria-expanded="true"]{background:var(--green); color:var(--leaf)}
+.vraagwolk{margin:12px 0 14px; padding:12px 15px; border-radius:12px; background:rgba(28,51,38,.06); font-size:.95rem; line-height:1.45}
+.vraagwolk[hidden]{display:none}
+.vraagwolk p{margin:0} .vraagwolk p + p{margin-top:8px}
+html.donker .vraagwolk{background:rgba(255,255,255,.07)}
