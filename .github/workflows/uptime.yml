@@ -1,0 +1,25 @@
+# Vestigia – uptime-bewaking (rij 194): elk half uur kijken of de app en de database antwoorden (tools/uptime.mjs).
+# Lukt het drie keer niet, dan wordt deze taak rood en mailt GitHub de eigenaar (Settings → Notifications → Actions).
+# Goed om te weten: GitHub start geplande taken soms later dan gepland, en zet ze uit als er 60 dagen niets in de repo verandert.
+name: Uptime
+on:
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: [".github/workflows/uptime.yml", "tools/uptime.mjs"]
+permissions:
+  contents: read
+concurrency:
+  group: uptime-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  bereikbaar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/uptime.mjs
