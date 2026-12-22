@@ -595,36 +595,34 @@ html.nieuw .ui-spot{border-radius:var(--r-m)}
 
 /* Spelen-knop: de kring met keuzes (dagcasus, oefenen, duel) */
 html.nieuw .kringvlak{background:color-mix(in srgb, var(--paper) 78%, transparent)}
-/* update 225: het keuzevlak */
+/* update 225: de heuvel met drie bolletjes */
 html.nieuw .kringvlak{background:var(--scrim); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px)}
-html.nieuw .speelkeuze{position:fixed; left:0; right:0; bottom:var(--nw-tab, 70px); padding:18px 16px 26px; background:var(--leaf); border-radius:var(--r-l) var(--r-l) 0 0;
-  transform:translateY(24px); opacity:0; transition:transform .24s cubic-bezier(.2,.8,.3,1), opacity .18s ease}
-html.nieuw .kring.open .speelkeuze{transform:none; opacity:1}
-html.nieuw .speelkeuze h2{margin:0 0 12px; font-family:var(--lees); font-weight:700; font-size:1.3rem; color:var(--ink)}
-html.nieuw .sk-rij{display:grid; gap:8px}
-html.nieuw .sk{all:unset; box-sizing:border-box; display:flex; align-items:center; gap:14px; min-height:68px; padding:10px 14px 10px 10px; border:1px solid var(--rule); border-radius:var(--r-m); cursor:pointer; color:var(--ink); -webkit-tap-highlight-color:transparent}
-html.nieuw .sk:hover{background:var(--none)}
-html.nieuw .sk:active{transform:translateY(1px)}
-html.nieuw .sk:focus-visible{outline:3px solid var(--green); outline-offset:2px}
-html.nieuw .sk-ic{flex:none; width:48px; height:48px; border-radius:var(--r-s); display:grid; place-items:center; color:var(--wit); background:var(--skk); --bold:var(--skk); --zwaardrand:var(--skk)}
-html.nieuw .sk{--skk:var(--bos)} html.nieuw .sk.oefen{--skk:var(--oef-2)} html.nieuw .sk.spelersduel{--skk:var(--du)}
-html.nieuw .sk-t{flex:1; min-width:0; display:grid; gap:1px}
-html.nieuw .sk-t b{font-weight:900; font-size:1.06rem}
-html.nieuw .sk-t small{font-size:.86rem; font-weight:600; color:var(--ink-2)}
-html.nieuw .sk-pijl{width:9px; height:9px; margin-right:4px; border:solid var(--ink-3); border-width:2.4px 2.4px 0 0; transform:rotate(45deg)}
-html.nieuw .sk-vink{width:26px; height:26px; border-radius:50%; background:var(--mint); color:var(--green); display:grid; place-items:center; font-weight:900; font-size:.85rem}
-html.nieuw .sk-tel{min-width:26px; height:26px; padding:0 7px; box-sizing:border-box; border-radius:999px; background:var(--fout-d); color:var(--wit); display:grid; place-items:center; font-weight:900; font-size:.85rem}
-html.nieuw .sk.later{opacity:.6; cursor:default}
-html.nieuw .sk-straks{margin:12px 2px 0; font-size:.84rem; color:var(--ink-2)}
-@media (min-width:900px){
-  html.nieuw .speelkeuze{left:50%; right:auto; bottom:auto; top:calc(66px + env(safe-area-inset-top)); width:400px; margin-left:-200px; padding:18px 16px 16px; border-radius:var(--r-l); transform:translateY(-10px); box-shadow:0 18px 44px -18px var(--sh-3)}
-  html.nieuw body:has(#speelKring.open) .tabbar{z-index:18}
-}
-@media (orientation:landscape) and (max-height:500px) and (max-width:1100px){
-  html.nieuw .speelkeuze{padding:10px 16px 14px} html.nieuw .speelkeuze h2,html.nieuw .sk-straks{display:none}
-  html.nieuw .sk-rij{grid-template-columns:repeat(3,1fr)}
-}
-@media (prefers-reduced-motion:reduce){ html.nieuw .speelkeuze{transition:none} }
+html.nieuw .kringbellen{position:absolute; inset:0; overflow:hidden}
+html.nieuw .heuvel{position:absolute; width:0; height:0; --hv-r:290px; --hv-bg:var(--kaart-2); --hv-ink:var(--wit)}
+html.nieuw .hv-vlak{position:absolute; left:calc(-1 * var(--hv-r)); top:calc(-1 * var(--hv-r)); width:calc(2 * var(--hv-r)); height:calc(2 * var(--hv-r)); border-radius:50%; overflow:hidden;
+  background:radial-gradient(circle, var(--kaart-3) 0%, var(--kaart-1) 78%); color:color-mix(in srgb, var(--wit) 15%, transparent); box-shadow:0 0 0 1px var(--kaart-ring) inset;
+  transform:scale(.1); opacity:0; transition:transform .34s cubic-bezier(.2,.9,.3,1), opacity .16s ease}
+html.nieuw .hv-vlak svg{width:100%; height:100%; display:block}
+html.nieuw .kring.open .hv-vlak{transform:none; opacity:1}
+html.nieuw .hv{all:unset; box-sizing:border-box; position:absolute; left:-55px; top:-40px; width:110px; display:grid; justify-items:center; gap:1px; text-align:center; cursor:pointer; color:var(--hv-ink); -webkit-tap-highlight-color:transparent;
+  transform:scale(.3); opacity:0; transition:transform .36s cubic-bezier(.3,1.4,.5,1) var(--d), opacity .16s ease var(--d)}
+html.nieuw .kring.open .hv{transform:translate(var(--x), var(--y)); opacity:1}
+html.nieuw .hv{--hvk:var(--bos)} html.nieuw .hv.oefen{--hvk:var(--oef-2)} html.nieuw .hv.spelersduel{--hvk:var(--du)}
+html.nieuw .hv-bol{position:relative; width:80px; height:80px; margin-bottom:5px; border-radius:50%; display:grid; place-items:center; background:var(--wit); color:var(--hvk); --bold:var(--wit); --zwaardrand:var(--wit); transition:transform .15s}
+html.nieuw .hv.dag .hv-bol{width:92px; height:92px; margin-top:-6px}
+html.nieuw .hv-bol > svg{width:42px; height:42px} html.nieuw .hv.dag .hv-bol > svg{width:50px; height:50px}
+html.nieuw .hv:hover .hv-bol{transform:scale(1.05)} html.nieuw .hv:active .hv-bol{transform:scale(.95)}
+html.nieuw .hv:focus-visible .hv-bol{outline:3px solid var(--gold); outline-offset:3px}
+html.nieuw .hv b{font-weight:900; font-size:1rem; line-height:1.15}
+html.nieuw .hv small{font-size:.84rem; font-weight:700; opacity:.9}
+html.nieuw .hv-merk{position:absolute; right:-3px; top:-3px; min-width:26px; height:26px; padding:0 6px; box-sizing:border-box; border-radius:999px; display:grid; place-items:center; background:var(--fout-d); color:var(--wit); font-weight:900; font-size:.85rem; box-shadow:0 0 0 3px var(--hv-bg)}
+html.nieuw .hv-merk.vink{background:var(--gold); color:var(--gold-op)}
+html.nieuw .hv.later{cursor:default} html.nieuw .hv.later .hv-bol{opacity:.55}
+html.nieuw .heuvel.omlaag{--hv-r:262px}
+html.nieuw .heuvel.omlaag .hv-vlak{box-shadow:0 0 0 2px var(--wit-2) inset, 0 18px 40px -18px var(--sh-3)}
+html.nieuw .heuvel.dwars{--hv-r:230px} html.nieuw .heuvel.dwars .hv-bol{width:62px; height:62px} html.nieuw .heuvel.dwars .hv-bol > svg{width:34px; height:34px}
+@media (min-width:900px){ html.nieuw body:has(#speelKring.open) .tabbar{z-index:18} }
+@media (prefers-reduced-motion:reduce){ html.nieuw :is(.hv,.hv-vlak,.hv-bol){transition:none} }
 
 /* update 170: foute gok */
 html.nieuw .misbalk{display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:var(--r-m); background:color-mix(in srgb, var(--fout) 12%, var(--leaf)); box-shadow:0 0 0 2px var(--fout) inset; color:var(--ink)}
