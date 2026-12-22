@@ -53,24 +53,8 @@ const Spelen = (() => {
     terug = document.activeElement;
     closeMenu(true);
     const knop = document.querySelector('#tabbar [data-tab="spelen"]'), ic = knop.querySelector(".ic").getBoundingClientRect();
-    /* het middelpunt van de boog ligt iets boven de knop, zodat ook de buitenste namen boven de tabbalk blijven */
-    /* bugcheck nieuw uiterlijk (20 dec): op de laptop staat de tabbalk in het nieuwe uiterlijk bovenin; dan opent de boog naar
-       beneden, anders vlogen de bolletjes boven het scherm uit */
-    const omlaag = ic.top < innerHeight / 2, z = omlaag ? -1 : 1;
-    const cx = ic.left + ic.width / 2, cy = ic.top + ic.height / 2 - 58 * z;
-    const R = Math.min(160, innerWidth / 2 - 40), HOEK = [168, 125, 90, 55, 12];   // de buitenste iets lager, zodat geen naam een bolletje raakt
-    const st = store.get(), i = todayIndex(), gespeeld = finished(st, i, false) || finished(st, i, true);
-    $("kringBellen").innerHTML = BELLEN.map((b, k) => {
-      b = Object.assign({}, b, { later: isLater(b) });
-      const hoek = HOEK[k] * Math.PI / 180;
-      const x = Math.round(R * Math.cos(hoek)), y = Math.round(-R * Math.sin(hoek) * z);
-      const sub = b.later ? "binnenkort" : b.id === "dag" ? (gespeeld ? "gespeeld" : `#${i + 1}`) : b.sub ? b.sub() : "";
-      const stip = !b.later && b.id === "spelersduel" && typeof Duel !== "undefined" && Duel.aantal() ? `<span class="belstip" aria-hidden="true">${Duel.aantal()}</span>` : "";
-      return `<button type="button" class="bel ${b.id}${b.later ? " later" : ""}" data-bel="${b.id}" style="left:${cx}px;top:${cy}px;--x:${x}px;--y:${y}px;--d:${Math.abs(k - 2) * 35}ms"${b.later ? ' aria-disabled="true"' : ""}>
-        <span class="bol">${IC[b.id]}${b.id === "dag" && gespeeld ? `<span class="belvink" aria-hidden="true">✓</span>` : ""}${stip}</span>
-        <span class="bl">${esc(b.label)}</span>${sub ? `<span class="bs">${esc(sub)}</span>` : ""}${b.later && b.datum ? `<span class="bd">${esc(b.datum)}</span>` : ""}</button>`;
-    }).join("");
-    $("kringBellen").querySelectorAll(".bel").forEach(b => b.onclick = () => {
+    if (document.documentElement.classList.contains("nieuw")) tekenKeuze(); else tekenBoog(ic);
+    $("kringBellen").querySelectorAll("[data-bel]").forEach(b => b.onclick = () => {
       const bel = BELLEN.find(x => x.id === b.dataset.bel);
       if (isLater(bel)){ toast(`${bel.label} komt binnenkort.`); return; }
       sluit(true); bel.go();
@@ -81,6 +65,41 @@ const Spelen = (() => {
     if (reduce()) $("speelKring").classList.add("open");
     else requestAnimationFrame(() => requestAnimationFrame(() => $("speelKring").classList.add("open")));
     $("kringBellen").querySelector('[data-bel="dag"]').focus({ preventScroll: true });
+  }
+  const dagGespeeld = () => { const st = store.get(), i = todayIndex(); return finished(st, i, false) || finished(st, i, true); };
+  /* update 225: in het nieuwe uiterlijk geen bolletjes maar één rustig vlak met de drie keuzes: op de telefoon als blad boven
+     de tabbalk, op de laptop als paneel onder ‘Spelen’. Wat nog komt, staat als één regel onderaan. */
+  function tekenKeuze(){
+    const n = typeof Duel !== "undefined" ? Duel.aantal() : 0, gespeeld = dagGespeeld();
+    const sub = { dag: gespeeld ? "Vandaag gespeeld" : `Casus #${todayIndex() + 1} staat klaar`,
+      oefen: omschrijving(keuze()).replace(/^./, c => c.toUpperCase()), spelersduel: n ? `${n} voor jou` : "Daag een andere speler uit" };
+    const rij = ["dag", "oefen", "spelersduel"].map(id => BELLEN.find(b => b.id === id)).map(b => {
+      const later = isLater(b);
+      return `<button type="button" class="sk ${b.id}${later ? " later" : ""}" data-bel="${b.id}"${later ? ' aria-disabled="true"' : ""}>
+        <span class="sk-ic">${IC[b.id]}</span><span class="sk-t"><b>${esc(b.label)}</b><small>${esc(later ? "Binnenkort" : sub[b.id])}</small></span>
+        ${b.id === "dag" && gespeeld ? `<span class="sk-vink" aria-hidden="true">✓</span>` : b.id === "spelersduel" && n && !later ? `<span class="sk-tel" aria-hidden="true">${n}</span>` : `<span class="sk-pijl" aria-hidden="true"></span>`}</button>`;
+    }).join("");
+    $("kringBellen").innerHTML = `<div class="speelkeuze"><h2>Wat wil je spelen?</h2><div class="sk-rij">${rij}</div><p class="sk-straks">Binnenkort: Kwartet en Tweestrijd</p></div>`;
+  }
+  /* het oude uiterlijk: bolletjes in een halve cirkel */
+  function tekenBoog(ic){
+    /* het middelpunt van de boog ligt iets boven de knop, zodat ook de buitenste namen boven de tabbalk blijven */
+    /* bugcheck nieuw uiterlijk (20 dec): op de laptop staat de tabbalk in het nieuwe uiterlijk bovenin; dan opent de boog naar
+       beneden, anders vlogen de bolletjes boven het scherm uit */
+    const omlaag = ic.top < innerHeight / 2, z = omlaag ? -1 : 1;
+    const cx = ic.left + ic.width / 2, cy = ic.top + ic.height / 2 - 58 * z;
+    const R = Math.min(160, innerWidth / 2 - 40), HOEK = [168, 125, 90, 55, 12];   // de buitenste iets lager, zodat geen naam een bolletje raakt
+    const i = todayIndex(), gespeeld = dagGespeeld();
+    $("kringBellen").innerHTML = BELLEN.map((b, k) => {
+      b = Object.assign({}, b, { later: isLater(b) });
+      const hoek = HOEK[k] * Math.PI / 180;
+      const x = Math.round(R * Math.cos(hoek)), y = Math.round(-R * Math.sin(hoek) * z);
+      const sub = b.later ? "binnenkort" : b.id === "dag" ? (gespeeld ? "gespeeld" : `#${i + 1}`) : b.sub ? b.sub() : "";
+      const stip = !b.later && b.id === "spelersduel" && typeof Duel !== "undefined" && Duel.aantal() ? `<span class="belstip" aria-hidden="true">${Duel.aantal()}</span>` : "";
+      return `<button type="button" class="bel ${b.id}${b.later ? " later" : ""}" data-bel="${b.id}" style="left:${cx}px;top:${cy}px;--x:${x}px;--y:${y}px;--d:${Math.abs(k - 2) * 35}ms"${b.later ? ' aria-disabled="true"' : ""}>
+        <span class="bol">${IC[b.id]}${b.id === "dag" && gespeeld ? `<span class="belvink" aria-hidden="true">✓</span>` : ""}${stip}</span>
+        <span class="bl">${esc(b.label)}</span>${sub ? `<span class="bs">${esc(sub)}</span>` : ""}${b.later && b.datum ? `<span class="bd">${esc(b.datum)}</span>` : ""}</button>`;
+    }).join("");
   }
   function sluit(stil){
     if ($("speelKring").hidden) return;

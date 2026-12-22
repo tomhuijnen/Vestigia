@@ -1258,12 +1258,40 @@ const TESTS = [
   } })),
   /* update 126: meesterschap per plaat. Randen en stippen in het Vestiarium, het blok in een open plaat, en het grote
      moment Laag 2 in vier stappen (ring, trofee, lijst, tellers) */
+  /* update 170: een foute gok is meteen zichtbaar, de nieuwe waarneming staat in beeld en de balk gaat weg als je typt */
+  { naam: "foute-gok-zichtbaar", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
+      for (let i = 0; i < 4; i++){
+        const naam = await t.fout(i); await t.gok(naam); await t.wacht(700);
+        await t.zie("#misBalk", "de balk bij een foute gok");
+        const tekst = await t.page.locator("#misBalk").innerText();
+        t.klopt(tekst.includes(`${naam} is het niet`) && /waarneming bij/.test(tekst), `de balk zegt niet wat er gebeurde: ${tekst}`);
+        const mis = await t.app(() => { const r = document.querySelectorAll("#clues > li")[S.revealed - 1].getBoundingClientRect(), d = document.querySelector(".det"), vast = getComputedStyle(d).position === "fixed";
+          return r.bottom > (vast ? d.getBoundingClientRect().top : innerHeight) + 1; });
+        t.klopt(!mis, `waarneming ${i + 2} valt na de foute gok buiten beeld`);
+      }
+      t.klopt(await t.app(() => document.querySelectorAll("#misRij li").length) === 4, "niet alle foute gokken staan in het rijtje");
+      await t.beeld("fout");
+      await t.page.locator("#gInput").pressSequentially("ui"); await t.wacht(100);
+      await t.nietZie("#misBalk", "de balk van de foute gok tijdens het typen");
+      await t.page.locator("#gInput").fill("");
+      await t.gok(await t.doel()); await t.sluitPopups();
+      await t.nietZie("#misBalk", "de balk van de foute gok na een goede determinatie");
+      await t.nietZie("#misRij", "het rijtje foute gokken na afloop");
+  } },
+  { naam: "foute-gok-expert-vangnet", url: "?uiterlijk=nieuw", stappen: async t => {
+      await t.klik("#modeExpert"); await t.sluitPopups();
+      await t.gok(await t.fout(0)); await t.wacht(600);
+      await t.zie("#misBalk", "de balk bij een foute expertgok");
+      t.klopt(/nog één gok/.test(await t.page.locator("#misBalk").innerText()), "de balk noemt het vangnet niet");
+      await t.beeld("vangnet");
+  } },
+
   /* bugcheck nieuw uiterlijk (20 dec): op de laptop staat de tabbalk bovenin; de speelkring moet dan naar beneden openen
      en alle bolletjes moeten in beeld en klikbaar zijn (eerst vlogen ze boven het scherm uit) */
   { naam: "speelkring-in-beeld-nieuw-uiterlijk", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
       await t.klik('#tabbar [data-tab="spelen"]'); await t.wacht(600);
-      const uit = await t.app(() => [...document.querySelectorAll("#kringBellen .bel .bol")].filter(b => { const r = b.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth; }).length);
-      t.klopt(uit === 0, `${uit} bolletjes van de speelkring staan buiten beeld`);
+      const uit = await t.app(() => [...document.querySelectorAll("#kringBellen [data-bel]")].filter(b => { const r = b.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight || r.left < 0 || r.right > innerWidth; }).length);
+      t.klopt(uit === 0, `${uit} keuzes van ‘Wat wil je spelen?’ staan buiten beeld`);
       await t.beeld("kring");
       await t.klik('#kringBellen [data-bel="oefen"]'); await t.wacht(400);
       t.klopt((await t.stand()).mode === "free", "Oefenen uit de speelkring start geen oefencasus");
