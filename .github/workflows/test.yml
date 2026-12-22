@@ -10,8 +10,14 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
+    # update 229: de testset is over 3 machines verdeeld, die tegelijk draaien. Faalt er één, dan lopen de andere door.
+    name: test (deel ${{ matrix.deel }} van 3)
+    strategy:
+      fail-fast: false
+      matrix:
+        deel: [1, 2, 3]
     runs-on: ubuntu-latest
-    timeout-minutes: 30          # de testset duurt rond 20 minuten (update 126: meesterschap erbij)
+    timeout-minutes: 25          # per deel rond de 10 minuten
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,11 +44,11 @@ jobs:
       - name: Datacontrole
         run: node tools/controle.mjs
       - name: Tests in de browser
-        run: NPM_GLOBAL="$(npm root -g)" node tools/test.mjs --beelden
+        run: NPM_GLOBAL="$(npm root -g)" node tools/test.mjs --beelden --deel=${{ matrix.deel }}/3
       - name: Schermafbeeldingen bewaren
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: schermafbeeldingen
+          name: schermafbeeldingen-${{ matrix.deel }}
           path: test-uit/
           retention-days: 14
