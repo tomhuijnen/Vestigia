@@ -1215,6 +1215,38 @@ const TESTS = [
       t.klopt((await t.stand()).mode === "free", "Oefenen uit de speelkring start geen oefencasus");
   } },
 
+  /* rij 243: noodknop voor het nieuwe uiterlijk. Eén schakelaar in index.html zet iedereen terug naar het oude uiterlijk;
+     ?uiterlijk=oud en ?uiterlijk=nieuw gelden alleen in de eigen sessie en gaan vóór de schakelaar */
+  { naam: "noodknop-uiterlijk", datum: "2027-01-02T10:00:00", thema: ["licht", "donker"], stappen: async t => {
+      const kort = [], basis = t.page.url().split("?")[0];
+      const open = async (vraag, wat, nieuw) => {
+        await t.page.goto(basis + vraag, { waitUntil: "load" }); await t.wacht(1200); await t.sluitPopups();
+        const is = await t.app(() => document.documentElement.classList.contains("nieuw"));
+        if (is !== nieuw) kort.push(`${wat}: hoort het ${nieuw ? "nieuwe" : "oude"} uiterlijk te zijn`);
+        await t.zie("#gInput", `het invoerveld (${wat})`); await t.zie("#tabbar", `de tabbalk (${wat})`);
+      };
+      const wis = () => t.app(() => sessionStorage.removeItem("vestigia:uiterlijk"));
+      await open("", "2 januari", true); await t.beeld("nieuw");
+      await open("?uiterlijk=oud", "?uiterlijk=oud", false); await t.beeld("oud");
+      await open("", "?uiterlijk=oud blijft in de sessie", false);
+      await open("?uiterlijk=nieuw", "?uiterlijk=nieuw", true);
+      await wis();
+      let raak = 0;
+      await t.page.route(u => u.href.split("?")[0] === basis, async r => {
+        const a = await r.fetch(), oud = await a.text(), om = oud.replace("var TERUG_NAAR_OUD = false;", "var TERUG_NAAR_OUD = true;");
+        if (om !== oud) raak++;
+        await r.fulfill({ response: a, body: om });
+      });
+      await open("", "noodknop aan", false); await t.beeld("noodknop-aan");
+      t.klopt(raak === 1, "de regel ‘var TERUG_NAAR_OUD = false;’ staat niet (meer) zo in index.html");
+      const s = await t.stand(); t.klopt(s.mode === "daily" && s.status === "playing", "met de noodknop aan staat de dagcasus niet klaar");
+      await open("?uiterlijk=nieuw", "noodknop aan, zelf nieuw bekijken", true);
+      t.klopt(!kort.length, kort.join(" · "));
+  } },
+  { naam: "noodknop-uiterlijk-voor-1-januari", datum: "2026-12-31T23:30:00+01:00", stappen: async t => {
+      t.klopt(!(await t.app(() => document.documentElement.classList.contains("nieuw"))), "vóór 1 januari hoort het oude uiterlijk te staan");
+  } },
+
   /* rij 228: plaatteller als chip in de kop (nieuw uiterlijk); tik = naar het Vestiarium; de kop blijft op één regel op 390 px */
   { naam: "plaatteller-chip-nieuw-uiterlijk", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
       await t.sluitPopups();
