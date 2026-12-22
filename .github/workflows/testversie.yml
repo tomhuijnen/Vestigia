@@ -1,0 +1,41 @@
+# Vestigia – de testversie online zetten (rij 175): een push naar de branch 'test' zet die stand op Cloudflare Pages
+# (project vestigia-test), met de testdatabase en een balk TEST. De echte app verandert hier niet door.
+# Een update proberen:  git push -f origin mijn-branch:test   en pas na akkoord een PR naar main.
+# Nodig in Settings, Secrets and variables, Actions: CLOUDFLARE_API_TOKEN (recht: Account, Cloudflare Pages, Edit) en CLOUDFLARE_ACCOUNT_ID.
+name: Testversie
+on:
+  push:
+    branches: [test]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: testversie
+  cancel-in-progress: true
+jobs:
+  testversie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Versienummer
+        run: TZ=Europe/Amsterdam node tools/versie.mjs
+      - name: Datacontrole
+        run: node tools/controle.mjs
+      - name: Testversie maken
+        run: node tools/testversie.mjs
+      - name: Staan de sleutels van Cloudflare klaar?
+        run: |
+          [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] || { echo "::error::CLOUDFLARE_API_TOKEN of CLOUDFLARE_ACCOUNT_ID ontbreekt bij de geheimen van deze repo."; exit 1; }
+      - name: Online zetten
+        run: |
+          npx --yes wrangler@4 pages project create vestigia-test --production-branch=test 2>&1 | tee maak.txt || grep -qi "already exists" maak.txt || { echo "::error::$(grep -m1 -i error maak.txt)"; exit 1; }
+          npx --yes wrangler@4 pages deploy uit-test --project-name=vestigia-test --branch=test --commit-dirty=true 2>&1 | tee zet.txt || { echo "::error::$(grep -m1 -i error zet.txt)"; exit 1; }
+          echo "::notice::$(npx --yes wrangler@4 pages project list 2>/dev/null | grep vestigia-test)"
+        shell: bash   # met pipefail
