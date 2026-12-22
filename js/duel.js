@@ -321,6 +321,17 @@ const Duel = (() => {
     if (o) try { await Nieuw.toon(o); } catch(e){}
   }
 
+  /* vraagteken naast de kop (Tom, 22 december): op het scherm alleen het nodige, de volledige regels achter een tik */
+  function regels(){
+    const b = $("duelVraag"), w = $("duelRegels"); if (!b || !w) return;
+    w.innerHTML = `<p><b>Tijd.</b> 48 uur om aan te nemen, daarna allebei 48 uur om te spelen. Je eerste casus openen telt als aannemen. Zaterdag en zondag tellen niet mee.</p>
+      <p><b>Te laat.</b> Niet aangenomen: het duel vervalt. Ben jij te laat en de ander klaar, dan verlies je. Zijn jullie allebei te laat, dan vervalt het.</p>
+      <p><b>Beloning.</b> 3 eikels plus 1 per punt, en 10 extra bij winst of 5 bij gelijkspel (hooguit 60 per dag), plus XP. Een soort die je goed hebt, komt in je ${NAAM.vestiarium}. Een duel telt niet voor de ranglijst.</p>
+      <p><b>Hoeveel.</b> Vijf duels tegelijk, en één tegelijk met dezelfde speler.</p>`;
+    b.onclick = () => { w.hidden = !w.hidden; b.setAttribute("aria-expanded", String(!w.hidden)); };
+  }
+  regels();
+
   /* ---------- het scherm Spelersduel ---------- */
   let paneelOpen = false, revanche = null, gekozen = null, kiesExpert = null;
   async function open(opts){
@@ -333,8 +344,8 @@ const Duel = (() => {
     await uitleg();
     /* rij 182: wie de oude regels kende, leest één keer wat er veranderde. Boven de lijst, want die wordt opnieuw getekend. */
     await klaar;
-    if (VIEW === "duel" && !demo && p() && Nieuw.vers("duelklok") && !Wachtrij.ietsOpen()) Nieuw.blokjes("duelklok", [{ na: $("duelH").parentElement.parentElement,
-      tekst: "De klok is anders: je hebt 48 uur om een duel aan te nemen, en daarna 48 uur om te spelen. Zaterdag en zondag tellen niet mee. Ben je te laat, dan verlies je. Duels die al liepen, houden de oude regels." }]);
+    if (VIEW === "duel" && !demo && p() && Nieuw.vers("duelklok") && !Wachtrij.ietsOpen()) Nieuw.blokjes("duelklok", [{ na: $("duelView").querySelector(".dexhead"),
+      tekst: "Je hebt nu 48 uur om een duel aan te nemen, en daarna 48 uur om te spelen. Het weekend telt niet mee. Te laat is verlies." }]);
   }
   let laden = 0;
   async function render(){
@@ -390,9 +401,7 @@ const Duel = (() => {
       ${sectie("De uitslag is binnen", g.uitslag, kaartUitslag)}
       ${sectie("Wacht op de ander", g.wacht, kaartWacht)}
       ${sectie("Afgelopen", g.klaar.slice(0, 15), kaartKlaar)}
-      ${!ls.length ? `<p class="rankempty">${bezig ? "Duels laden…" : "Je hebt nog geen duels gespeeld. Daag een leaguegenoot uit, of deel een link in de groepsapp."}</p>` : ""}
-      <p class="fine">Aannemen kan 48 uur. Daarna hebben jullie allebei 48 uur om te spelen; zaterdag en zondag tellen niet mee. Ben je te laat, dan verlies je.</p>
-      <p class="fine">Een duel telt niet voor de ranglijst. Een soort die je goed hebt, komt wel in je ${NAAM.vestiarium}. Je krijgt 3 eikels plus 1 per punt dat je haalt, en 10 extra als je wint of 5 bij gelijkspel (hooguit 60 per dag), plus XP. Je kunt vijf duels tegelijk uit hebben staan, en één tegelijk met dezelfde speler.</p>`;
+      ${!ls.length ? `<p class="rankempty">${bezig ? "Duels laden…" : "Je hebt nog geen duels gespeeld. Daag een leaguegenoot uit, of deel een link in de groepsapp."}</p>` : ""}`;
     if ($("duUitdagen")) $("duUitdagen").onclick = () => { paneelOpen = !paneelOpen; revanche = null; teken(cache(), false); if (paneelOpen) setTimeout(() => $("duTegen") && $("duTegen").focus(), 50); };
     if (paneelOpen && kan) paneel();
     body.querySelectorAll("[data-du]").forEach(b => b.onclick = () => actie(b.dataset.du, b.dataset.id, b));
@@ -473,7 +482,7 @@ const Duel = (() => {
       <p class="fine" id="duModusUitleg">${expert ? "Expert: één determinatie per casus, tot 7 punten; hoe minder waarnemingen je opent, hoe meer. Mis je, dan nog één gok voor 1 punt." : "Klassiek: vijf pogingen per casus; hoe eerder goed, hoe meer punten."}</p>
       ${revanche ? `<p class="fine">Revanche: dezelfde tegenstander, drie nieuwe casussen.</p>` : ""}
       <div class="actions"><button class="btn" id="duStart">Start het duel</button><button class="linklike" id="duAnnuleer">Annuleren</button><span class="msg" id="duStartMsg"></span></div>
-      <p class="fine">Op naam kun je zelf meteen spelen; met een link zodra iemand hem aanneemt. Na het aannemen hebben jullie 48 uur (het weekend telt niet mee). Stop je halverwege, dan ga je later verder waar je was. Ben je niet op tijd klaar, dan verlies je.</p>`;
+      <p class="fine">Na het aannemen hebben jullie allebei 48 uur. Het weekend telt niet mee.</p>`;
     const inp = $("duTegen"), link = $("duLink");
     const kies = naam => { gekozen = naam; inp.value = naam; link.checked = false; zoek(naam); };
     inp.oninput = () => { gekozen = inp.value.trim(); if (gekozen) link.checked = false; clearTimeout(zoekT); zoekT = setTimeout(() => zoek(inp.value), 250); };
@@ -640,9 +649,9 @@ const Duel = (() => {
         <div class="top"><span class="caps">Spelersduel</span><button class="iconbtn" id="duPopX" aria-label="Sluiten"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
         <div class="duuitdaging">${av(d.tegen, "mid")}<h2 id="duelPopH">${aangenomen ? `${esc(d.tegen)} nam je duel aan!` : `${esc(d.tegen)} daagt je uit!`}</h2>
           <p>${aangenomen ? `Nu kunnen jullie allebei spelen: drie casussen in <b>${esc(modus(d))}</b>. Jullie hebben ${esc(totWanneer(d.verloopt))}.`
-               : vrij ? `Drie casussen in <b>${esc(modus(d))}</b>. Neem je de uitdaging aan, dan hebben jullie allebei 48 uur voor dezelfde casussen. Het weekend telt niet mee.`
-               : open_(d) ? `Drie casussen in <b>${esc(modus(d))}</b>. Met ‘Speel nu’ neem je de uitdaging aan. Dan heb je 48 uur om ze te spelen; het weekend telt niet mee. Aannemen kan ${esc(totWanneer(d.verloopt))}.`
-               : `Drie casussen in <b>${esc(modus(d))}</b>. ${esc(d.tegen)} speelt dezelfde casussen; jullie hebben ${esc(totWanneer(d.verloopt))}.`} Wie de meeste punten haalt, wint.${d.regels >= 2 ? " Ben je niet op tijd klaar, dan verlies je." : ""}</p></div>
+               : vrij ? `Drie casussen in <b>${esc(modus(d))}</b>. Neem je de uitdaging aan, dan hebben jullie allebei 48 uur.`
+               : open_(d) ? `Drie casussen in <b>${esc(modus(d))}</b>. Aannemen kan ${esc(totWanneer(d.verloopt))}. Tik je op ‘Speel nu’, dan heb je 48 uur.`
+               : `Drie casussen in <b>${esc(modus(d))}</b>. ${esc(d.tegen)} speelt dezelfde casussen; jullie hebben ${esc(totWanneer(d.verloopt))}.`}${d.regels >= 2 ? " Te laat is verlies." : ""}</p></div>
         <div class="actions"><button class="btn" id="duJa">${vrij ? "Neem de uitdaging aan" : "Speel nu"}</button>${!vrij && !aangenomen ? `<button class="btn line" id="duNee">Afwijzen</button>` : ""}<button class="linklike" id="duLater">Later</button><span class="msg" id="duPopMsg"></span></div>
         <p class="fine">Wat de ander deed, zie je pas als jullie allebei klaar zijn. Een duel telt niet voor de ranglijst.</p>`;
       pop.hidden = false; $("duJa").focus({ preventScroll: true });

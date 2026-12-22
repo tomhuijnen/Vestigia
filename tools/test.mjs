@@ -830,6 +830,9 @@ const TESTS = [
         [/Daan nam het duel niet aan/, "niet aangenomen"], [/Geen van jullie was op tijd klaar/, "allebei te laat"]]) t.klopt(re.test(tx), `${wat} ontbreekt: ${tx.slice(0, 900)}`);
       t.klopt(await t.app(() => document.querySelectorAll('[data-du="weiger"]').length) === 1, "Afwijzen hoort alleen bij een duel dat je nog niet aannam");
       await t.beeld("lijst");
+      await t.nietZie("#duelRegels", "de volledige regels vóór een tik op het vraagteken"); await t.klik("#duelVraag");
+      t.klopt(/allebei te laat, dan vervalt het/.test(await t.page.locator("#duelRegels").innerText()), "de volledige regels staan niet achter het vraagteken");
+      await t.beeld("regels"); await t.klik("#duelVraag"); await t.nietZie("#duelRegels", "de regels na nog een tik");
       await t.app(() => document.querySelector(".duelsec:last-of-type").scrollIntoView()); await t.beeld("afgelopen");
       /* de uitslag bij te laat: uitleg, geen eikels */
       await t.app(() => document.querySelector('[data-du="onthul"][data-id="laat"]').click()); await t.wacht(4500);
@@ -850,11 +853,11 @@ const TESTS = [
       await t.speelkring("spelersduel");
       /* de uitleg bij de eerste keer: stap 2 noemt de nieuwe klok */
       await t.page.locator("button", { hasText: /^Volgende$/ }).filter({ visible: true }).first().click(); await t.wacht(400);
-      t.klopt(await t.app(() => /48 uur om hem aan te nemen/.test(document.body.innerText)), "de nieuwe regels staan niet in de duel-uitleg");
+      t.klopt(await t.app(() => /48 uur om een uitdaging aan te nemen/.test(document.body.innerText)), "de nieuwe regels staan niet in de duel-uitleg");
       await t.beeld("uitleg"); await t.sluitPopups();
       await t.page.reload({ waitUntil: "load" }); await t.wacht(3000);
       await t.zie("#duelPop", "de pop-up met de uitdaging");
-      t.klopt(/Met ‘Speel nu’ neem je de uitdaging aan[\s\S]*Aannemen kan tot maandag 12:00/.test(await t.page.locator("#duelPopBody").innerText()), "de pop-up zegt niet dat spelen aannemen is");
+      t.klopt(/Aannemen kan tot maandag 12:00\. Tik je op ‘Speel nu’, dan heb je 48 uur/.test(await t.page.locator("#duelPopBody").innerText()), "de pop-up zegt niet dat spelen aannemen is");
       await t.beeld("uitdaging");
   } },
   /* wie al speelde vóór de nieuwe klok, leest op het duelscherm één keer wat er veranderde; een nieuwe speler niet */

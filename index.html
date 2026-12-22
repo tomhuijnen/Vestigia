@@ -266,9 +266,10 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
   <!-- update 16: spelersduel (js/duel.js) -->
   <section id="duelView" hidden aria-labelledby="duelH">
     <div class="dexhead">
-      <div><h2 id="duelH">Spelersduel</h2><p>Daag een speler uit: jullie spelen dezelfde drie casussen. Meeste punten wint; gelijke punten is gelijkspel.</p></div>
+      <div><div class="metvraag"><h2 id="duelH">Spelersduel</h2><button type="button" class="vraag" id="duelVraag" aria-expanded="false" aria-controls="duelRegels" aria-label="Hoe werkt het duel?">?</button></div><p>Jullie spelen dezelfde drie casussen. Meeste punten wint.</p></div>
       <div class="dexcount" id="duelTotaal">–<small>gewonnen</small></div>
     </div>
+    <div class="vraagwolk" id="duelRegels" hidden></div>
     <div id="duelBody"></div>
   </section>
 
