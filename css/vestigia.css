@@ -1900,6 +1900,7 @@ html.donker #gameView .uitslagbalk.mis .btn{background:#a64a33; border-color:#a6
 .apstappen .apstapic{flex:0 0 30px; height:30px; border-radius:8px; display:grid; place-items:center; background:#eef3f8; color:#2a6fd6; font-weight:700}
 .aplet{padding:10px 12px; border-radius:10px; background:#fbf3e2; border-left:4px solid #c99a3b; font-size:.92rem}
 /* rij 195: account verwijderen */
+.overlay.accpop{z-index:70}
 .accweg{color:#a8352a; text-decoration-color:currentColor}
 .accpop .flab b{text-transform:none; letter-spacing:0; color:var(--ink)}
 html.donker .accweg{color:#ff9a8a}

@@ -1368,11 +1368,40 @@ const TESTS = [
       t.klopt(gevraagd.length === 2 && gevraagd[1].p_naam === "testmees " && gevraagd[1].p_key === "x", "de server kreeg niet de goede gegevens");
       await t.page.keyboard.press("Escape"); await t.zie("#accOpnieuw", "het slotscherm na Esc");
       t.klopt(await t.app(() => !localStorage.getItem("vestigia:player") && !Object.keys(store.get().dex || {}).length), "op dit apparaat staat nog iets van het account");
+      /* een antwoord dat nog onderweg was of het opslaan bij het sluiten zet niets terug */
+      t.klopt(await t.app(() => { store.set({ dex: { das: { w: 1 } } }); localStorage.setItem("vestigia:wallet", "{}"); return !localStorage.getItem("veldcasus:v1") && !localStorage.getItem("vestigia:wallet"); }), "de oude pagina kan nog iets terugschrijven");
       await t.klik("#accOpnieuw"); await t.wacht(2500);
-      const na = await t.app(() => ({ speler: localStorage.getItem("vestigia:player"), dex: Object.keys(store.get().dex || {}).length, ander: localStorage.getItem("andere-site"), merk: localStorage.getItem("vestigia:gewist"), thema: localStorage.getItem("vestigia:thema") }));
-      t.klopt(!na.speler && !na.dex && !na.merk, "na opnieuw beginnen is de app niet leeg: " + JSON.stringify(na));
+      const na = await t.app(() => ({ speler: localStorage.getItem("vestigia:player"), dex: Object.keys(store.get().dex || {}).length, ander: localStorage.getItem("andere-site"), thema: localStorage.getItem("vestigia:thema") }));
+      t.klopt(!na.speler && !na.dex, "na opnieuw beginnen is de app niet leeg: " + JSON.stringify(na));
       t.klopt(na.ander === "blijft" && na.thema, "er is iets gewist dat niet van je account was");
   } })),
+  /* rij 195: begin je in een ander tabblad opnieuw terwijl het slotscherm nog openstaat, dan blijft dat nieuwe account heel */
+  { naam: "account-verwijderen-twee-tabbladen", op: ["telefoon"], stappen: async t => {
+      const kop = { contentType: "application/json", headers: { "access-control-allow-origin": "*" } };
+      await t.page.route(/rpc\/account_verwijderen/, r => r.fulfill({ status: 204, body: "", ...kop }));
+      const speler = naam => JSON.stringify({ id: "00000000-0000-4000-8000-00000000000" + naam.length, key: "x", name: naam });
+      await t.app(s => { localStorage.setItem("vestigia:player", s); showProfiel(); }, speler("Testmees"));
+      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });
+      const twee = await t.page.context().newPage(); await twee.goto(t.page.url(), { waitUntil: "load" }); await twee.waitForTimeout(1500);
+      await t.klik("#pfWeg"); await t.klik("#accDoor"); await t.page.locator("#accIn").fill("Testmees"); await t.klik("#accWeg"); await t.zie("#accOpnieuw", "het slotscherm");
+      await twee.evaluate(s => { localStorage.setItem("vestigia:player", s); const st = store.get(); st.dex = { das: { w: 1, seen: 1 } }; store.set(st); }, speler("Nieuweling"));
+      const heel = p => p.evaluate(() => /Nieuweling/.test(localStorage.getItem("vestigia:player") || "") && !!store.get().dex.das);
+      await twee.reload({ waitUntil: "load" }); await twee.waitForTimeout(1500); t.klopt(await heel(twee), "het nieuwe account is weg na herladen van het tweede tabblad");
+      await t.klik("#accOpnieuw"); await t.wacht(2000); t.klopt(await heel(t.page), "het nieuwe account is weg na ‘Opnieuw beginnen’");
+      await twee.close();
+  } },
+  /* rij 195: het antwoord valt weg, maar de server had het account al verwijderd */
+  { naam: "account-verwijderen-antwoord-kwijt", op: ["telefoon"], stappen: async t => {
+      const kop = { contentType: "application/json", headers: { "access-control-allow-origin": "*" } };
+      let na = "weg";
+      await t.page.route(/rpc\/account_verwijderen/, r => na === "weg" ? r.abort() : r.fulfill({ status: 403, body: JSON.stringify({ code: "28000", message: "Onbekende speler" }), ...kop }));
+      await t.page.route(/rpc\/account_is_verwijderd/, r => na === "weg" ? r.abort() : r.fulfill({ status: 200, body: "true", ...kop }));
+      await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Testmees" })); showProfiel(); });
+      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });
+      await t.klik("#pfWeg"); await t.klik("#accDoor"); await t.page.locator("#accIn").fill("Testmees"); await t.klik("#accWeg"); await t.wacht(400);
+      t.klopt(/weten niet of het gelukt is/.test(await t.page.locator("#accMsg").innerText()), "zonder antwoord zegt de app toch dat het mislukt is");
+      na = "terug"; await t.klik("#accWeg"); await t.zie("#accOpnieuw", "het slotscherm bij de tweede poging");
+  } },
   /* rij 195: je tweede apparaat. Alleen wissen als de server zegt dat het een eigen verzoek was */
   { naam: "account-elders-verwijderd", stappen: async t => {
       let echt = "false"; const kop = { contentType: "application/json", headers: { "access-control-allow-origin": "*" } };
@@ -1383,7 +1412,9 @@ const TESTS = [
       t.klopt(await t.app(() => !!localStorage.getItem("vestigia:player") && !!store.get().dex.das), "voortgang gewist terwijl het account niet zelf verwijderd was");
       await t.nietZie("#accPop", "de melding over een verwijderd account");
       echt = "true"; await t.page.reload({ waitUntil: "load" });
-      await t.zie("#accOpnieuw", "de melding ‘Je account is verwijderd’"); await t.beeld("elders");
+      await t.zie("#accOpnieuw", "de melding ‘Je account is verwijderd’"); await t.wacht(4500); await t.beeld("elders");
+      const open = await t.app(() => [...document.querySelectorAll(".overlay, .uitleg")].filter(x => !x.hidden && x.getClientRects().length).map(x => x.id || x.className));
+      t.klopt(open.length === 1 && open[0] === "accPop", "er staan meer vensters tegelijk open: " + open.join(", "));
       t.klopt(await t.app(() => !localStorage.getItem("vestigia:player") && !Object.keys(store.get().dex || {}).length), "op het tweede apparaat staat nog iets");
   } },
   /* update 94: telefoon liggend — welkom en rondleiding passen, het kaartje bedekt de lichtvlek nooit, invoer blijft bereikbaar */

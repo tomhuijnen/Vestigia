@@ -56,7 +56,7 @@ const Account = (() => {
         <li>Je antwoorden op de Soortkennischeck</li></ul></div>
       <div class="acclijst"><h3>Dit blijft, zonder je naam</h3><ul>
         <li>Je gespeelde casussen en duels: de scores van andere spelers hangen ervan af</li></ul></div>
-      <p class="fine">Lopende duels stoppen. Beheer je een league, dan neemt een ander lid het over.</p>
+      <p class="fine">Een lopend duel mag je tegenstander nog afmaken. Beheer je een league, dan neemt een ander lid het over.</p>
       <div class="actions acckeus"><button class="btn" id="accNee" type="button">Toch niet</button><button class="btn line" id="accDoor" type="button">Ga verder</button></div>`);
     $("accNee").onclick = sluit;
     $("accDoor").onclick = stap2;
@@ -81,25 +81,29 @@ const Account = (() => {
     const dicht = ja => ["accWeg", "accNee", "accIn", "accX"].forEach(id => { if ($(id)) $(id).disabled = ja; });
     bezig = true; dicht(true);
     $("accMsg").textContent = "Even geduld…";
-    let weg = false, fout = null;
+    let weg = false, fout = null;   // weg: true, false of null (we weten het niet)
     try { await online.rpc("account_verwijderen", { p_id: p.id, p_key: p.key, p_naam: naam }); weg = true; }
     catch(e){
-      fout = e;
-      /* geen antwoord gekregen: misschien is het op de server wel gelukt */
-      if (!e || !e.status || e.status >= 500) weg = await isWeg(p.id);
+      fout = e || {};
+      /* geen antwoord gekregen, of een eerdere poging lukte toch: vraag na of het account al weg is */
+      const verstuurd = fout.message !== "Geen internet";
+      if (verstuurd && (!fout.status || fout.status >= 500 || onbekend(fout))) weg = await isWeg(p.id);
     }
     bezig = false;
     if (weg){ await opruimen(); toonKlaar(false); return; }
     dicht(false);
-    $("accMsg").textContent = fout && fout.status === 404 ? "Dat kan nu nog niet. Probeer het later opnieuw." : "Je account is niet verwijderd. " + foutTekst(fout);
+    $("accMsg").textContent = weg === null ? "We kregen geen antwoord, dus we weten niet of het gelukt is. Controleer je internetverbinding en probeer het opnieuw."
+      : fout.status === 404 ? "Dat kan nu nog niet. Probeer het later opnieuw." : "Je account is niet verwijderd. " + foutTekst(fout);
   }
+  const onbekend = e => !!e && e.status >= 400 && e.status < 500 && /^Onbekende speler/.test(e.message || "");
   async function isWeg(id){
-    try { return (await online.rpc("account_is_verwijderd", { p_id: id })) === true; } catch(e){ return false; }
+    try { return (await online.rpc("account_is_verwijderd", { p_id: id })) === true; } catch(e){ return null; }
   }
 
   /* ---------- daarna ---------- */
   async function opruimen(){
-    wisLokaal(true);
+    klaar = true;                       // eerst: vanaf nu start er niets nieuws meer (js/app.js) en kan het venster niet dicht
+    wisLokaal();
     /* de aanmelding voor meldingen in deze browser opzeggen; lukt dat niet, dan kent de server hem toch al niet meer */
     try {
       if ("serviceWorker" in navigator){
@@ -109,21 +113,28 @@ const Account = (() => {
     } catch(e){}
   }
   function toonKlaar(ander){
-    klaar = true;
+    /* dit is het laatste scherm van deze pagina: alles wat er nog openstond gaat weg, nooit twee vensters tegelijk */
     if ($("toast")) $("toast").hidden = true;
+    document.querySelectorAll(".overlay, #speelKring, #wrapped, #soortencheck").forEach(x => { if (x !== el) x.hidden = true; });
+    document.querySelectorAll(".uitleg").forEach(x => x.remove());
+    if (typeof Vesti !== "undefined") Vesti.weg();
     toon(kop("Je account is verwijderd", "Vestigia") + (ander
       ? `<p>Je hebt je account op een ander apparaat verwijderd. Daarom zijn je gegevens ook hier gewist.</p>`
       : `<p>Je gegevens zijn gewist, ook op dit apparaat. Andere apparaten waarop je speelde, volgen zodra je Vestigia daar opent.</p><p>Bedankt voor het meespelen!</p>`) +
       `<div class="actions"><button class="btn" id="accOpnieuw" type="button">Opnieuw beginnen</button></div>`);
-    /* begon je intussen in een ander tabblad opnieuw, dan blijft dat staan */
-    $("accOpnieuw").onclick = () => { if (!online.account()) wisLokaal(true); location.replace(location.pathname); };
+    $("accOpnieuw").onclick = () => location.replace(location.pathname);
     $("accOpnieuw").focus({ preventScroll: true });
   }
-  /* online.js: de server kent dit account niet (meer). Alleen wissen als het echt een eigen verwijderverzoek was. */
+  /* online.js: de server kent dit account niet (meer). Alleen wissen als het echt een eigen verwijderverzoek was.
+     Geeft true als dat zo is (of als dat venster al openstaat). */
   async function elders(p){
-    if (bezig || klaar || !p || !(await isWeg(p.id))) return;
-    const nu = online.account(); if (!nu || nu.id !== p.id || bezig || klaar) return;
-    await opruimen(); toonKlaar(true);
+    if (bezig || klaar) return true;
+    if (!p || (await isWeg(p.id)) !== true) return false;
+    const nu = online.account(); if (bezig || klaar) return true;
+    if (!nu || nu.id !== p.id) return false;
+    await opruimen(); toonKlaar(true); return true;
   }
-  return { sectie, bind, elders };
+  /* true = het account is weg en het slotscherm staat er: de app start niets meer op */
+  const dicht = () => klaar;
+  return { sectie, bind, elders, onbekend, dicht };
 })();

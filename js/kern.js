@@ -243,16 +243,20 @@ function dailyTarget(i){ return BY_ID.get(daily(i).id); }
    Bij de omzetting blijft een kopie van de oude gegevens staan onder veldcasus:backup-v1. */
 const STORE_KEY = "veldcasus:v1", STORE_V = 2;
 /* rij 195: na het verwijderen van je account alles van Vestigia op dit apparaat wissen (js/account.js). Alleen onze eigen sleutels:
-   op hetzelfde adres kan een andere site iets bewaren. De keuze licht/donker blijft. Met opnieuw = true blijft er een merkje
-   achter, zodat het bij de volgende keer laden nog eens gebeurt: de open pagina kan bij het sluiten zelf nog iets bewaren. */
-function wisLokaal(opnieuw){
+   op hetzelfde adres kan een andere site iets bewaren. De keuze licht/donker blijft. Daarna kan deze open pagina niets meer
+   bewaren (een antwoord dat nog onderweg was, of het opslaan bij het sluiten), dus er komt ook niets terug. Bewust geen merkje
+   voor de volgende keer laden: begon je intussen in een ander tabblad opnieuw, dan zou dat nieuwe account gewist worden. */
+function wisLokaal(){
+  const VAN_ONS = /^(vestigia|veldcasus):/, BLIJFT = ["vestigia:thema", "vestigia:uiterlijk"];
   for (const s of ["localStorage", "sessionStorage"]) try {
     const o = globalThis[s];
-    for (const k of Object.keys(o)) if (/^(vestigia|veldcasus):/.test(k) && k !== "vestigia:thema" && k !== "vestigia:uiterlijk") o.removeItem(k);
+    for (const k of Object.keys(o)) if (VAN_ONS.test(k) && !BLIJFT.includes(k)) o.removeItem(k);
   } catch(e){}
-  if (opnieuw) try { localStorage.setItem("vestigia:gewist", "1"); } catch(e){}
+  try {
+    const schrijf = Storage.prototype.setItem;
+    Storage.prototype.setItem = function(k, v){ if (!VAN_ONS.test(String(k))) schrijf.call(this, k, v); };
+  } catch(e){}
 }
-try { if (typeof localStorage !== "undefined" && localStorage.getItem("vestigia:gewist")) wisLokaal(false); } catch(e){}
 const store = {
   raw(){ try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch(e){ return {}; } },
   get(){ return migrate(this.raw()); },
