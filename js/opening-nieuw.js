@@ -122,10 +122,17 @@
         /* de kop meten: de logo-tegel (::before van .mh-title) en de naam */
         const titel = document.querySelector("#masthead .mh-title"), naamKop = titel.querySelector(".mh-name");
         const csT = getComputedStyle(titel, "::before"), csN = getComputedStyle(naamKop), rT = titel.getBoundingClientRect();
+        /* Volle kop (pasKop in js/uiterlijk.js): het woord ‘Vestigia’ staat er dan niet in. De naam meten we met het woord even terug
+           (zelfde beeld, dus niemand ziet dat); het logo landt op zijn echte plek en de naam vervaagt onderweg. Zonder dit is de
+           naam 0 breed en vult het logo het halve scherm (rij 253, gevonden op Toms iPhone, 22 december 2026). */
+        const naamWeg = csN.display === "none", kopklein = html.classList.contains("nw-kopklein");
+        const tegelK = parseFloat(csT.width), fsK = parseFloat(csN.fontSize);
+        if (naamWeg) html.classList.remove("nw-kopklein");
         const rg = document.createRange(); rg.selectNodeContents(naamKop);
-        const rN = rg.getBoundingClientRect(), tegelK = parseFloat(csT.width), fsK = parseFloat(csN.fontSize);
-        const links = rT.left + (parseFloat(getComputedStyle(titel).paddingLeft) || 0);
-        const kop = { x: links, y: rT.top + rT.height / 2 - tegelK / 2, tus: rN.left - (links + tegelK), rond: parseFloat(csT.borderTopLeftRadius) || 10 };
+        const rN = rg.getBoundingClientRect(), rT2 = titel.getBoundingClientRect(), pad = parseFloat(getComputedStyle(titel).paddingLeft) || 0;
+        if (naamWeg && kopklein) html.classList.add("nw-kopklein");
+        if (!(rN.width > 10)) throw new Error("de naam in de kop is niet te meten");      // dan geen intro, maar gewoon de app
+        const kop = { x: rT.left + pad, y: rT.top + rT.height / 2 - tegelK / 2, tus: rN.left - (rT2.left + pad + tegelK), rond: parseFloat(csT.borderTopLeftRadius) || 10 };
         const k = Math.min(W * .62, 440) / (tegelK + kop.tus + rN.width);     // zo groot is het merk in het midden
         const groen = hex(donker ? "#2c5c40" : "#3f7a57");
         const pv = getComputedStyle(html).getPropertyValue("--paper").trim(), papier = /^#[0-9a-f]{6}$/i.test(pv) ? hex(pv) : [243, 241, 232];
@@ -248,6 +255,7 @@
             l.style.opacity = x; l.style.transform = `translateY(${(1 - uit3(x)) * .32}em)`;
           });
           naamEl.style.color = kleur([255, 255, 255], naamKleur, deel(vl, 0, .4));      // vroeg: het papier bereikt de naam al snel
+          if (naamWeg) naamEl.style.opacity = 1 - deel(vl, 0, .45);
           const s = 1 + (1 / k - 1) * vl;
           merk.style.transform = `translate(${groot.x + (doel.x - groot.x) * vl}px,${groot.y + (doel.y - groot.y) * vl}px) scale(${s})`;
         }

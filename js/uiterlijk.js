@@ -124,14 +124,18 @@ const Uiterlijk = (() => {
   const kopMaat = () => { if (kop) html.style.setProperty("--nw-kop", kop.offsetHeight + "px"); };
   if (kop && typeof ResizeObserver !== "undefined") new ResizeObserver(kopMaat).observe(kop);
 
-  /* ── ranglijst (fase 4): podium voor de top 3, alleen als er precies één eerste, tweede en derde is ── */
+  /* ── ranglijst (fase 4): podium voor de top 3. Ook bij een gedeelde plaats (rij 250), zolang plaats 1 t/m 3 samen precies drie
+     spelers zijn: 1-2-3, 1-1-3, 1-2-2 of 1-1-1. Bij één winnaar staat die in het midden, anders lopen de plaatsen van links
+     naar rechts af. Zelfde plaats = zelfde hoogte. Delen meer spelers een plaats, dan blijft het de gewone lijst. ── */
   if (typeof podium === "function"){
     const oudPodium = podium;
     window.podium = function(list){
       const r = oudPodium.apply(this, arguments);
       try {
-        const n = k => list.querySelectorAll(":scope > li.podium.p" + k).length;
-        list.classList.toggle("nw-podium", n(1) === 1 && n(2) === 1 && n(3) === 1);
+        const top = [...list.querySelectorAll(":scope > li.podium")], ja = top.length === 3;
+        list.classList.toggle("nw-podium", ja);
+        const plek = ja && list.querySelectorAll(":scope > li.podium.p1").length === 1 ? [2, 1, 3] : [1, 2, 3];
+        top.forEach((li, i) => { for (const k of [1, 2, 3]) li.classList.toggle("nw-k" + k, ja && plek[i] === k); });
       } catch(e){}
       return r;
     };

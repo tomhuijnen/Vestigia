@@ -8,16 +8,24 @@
    - pop-up bij een prestatie of mijlpaal: juicht, voeten op de hoogte van de onderkant van de medaille;
    - ranglijst zonder verbinding: hij slaapt.
    Niet bij de oefencasus, foute gokken en de adventkalender (daar zit in december de kerst-mus).
-   Aan na de Wrapped: zodra je de Wrapped zag (vestigia:wrapped-gezien, zet update 29) of vanaf vr 8 januari 2027.
+   Aan na de Wrapped: zodra je de Wrapped zag (vestigia:wrapped-gezien, zet update 29). Anders vanaf vr 8 januari 2027, maar wie de
+   Wrapped nog tegoed heeft pas vanaf 16 januari.
    Testen met ?vesti=demo. Met ‘minder beweging’ staat hij stil (css). Tekeningen: data/vesti.js (node tools/vesti.mjs). */
 const Vesti = (() => {
   const VANAF = Date.parse("2027-01-08T00:00:00+01:00");
   const demo = /[?&]vesti=demo\b/.test(location.search);
+  /* Tom, 22 december: Vesti mag nooit in beeld zijn vóór de Wrapped waarin hij zich voorstelt. Wie in 2026 speelde, krijgt de Wrapped
+     t/m 15 januari vanzelf (js/wrapped.js); zolang hij die nog niet zag, wacht Vesti. Daarna stelt hij zichzelf voor. */
+  const WRAPPED_JAAR = Date.parse("2027-01-01T00:00:00+01:00"), WRAPPED_TOT = Date.parse("2027-01-16T00:00:00+01:00");
+  function wrappedTegoed(){
+    if (Date.now() >= WRAPPED_TOT) return false;
+    try { return (store.get().log || []).some(e => e && (e.t || 0) < WRAPPED_JAAR); } catch(e){ return false; }
+  }
   function aan(){
     if (typeof VESTI_TEKENING === "undefined") return false;
     if (demo) return true;
     try { if (localStorage.getItem("vestigia:wrapped-gezien")) return true; } catch(e){}
-    return Date.now() >= VANAF;
+    return Date.now() >= VANAF && !wrappedTegoed();
   }
   const laptop = () => matchMedia("(min-width:900px)").matches;
   const INTRO = "vestigia:nieuw:vesti";   // Vesti heeft zich voorgesteld (gaat mee naar je andere apparaten)
