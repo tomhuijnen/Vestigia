@@ -300,6 +300,39 @@ const TESTS = [
   /* 6 december 2026 (Tom, schermopname iPhone): na een tik in het register bleef de nieuwe bladzijde leeg tot je verder
      bladerde, en het omslaan was in ~0,4 s voorbij. Oorzaak: het scrollvak van de bladzijde zat in een 3D-ruimte
      (preserve-3d op .boek/.spread) en de klok van het omslaan liep al terwijl het blad nog werd opgebouwd. */
+  /* rij 181: de casusteksten op je platen zijn dicht zolang de dagcasus openstaat of een duelcasus geopend en niet af is */
+  { naam: "niet-spieken-op-platen", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => { const st = store.get(); st.dex = { das: { w: 2, seen: 2, f: "2026-11-12", b: 2, ks: [0, 1] } }; store.set(st); });
+      const tekst = await t.app(() => BY_ID.get("das").cs[0].wn[0]);
+      const plaat = async () => { await t.app(() => openPlate("das")); await t.wacht(200); return t.app(x => ({ tekst: $("plateSheet").textContent.includes(x), slot: (document.querySelector("#plateSheet .casusslot p") || {}).textContent || "", kenmerken: !!document.querySelector("#plateSheet .traits"), meld: !!$("repFromPlate") }), tekst); };
+      const beeld = async n => { await t.app(() => document.querySelector("#plateSheet .confuse").scrollIntoView({ block: "end" })); await t.beeld(n); await t.app(() => closePlate()); };
+      const dicht = (r, wat, bij) => t.klopt(!r.tekst && r.slot === wat && r.kenmerken && r.meld, `${bij}: ${JSON.stringify(r)}`);
+      const open = (r, bij) => t.klopt(r.tekst && !r.slot, `${bij}: ${JSON.stringify(r)}`);
+      await t.tab("dex"); await t.sluitPopups();
+      dicht(await plaat(), "Na je dagcasus weer te lezen", "dagcasus open"); await beeld("dagcasus-open");
+      /* de knop brengt je naar de dagcasus */
+      await plaat(); await t.klik("#plaatSpeel"); await t.zie("#gInput", "de dagcasus na ‘Naar je dagcasus’");
+      await t.gok(await t.doel()); await t.wacht(600); await t.sluitPopups();
+      open(await plaat(), "na de dagcasus"); await beeld("dagcasus-klaar");
+      /* een aangenomen duel dat klaarstaat houdt niets op slot; een geopende casus wel, ook zonder gok en na herladen */
+      const zetDuel = (d, lok) => t.app(([d, lok]) => {
+        localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-1111-1111-111111111111", key: "a".repeat(64), name: "Testspeler" }));
+        localStorage.setItem("vestigia:duellijst", JSON.stringify([Object.assign({ id: "d1", status: "bezig", ik: "tegenstander", tegen: "Mees", expert: false, mijn: [], hun_aantal: 0,
+          verloopt: Date.now() + 36e5, rondes: ["das", "otter", "adder"].map(s => ({ s, k: 0 })) }, d)]));
+        localStorage.setItem("vestigia:duels", JSON.stringify(lok ? { d1: lok } : {}));
+      }, [d, lok]);
+      await zetDuel({}, null); open(await plaat(), "duel aangenomen, nog niets geopend");
+      await zetDuel({}, { r: 0, t0: 1, g: null, klaar: 0 }); dicht(await plaat(), "Na je duelcasus weer te lezen", "duelcasus geopend zonder gok"); await beeld("duelcasus-open");
+      await zetDuel({ mijn: [{}] }, { r: 0, t0: 1, g: { s: "das", status: "won" }, klaar: 1 }); open(await plaat(), "tussen twee duelcasussen");
+      await zetDuel({ verloopt: await t.app(() => Date.now() - 1000) }, { r: 0, t0: 1, g: null, klaar: 0 }); open(await plaat(), "verlopen duel");
+      await zetDuel({ status: "klaar" }, { r: 0, t0: 1, g: null, klaar: 0 }); open(await plaat(), "duel klaar");
+      /* ‘Speel verder’ gaat naar de open duelcasus */
+      await zetDuel({}, { r: 1, t0: 1, g: { s: "otter", guesses: [], revealed: 1, status: "playing", a: 0 }, klaar: 1 });
+      await t.app(() => localStorage.setItem("vestigia:nieuw:duel23", "1"));
+      await plaat(); await t.klik("#plaatSpeel"); const s = await t.stand();
+      t.klopt(s.mode === "duel" && s.status === "playing", `‘Speel verder’ opent de duelcasus niet: ${JSON.stringify(s)}`);
+      dicht(await plaat(), "Na je duelcasus weer te lezen", "duelcasus in beeld");
+  } },
   /* update 176 (21 dec): een soortpagina in de bibliotheek hoort in het bekeken-log te komen (online.bekeken met waar = bibliotheek) */
   { naam: "bibliotheek-bekeken-log", op: ["telefoon"], stappen: async t => {
       await t.app(() => { window.__bk = []; online.bekeken = (s, w) => { window.__bk.push(s + "|" + w); }; Bibliotheek.open(); }); await t.wacht(1500);

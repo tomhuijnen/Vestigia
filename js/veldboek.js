@@ -518,6 +518,22 @@ $("dexQ").addEventListener("keydown", e => {
 $("dexQx").addEventListener("click", () => { dexZoekLeeg(); $("dexQ").focus(); });
 function dexZoekLeeg(){ dexQ = ""; $("dexQ").value = ""; renderDexGrid(); }
 
+/* ---------- niet spieken (rij 181, besloten 13 december 2026) ----------
+   Een casus die je al had, kan terugkomen als dagcasus of in een duel. Daarom zijn alleen de casusteksten op je platen
+   dicht zolang de dagcasus van vandaag niet af is, of een duelcasus openstaat: vanaf het openen van die casus tot je hem
+   afrondt. Een duel dat alleen klaarstaat, of een pauze tussen twee duelcasussen, houdt niets op slot. De rest van de
+   plaat, het Vestiarium en de bibliotheek blijven zoals ze zijn. Geeft null, of { dag, duel }. */
+function casusSlot(){
+  const dag = eersteModus(store.get(), todayIndex()) === null;
+  const duel = S && S.mode === "duel" && S.status === "playing" ? true : typeof Duel !== "undefined" && Duel.openCasus ? Duel.openCasus() : null;
+  return dag || duel ? { dag, duel } : null;
+}
+function casusSlotBlok(slot, n){
+  const wat = slot.dag && slot.duel ? "je dagcasus en je duelcasus" : slot.dag ? "je dagcasus" : "je duelcasus";
+  return `<h3>Waarnemingen uit ${n > 1 ? "je casussen" : "de casus"}</h3>
+    <div class="casusslot">${SLOTJE}<p>Na ${wat} weer te lezen</p><button type="button" class="linklike" id="plaatSpeel">${slot.dag ? "Naar je dagcasus" : "Speel verder"}</button></div>`;
+}
+
 let plateReturn = null;
 function openPlate(n, from){
   const t = BY_ID.get(n), e = (store.get().dex || {})[n] || {}, xs = BY_ID.get(t.x);
@@ -526,6 +542,7 @@ function openPlate(n, from){
   const traits = [["Leefgebied","h"],["Activiteit","a"],["Voedsel","v"],["Verblijf","b"],["Winter","w"]]
     .map(([lab,k]) => `<div><dt>${lab}</dt><dd>${t[k].map(x => LABELS[k][x]).join(", ")}</dd></div>`).join("")
     + `<div><dt>Lengte</dt><dd>± ${t.l.toLocaleString("nl-NL")} cm</dd></div>`;
+  const slot = casusSlot();
   const fd = e.f ? new Date(e.f + "T12:00:00").toLocaleDateString("nl-NL", { day:"numeric", month:"long", year:"numeric" }) : null;
   $("plateSheet").innerHTML = `
     <div class="top"><span class="grp" style="background:var(--g-${t.g})">${GROUPS[t.g]} · nº ${dexNo(n)}</span><button class="closebtn" id="closePlate">Sluiten</button></div>
@@ -534,7 +551,7 @@ function openPlate(n, from){
     <p class="dexnote">${fd ? `Voor het eerst gedetermineerd op ${fd}. ` : "Nog niet gedetermineerd. "}${e.w ? `${e.w}× gedetermineerd${e.b ? `, beste score ${e.b}/${MAX}` : ""}${e.bx ? `, in expertmodus na ${e.bx} waarneming${e.bx > 1 ? "en" : ""}` : ""}.` : ""}</p>
     <h3>Status</h3><p><b>${esc(LABELS.r[t.r])}.</b> ${esc(REGIME_INFO[t.r])}</p>
     <h3>Kenmerken</h3><dl class="traits">${traits}</dl>
-    ${ks.map(k => `<h3>Waarnemingen uit ${ks.length > 1 ? "casus " + (k + 1) : "de casus"}</h3><ol class="cl">${t.cs[k].wn.map((c, i) => `<li><span class="caps" style="color:var(--ink-2)">${CLUE_TYPES[i]}</span><br>${esc(c)}</li>`).join("")}</ol>`).join("")}
+    ${slot ? casusSlotBlok(slot, ks.length) : ks.map(k => `<h3>Waarnemingen uit ${ks.length > 1 ? "casus " + (k + 1) : "de casus"}</h3><ol class="cl">${t.cs[k].wn.map((c, i) => `<li><span class="caps" style="color:var(--ink-2)">${CLUE_TYPES[i]}</span><br>${esc(c)}</li>`).join("")}</ol>`).join("")}
     <div class="confuse"><span class="caps">Verwar niet met</span><p><b>${esc(xs.n)}.</b> ${esc(t.t)}</p></div>
     ${bronRij(t)}
     <button class="reportbtn" id="repFromPlate">Klopt er iets niet? Meld een fout</button>`;
@@ -542,6 +559,8 @@ function openPlate(n, from){
   $("plateView").hidden = false; $("closePlate").focus();
   if (typeof online !== "undefined" && online.bekeken) online.bekeken(n, "plaat");      // update 176: bekeken-log
   $("closePlate").onclick = closePlate;
+  if ($("plaatSpeel")) $("plaatSpeel").onclick = () => { plateReturn = null; closePlate();
+    if (slot.dag){ goDaily(); window.scrollTo({ top: 0, behavior: "auto" }); } else if (S && S.mode === "duel" && S.status === "playing"){ showGame(); window.scrollTo({ top: 0, behavior: "auto" }); } else Duel.speel(slot.duel); };
   $("repFromPlate").onclick = () => { closePlate(); openReport(n, from, ks[ks.length - 1]); };
 }
 function closePlate(){ $("plateView").hidden = true; if (plateReturn) plateReturn.focus(); }
