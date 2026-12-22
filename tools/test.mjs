@@ -661,6 +661,13 @@ const TESTS = [
   } },
 
   /* update 81b: per situatie meerdere wolkjes; Vesti kiest er één, nooit twee keer achter elkaar dezelfde */
+  /* 22 december 2026: het wolkje was de eerste 0,6 s onzichtbaar en daarna half doorzichtig; nu meteen dekkend */
+  { naam: "vesti-wolkje-meteen-dekkend", url: "?vesti=demo&uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
+      await t.sluitPopups();
+      const op = await t.app(async () => { Uitleg.start(); const uit = []; for (let i = 0; i < 40; i++){ await new Promise(r => requestAnimationFrame(r)); const w = document.querySelector(".vesti-wolk"); if (w) uit.push(+getComputedStyle(w).opacity); } return uit; });
+      t.klopt(op.length > 5 && Math.min(...op) === 1, "het wolkje is niet meteen dekkend: " + op.slice(0, 10).join(" "));
+      await t.wacht(700); await t.beeld("wolkje");
+  } },
   { naam: "vesti-wolkjes-afwisselen", url: "?vesti=demo", op: ["telefoon"], stappen: async t => {
       const fout = await t.app(() => Object.entries(VESTI_WOLKJES).flatMap(([id, l]) =>
         !Array.isArray(l) || !l.length ? [id + ": geen lijst"] : l.filter(w => !w.tekst || !VESTI_TEKENING.kijkt[w.gezicht] || !VESTI_TEKENING.opzij[w.gezicht] || !["spraak", "gedachte"].includes(w.soort)).map(w => id + ": " + w.tekst)));

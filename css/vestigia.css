@@ -2590,13 +2590,15 @@ html.donker .vesti{filter:drop-shadow(0 0 .8px #f3e0bd) drop-shadow(0 0 .8px #f3
 @keyframes v-opduik{from{transform:translateY(46px)}}
 @keyframes v-poten{from{opacity:0;transform:translateY(-6px)}}
 /* wolkje: spraak (met puntje) of gedachte (met bolletjes), altijd links van Vesti */
-.vesti-wolk{position:fixed; z-index:61; max-width:200px; box-sizing:border-box; padding:9px 13px; border-radius:16px; background:#fffdf7; color:#22302a; border:1.5px solid #2a1a10; font-size:14px; font-weight:600; line-height:1.35; box-shadow:0 3px 10px rgba(0,0,0,.18); pointer-events:none; animation:v-wolk .35s .6s cubic-bezier(.3,1.4,.5,1) both}
+.vesti-wolk{position:fixed; z-index:61; max-width:200px; box-sizing:border-box; padding:9px 13px; border-radius:16px; background:#fffdf7; color:#22302a; border:1.5px solid #2a1a10; font-size:14px; font-weight:600; line-height:1.35; box-shadow:0 3px 10px rgba(0,0,0,.18); pointer-events:none; animation:v-wolk-op .35s .15s cubic-bezier(.3,1.4,.5,1) both}
 html.donker .vesti-wolk{background:#f3eee2; color:#1d2620}
 .vesti-wolk.spraak::after{content:""; position:absolute; width:12px; height:12px; background:inherit; border:1.5px solid #2a1a10; border-left:0; border-top:0; transform:rotate(-45deg); right:-7.5px; bottom:14px}
 .vesti-wolk.gedachte{border-radius:22px}
 .vesti-wolk.gedachte::before, .vesti-wolk.gedachte::after{content:""; position:absolute; background:inherit; border:1.5px solid #2a1a10; border-radius:50%}
 .vesti-wolk.gedachte::before{width:11px; height:11px; right:-14px; bottom:4px}
 .vesti-wolk.gedachte::after{width:6px; height:6px; right:-23px; bottom:-2px}
+/* 22 december 2026: het wolkje is meteen dekkend en schaalt alleen; wie snel doortikte, zag hem half doorzichtig */
+@keyframes v-wolk-op{from{transform:scale(.6) translateY(6px)}}
 @keyframes v-wolk{from{opacity:0; transform:scale(.6) translateY(6px)}}
 /* koppie over de rand (boven alles, ook boven de tutorial) en ‘opzij’ (laptop: achter de melding, boven de achtergrond) */
 .vesti-kijkt{position:fixed; z-index:60}
