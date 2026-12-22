@@ -562,7 +562,9 @@ function vraagEerst(){
     try {
       if (!online.enabled || online.player() || online.koppeling() || Apparaat.linkWacht()) return klaar();
       if (Object.keys(store.get().games || {}).length || localStorage.getItem("vestigia:tutorial")) return klaar();   // al gespeeld of de uitleg al gezien: geen lege app
-      if ((typeof Duel !== "undefined" && Duel.welkomTekst()) || League.welkomTekst()) return klaar();   // uitnodigingslink: die heeft een eigen vraag
+      /* uitnodigingslink: die heeft een eigen vraag. Niet in de app op het iPhone-beginscherm: daar kan de uitnodiging zijn meegekomen
+         terwijl je in Safari al een naam koos (rij 219), dus daar altijd eerst vragen of je al speelt */
+      if (!online.appApart() && ((typeof Duel !== "undefined" && Duel.welkomTekst()) || League.welkomTekst())) return klaar();
     } catch(e){ return klaar(); }
     const el = document.createElement("div");
     el.className = "uitleg welkom";
