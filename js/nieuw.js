@@ -209,8 +209,8 @@ const Nieuw = (() => {
     { id: "leerwinst2027", titel: "Privacy en leerwinst",
       actie: { label: "Lees het in Spelregels", run: () => { openHelp(); requestAnimationFrame(() => { const h = $("helpPrivacy"); if (h) h.scrollIntoView({ block: "start" }); }); } },
       stappen: [
-        { ic: "lamp", kop: "Wat leer je van Vestigia?", tekst: "In 2027 onderzoeken we een jaar lang hoeveel spelers leren van Vestigia. Daarvoor gebruiken we je speldata: welke casussen je speelt, of je ze goed hebt en hoe lang je erover doet. In januari, april, juli en oktober 2027 en in januari 2028 komt er een korte Soortkennischeck, die je altijd kunt overslaan." },
-        { ic: "boek", kop: "Wat gebeurt er met je gegevens?", tekst: "We kijken alleen naar groepscijfers, nooit naar één speler. In de analyse staat een nummer in plaats van je naam en in verslagen komen geen namen voor. Niemand wordt op zijn resultaten beoordeeld, ook niet door een werkgever. Liever niet meedoen? Laat het weten via ‘Meld een fout’." }
+        { ic: "lamp", kop: "Wat leer je van Vestigia?", tekst: "In 2027 onderzoeken we een jaar lang hoeveel spelers leren van Vestigia. Daarvoor gebruiken we je speldata: welke casussen je speelt, of je ze goed hebt, hoe lang je erover doet en welke uitleg je bekijkt. In januari, april, juli en oktober 2027 en in januari 2028 komt er een korte Soortkennischeck, die je altijd kunt overslaan." },
+        { ic: "boek", kop: "Wat gebeurt er met je gegevens?", tekst: "We kijken alleen naar groepscijfers, nooit naar één speler. In de analyse staat een nummer in plaats van je naam en in verslagen komen geen namen voor. Niemand wordt op zijn resultaten beoordeeld, ook niet door een werkgever. We bewaren de onderzoeksgegevens tot 1 februari 2029. Liever niet meedoen? Laat het weten via ‘Meld een fout’." }
       ] },
     { id: "levels", titel: "Levels", verborgen: () => !(typeof Levels !== "undefined" && Levels.zichtbaar()),   // pas vanaf de startdatum
       stappen: [
