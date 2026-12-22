@@ -355,13 +355,9 @@ const Duel = (() => {
     setView("duel");
     window.scrollTo({ top: 0, behavior: "auto" });
     if (opts.uitdaag){ paneelOpen = true; gekozen = opts.tegen === undefined ? gekozen : opts.tegen; revanche = opts.revanche || null; if (opts.expert !== undefined) kiesExpert = opts.expert; }
-    const klaar = render();
+    render();
     /* uitleg bij de eerste keer (ook terug te vinden in de spelregels) */
     await uitleg();
-    /* rij 182: wie de oude regels kende, leest één keer wat er veranderde. Boven de lijst, want die wordt opnieuw getekend. */
-    await klaar;
-    if (VIEW === "duel" && !demo && p() && Nieuw.vers("duelklok") && !Wachtrij.ietsOpen()) Nieuw.blokjes("duelklok", [{ na: $("duelView").querySelector(".dexhead"),
-      tekst: "Je hebt nu 48 uur om een duel aan te nemen, en daarna 48 uur om te spelen. Het weekend telt niet mee. Te laat is verlies." }]);
   }
   let laden = 0;
   async function render(){

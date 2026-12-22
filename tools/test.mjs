@@ -1046,19 +1046,6 @@ const TESTS = [
       t.klopt(vet.knop > 700 && vet.tel === 765 && !vet.klein, "pop-up met de uitdaging: " + JSON.stringify(vet));
       await t.beeld("uitdaging");
   } },
-  /* wie al speelde vóór de nieuwe klok, leest op het duelscherm één keer wat er veranderde; een nieuwe speler niet */
-  { naam: "duelklok-melding", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], datum: "2027-01-12T12:00:00+01:00", stappen: async t => {
-      const naar = oud => t.app(oud => {
-        localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-1111-1111-111111111111", key: "a".repeat(64), name: "Testspeler" }));
-        localStorage.setItem("vestigia:nieuw:duel23", "1"); localStorage.setItem("vestigia:wrapped-gezien", "1"); localStorage.removeItem("vestigia:nieuw:duelklok");
-        const st = store.get(); st.log = [{ t: Date.parse(oud ? "2026-12-01T12:00:00Z" : "2027-01-11T12:00:00Z"), m: "daily", d: oud ? 25 : 66, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }]; st.games = {}; store.set(st);
-        Duel.open();
-      }, oud);
-      await t.sluitPopups(); await naar(false); await t.wacht(2500); await t.nietZie(".nw-blokje", "de melding bij een nieuwe speler");
-      await t.app(() => { showGame(); }); await naar(true); await t.wacht(2500);
-      await t.zie(".nw-blokje", "de melding over de nieuwe klok"); t.klopt(!/van 1/i.test(await t.page.locator(".nw-blokje .caps").innerText()), "‘1 van 1’ hoort weg bij één blokje"); await t.beeld("melding");
-      await t.klik(".nw-blokje .nw-volg"); await t.wacht(400); await t.nietZie(".nw-blokje", "de melding na ‘Begrepen’");
-  } },
   { naam: "duel-afgelopen-op-volgorde", url: "?duel=demo", op: ["telefoon"], stappen: async t => {
       await t.sluitPopups();
       const volg = await t.app(() => {
