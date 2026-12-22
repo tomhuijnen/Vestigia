@@ -1341,6 +1341,51 @@ const TESTS = [
         await t.klik(".ui-volgende");
       }
   } })),
+  /* rij 195: je account zelf verwijderen. De server is nagebootst; er gaat niets naar de echte database */
+  ...["", "?uiterlijk=nieuw"].map(url => ({ naam: "account-verwijderen" + (url ? "-nieuw" : ""), url, thema: ["licht", "donker"], stappen: async t => {
+      const gevraagd = []; let antwoord = { status: 503, body: "{}" };
+      await t.page.route(/rpc\/account_verwijderen/, r => { gevraagd.push(JSON.parse(r.request().postData())); return r.fulfill({ ...antwoord, contentType: "application/json", headers: { "access-control-allow-origin": "*" } }); });
+      await t.page.route(/rpc\/account_is_verwijderd/, r => r.fulfill({ status: 200, body: "false", contentType: "application/json", headers: { "access-control-allow-origin": "*" } }));
+      await t.app(() => {
+        localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Testmees" }));
+        localStorage.setItem("andere-site", "blijft"); localStorage.setItem("vestigia:thema", document.documentElement.classList.contains("donker") ? "donker" : "licht");
+        const st = store.get(); st.dex = { das: { w: 1, seen: 1 } }; store.set(st); showProfiel();
+      });
+      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });   // ‘geen verbinding’: hier hoort dat
+      await t.page.locator("#pfWeg").scrollIntoViewIfNeeded(); await t.beeld("profiel");
+      await t.klik("#pfWeg"); await t.zie("#accDoor", "stap 1 van account verwijderen"); await t.beeld("stap1");
+      await t.klik("#accNee"); await t.nietZie("#accPop", "het venster na ‘Toch niet’");
+      await t.klik("#pfWeg"); await t.klik("#accDoor"); await t.zie("#accIn", "het veld voor je spelersnaam");
+      t.klopt(await t.page.locator("#accWeg").isDisabled(), "verwijderen kan zonder je naam te typen");
+      await t.page.locator("#accIn").fill("Testvink"); t.klopt(await t.page.locator("#accWeg").isDisabled(), "verwijderen kan met een verkeerde naam");
+      await t.page.locator("#accIn").fill("testmees "); await t.beeld("stap2");
+      /* een storing: niets gewist en een duidelijke melding */
+      await t.klik("#accWeg"); await t.wacht(300);
+      t.klopt(/niet verwijderd/.test(await t.page.locator("#accMsg").innerText()), "geen melding bij een storing");
+      t.klopt(await t.app(() => !!localStorage.getItem("vestigia:player") && !!store.get().dex.das), "bij een storing is er toch iets gewist");
+      antwoord = { status: 204, body: "" };
+      await t.klik("#accWeg"); await t.zie("#accOpnieuw", "‘Je account is verwijderd’"); await t.beeld("klaar");
+      t.klopt(gevraagd.length === 2 && gevraagd[1].p_naam === "testmees " && gevraagd[1].p_key === "x", "de server kreeg niet de goede gegevens");
+      await t.page.keyboard.press("Escape"); await t.zie("#accOpnieuw", "het slotscherm na Esc");
+      t.klopt(await t.app(() => !localStorage.getItem("vestigia:player") && !Object.keys(store.get().dex || {}).length), "op dit apparaat staat nog iets van het account");
+      await t.klik("#accOpnieuw"); await t.wacht(2500);
+      const na = await t.app(() => ({ speler: localStorage.getItem("vestigia:player"), dex: Object.keys(store.get().dex || {}).length, ander: localStorage.getItem("andere-site"), merk: localStorage.getItem("vestigia:gewist"), thema: localStorage.getItem("vestigia:thema") }));
+      t.klopt(!na.speler && !na.dex && !na.merk, "na opnieuw beginnen is de app niet leeg: " + JSON.stringify(na));
+      t.klopt(na.ander === "blijft" && na.thema, "er is iets gewist dat niet van je account was");
+  } })),
+  /* rij 195: je tweede apparaat. Alleen wissen als de server zegt dat het een eigen verzoek was */
+  { naam: "account-elders-verwijderd", stappen: async t => {
+      let echt = "false"; const kop = { contentType: "application/json", headers: { "access-control-allow-origin": "*" } };
+      await t.page.route(/rpc\/(player_name|get_progress)/, r => r.fulfill({ status: 403, body: JSON.stringify({ code: "28000", message: "Onbekende speler" }), ...kop }));
+      await t.page.route(/rpc\/account_is_verwijderd/, r => r.fulfill({ status: 200, body: echt, ...kop }));
+      const zet = () => t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Testmees" })); const st = store.get(); st.dex = { das: { w: 1, seen: 1 } }; store.set(st); });
+      await zet(); await t.page.reload({ waitUntil: "load" }); await t.wacht(2500);
+      t.klopt(await t.app(() => !!localStorage.getItem("vestigia:player") && !!store.get().dex.das), "voortgang gewist terwijl het account niet zelf verwijderd was");
+      await t.nietZie("#accPop", "de melding over een verwijderd account");
+      echt = "true"; await t.page.reload({ waitUntil: "load" });
+      await t.zie("#accOpnieuw", "de melding ‘Je account is verwijderd’"); await t.beeld("elders");
+      t.klopt(await t.app(() => !localStorage.getItem("vestigia:player") && !Object.keys(store.get().dex || {}).length), "op het tweede apparaat staat nog iets");
+  } },
   /* update 94: telefoon liggend — welkom en rondleiding passen, het kaartje bedekt de lichtvlek nooit, invoer blijft bereikbaar */
   ...["", "?uiterlijk=nieuw"].map(url => ({ naam: "liggend-welkom-en-uitleg" + (url ? "-nieuw" : ""), url, speler: false, op: ["liggend"], stappen: async t => {
       /* update 207: in een lege app komt eerst ‘Speel je al Vestigia?’ */

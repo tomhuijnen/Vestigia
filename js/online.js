@@ -414,7 +414,10 @@ const online = (() => {
       }
       const prog = await rpc("get_progress", { p_id: p.id, p_key: p.key });
       if (prog && (prog.dex || prog.dexId)){ mergeProgressData(prog); naSamenvoegen(); syncSoon(); }
-    } catch(e){}
+    } catch(e){
+      /* rij 195: op een ander apparaat je account verwijderd? Account kijkt dat eerst na bij de server */
+      if (e && e.status >= 400 && e.status < 500 && /^Onbekende speler/.test(e.message || "") && typeof Account !== "undefined") await Account.elders(p);
+    }
   }
   /* na samenvoegen: kop, menu en Vestiarium bijwerken; speelde je de dagcasus al op een ander apparaat,
      dan staat hij hier ook als gespeeld (zolang je hier nog niets geprobeerd hebt) */
