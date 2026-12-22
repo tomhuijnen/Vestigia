@@ -165,6 +165,37 @@ async function draai(browser, base, test, apparaat, thema){
    ===================================================================================================== */
 const DEMO = ["apparaat", "boost", "dubbel", "duel", "dwaalgast", "kerst", "levels", "maand", "prestatie", "push", "veldweek", "vesti", "week"];
 const TESTS = [
+  /* eerste week van januari 2027 */
+  { naam: "januari-geen-google-letters", url: "?uiterlijk=nieuw", stappen: async t => {
+      const r = await t.app(async () => { await document.fonts.ready; await Promise.all(["700 16px Nunito", "500 16px Fraunces"].map(f => document.fonts.load(f)));
+        return { letters: ["Nunito", "Fraunces"].every(n => [...document.fonts].some(f => f.family.replace(/"/g, "") === n && f.status === "loaded")), google: performance.getEntriesByType("resource").some(e => /google|gstatic/.test(e.name)) }; });
+      t.klopt(r.letters && !r.google, "lettertypen: " + JSON.stringify(r));
+  } },
+  { naam: "januari-wissel-uiterlijk", datum: "2026-12-31T22:00:00+01:00", op: ["telefoon"], stappen: async t => {
+      t.klopt(!(await t.app(() => document.documentElement.classList.contains("nieuw"))), "op 31 december hoort het oude uiterlijk");
+      await t.wacht(6000); await t.sluitPopups(); await t.wacht(800); await t.sluitPopups();
+      await t.page.clock.setFixedTime(new Date("2027-01-01T10:00:00+01:00"));
+      await t.app(() => { window.dispatchEvent(new Event("focus")); }).catch(() => {});
+      await t.wacht(2500);
+      t.klopt(await t.app(() => document.documentElement.classList.contains("nieuw")), "de app wisselde niet naar het nieuwe uiterlijk");
+  } },
+  { naam: "januari-wissel-niet-midden-in-casus", datum: "2026-12-31T22:00:00+01:00", op: ["telefoon"], stappen: async t => {
+      await t.gok(await t.fout()); await t.page.clock.setFixedTime(new Date("2027-01-01T10:00:00+01:00"));
+      await t.app(() => { window.dispatchEvent(new Event("focus")); }); await t.wacht(1200);
+      t.klopt(!(await t.app(() => document.documentElement.classList.contains("nieuw"))) && (await t.stand()).guesses === 1, "de app herlaadde midden in een casus");
+  } },
+  { naam: "januari-veldweek-ingeklapt", datum: "2027-01-04T10:00:00+01:00", op: ["telefoon"], stappen: async t => {
+      await t.zie("#veldweekBalk", "de veldweekkaart");
+      const r = await t.app(() => { scrollTo(0, 0); return { open: document.querySelector("#veldweekBalk details").open, w: document.querySelector("#clues li").getBoundingClientRect().bottom, balk: document.querySelector(".det").getBoundingClientRect().top }; });
+      t.klopt(!r.open && r.w <= r.balk, "eerste waarneming niet in beeld: " + JSON.stringify(r));
+  } },
+  { naam: "januari-privacymelding-niet-na-wrapped", url: "?wrapped=demo&open=0", datum: "2027-01-02T10:00:00+01:00", op: ["telefoon"], stappen: async t => {
+      const r = await t.app(async () => { localStorage.setItem("vestigia:wrapped-gezien", "1"); const voor = Wrapped.netGezien(); await Wrapped.open(); const na = Wrapped.netGezien(); Wrapped.sluit(); return { voor, na }; });
+      t.klopt(!r.voor && r.na, "netGezien: " + JSON.stringify(r));
+  } },
+  { naam: "januari-spelregels-maandranglijst", datum: "2027-01-04T10:00:00+01:00", op: ["telefoon"], stappen: async t => {
+      t.klopt(await t.app(() => !$("helpMaand").hidden), "de maandranglijst ontbreekt in de Spelregels");
+  } },
   /* update 208: hapert data/teksten.js bij het starten, dan herlaadt de app zichzelf één keer en werkt hij weer */
   { naam: "script-gemist-herlaadt", negeer: /NAAM is not defined|Nieuw is not defined/, stappen: async t => {
       let keer = 0, altijd = false;

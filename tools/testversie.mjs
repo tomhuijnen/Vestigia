@@ -21,7 +21,7 @@ function vervang(f, wat, door){
 fs.rmSync(UIT, { recursive: true, force: true });
 fs.mkdirSync(UIT);
 /* alleen wat de app zelf nodig heeft */
-for (const f of ["index.html", "bibliotheek.html", "app.webmanifest", "sw.js", "css", "data", "icons", "js"]) fs.cpSync(path.join(ROOT, f), uit(f), { recursive: true });
+for (const f of ["index.html", "bibliotheek.html", "app.webmanifest", "sw.js", "css", "data", "fonts", "icons", "js"]) fs.cpSync(path.join(ROOT, f), uit(f), { recursive: true });
 
 fs.writeFileSync(uit("config.js"), `/* TESTVERSIE: praat met de testdatabase, niet met de echte. */
 window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true };
@@ -60,7 +60,7 @@ fs.writeFileSync(uit("app.webmanifest"), JSON.stringify({ ...m, name: "Vestigia 
 /* Cloudflare Pages leest _headers: niet vindbaar in zoekmachines, en alleen verbinding met de testdatabase */
 fs.writeFileSync(uit("_headers"), `/*
   X-Robots-Tag: noindex
-  Content-Security-Policy: connect-src 'self' ${ADRES} https://fonts.googleapis.com https://fonts.gstatic.com
+  Content-Security-Policy: connect-src 'self' ${ADRES}
 /sw.js
   Cache-Control: no-cache
 `);

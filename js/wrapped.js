@@ -85,7 +85,7 @@ const Wrapped = (() => {
   }
 
   /* ---------- ophalen ---------- */
-  let data = null;
+  let data = null, gezienOm = 0;
   async function haal(){
     if (demo) return demoData();
     if (!online.enabled) throw new Error("uit");
@@ -416,7 +416,7 @@ const Wrapped = (() => {
     try { data = await ophalen; }
     catch(e){ if (el && !el.hidden) laden("Ik kan je Wrapped nu niet ophalen. Heb je internet?", true); return; }
     if (!el || el.hidden) return;
-    lijst = kaarten(data);
+    lijst = kaarten(data); gezienOm = Date.now();
     /* gezien: Vesti gaat aan (ook op je andere apparaten) en stelt zich niet nog eens apart voor */
     zet(GEZIEN, "1"); zet(INTRO, "1");
     document.documentElement.classList.add("vesti-aan");
@@ -506,5 +506,7 @@ const Wrapped = (() => {
   menu();
   if (demo && u.get("open") !== "0" && u.get("vanzelf") !== "1") setTimeout(() => open(), 400);
 
-  return { open, sluit, beschikbaar, nemesis, spelerstype, beeld: () => data && data.ik && data.ik.genoeg ? beeld() : Promise.resolve(null), menu };
+  /* net bekeken, in deze keer openen (terug na 15 minuten telt als opnieuw openen, js/wachtrij.js) */
+  const netGezien = () => !!gezienOm && Date.now() - gezienOm < 15 * 60 * 1000;
+  return { open, sluit, beschikbaar, netGezien, nemesis, spelerstype, beeld: () => data && data.ik && data.ik.genoeg ? beeld() : Promise.resolve(null), menu };
 })();

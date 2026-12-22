@@ -1,0 +1,13 @@
+/* Vestigia – eigen lettertypen (rij 238). Ze staan in fonts/ en in sw.js, dus de app haalt niets bij Google op en ze werken
+   ook offline. Een browser laadt alleen de letters die op de pagina gebruikt worden. Licentie: fonts/LICENTIE.txt */
+@font-face{font-family:"Nunito"; font-style:normal; font-weight:200 1000; font-display:swap; src:url("../fonts/nunito.woff2") format("woff2")}
+@font-face{font-family:"Fraunces"; font-style:normal; font-weight:100 900; font-display:swap; src:url("../fonts/fraunces.woff2") format("woff2")}
+@font-face{font-family:"Fraunces"; font-style:italic; font-weight:100 900; font-display:swap; src:url("../fonts/fraunces-cursief.woff2") format("woff2")}
+@font-face{font-family:"Rubik"; font-style:normal; font-weight:300 900; font-display:swap; src:url("../fonts/rubik.woff2") format("woff2")}
+@font-face{font-family:"Karla"; font-style:normal; font-weight:200 800; font-display:swap; src:url("../fonts/karla.woff2") format("woff2")}
+@font-face{font-family:"Karla"; font-style:italic; font-weight:200 800; font-display:swap; src:url("../fonts/karla-cursief.woff2") format("woff2")}
+@font-face{font-family:"Poppins"; font-style:normal; font-weight:500; font-display:swap; src:url("../fonts/poppins-500.woff2") format("woff2")}
+@font-face{font-family:"Poppins"; font-style:normal; font-weight:600; font-display:swap; src:url("../fonts/poppins-600.woff2") format("woff2")}
+@font-face{font-family:"IM Fell English"; font-style:normal; font-weight:400; font-display:swap; src:url("../fonts/im-fell.woff2") format("woff2")}
+@font-face{font-family:"IM Fell English"; font-style:italic; font-weight:400; font-display:swap; src:url("../fonts/im-fell-cursief.woff2") format("woff2")}
+@font-face{font-family:"IM Fell English SC"; font-style:normal; font-weight:400; font-display:swap; src:url("../fonts/im-fell-sc.woff2") format("woff2")}
