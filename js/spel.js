@@ -192,6 +192,38 @@ function points(){
   return S.expert ? expertPunten(S.revealed, usedTries(), S.mode === "daily" ? S.caseNo - 1 : null) : Math.max(1, 6 - usedTries());
 }
 
+/* update 170: een foute gok zie je meteen (alleen nieuw uiterlijk). De balk noemt de soort en zegt wat er gebeurt; hij gaat weg
+   zodra je weer typt. Op de telefoon staan je foute gokken daarna met een kruisje onder het veld (op de laptop staat de lijst
+   met tips er al direct onder). Geen Vesti bij een foute gok (vaste regel). */
+let misNu = null;      // { spel, id, open: ging er een waarneming open?, vers }
+function renderMis(){
+  const balk = $("misBalk"), rij = $("misRij"); if (!balk || !rij) return;
+  const aan = document.documentElement.classList.contains("nieuw") && S.status === "playing";
+  const fout = aan ? S.guesses.filter(id => id !== S.target && !isTwin(id)) : [];
+  if (misNu && (misNu.spel !== S || !aan)) misNu = null;
+  balk.hidden = !misNu;
+  if (misNu){
+    const g = BY_ID.get(misNu.id), tip = tipsVoor(S.target, S.guesses).find(r => r.id === misNu.id && r.tip);
+    const wat = S.expert ? "Alle waarnemingen staan nu open. Je hebt nog één gok" + (S.mode === "free" ? "." : ", voor 1 punt.")
+      : misNu.open ? `Er komt een waarneming bij: ${CLUE_TYPES[S.revealed - 1].toLowerCase()}.` : "Kijk nog eens naar de waarnemingen, ze staan allemaal open.";
+    balk.innerHTML = `<span class="mb-ic" aria-hidden="true">✕</span><span class="mb-t"><b>${esc(g.n)} is het niet</b><span>${esc(wat)}</span>${tip ? `<em>Tip: ${esc(tip.tip.txt)}</em>` : ""}</span>`;
+    balk.classList.toggle("in", misNu.vers && !rustigeBeweging());
+  }
+  rij.hidden = !fout.length;
+  rij.innerHTML = fout.slice().reverse().map((id, i) => `<li${misNu && misNu.vers && !i ? ' class="in"' : ""}>${esc(BY_ID.get(id).n)}</li>`).join("");
+  if (misNu) misNu.vers = false;
+}
+function misWeg(){ if (misNu){ misNu = null; $("misBalk").hidden = true; } }
+/* op de telefoon kan de nieuwe waarneming achter de invoerbalk vallen: schuif hem dan rustig in beeld */
+function toonNieuweWaarneming(){
+  if (!misNu || !misNu.open && !S.expert) return;
+  const el = $("clues").children[S.expert ? 1 : S.revealed - 1], det = document.querySelector(".det"); if (!el || !det) return;
+  const vast = getComputedStyle(det).position === "fixed", r = el.getBoundingClientRect();
+  const kop = $("masthead") ? Math.max(0, $("masthead").getBoundingClientRect().bottom) : 0, onder = vast ? det.getBoundingClientRect().top : innerHeight;
+  if (r.bottom > onder - 8) window.scrollBy({ top: Math.min(r.bottom - onder + 16, r.top - kop - 8), behavior: rustigeBeweging() ? "auto" : "smooth" });
+  else if (r.top < kop) window.scrollBy({ top: r.top - kop - 8, behavior: rustigeBeweging() ? "auto" : "smooth" });
+}
+
 /* ---------- acties ---------- */
 function submitGuess(id){
   if (S.status !== "playing") return;
@@ -201,6 +233,7 @@ function submitGuess(id){
   if (S.guesses.includes(id)){ setMsg("Die soort heb je al geprobeerd.", true); return; }
   S.guesses.push(id);
   freshRow = true;
+  const openVoor = S.revealed;
   if (!isTwin(id)) tweelingFlits(false);
   if (id === S.target){ S.status = "won"; }
   else if (isTwin(id)){ S.revealed = MAX; freshClue = MAX - 1; tweelingFlits(); setTimeout(() => Spelen.tweelingEersteKeer(BY_ID.get(id)), 650); }
@@ -221,7 +254,9 @@ function submitGuess(id){
     saveDaily();
     if (S.mode === "duel") Duel.naCasus(); else online.afterGame();
   }
+  misNu = S.status === "playing" && !isTwin(id) ? { spel: S, id, open: S.revealed > openVoor, vers: true } : null;
   saveDaily(); render();
+  if (misNu && document.documentElement.classList.contains("nieuw")) requestAnimationFrame(toonNieuweWaarneming);
   /* de uitslag verschijnt boven het invoerveld en duwt alles omlaag: schuif mee, zodat de balk blijft waar je keek */
   if (invoerOpScherm !== null && !$("uitslagBalk").hidden){
     const b = $("uitslagBalk").getBoundingClientRect(), tab = $("tabbar") ? $("tabbar").offsetHeight : 0;
@@ -696,6 +731,7 @@ function renderPips(){
   if (S.status === "playing"){
     const left = n - real.length, twinNow = S.guesses.length && isTwin(S.guesses[S.guesses.length - 1]);
     if (twinNow) setMsg(S.expert ? (real.length ? "Alle waarnemingen staan open. Nog één determinatie; goed levert 1 punt en de plaat op." : "Alle waarnemingen staan open. Je hebt nog je determinatie, en daarna het vangnet.") : `Alle waarnemingen staan open. Nog ${left} ${left === 1 ? "poging" : "pogingen"}.`, false);
+    else if (S.expert && real.length && document.documentElement.classList.contains("nieuw")) setMsg("Vangnet: nog één gok.", false);
     else if (S.expert && real.length) setMsg("Mis! Vangnet: alle waarnemingen staan open. Je hebt nog één determinatie; goed levert 1 punt en de plaat op.", false);
     else setMsg(S.expert ? "Je hebt één determinatie. Open eerst zoveel waarnemingen als je nodig denkt te hebben. Mis? Dan heb je nog een vangnet voor 1 punt." : `Nog ${left} ${left === 1 ? "poging" : "pogingen"}.`, false);
     /* nieuw uiterlijk: de lange expertuitleg staat al onder ?, hier alleen voor schermlezers */
@@ -713,7 +749,7 @@ function renderHead(){
   $("gBtn").disabled = !matchExact(inp.value) || S.status !== "playing";
 }
 
-function render(){ if (!(S.status === "playing" && S.guesses.length && isTwin(S.guesses[S.guesses.length - 1]))) tweelingFlits(false); renderHead(); renderBalk(); renderClues(); renderGrid(); renderPips(); renderResult(); tipZoekgroepen(); }
+function render(){ if (!(S.status === "playing" && S.guesses.length && isTwin(S.guesses[S.guesses.length - 1]))) tweelingFlits(false); renderHead(); renderBalk(); renderClues(); renderGrid(); renderPips(); renderMis(); renderResult(); tipZoekgroepen(); }
 /* Eenmalige uitleg bij zoeken op een groep (update 12): bij de eerstvolgende casus die je speelt (dag of oefen), zodra er
    geen pop-up, uitleg of openingsanimatie meer in beeld is. Daarna nooit meer (Nieuw.blokjes onthoudt het). */
 let zoekTipBezig = false;
@@ -856,7 +892,7 @@ function commit(){
   if (S.status === "playing") $("gInput").focus();
 }
 
-$("gInput").addEventListener("input", () => { openOpts(); $("gBtn").disabled = !matchExact($("gInput").value); if ($("msg").classList.contains("warn")) renderPips(); });
+$("gInput").addEventListener("input", () => { misWeg(); openOpts(); $("gBtn").disabled = !matchExact($("gInput").value); if ($("msg").classList.contains("warn")) renderPips(); });
 $("gInput").addEventListener("keydown", e => {
   if (e.key === "ArrowDown"){ e.preventDefault(); if ($("gOpts").hidden) openOpts(); else moveOpt(1); }
   else if (e.key === "ArrowUp"){ e.preventDefault(); moveOpt(-1); }

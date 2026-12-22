@@ -53,24 +53,8 @@ const Spelen = (() => {
     terug = document.activeElement;
     closeMenu(true);
     const knop = document.querySelector('#tabbar [data-tab="spelen"]'), ic = knop.querySelector(".ic").getBoundingClientRect();
-    /* het middelpunt van de boog ligt iets boven de knop, zodat ook de buitenste namen boven de tabbalk blijven */
-    /* bugcheck nieuw uiterlijk (20 dec): op de laptop staat de tabbalk in het nieuwe uiterlijk bovenin; dan opent de boog naar
-       beneden, anders vlogen de bolletjes boven het scherm uit */
-    const omlaag = ic.top < innerHeight / 2, z = omlaag ? -1 : 1;
-    const cx = ic.left + ic.width / 2, cy = ic.top + ic.height / 2 - 58 * z;
-    const R = Math.min(160, innerWidth / 2 - 40), HOEK = [168, 125, 90, 55, 12];   // de buitenste iets lager, zodat geen naam een bolletje raakt
-    const st = store.get(), i = todayIndex(), gespeeld = finished(st, i, false) || finished(st, i, true);
-    $("kringBellen").innerHTML = BELLEN.map((b, k) => {
-      b = Object.assign({}, b, { later: isLater(b) });
-      const hoek = HOEK[k] * Math.PI / 180;
-      const x = Math.round(R * Math.cos(hoek)), y = Math.round(-R * Math.sin(hoek) * z);
-      const sub = b.later ? "binnenkort" : b.id === "dag" ? (gespeeld ? "gespeeld" : `#${i + 1}`) : b.sub ? b.sub() : "";
-      const stip = !b.later && b.id === "spelersduel" && typeof Duel !== "undefined" && Duel.aantal() ? `<span class="belstip" aria-hidden="true">${Duel.aantal()}</span>` : "";
-      return `<button type="button" class="bel ${b.id}${b.later ? " later" : ""}" data-bel="${b.id}" style="left:${cx}px;top:${cy}px;--x:${x}px;--y:${y}px;--d:${Math.abs(k - 2) * 35}ms"${b.later ? ' aria-disabled="true"' : ""}>
-        <span class="bol">${IC[b.id]}${b.id === "dag" && gespeeld ? `<span class="belvink" aria-hidden="true">✓</span>` : ""}${stip}</span>
-        <span class="bl">${esc(b.label)}</span>${sub ? `<span class="bs">${esc(sub)}</span>` : ""}${b.later && b.datum ? `<span class="bd">${esc(b.datum)}</span>` : ""}</button>`;
-    }).join("");
-    $("kringBellen").querySelectorAll(".bel").forEach(b => b.onclick = () => {
+    if (document.documentElement.classList.contains("nieuw")) tekenKeuze(ic); else tekenBoog(ic);
+    $("kringBellen").querySelectorAll("[data-bel]").forEach(b => b.onclick = () => {
       const bel = BELLEN.find(x => x.id === b.dataset.bel);
       if (isLater(bel)){ toast(`${bel.label} komt binnenkort.`); return; }
       sluit(true); bel.go();
@@ -81,6 +65,61 @@ const Spelen = (() => {
     if (reduce()) $("speelKring").classList.add("open");
     else requestAnimationFrame(() => requestAnimationFrame(() => $("speelKring").classList.add("open")));
     $("kringBellen").querySelector('[data-bel="dag"]').focus({ preventScroll: true });
+  }
+  const dagGespeeld = () => { const st = store.get(), i = todayIndex(); return finished(st, i, false) || finished(st, i, true); };
+  /* update 225 (Tom, 22 dec: rond houden, geen blokken): in het nieuwe uiterlijk groeit er een heuvel met hoogtelijnen uit de
+     Spelen-knop, met daarop alleen de drie bolletjes die je echt kunt kiezen. Op de laptop komt hij van de onderrand van het venster. */
+  let lijnen = "";
+  function heuvelLijnen(){
+    if (lijnen) return lijnen;
+    for (let k = 0; k < 8; k++){
+      const r = 62 + k * 28; let d = "";
+      for (let i = 0; i < 360; i += 6){
+        const a = i * Math.PI / 180, w = r * (1 + .05 * Math.sin(3 * a + k * .5) + .025 * Math.sin(7 * a + k));
+        d += (i ? "L" : "M") + (300 + w * Math.cos(a)).toFixed(1) + " " + (300 + w * Math.sin(a)).toFixed(1);
+      }
+      lijnen += `<path d="${d}Z"/>`;
+    }
+    return lijnen = `<svg viewBox="0 0 600 600" fill="none" stroke="currentColor" stroke-width="1.3">${lijnen}</svg>`;
+  }
+  function tekenKeuze(ic){
+    const n = typeof Duel !== "undefined" ? Duel.aantal() : 0, gespeeld = dagGespeeld();
+    /* laptop: ‘Spelen’ staat bovenin, maar de heuvel komt ook daar van onderen (Tom, 22 dec): midden onder in het venster */
+    const los = ic.top < innerHeight / 2, dwars = !los && innerHeight < 500;
+    const midden = los ? document.documentElement.clientWidth / 2 : ic.left + ic.width / 2, hoogte = los ? innerHeight + 16 : ic.top + ic.height / 2;
+    /* plek van het midden van elk bolletje, gerekend vanaf het midden van de heuvel */
+    const zij = Math.min(126, innerWidth / 2 - 58);
+    const plek = los ? { oefen: [-168, -132], dag: [0, -208], spelersduel: [168, -132] }
+      : dwars ? { oefen: [-150, -88], dag: [0, -120], spelersduel: [150, -88] }
+      : { oefen: [-zij, -128], dag: [0, -206], spelersduel: [zij, -128] };
+    const sub = { dag: gespeeld ? "gespeeld" : "nog te spelen", oefen: "onbeperkt", spelersduel: n ? `${n} voor jou` : "tegen elkaar" };
+    $("kringBellen").innerHTML = `<div class="heuvel${los ? " los" : ""}${dwars ? " dwars" : ""}" style="left:${midden}px;top:${hoogte}px">
+      <div class="hv-vlak" aria-hidden="true">${heuvelLijnen()}</div>${["oefen", "dag", "spelersduel"].map((id, k) => {
+        const b = BELLEN.find(x => x.id === id), later = isLater(b), [x, y] = plek[id], onder = later ? "binnenkort" : sub[id];
+        return `<button type="button" class="hv ${id}${later ? " later" : ""}" data-bel="${id}" style="--x:${x}px;--y:${y}px;--d:${id === "dag" ? 40 : 90}ms"${later ? ' aria-disabled="true"' : ""}>
+          <span class="hv-bol">${IC[id]}${id === "dag" && gespeeld ? `<span class="hv-merk vink" aria-hidden="true">✓</span>` : id === "spelersduel" && n && !later ? `<span class="hv-merk" aria-hidden="true">${n}</span>` : ""}</span>
+          <b>${esc(b.label)}</b>${onder ? `<small>${esc(onder)}</small>` : ""}</button>`; }).join("")}${los ? `<button type="button" class="hv-sluit" aria-label="Sluiten"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>` : ""}</div>`;
+    if (los) $("kringBellen").querySelector(".hv-sluit").onclick = () => sluit();
+  }
+  /* het oude uiterlijk: bolletjes in een halve cirkel */
+  function tekenBoog(ic){
+    /* het middelpunt van de boog ligt iets boven de knop, zodat ook de buitenste namen boven de tabbalk blijven */
+    /* bugcheck nieuw uiterlijk (20 dec): op de laptop staat de tabbalk in het nieuwe uiterlijk bovenin; dan opent de boog naar
+       beneden, anders vlogen de bolletjes boven het scherm uit */
+    const omlaag = ic.top < innerHeight / 2, z = omlaag ? -1 : 1;
+    const cx = ic.left + ic.width / 2, cy = ic.top + ic.height / 2 - 58 * z;
+    const R = Math.min(160, innerWidth / 2 - 40), HOEK = [168, 125, 90, 55, 12];   // de buitenste iets lager, zodat geen naam een bolletje raakt
+    const i = todayIndex(), gespeeld = dagGespeeld();
+    $("kringBellen").innerHTML = BELLEN.map((b, k) => {
+      b = Object.assign({}, b, { later: isLater(b) });
+      const hoek = HOEK[k] * Math.PI / 180;
+      const x = Math.round(R * Math.cos(hoek)), y = Math.round(-R * Math.sin(hoek) * z);
+      const sub = b.later ? "binnenkort" : b.id === "dag" ? (gespeeld ? "gespeeld" : `#${i + 1}`) : b.sub ? b.sub() : "";
+      const stip = !b.later && b.id === "spelersduel" && typeof Duel !== "undefined" && Duel.aantal() ? `<span class="belstip" aria-hidden="true">${Duel.aantal()}</span>` : "";
+      return `<button type="button" class="bel ${b.id}${b.later ? " later" : ""}" data-bel="${b.id}" style="left:${cx}px;top:${cy}px;--x:${x}px;--y:${y}px;--d:${Math.abs(k - 2) * 35}ms"${b.later ? ' aria-disabled="true"' : ""}>
+        <span class="bol">${IC[b.id]}${b.id === "dag" && gespeeld ? `<span class="belvink" aria-hidden="true">✓</span>` : ""}${stip}</span>
+        <span class="bl">${esc(b.label)}</span>${sub ? `<span class="bs">${esc(sub)}</span>` : ""}${b.later && b.datum ? `<span class="bd">${esc(b.datum)}</span>` : ""}</button>`;
+    }).join("");
   }
   function sluit(stil){
     if ($("speelKring").hidden) return;
@@ -93,6 +132,9 @@ const Spelen = (() => {
     if (!stil && terug && terug.focus) terug.focus({ preventScroll: true });
   }
   $("kringVlak").addEventListener("click", () => sluit());
+  /* wordt het venster breder of smaller (of draait de telefoon), dan klopt de plek van de bolletjes niet meer: sluiten */
+  let breed = innerWidth;
+  addEventListener("resize", () => { if (innerWidth !== breed){ breed = innerWidth; if (isOpen()) sluit(true); } });
 
   /* ---------- het bruine oefenkader in het oefenscherm ---------- */
   let kaderOpen = false;

@@ -16,7 +16,7 @@ html.nieuw{
   --leaf-2:#fffefa;    /* verhoogd vlak: actief blokje in een schakelaar */
   --ink:#1f2b25;
   --ink-2:#5b675f;
-  --ink-3:#8f978f;
+  --ink-3:#646c64;
   --rule:#e1ddcf;
   --edge:#d6d1c0;      /* onderrand van uitgeschakelde Determineer-knop */
   /* Twee groenen (Tom 20 dec): bosgroen = Vestigia zelf (logo, kaarten, koppen), actiegroen = alleen ‘tik hier’.
@@ -28,6 +28,7 @@ html.nieuw{
   --green-diep:var(--bos-d);
   --act:var(--actie);  --act-d:var(--actie-d);
   --act-h:var(--actie-d);
+  --act-kant:color-mix(in srgb, var(--actie-d) 68%, #000);   /* onderrand van de 3D-knoppen (update 225: de knop zelf is nu donkerder) */
   --act-pil:color-mix(in srgb, var(--green) 14%, transparent);   /* actieve tab: pil achter het icoon */
   --gold:#ffcf4a; --gold-d:#c99a12; --gold-bg:#fff1c4; --gold-ink:#835a00;
   --gold-rand:#f2c443; --gold-kant:#d9a82a; --gold-tekst:#9a6a1f; --gold-op:#4a3500;
@@ -58,7 +59,7 @@ html.nieuw{
   --schaduw:0 1px 0 var(--wit-4) inset, 0 8px 20px -14px color-mix(in srgb, var(--ink) 40%, transparent);
 }
 html.nieuw.donker{
-  --paper:#101814; --leaf:#18231d; --leaf-2:#2c3a32; --ink:#ecf1ed; --ink-2:#a8b5ad; --ink-3:#6e7c74; --rule:#2b3830; --edge:#0a110d;
+  --paper:#101814; --leaf:#18231d; --leaf-2:#2c3a32; --ink:#ecf1ed; --ink-2:#a8b5ad; --ink-3:#8a978f; --rule:#2b3830; --edge:#0a110d;
   /* donker: bosgroen als lichte tekstvariant van dezelfde kleur; vlakken blijven --bos */
   --green:#86d2a1; --green-d:#a9e0bb;
   --act-pil:color-mix(in srgb, var(--green) 20%, transparent);
@@ -78,17 +79,18 @@ html.nieuw .caps{font-weight:800; letter-spacing:.06em}
 html.nieuw .mh-name{font-weight:900; letter-spacing:-.01em}
 
 /* ── knoppen: vlak; alleen Determineer en de knoppen in beloningen (trofee-, prestatie- en level-pop-ups) houden de ‘3D’-onderrand (besluit 20 dec) ── */
-html.nieuw .btn{border-radius:var(--r-m); background:var(--act); color:var(--wit); font-weight:900; letter-spacing:.05em; box-shadow:none; transition:background .12s, transform .08s, box-shadow .08s}
-html.nieuw .btn:hover:not(:disabled){background:var(--act-h)}
+html.nieuw .btn{border-radius:var(--r-m); background:var(--act-d); color:var(--wit); font-weight:900; letter-spacing:.05em; box-shadow:none; transition:background .12s, transform .08s, box-shadow .08s}
+html.nieuw .btn:hover:not(:disabled){background:var(--green-diep)}
 html.nieuw .btn:active:not(:disabled){transform:translateY(1px)}
 html.nieuw .btn:disabled{background:var(--none); color:var(--ink-3)}
 html.nieuw .btn.line{background:var(--leaf); color:var(--green); box-shadow:inset 0 0 0 2px var(--rule)}
 html.nieuw .btn.line:hover:not(:disabled){background:var(--leaf)}
-html.nieuw #gBtn,html.nieuw :is(.award-pop,.belpop) .btn:not(.line){box-shadow:0 4px 0 var(--act-d)}
-html.nieuw #gBtn:active:not(:disabled),html.nieuw :is(.award-pop,.belpop) .btn:not(.line):active:not(:disabled){transform:translateY(3px); box-shadow:0 1px 0 var(--act-d)}
+html.nieuw #gBtn,html.nieuw :is(.award-pop,.belpop) .btn:not(.line){box-shadow:0 4px 0 var(--act-kant)}
+html.nieuw #gBtn:active:not(:disabled),html.nieuw :is(.award-pop,.belpop) .btn:not(.line):active:not(:disabled){transform:translateY(3px); box-shadow:0 1px 0 var(--act-kant)}
 html.nieuw #gBtn:disabled{box-shadow:0 4px 0 var(--edge)}
 html.nieuw.donker .btn{color:var(--wit)}
 html.nieuw.donker .btn.line{color:var(--green)}
+html.nieuw.donker .btn:disabled{color:var(--ink-3)}
 html.nieuw .qbtn,html.nieuw .iconbtn{border:2px solid var(--rule); background:var(--leaf); color:var(--green)}
 html.nieuw .chipbtn{border:2px solid var(--rule); background:var(--leaf); font-weight:800; letter-spacing:.03em}
 html.nieuw .chipbtn[aria-pressed="true"]{background:var(--green-d); border-color:var(--green-d); color:var(--wit)}
@@ -593,7 +595,59 @@ html.nieuw .ui-spot{border-radius:var(--r-m)}
 
 /* Spelen-knop: de kring met keuzes (dagcasus, oefenen, duel) */
 html.nieuw .kringvlak{background:color-mix(in srgb, var(--paper) 78%, transparent)}
-html.nieuw .bel .bol{box-shadow:none}
+/* update 225: de heuvel met drie bolletjes */
+html.nieuw .kringvlak{background:var(--scrim); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px)}
+html.nieuw .kringbellen{position:absolute; inset:0; overflow:hidden}
+html.nieuw .heuvel{position:absolute; width:0; height:0; --hv-r:290px; --hv-bg:var(--leaf); --hv-ink:var(--ink)}
+html.nieuw .hv-vlak{position:absolute; left:calc(-1 * var(--hv-r)); top:calc(-1 * var(--hv-r)); width:calc(2 * var(--hv-r)); height:calc(2 * var(--hv-r)); border-radius:50%; overflow:hidden;
+  background:var(--leaf); color:color-mix(in srgb, var(--green) 17%, transparent); box-shadow:0 0 0 1px var(--rule) inset, 0 -8px 30px -14px var(--sh-3);
+  transform:scale(.1); opacity:0; transition:transform .34s cubic-bezier(.2,.9,.3,1), opacity .16s ease}
+html.nieuw .hv-vlak svg{width:100%; height:100%; display:block}
+html.nieuw .kring.open .hv-vlak{transform:none; opacity:1}
+html.nieuw .hv{all:unset; box-sizing:border-box; position:absolute; left:-55px; top:-40px; width:110px; display:grid; justify-items:center; gap:1px; text-align:center; cursor:pointer; color:var(--hv-ink); -webkit-tap-highlight-color:transparent;
+  transform:scale(.3); opacity:0; transition:transform .36s cubic-bezier(.3,1.4,.5,1) var(--d), opacity .16s ease var(--d)}
+html.nieuw .kring.open .hv{transform:translate(var(--x), var(--y)); opacity:1}
+html.nieuw .hv{--hvk:var(--bos)} html.nieuw .hv.oefen{--hvk:var(--oef-2)} html.nieuw .hv.spelersduel{--hvk:var(--du)}
+html.nieuw .hv-bol{position:relative; width:80px; height:80px; margin-bottom:5px; border-radius:50%; display:grid; place-items:center; background:var(--hvk); color:var(--wit); --bold:var(--hvk); --zwaardrand:var(--hvk); transition:transform .15s}
+html.nieuw .hv.dag .hv-bol{width:92px; height:92px; margin-top:-6px}
+html.nieuw .hv-bol > svg{width:42px; height:42px} html.nieuw .hv.dag .hv-bol > svg{width:50px; height:50px}
+html.nieuw .hv:hover .hv-bol{transform:scale(1.05)} html.nieuw .hv:active .hv-bol{transform:scale(.95)}
+html.nieuw .hv:focus-visible .hv-bol{outline:3px solid var(--gold); outline-offset:3px}
+html.nieuw :is(.hv b,.hv small){text-shadow:0 0 3px var(--hv-bg), 0 0 3px var(--hv-bg), 0 0 5px var(--hv-bg), 0 0 7px var(--hv-bg)}   /* hoogtelijnen lopen niet door de letters */
+html.nieuw .hv b{font-weight:900; font-size:1rem; line-height:1.15}
+html.nieuw .hv small{font-size:.84rem; font-weight:700; color:var(--ink-2)}
+html.nieuw .hv-merk{position:absolute; right:-3px; top:-3px; min-width:26px; height:26px; padding:0 6px; box-sizing:border-box; border-radius:999px; display:grid; place-items:center; background:var(--fout-d); color:var(--wit); font-weight:900; font-size:.85rem; box-shadow:0 0 0 3px var(--hv-bg)}
+html.nieuw .hv-merk.vink{background:var(--gold); color:var(--gold-op)}
+html.nieuw .hv.later{cursor:default} html.nieuw .hv.later .hv-bol{opacity:.55}
+html.nieuw .heuvel.los{--hv-r:320px}
+html.nieuw.donker .heuvel{--hv-bg:var(--leaf-2)} html.nieuw.donker .hv-vlak{background:var(--leaf-2)}
+html.nieuw .hv-sluit{all:unset; box-sizing:border-box; position:absolute; left:-25px; top:-88px; width:50px; height:50px; border-radius:50%; display:grid; place-items:center; background:var(--act-d); color:var(--wit); cursor:pointer; opacity:0; transition:opacity .2s ease .1s, background .12s}
+html.nieuw .kring.open .hv-sluit{opacity:1} html.nieuw .hv-sluit:hover{background:var(--green-diep)}
+html.nieuw .hv-sluit:focus-visible{outline:3px solid var(--gold); outline-offset:3px}
+html.nieuw .heuvel.dwars{--hv-r:230px} html.nieuw .heuvel.dwars .hv-bol{width:62px; height:62px} html.nieuw .heuvel.dwars .hv-bol > svg{width:34px; height:34px}
+@media (min-width:900px){ html.nieuw body:has(#speelKring.open) .tabbar{z-index:18} }
+@media (prefers-reduced-motion:reduce){ html.nieuw :is(.hv,.hv-vlak,.hv-bol,.hv-sluit){transition:none} }
+
+/* update 170: foute gok */
+html.nieuw .misbalk{display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border-radius:var(--r-m); background:color-mix(in srgb, var(--fout) 12%, var(--leaf)); box-shadow:0 0 0 2px var(--fout) inset; color:var(--ink)}
+html.nieuw .misbalk[hidden]{display:none}
+html.nieuw .mb-ic{flex:none; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:var(--fout-d); color:var(--wit); font-weight:900; font-size:.85rem}
+html.nieuw .mb-t{display:grid; gap:1px; min-width:0; font-size:.93rem; line-height:1.3}
+html.nieuw .mb-t b{font-weight:900; font-size:1.02rem}
+html.nieuw .mb-t em{font-family:var(--lees); font-style:normal; font-weight:450; margin-top:3px}
+html.nieuw .misrij{list-style:none; margin:0; padding:0; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none}
+html.nieuw .misrij[hidden]{display:none}
+html.nieuw .misrij li{flex:none; padding:3px 10px; border-radius:999px; background:var(--none); color:var(--ink-2); font-size:.82rem; font-weight:800}
+html.nieuw .misrij li::before{content:"✕"; margin-right:5px; color:var(--fout-ink); font-weight:900}
+/* toetsenbord open: alleen de kern, anders blijft er te weinig ruimte over voor de waarnemingen */
+html.nieuw.nw-toetsenbord :is(.misrij,.mb-t em){display:none}
+html.nieuw .misbalk.in{animation:misSchud .42s ease both}
+html.nieuw .misrij li.in{animation:misIn .3s ease .25s both}
+@keyframes misSchud{0%{opacity:0; transform:translateX(0)} 20%{opacity:1; transform:translateX(-8px)} 45%{transform:translateX(7px)} 70%{transform:translateX(-4px)} 100%{transform:none}}
+@keyframes misIn{from{opacity:0; transform:scale(.7)}}
+@media (min-width:900px){ html.nieuw .misrij{display:none} html.nieuw .mb-t em{display:none} }
+@media (orientation:landscape) and (max-height:500px) and (max-width:1100px){ html.nieuw .misrij,html.nieuw .mb-t em{display:none} }
+@media (prefers-reduced-motion:reduce){ html.nieuw .misbalk.in,html.nieuw .misrij li.in{animation:none} }
 
 /* shop en leagues */
 html.nieuw .shopkop{font-weight:900}
