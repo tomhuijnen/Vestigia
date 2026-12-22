@@ -1,6 +1,6 @@
 /* Vestigia – spelersduel (update 16, aan vanaf maandag 23 november 2026).
    Twee spelers spelen dezelfde drie casussen. De uitdager kiest klassiek of expert. Update 74 (16 november): het duel
-   ligt eerst vast en daarna spelen jullie allebei, in je eigen tempo. Rij 182 (SQL 097): de uitgedaagde heeft 48 uur om aan te
+   ligt eerst vast en daarna spelen jullie allebei, in je eigen tempo. Rij 182 (SQL 098): de uitgedaagde heeft 48 uur om aan te
    nemen (je eerste casus openen telt als aannemen), daarna hebben jullie allebei 48 uur om te spelen; zaterdag en zondag
    tellen niet mee. Niet aangenomen = vervalt; te laat = verlies; allebei te laat = vervalt. Een link staat op ‘wacht’ tot
    iemand hem aanneemt. Zo kun je niet eerst spelen en dan kiezen wie je
@@ -794,7 +794,7 @@ const Duel = (() => {
     const punten = (ex, r) => !r.won ? 0 : ex ? expertPunten(r.clues, r.tries) : Math.max(1, 6 - r.tries);
     const fout = (msg, status) => { throw Object.assign(new Error(msg), { status: status || 400 }); };
     const nu = () => Date.now();
-    /* zoals _vestigia_duel_einde (SQL 097), hier in de tijd van het toestel: 48 uur zonder zaterdag en zondag */
+    /* zoals _vestigia_duel_einde (SQL 098), hier in de tijd van het toestel: 48 uur zonder zaterdag en zondag */
     function einde(ms){
       const d = new Date(ms), dag = () => (d.getDay() + 6) % 7;              // maandag = 0
       if (dag() >= 5){ d.setDate(d.getDate() + 7 - dag()); d.setHours(0, 0, 0, 0); }
