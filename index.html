@@ -78,9 +78,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Karla:ital,wght@0,400;0,500;0,700;1,400&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
 <!-- thema: eigen keuze (licht/donker) of anders de instelling van het toestel; vóór de opmaak, dus geen witte flits -->
 <script>(function(){var t=null;try{t=localStorage.getItem("vestigia:thema")}catch(e){}var d=t?t==="donker":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(d)document.documentElement.classList.add("donker")})()</script>
-<!-- nieuw uiterlijk 2027 (css/nieuw.css): vanaf 1 januari 2027 (Nederlandse tijd) voor iedereen; daarvóór alleen met
-     ?uiterlijk=nieuw (blijft aan in deze sessie, uit met ?uiterlijk=oud). Vóór de opmaak, dus geen flits van het oude uiterlijk. -->
-<script>(function(){var h=document.documentElement,n=false;try{var q=new URLSearchParams(location.search).get("uiterlijk");if(q==="nieuw")sessionStorage.setItem("vestigia:uiterlijk","nieuw");if(q==="oud")sessionStorage.removeItem("vestigia:uiterlijk");n=sessionStorage.getItem("vestigia:uiterlijk")==="nieuw"}catch(e){}try{if(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Amsterdam"}).format(new Date())>="2027-01-01")n=true}catch(e){if(Date.now()>=Date.UTC(2026,11,31,23))n=true}if(n){h.classList.add("nieuw");var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Nunito:wght@500..900&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,500..700&display=swap";document.head.appendChild(l)}})()</script>
+<!-- nieuw uiterlijk 2027 (css/nieuw.css): vanaf 1 januari 2027 (Nederlandse tijd) voor iedereen. Vóór de opmaak, dus geen flits.
+     Alleen in deze sessie anders: ?uiterlijk=nieuw of ?uiterlijk=oud achter het adres. -->
+<!-- NOODKNOP (rij 243): is er iets goed mis met het nieuwe uiterlijk, zet dan hieronder false op true. Dan krijgt iedereen het
+     oude uiterlijk zodra de app opnieuw opent. Terug naar het nieuwe: weer false. Draaiboek: planning/noodknop-uiterlijk.md -->
+<script>var TERUG_NAAR_OUD = false;</script>
+<script>(function(){var h=document.documentElement,n=false,k=null;
+try{if(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Amsterdam"}).format(new Date())>="2027-01-01")n=true}catch(e){if(Date.now()>=Date.UTC(2026,11,31,23))n=true}
+if(TERUG_NAAR_OUD)n=false;
+try{var q=new URLSearchParams(location.search).get("uiterlijk");if(q==="nieuw"||q==="oud")sessionStorage.setItem("vestigia:uiterlijk",q);k=sessionStorage.getItem("vestigia:uiterlijk")}catch(e){}
+if(k==="nieuw")n=true;if(k==="oud")n=false;
+if(n){h.classList.add("nieuw");var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Nunito:wght@500..900&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,500..700&display=swap";document.head.appendChild(l)}})()</script>
 <!-- openingsanimatie (update 26): in dezelfde sessie al gezien → niet tonen. Anders (html.opent) is de hele pagina vanaf
      het allereerste beeld groen en is de app zelf onzichtbaar tot het openingsscherm wegvaagt, zodat de menubalk onderin
      nooit door de opening heen schemert (iPhone, november 2026). Dit staat bewust hier en niet in vestigia.css: zo geldt het
