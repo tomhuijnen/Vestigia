@@ -22,7 +22,7 @@ function newGame(mode, expert, targetId, k, caseNo){
    ander scherm telt niet. Alleen voor de analyse (V5), nergens in beeld, en een fout hier mag het spel nooit storen. */
 const Actief = (() => {
   const STUK = 120000;
-  const wil = () => !!S && S.status === "playing" && S._s == null && VIEW === "game" && document.visibilityState !== "hidden";
+  const wil = () => !!S && S.status === "playing" && S._s == null && VIEW === "game" && document.visibilityState !== "hidden" && !(typeof Spelen !== "undefined" && Spelen.kiest());   // rij 65: het keuzescherm van Oefenen telt niet als speeltijd
   function bij(nu){                       // activiteit: het lopende stukje afsluiten en een nieuw beginnen
     try {
       nu = typeof nu === "number" ? nu : Date.now();

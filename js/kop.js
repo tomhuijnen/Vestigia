@@ -26,6 +26,7 @@ function kopLabel(){
   if (VIEW === "game"){
     if (S && S.mode === "duel"){ groot = `Spelersduel · casus ${S.duel.ronde + 1} van 3`; klein = "duel"; }
     else if (typeof Spelen !== "undefined" && Spelen.kiest()){ groot = "Oefenen · kies wat je oefent"; klein = "oefenen"; }   // update 120
+    else if (S && S.mode === "free" && S.herhaal){ groot = "Vandaag herhalen"; klein = "herhalen"; }   // rij 65
     else if (S && S.mode === "free"){ groot = `Oefencasus${S.ids ? " · je verwarde soorten" : S.groep && OEFENGROEPEN[S.groep] ? " · " + (OEFENGROEPEN[S.groep].kort || OEFENGROEPEN[S.groep].naam) : ""}`; klein = "oefenen"; }
     else if (S) klein = `#${S.caseNo}`;
   } else { const n = SCHERMNAAM[VIEW]; groot = typeof n === "function" ? n() : n || ""; klein = groot.toLowerCase(); }
