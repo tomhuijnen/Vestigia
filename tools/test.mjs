@@ -408,6 +408,28 @@ const TESTS = [
       await t.beeld("verloren");
   } },
 
+  /* rij 248: starten zonder internet. De melding kwam niet (‘toast is not a function’) en de app keek daarna niet meer of
+     de server terug was. app.js komt hier expres later binnen, zoals op een trage telefoon. */
+  { naam: "opstarten-zonder-internet", stappen: async t => {
+      await t.page.addInitScript(() => {
+        Object.defineProperty(Navigator.prototype, "onLine", { get: () => !!window.__weerOnline, configurable: true });
+        window.__peil = 0; const si = window.setInterval;
+        window.setInterval = (f, ms, ...r) => { if (ms === 20000 && /probeer/.test(String(f))) window.__peil++; return si(f, ms, ...r); };
+        window.__meldingen = [];
+        document.addEventListener("DOMContentLoaded", () => { const el = document.getElementById("toast");
+          const kijk = () => { if (!el.hidden) window.__meldingen.push(el.textContent); };
+          kijk(); new MutationObserver(kijk).observe(el, { attributes: true, childList: true, subtree: true }); });
+      });
+      await t.page.route(/js\/app\.js/, async r => { await new Promise(k => setTimeout(k, 600)); await r.continue(); });
+      await t.page.reload(); await t.wacht(1500);
+      const s = await t.app(() => ({ aan: Veld.aan(), peil: window.__peil, m: window.__meldingen.join(" | ") }));
+      t.klopt(s.aan, "zonder internet hoort de veldmodus aan te staan");
+      t.klopt(/veldmodus staat aan/i.test(s.m), `de uitleg over de veldmodus verschijnt niet bij het opstarten (${s.m || "geen melding"})`);
+      t.klopt(s.peil === 1, `de app hoort elke 20 seconden te kijken of de server terug is (${s.peil} keer ingesteld)`);
+      await t.app(() => { window.__weerOnline = true; window.dispatchEvent(new Event("online")); }); await t.wacht(300);
+      t.klopt(!(await t.app(() => Veld.aan())), "met internet terug hoort de veldmodus uit te gaan");
+  } },
+
   /* 6 december 2026 (Tom): met een begonnen casus zit de bibliotheek op slot; ‘Geef op en open de bibliotheek’ geeft hem op
      (telt als niet gevonden) en opent de kast. Ook een bewaarde oefencasus telt mee. */
   { naam: "bibliotheek-casus-opgeven", thema: ["licht", "donker"], stappen: async t => {
