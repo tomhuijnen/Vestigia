@@ -61,6 +61,16 @@ const Verhuis = (() => {
     history.replaceState(null, "", location.pathname + location.search);
   })();
   const aankomst = () => opNieuw ? lees(K.in, sessionStorage) : null;
+  const klaar = () => zet(K.in, null, sessionStorage);
+  /* de link is van een andere speler dan die hier al speelt: eerst vragen, met de namen erbij. Geeft true of false */
+  function andereSpeler(hier, daar){
+    return new Promise(kies => {
+      Apparaat.blad("Als wie speel je verder?", "Vestigia is verhuisd", `<p>Hier speel je als <b>${esc(hier)}</b>. Je link is van <b>${esc(daar)}</b>.</p>
+        <div class="apkeus"><button class="apkeusknop" id="vhDaar" type="button"><b>Verder als ${esc(daar)}</b><small>Met de voortgang van het oude adres</small></button>
+        <button class="apkeusknop" id="vhHier" type="button"><b>${esc(hier)} blijven</b><small>Er verandert hier niets</small></button></div>`);
+      $("vhDaar").onclick = () => kies(true); $("vhHier").onclick = () => kies(false); $("apX").onclick = () => kies(false);
+    });
+  }
   /* gekoppeld: het oude apparaatnummer bewaren tot de server het heeft */
   async function gelukt(){
     if (!opNieuw) return;
@@ -88,16 +98,18 @@ const Verhuis = (() => {
     if (!opNieuw || !b || typeof b !== "object") return;
     const st = store.get(), i = todayIndex(), stap = g => ((g && g.guesses) || []).length * 10 + ((g && g.revealed) || 1);
     st.games = st.games || {};
+    let anders = false;
     for (const [k, g] of Object.entries(b.games || {})) if (vanDag(k) === i && bezigMet(g) && BY_ID.has(g.target)
-        && (!st.games[k] || (st.games[k].status === "playing" && stap(g) > stap(st.games[k])))) st.games[k] = g;
+        && (!st.games[k] || (st.games[k].status === "playing" && stap(g) > stap(st.games[k])))){ st.games[k] = g; anders = true; }
     store.set(st);
     Duel.zetStanden(b.duels);
     try { if (/^(licht|donker)$/.test(b.thema) && !localStorage.getItem("vestigia:thema")) Thema.zet(b.thema); } catch(e){}
-    if (S && S.mode === "daily" && S.status === "playing" && !S.guesses.length) startDaily();
+    if (anders && S && S.mode === "daily" && S.status === "playing") startDaily();
   }
   /* de link is verlopen of al gebruikt: de weg terug, in plaats van een knop die nooit meer lukt */
   function verlopen(){
     const a = aankomst() || {};
+    klaar();
     Apparaat.blad("Deze link werkt niet meer", "Vestigia is verhuisd", `<p>Hij is verlopen of al een keer gebruikt. ${a.app ? "Open je oude app en maak daar een nieuwe link." : "Ga terug naar het oude adres en tik daar nog een keer op <b>Verhuis mee</b>."} Er is niets kwijt.</p>
       ${a.app || !C.terug ? "" : `<div class="actions"><a class="btn" href="${esc(C.terug)}">Naar het oude adres</a></div>`}`);
   }
@@ -237,7 +249,7 @@ const Verhuis = (() => {
     teken(); vraagStand();
     return false;
   }
-  return { start, open, gelukt, verlopen, aankomst, bagage, pakUit,
+  return { start, open, gelukt, klaar, verlopen, andereSpeler, aankomst, bagage, pakUit,
            opNieuw: () => opNieuw,
            balk: () => oud,                                               // op het oude adres, terwijl de verhuizing loopt
            basis: () => oud ? nieuw.origin + nieuw.pathname : null };     // links die je deelt, wijzen meteen naar het nieuwe adres

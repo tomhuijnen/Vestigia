@@ -485,14 +485,16 @@ const online = (() => {
     queueRecentDaily(); await syncNu(); flush(); naSamenvoegen();
     return String(name).startsWith("~") ? null : name;
   }
-  /* rij 188: op het oude adres speelde je zonder naam, en hier koos je er al een. Dan komt die voortgang bij je naam. De spellen
-     gaan ook onder je naam naar de server (up eraf), anders telt hij de platen niet. Geeft false als het account een naam heeft:
+  /* rij 188: op het oude adres speelde je zonder naam, en hier koos je er al een. Dan komt die voortgang bij je naam. De server
+     verhuist de gespeelde casussen (SQL 108): één keer en naar één account, dus kopiëren levert niets op. Geeft false als het account een naam heeft:
      dan gaat het via koppel(). oud = het apparaatnummer van het oude adres (mag leeg zijn). */
   async function neemOver(id, key, oud){
     const a = { p_id: id, p_key: key };
     if (!player() || !String(await rpc("player_name", a)).startsWith("~")) return false;
-    const prog = await rpc("get_progress", a);
-    if (prog && (prog.dex || prog.dexId)) mergeProgressData(Object.assign({}, prog, { log: (prog.log || []).map(({ up, ...e }) => e) }));
+    const prog = await rpc("get_progress", a), ik = player();
+    const r = await rpc("verhuis_samenvoegen", { p_id: ik.id, p_key: ik.key, p_van: id, p_van_key: key });
+    if (!r || !r.ok) throw new Error("opgegaan");
+    if (prog && (prog.dex || prog.dexId)) mergeProgressData(prog);
     if (prog) Verhuis.pakUit(prog.verhuis);
     queueRecentDaily(); await flush(); await syncNu(); naSamenvoegen();
     rpc("verhuis_meld", Object.assign({ p_oud: oud || null }, a)).catch(() => {});

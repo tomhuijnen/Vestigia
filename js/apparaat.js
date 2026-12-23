@@ -309,7 +309,7 @@ const Apparaat = (() => {
     if (vh) toon(kop("Welkom op het nieuwe adres", "Vestigia is verhuisd") + `
       <p>Tik op <b>Speel verder</b>, dan staat je voortgang er weer in.</p>
       <input id="apIn" type="hidden" value="${esc(code)}">
-      ${p ? `<p class="fine">Je speelt hier nu als <b>${esc(p.name)}</b>. Had je op het oude adres een andere naam, dan speel je daarna verder onder die naam.</p>` : ""}
+      ${p ? `<p class="fine">Je speelt hier nu als <b>${esc(p.name)}</b>. Je voortgang van het oude adres komt daarbij.</p>` : ""}
       <div class="actions"><button class="btn groot" id="apGo">Speel verder</button></div>
       <p class="msg" id="apMsg" role="status"></p>`);
     else toon(kop("Ik heb een koppelcode", "Koppel je apparaten") + `
@@ -359,9 +359,13 @@ const Apparaat = (() => {
           sluit(); toast(`Gelukt, ${p.name}. Je voortgang van het oude adres staat erbij.`); Verhuis.gelukt(); return;
         }
       }
-      const a = online.account();
-      if (a && vsp.toLowerCase() === ("VSP-" + a.id + "." + a.key).toLowerCase()){ sluit(); toast("Dit apparaat was al gekoppeld. Alles is gelijk."); online.haalVoortgang(); Verhuis.gelukt(); return; }
-      if (p) zet(K.vorige, { name: p.name, code: "VSP-" + p.id + "." + p.key, op: new Date().toISOString() });
+      const a = online.account(), vh = Verhuis.aankomst(), zelfde = a && vsp.toLowerCase() === ("VSP-" + a.id + "." + a.key).toLowerCase();
+      if (vh && p && !zelfde){
+        const m = vsp.match(/^VSP-([^.]+)\.(.+)$/i), daar = await online.rpc("player_name", { p_id: m[1], p_key: m[2] });
+        if (!(await Verhuis.andereSpeler(p.name, daar))){ Verhuis.klaar(); sluit(); return; }
+      }
+      if (a && !vh && vsp.toLowerCase() === ("VSP-" + a.id + "." + a.key).toLowerCase()){ sluit(); toast("Dit apparaat was al gekoppeld. Alles is gelijk."); online.haalVoortgang(); Verhuis.gelukt(); return; }
+      if (p && !zelfde) zet(K.vorige, { name: p.name, code: "VSP-" + p.id + "." + p.key, op: new Date().toISOString() });
       const name = await online.koppel(vsp);
       sluit();
       online.naKoppel(name);
@@ -369,7 +373,9 @@ const Apparaat = (() => {
       if (VIEW === "profiel") Profiel.naNaam();
     } catch(e){
       knop.disabled = false;
-      msg.textContent = e && e.message === "naam" ? "Op dit apparaat heb je al een spelersnaam. Deze code hoort bij een apparaat zonder naam: maak de code liever op dit apparaat en gebruik hem op het andere."
+      if (!msg.isConnected){ sluit(); toast(e && e.offline ? "Daar is internet voor nodig. Er is niets veranderd." : "Dat lukte niet. Er is niets veranderd; probeer het opnieuw vanaf het oude adres.", { duur: 7000 }); return; }
+      msg.textContent = e && e.message === "opgegaan" ? "Deze voortgang hoort al bij een andere speler. Er is niets veranderd."
+        : e && e.message === "naam" ? "Op dit apparaat heb je al een spelersnaam. Deze code hoort bij een apparaat zonder naam: maak de code liever op dit apparaat en gebruik hem op het andere."
         : e && e.message === "code" ? "Deze spelerscode klopt niet. Kopieer hem opnieuw op je andere apparaat."
         : e && e.status === 404 ? "Koppelen met een korte code werkt binnenkort. Gebruik tot dan je spelerscode."
         : e && e.offline ? "Daar is internet voor nodig." : "Koppelen lukte niet. Probeer het opnieuw.";

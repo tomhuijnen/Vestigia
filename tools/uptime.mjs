@@ -9,7 +9,7 @@ import { ROOT } from "./laad.mjs";
 const cfg = fs.readFileSync(path.join(ROOT, "config.js"), "utf8");
 /* rij 188: tijdens de verhuizing ook het nieuwe adres */
 const APPS = [process.env.UPTIME_APP || "https://tomhuijnen.github.io/Vestigia/"];
-if (!process.env.UPTIME_APP && !/stand:\s*"uit"/.test(cfg)) APPS.push(/nieuw:\s*"([^"]+)"/.exec(cfg)[1]);
+if (!process.env.UPTIME_APP && !/verhuizing:\s*\{\s*stand:\s*"uit"/.test(cfg)) APPS.push(/nieuw:\s*"([^"]+)"/.exec(cfg)[1]);
 const pak = naam => (new RegExp(naam + ':\\s*"([^"]+)"').exec(cfg) || [])[1];
 const DB = pak("supabaseUrl"), SLEUTEL = pak("supabaseKey");
 const PAUZE = Number(process.env.UPTIME_PAUZE || 60000), KEREN = 3;
