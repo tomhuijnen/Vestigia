@@ -1547,7 +1547,7 @@ const BIEB_TEKST = {
     maten:[["Lengte","tot ca. 12 cm"]],
     intro:"De beekdonderpad is een bodemvisje met een brede, platte kop, een heel grote bek en grote borstvinnen. Zijn bruine tot grijze kleur met donkere dwarsbanden past precies bij de stenen bodem. Overdag zit hij verstopt; 's nachts gaat hij op jacht.",
     herkenning:[
-      ["Flanken","Glad. Strijk je over een rivierdonderpad, dan voel je juist kleine, ruwe stekeltjes. Tot ongeveer 6 cm zijn ze lastig uit elkaar te houden."],
+      ["Flanken","Glad. Strijk je over een rivierdonderpad, dan voel je juist kleine, ruwe stekeltjes. Dat verschil zie je alleen bij dieren tot ongeveer 6 cm."],
       ["Buikvinnen","Los van elkaar. Bij uitheemse grondels, zoals de zwartbekgrondel, zijn de buikvinnen vergroeid tot een zuignap."]],
     leefgebied:[
       "Je vindt hem alleen in kleine beken die snel stromen, met stenen en grind op de bodem. Overdag schuilt hij tussen stenen en boomwortels. Hij eet vlokreeftjes, waterpissebedden, muggenlarven, kleine visjes en viseitjes.",
