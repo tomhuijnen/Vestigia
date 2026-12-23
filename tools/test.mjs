@@ -1764,6 +1764,25 @@ const TESTS = [
       await t.page.setViewportSize({ width: 390, height: 844 }); await t.wacht(300);
       await t.zie("#tabbar", "de tabbalk nadat het toetsenbord dicht is");
   } },
+  /* update 270 (opname van Tom, 23 dec): doorveren mag de balk niet optillen; een tik op het veld zet de nieuwste waarneming in beeld
+     en de keuzelijst laat die vrij */
+  { naam: "determineerbalk-vast-en-hint-in-beeld", url: "?uiterlijk=nieuw", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => { const h = Object.getOwnPropertyDescriptor(VisualViewport.prototype, "height").get; window.__kb = 0; window.__ot = 0;
+        Object.defineProperty(visualViewport, "height", { configurable: true, get(){ return h.call(this) - window.__kb; } });
+        Object.defineProperty(visualViewport, "offsetTop", { configurable: true, get(){ return window.__ot; } }); });
+      const zet = (kb, ot) => t.app(([kb, ot]) => { window.__kb = kb; window.__ot = ot; visualViewport.dispatchEvent(new Event("resize")); }, [kb, ot]);
+      const onder = () => t.app(() => document.querySelector(".det").getBoundingClientRect().bottom), rust = await onder();
+      await zet(130, -130); await t.wacht(150);
+      t.klopt(Math.abs(await onder() - rust) < 2, "de determineerbalk springt omhoog zonder toetsenbord");
+      await t.zie("#tabbar", "de tabbalk bij het doorveren"); await zet(0, 0);
+      for (let i = 0; i < 4; i++){ await t.gok(await t.fout(i)); await t.wacht(300); }
+      await t.app(() => { document.activeElement.blur(); scrollTo(0, 0); }); await t.wacht(200);
+      await t.page.locator("#gInput").click(); await zet(380, 0); await t.wacht(700);
+      const m = () => t.app(() => { const r = q => document.querySelector(q).getBoundingClientRect(), l = document.querySelectorAll("#clues > li")[4].getBoundingClientRect(); return { top: l.top, onder: l.bottom, kop: r("#masthead").bottom, det: r(".det").top, lijst: r("#gOpts").top }; });
+      let x = await m(); t.klopt(x.top >= x.kop - 1 && x.onder <= x.det + 1, `de nieuwste waarneming staat niet in beeld na een tik op het veld: ${JSON.stringify(x)}`);
+      await t.page.locator("#gInput").pressSequentially("s"); await t.wacht(200); x = await m();
+      t.klopt(x.lijst >= x.onder - 1 || x.det - x.onder < 140, "de keuzelijst staat over de nieuwste waarneming"); await t.beeld("lijst");
+  } },
   { naam: "foute-gok-expert-vangnet", url: "?uiterlijk=nieuw", stappen: async t => {
       await t.klik("#modeExpert"); await t.sluitPopups();
       await t.gok(await t.fout(0)); await t.wacht(600);

@@ -210,17 +210,52 @@ const Uiterlijk = (() => {
      Sommige browsers (o.a. een browser binnen een andere app) maken de pagina zelf lager (Tom, 22 dec: 390 × 343). Dan is er
      geen verschil: we vergelijken met de grootste hoogte bij deze breedte, zolang het invoerveld de focus heeft. */
   let kbBreed = innerWidth, kbHoog = innerHeight;
+  /* update 270: alleen als je echt in een tekstveld staat. Bij het doorveren aan het eind van de pagina meldt de iPhone ook een
+     verschil; dan sprong de balk omhoog en verdween de tabbalk, zonder dat er een toetsenbord was (opname van Tom, 23 dec). */
+  const typt = () => { const a = document.activeElement; return !!a && a.matches("input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]),textarea,[contenteditable=true]"); };
   const kb = () => {
     if (innerWidth !== kbBreed){ kbBreed = innerWidth; kbHoog = innerHeight; }
     kbHoog = Math.max(kbHoog, innerHeight);
-    const vv = window.visualViewport, h = vv ? Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop)) : 0;
+    const vv = window.visualViewport, h = vv && typt() ? Math.max(0, Math.round(innerHeight - vv.height - Math.max(0, vv.offsetTop))) : 0;
     const krap = document.activeElement === $("gInput") && kbHoog - innerHeight > 150 && matchMedia("(pointer: coarse)").matches;
     html.style.setProperty("--nw-kb", h + "px");
     html.classList.toggle("nw-toetsenbord", h > 80 || krap);
   };
   if (window.visualViewport){ visualViewport.addEventListener("resize", kb); visualViewport.addEventListener("scroll", kb); }
   addEventListener("resize", kb);
-  if ($("gInput")) ["focus", "blur"].forEach(e => $("gInput").addEventListener(e, () => setTimeout(kb, 60)));
+  ["focusin", "focusout"].forEach(e => document.addEventListener(e, () => setTimeout(kb, 60)));
+
+  /* update 270: tik je op de vaste determineerbalk, dan schuift je nieuwste waarneming boven in beeld; de keuzelijst krijgt de
+     ruimte tussen die waarneming en de balk, zodat je de hint blijft lezen terwijl je typt */
+  const vast = () => getComputedStyle(det).position === "fixed";
+  const nieuwste = () => [...document.querySelectorAll("#clues > li:not(.locked)")].pop();
+  const zoneTop = () => { const vv = window.visualViewport, m = $("masthead"); return Math.max(vv ? vv.offsetTop : 0, m ? m.getBoundingClientRect().bottom : 0); };
+  const lijstMaat = () => {
+    const li = nieuwste(); if (!li || !vast()) return;
+    const boven = det.getBoundingClientRect().top, onder = li.getBoundingClientRect().bottom, vrij = boven - Math.max(onder, zoneTop()) - 8;
+    /* te weinig plek (lange waarneming, klein scherm): dan gaat de lijst voor */
+    html.style.setProperty("--nw-lijst", Math.round(vrij >= 132 ? Math.min(vrij, 400) : Math.max(132, Math.min(220, boven - zoneTop() - 8))) + "px");
+  };
+  let naarNr = 0;
+  function naarWaarneming(){
+    if (!vast() || !S || S.status !== "playing") return;
+    const nr = ++naarNr;
+    /* het toetsenbord schuift in ±0,3 s omhoog en de iPhone schuift zelf ook: daarom twee keer kijken */
+    [120, 420].forEach(ms => setTimeout(() => {
+      const li = nieuwste(); if (nr !== naarNr || !li || document.activeElement !== $("gInput")) return;
+      kb();
+      const d = li.getBoundingClientRect().top - zoneTop() - 8;
+      if (Math.abs(d) > 4) window.scrollBy({ top: d, behavior: "auto" });
+      lijstMaat();
+    }, ms));
+  }
+  if ($("gInput")){
+    $("gInput").addEventListener("focus", naarWaarneming);
+    $("gInput").addEventListener("click", naarWaarneming);
+    $("gInput").addEventListener("input", lijstMaat);
+    addEventListener("touchmove", e => { if (!e.target.closest || !e.target.closest(".det")) naarNr++; }, { passive: true });   // zelf scrollen gaat voor
+    addEventListener("scroll", () => { if (!$("gOpts").hidden) lijstMaat(); }, { passive: true });
+  }
 
   function hoogtelijnen(){
     let p = "";
