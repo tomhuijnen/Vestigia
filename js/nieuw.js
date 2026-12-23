@@ -64,9 +64,10 @@ const Nieuw = (() => {
     uitslagtabs: "2026-11-24", dexweergave: "2026-11-24",   // update 64: uitslag in tabbladen, compact Vestiarium (dag van de livegang)
     bibliotheek: "2026-12-06",         // update 50: de bibliotheek (live op 6 dec)
     vleugels: "2026-12-03",             // update 49: vleugels in de shop; de lanceerdatum (gelijk houden met for_sale in shop_items)
+    vitrine: "2027-02-01",              // rij 65 stap 2: de Vitrine (gelijk aan Herhaal.START)
     leerwinst2027: "2026-12-22"       // update 176 stap 3: privacy en leerwinst; de dag van de livegang (aanpassen als die later is)
   };
-  const WIJZIGING = new Set(["bibliotheek", "vleugels", "zoekgroepen", "bronnen", "statistiek-na-casus", "verward-statistiek", "soorten14", "grotebosmuis", "patrijs", "scholekster", "soorten68", "soorten139", "weetjes", "expert45", "uitslagtabs", "dexweergave"]);
+  const WIJZIGING = new Set(["bibliotheek", "vleugels", "zoekgroepen", "bronnen", "statistiek-na-casus", "verward-statistiek", "soorten14", "grotebosmuis", "patrijs", "scholekster", "soorten68", "soorten139", "weetjes", "expert45", "uitslagtabs", "dexweergave", "vitrine"]);
   /* speelde je al een dagcasus vóór die dag? (het logboek gaat via Supabase mee naar je andere apparaten) */
   function veteraan(id){
     const d = VANAF[id]; if (!d) return true;

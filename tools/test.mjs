@@ -247,6 +247,70 @@ const TESTS = [
       await t.beeld("maanddoel");
   } },
 
+  /* rij 65 stap 2: de Vitrine (tweede tabblad van het Vestiarium) */
+  { naam: "vitrine-voorbeeld", url: "?uiterlijk=nieuw&vitrine=demo", datum: "2027-02-10T12:00:00", op: ["telefoon", "laptop"], thema: ["licht", "donker"], stappen: async t => {
+      await t.tab("dex"); await t.sluitPopups();
+      await t.zie("#vtTabs", "de tabbladen"); await t.zie("#dexGrid", "de platen (standaard)"); await t.nietZie("#vitrine", "de Vitrine zonder erop te tikken");
+      await t.nietZie("#trofRij", "het oude trofeeënblok"); await t.nietZie("#nwSnel", "‘Spring naar’");
+      await t.beeld("platen");
+      await t.klik('#vtTabs [data-tab="vitrine"]');
+      for (const p of ["trof", "med", "prest", "meester", "dwaal", "week", "maand"]) await t.zie("#vt-" + p, "plank " + p);
+      await t.nietZie("#dexGrid", "de platen in de Vitrine");
+      const r = await t.app(() => ({ kop: $("vt-bijna-h").textContent, n: document.querySelectorAll(".vt-bijna li").length, doe: [...document.querySelectorAll(".vt-bijna button")].map(b => b.dataset.doe).join(" "),
+        breed: document.documentElement.scrollWidth - innerWidth, mijl: /mijlpa/i.test($("vitrine").textContent) }));
+      t.klopt(r.kop === "Bijna behaald" && r.n === 3 && !/reeks|podium|winst|duel|uitnod/.test(r.doe), "‘Bijna behaald’ klopt niet: " + JSON.stringify(r));
+      t.klopt(r.breed <= 0, `de pagina schuift ${r.breed} px opzij`); t.klopt(!r.mijl, "het woord mijlpaal staat nog in de Vitrine");
+      await t.beeld("vitrine");
+      await t.app(() => $("vt-meester").scrollIntoView()); await t.beeld("vitrine-onder");
+      await t.klik('.vt-ding [data-doe="gast:lynx"]'); await t.zie("#vtInfo", "uitleg over de dwaalgast");
+      await t.klik('.vt-ding [data-doe^="med:"]'); await t.zie("#medPop", "de medaille groot"); await t.klik("#medPopSluit");
+      await t.klik("#vt-prest .vt-alles"); await t.zie("#vtLijstH", "de lijst met alle prestaties"); await t.zie(".vt-cat .vt-een", "het label ‘eenmalig’"); await t.beeld("lijst");
+      await t.klik(".vt-terug"); await t.zie("#vt-trof", "de Vitrine na ‘terug’");
+      await t.klik('.vt-ding [data-doe="groep:R"]'); await t.zie("#dexGrid", "de platen na een tik op een trofee");
+      t.klopt(await t.app(() => dexFilter === "R"), "de platen staan niet op de diergroep van de trofee");
+  } },
+  { naam: "vitrine-nieuwe-speler", url: "?uiterlijk=nieuw&vitrine=demo&leeg=1", datum: "2027-02-10T12:00:00", op: ["telefoon"], stappen: async t => {
+      await t.tab("dex"); await t.sluitPopups(); await t.klik('#vtTabs [data-tab="vitrine"]');
+      t.klopt(await t.app(() => $("vt-bijna-h").textContent === "Je eerste doelen" && !$("vt-dwaal") && !$("vt-meester") && !$("vt-week") && !$("vt-maand")), "een nieuwe speler ziet te veel of geen eerste doelen");
+      await t.beeld("nieuw");
+  } },
+  { naam: "vitrine-uitleg-een-keer", url: "?uiterlijk=nieuw", datum: "2027-02-10T12:00:00", op: ["telefoon"], stappen: async t => {
+      await t.app(HISTORIE); await t.app(() => { const st = store.get(); st.log.push({ t: Date.parse("2027-01-10T12:00:00Z"), m: "daily", d: 65, s: st.log[0].s, k: 0, x: false, w: true, p: 1, c: 1 }); store.set(st);
+        for (const k of ["wrapped-gezien", "nieuw:dexweergave"]) localStorage.setItem("vestigia:" + k, "1"); });
+      await t.page.reload(); await t.wacht(1500); await t.sluitPopups(); await t.tab("dex"); await t.wacht(1800);
+      await t.zie(".nw-blokje", "de uitleg over de Vitrine"); await t.beeld("uitleg");
+      await t.klik(".nw-blokje .nw-volg"); await t.tab("rank"); await t.tab("dex"); await t.wacht(1800); await t.nietZie(".nw-blokje", "de uitleg een tweede keer");
+  } },
+  { naam: "vitrine-pas-vanaf-februari", url: "?uiterlijk=nieuw", datum: "2027-01-31T12:00:00", op: ["telefoon"], stappen: async t => {
+      await t.app(HISTORIE); await t.page.reload(); await t.wacht(800); await t.sluitPopups(); await t.tab("dex"); await t.sluitPopups();
+      await t.nietZie("#vtTabs", "de tabbladen vóór 1 februari"); await t.zie("#trofRij", "het trofeeënblok"); await t.zie("#nwSnel", "‘Spring naar’");
+  } },
+  { naam: "vitrine-echte-gegevens", url: "?uiterlijk=nieuw", datum: "2027-02-10T12:00:00", op: ["telefoon", "laptop"], stappen: async t => {
+      await t.app(HISTORIE); await t.app(() => { localStorage.setItem("vestigia:wrapped-gezien", "1"); localStorage.setItem("vestigia:nieuw:vitrine", "1"); localStorage.setItem("vestigia:meester:groep:R", "1");
+        const st = store.get(); for (const s of TARGETS) if (s.g === "R") st.dex[s.id] = { w: 1, seen: 1, ks: [0] }; delete st.dex[TARGETS.find(s => s.g === "R").id];
+        st.awards = { "T:R": "2026-12-01", "M:hop": "2026-12-02" }; st.dex.hop = { w: 1, seen: 1, ks: [0] }; store.set(st);
+        localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000001", key: "x", name: "Testspeler" }));
+        localStorage.setItem("vestigia:prestaties", JSON.stringify([{ id: "dagen", label: "Dagcasussen gedetermineerd", brons: 25, zilver: 100, goud: 365, goud_titel: "Veldveteraan", waarde: 80, niveau: 1 }, { id: "spelersduel", label: "Spelersduels gewonnen", brons: 5, zilver: 25, goud: 50, goud_titel: "Duelleur", waarde: 24, niveau: 1 }, { id: "nieuw_x", label: "Kwartet gewonnen: iets", brons: 5, zilver: 25, goud: 50, goud_titel: "X", waarde: 2, niveau: 0 }]));
+        localStorage.setItem("vestigia:mijlpalen", JSON.stringify([{ id: "podium_1", label: "Op het podium", uitleg: "Eindig een week in de top 3", drempel: 1, waarde: 1, behaald: true, eikels: 50, titel: null }]));
+      });
+      await t.page.reload(); await t.wacht(1500); await t.sluitPopups();
+      await t.app(() => { online.rpc = async n => n === "maanddoelen" ? [{ maand: "2027-02-01", soort: "gemist", doel: 4 }] : null; });
+      await t.tab("dex"); await t.sluitPopups(); await t.klik('#vtTabs [data-tab="vitrine"]'); await t.wacht(400);
+      const r = await t.app(() => ({ erbij: document.querySelector('[data-v="T:R"]').className + document.querySelector('[data-v="T:R"]').textContent, bijna: [...document.querySelectorAll(".vt-bijna b")].map(b => b.textContent).join("|"),
+        maand: $("vt-maand") ? $("vt-maand").textContent : "", prest: $("vt-prest").querySelector(".vt-tel").textContent, week: !!$("vt-week"), dwaal: !!$("vt-dwaal") }));
+      t.klopt(/ on/.test(r.erbij) && /1 nieuw/.test(r.erbij), "een gehaalde trofee met een nieuwe soort: " + r.erbij);
+      t.klopt(/Dagcasussen goed/.test(r.bijna) && !/Duels/.test(r.bijna), "‘Bijna behaald’: " + r.bijna);
+      t.klopt(/feb/.test(r.maand) && /4 soorten/.test(r.maand), "gehaald maanddoel ontbreekt"); t.klopt(r.prest === "3 van 4", "telling prestaties: " + r.prest);
+      t.klopt(!r.week && !r.dwaal, "gemiste veldweken of onbekende dwaalgasten staan er");
+      /* vanuit een pop-up naar de Vitrine, en vanuit Mijn profiel */
+      await t.app(() => { $("toast").hidden = true; showAwards(["M:hop"]); }); await t.klik("#awardDex"); await t.zie('[data-v="M:hop"]', "de medaille na ‘Bekijk Vestiarium’");
+      await t.app(() => showProfiel()); await t.wacht(400); await t.zie("#pfNaarVitrine", "de knop in Mijn profiel");
+      t.klopt(!(await t.app(() => /mijlpalen/i.test($("profielView").textContent))), "‘mijlpalen’ staat nog in Mijn profiel");
+      await t.app(() => $("pfNaarVitrine").scrollIntoView({ block: "center" })); await t.beeld("profiel");
+      await t.klik("#pfNaarVitrine"); await t.zie("#vt-trof", "de Vitrine vanuit Mijn profiel");
+      await t.tab("rank"); await t.tab("dex"); await t.zie("#dexGrid", "het Vestiarium opent weer op de platen");
+  } },
+
   /* eerste week van januari 2027 */
   { naam: "januari-geen-google-letters", url: "?uiterlijk=nieuw", stappen: async t => {
       const r = await t.app(async () => { await document.fonts.ready; await Promise.all(["700 16px Nunito", "500 16px Fraunces"].map(f => document.fonts.load(f)));

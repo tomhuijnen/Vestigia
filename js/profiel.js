@@ -338,12 +338,14 @@ const Profiel = (() => {
     medaille: n => `${n} verschillende medailles in je Vestiarium`,   // update 75: Halve vitrine en Volle vitrine
     tweelingen: n => `Van alle ${telwoord(n)} tweelingparen beide soorten in je Vestiarium`   // update 51: Zie ik dubbel? (SQL 040)
   };
+  /* rij 65 stap 2: staat de Vitrine aan, dan heet een mijlpaal voor de speler een (eenmalige) prestatie */
+  const eenmaligHeet = () => typeof Vitrine !== "undefined" && Vitrine.aan();
   function mijlZin(m){
     const sleutel = m.id === "alles1" ? "alles1" : String(m.id || "").replace(/_\d+$/, "");
     return MZIN[sleutel] && m.drempel != null ? MZIN[sleutel](m.drempel) : "";
   }
-  const mijlSub = m => ["Mijlpaal", mijlZin(m), m.titel ? `ondertitel ${m.titel}` : ""].filter(Boolean).join(" · ");
-  const mijlToast = m => `Mijlpaal behaald: ${m.label}${mijlZin(m) ? ` · ${mijlZin(m)}` : ""}${m.eikels ? ` · +${m.eikels} eikels` : ""}${m.titel ? ` · ondertitel ${m.titel}` : ""}`;
+  const mijlSub = m => [eenmaligHeet() ? "Prestatie" : "Mijlpaal", mijlZin(m), m.titel ? `ondertitel ${m.titel}` : ""].filter(Boolean).join(" · ");
+  const mijlToast = m => `${eenmaligHeet() ? "Prestatie" : "Mijlpaal"} behaald: ${m.label}${mijlZin(m) ? ` · ${mijlZin(m)}` : ""}${m.eikels ? ` · +${m.eikels} eikels` : ""}${m.titel ? ` · ondertitel ${m.titel}` : ""}`;
   const eikRij = (ic, kop, sub, n) => `<div class="lvbuit belrij"${n ? ` data-eik="${n}"` : ""}>${ic}<span><b>${esc(kop)}</b><small>${esc(sub)}</small></span>${n ? `<span class="beleik">${EIKEL}+${n}</span>` : ""}</div>`;
   const wachtMs = ms => new Promise(r => setTimeout(r, ms));
   const zichtbaarInBeeld = el => { if (!el || el.hidden) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight; };
@@ -389,12 +391,12 @@ const Profiel = (() => {
     else {
       const een = groot.length === 1 ? groot[0] : null;
       const prestaties = groot.filter(g => g.soort === "prestatie");
-      const label = groot.every(g => g.soort === "mijlpaal") ? (een ? "Mijlpaal behaald" : "Mijlpalen behaald") : een ? "Prestatie behaald" : buitenSpel ? "Prestaties behaald" : "Goed bezig!";
+      const label = !eenmaligHeet() && groot.every(g => g.soort === "mijlpaal") ? (een ? "Mijlpaal behaald" : "Mijlpalen behaald") : een ? "Prestatie behaald" : buitenSpel ? "Prestaties behaald" : "Goed bezig!";
       dicht = Levels.popup(`
         <span class="caps lvlabel">${label}</span>
         <div class="belbadge">${een ? een.groot : prestaties.length ? MEDAILLE(Math.max(...prestaties.map(g => g.niv)), 84) : groot[0].groot}</div>
         <div class="lvtekst"><h2 id="wachtH">${een ? esc(een.kop) : `${groot.length} keer raak`}</h2>
-          <p>${een ? esc(een.sub.replace(/^(Prestatie|Mijlpaal) · ?/, "")) || "Een mijlpaal blijft altijd van jou." : buitenSpel ? "Sinds je vorige bezoek heb je meerdere doelen gehaald." : "Na dit spel heb je meerdere doelen gehaald."}</p></div>
+          <p>${een ? esc(een.sub.replace(/^(Prestatie|Mijlpaal) · ?/, "")) || `Een ${eenmaligHeet() ? "prestatie" : "mijlpaal"} blijft altijd van jou.` : buitenSpel ? "Sinds je vorige bezoek heb je meerdere doelen gehaald." : "Na dit spel heb je meerdere doelen gehaald."}</p></div>
         <div class="lvbuitlijst">${rijen}</div>
         <button class="btn" id="lvVerder">Verder</button>`, "belpop");
       if (typeof Vesti !== "undefined") Vesti.prestatie($("wachtBody"));   // update 81: Vesti juicht naast de medaille
@@ -598,11 +600,14 @@ const Profiel = (() => {
         <span class="msg" id="pfMsg"></span>
       </section>
       <section class="pfsec" aria-labelledby="pfEikH"><h3 id="pfEikH">Eikels</h3>
-        <p class="fine">Eikels verdien je met de dagcasus, reeksen, veldweken, platen, trofeeën, prestaties, mijlpalen${Levels.zichtbaar() ? ", levels" : ""}, weekprijzen (top 10 van de weekranglijst)${maandAan() ? ", maandprijzen (top 10 van de maandranglijst)" : ""} en uitgenodigde spelers. Je saldo wordt steeds opnieuw uitgerekend uit wat je gespeeld hebt, dus het raakt nooit kwijt.</p>
+        <p class="fine">Eikels verdien je met de dagcasus, reeksen, veldweken, platen, trofeeën, prestaties${eenmaligHeet() ? "" : ", mijlpalen"}${Levels.zichtbaar() ? ", levels" : ""}, weekprijzen (top 10 van de weekranglijst)${maandAan() ? ", maandprijzen (top 10 van de maandranglijst)" : ""} en uitgenodigde spelers. Je saldo wordt steeds opnieuw uitgerekend uit wat je gespeeld hebt, dus het raakt nooit kwijt.</p>
         <div class="actions"><button class="btn line" id="pfNaarShop">Naar de shop</button></div>
       </section>
-      ${klapSec("prest", "pfPrH", "Prestaties", "", `<div class="prlist">${prestatieLijst()}</div>`)}
-      ${mijlpalenHtml(true)}`}
+      ${eenmaligHeet() ? `<section class="pfsec" aria-labelledby="pfPrH"><h3 id="pfPrH">Prestaties en trofeeën</h3>
+        <p class="fine">Al je beloningen staan bij elkaar in de Vitrine van je ${NAAM.vestiarium}.</p>
+        <div class="actions"><button class="btn line" id="pfNaarVitrine" type="button">Naar de Vitrine</button></div></section>`
+      : `${klapSec("prest", "pfPrH", "Prestaties", "", `<div class="prlist">${prestatieLijst()}</div>`)}
+      ${mijlpalenHtml(true)}`}`}
       <section class="pfsec" id="pfNaamSec" aria-labelledby="pfNaamH"${naamRest === null ? " hidden" : ""}><h3 id="pfNaamH">Spelersnaam</h3>
         <p class="fine" id="pfNaamUitleg">${naamUitleg()}</p>
         ${naamRest > 0 ? `<div class="row2"><input id="pfNaamIn" maxlength="20" autocomplete="nickname" value="${esc(me.name)}" aria-label="Nieuwe spelersnaam"><button class="btn line" id="pfNaamBtn">Wijzig naam</button></div>` : ""}
@@ -621,6 +626,7 @@ const Profiel = (() => {
     body.querySelectorAll("details.pfklap").forEach(d => d.ontoggle = () => { klapOpen[d.dataset.k] = d.open; });
     if (!geenDb){
       $("pfTabs").querySelectorAll(".chipbtn").forEach(b => b.onclick = () => { tab = b.dataset.t; teken(); });
+    if ($("pfNaarVitrine")) $("pfNaarVitrine").onclick = () => Vitrine.toon();
       $("pfNaarShop").onclick = () => showShop(tab);
       if ($("pfKaart")) $("pfKaart").onclick = () => Spelerskaart.open(mijn().name, $("pfKaart"), { eigen: true });   // update 75
       n2ProfielBind();
@@ -789,7 +795,7 @@ const Profiel = (() => {
       const heb = [...own].filter(x => x.startsWith("titel:")).map(x => x.slice(6)), pr = lees(K.prest) || [];
       const verdien = [...Object.entries(TITLES).map(([g, t]) => [t, `alle ${GROUPS[g].toLowerCase()} in je ${NAAM.vestiarium}`]), [TITLE_ALL, `alle soorten in je ${NAAM.vestiarium}`],
                        ...pr.map(r => [r.goud_titel, `goud bij ‘${r.label}’`]),
-                       ...(lees(K.mijl) || []).filter(m => m.titel).map(m => [m.titel, `mijlpaal ‘${m.label}’`]), ...Levels.teVerdienen(heb)].filter(([t]) => !heb.includes(t));
+                       ...(lees(K.mijl) || []).filter(m => m.titel).map(m => [m.titel, `${eenmaligHeet() ? "prestatie" : "mijlpaal"} ‘${m.label}’`]), ...Levels.teVerdienen(heb)].filter(([t]) => !heb.includes(t));
       if (verdien.length) html += `<h4 class="shopkop">Nog te verdienen</h4>`;
       html += verdien.map(([t, hoe]) => `<div class="pfopt dicht"><span class="pl">${esc(t)}</span><span class="ps">${esc(hoe)}</span></div>`).join("");
     }
@@ -1117,6 +1123,8 @@ const Profiel = (() => {
   }
 
   return { kiesTitel: t => kies("titel", t, null), kiesAvatar: a => kies("avatar", a, null), kiesLijst: l => kies("lijst", l, null), titelZet, bindTitelZet, mijlRij, mijlToast, vliegUit, mijlpalenKlaar: () => mijlBelofte || Promise.resolve(null), render, renderShop, naSpel, toonWinst, versier, saldoInKop, codeTip, start, mijn, inVestiarium, haalAlles, herteken: () => teken(),
+           /* rij 65 stap 2: wat de Vitrine (js/vitrine.js) nodig heeft */
+           vitrine: { data: () => p() ? { pr: lees(K.prest) || [], ml: lees(K.mijl) || [] } : null, beloning, categorie, eikel: EIKEL },
            naNaam(){ codeTip(); haalAlles(); } };
 })();
 

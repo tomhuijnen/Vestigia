@@ -840,3 +840,77 @@ html.nieuw.donker .oefenkader summary .caps{color:var(--gold-tekst)}
   html.nieuw .kiezen.herhalen :is(#herhaalKaart,.oefenkader){float:left; width:calc(50% - 8px); box-sizing:border-box}
   html.nieuw .kiezen.herhalen .oefenkader{margin-left:16px}
 }
+
+/* ── rij 65 stap 2 · de Vitrine: tweede tabblad van het Vestiarium (js/vitrine.js). html.vt = de Vitrine staat aan ── */
+html.nieuw{--vt-hout:#c9a878; --vt-sch:rgba(70,45,15,.22)} html.nieuw.donker{--vt-hout:#6b5030; --vt-sch:rgba(0,0,0,.45)}
+html.vt #dexView :is(#trofRij,#dexPrest,#dexVeldweken,#dexDwaal,#nwSnel,#mSam){display:none}
+html.nieuw.vt #dexView .dexhead{grid-template-areas:"t t" "s s" "c b"}
+html.nieuw .vt-tabs{grid-area:s; width:100%; max-width:420px}
+html.nieuw .vt-tabs button{height:44px; font-size:1rem}
+html.nieuw #dexView.vt-open > :not(.dexhead):not(#vitrine):not(.nw-blokje),html.nieuw #dexView.vt-open :is(#dexCount,#groupBars){display:none}
+html.nieuw.vt #dexView.vt-open .dexhead{grid-template-areas:"t t" "s s"}
+html.nieuw #dexView.vt-lijst .dexhead{display:none}
+html.nieuw #vitrine{display:grid; gap:26px; margin-top:20px; min-width:0} html.nieuw #vitrine[hidden]{display:none}
+html.nieuw #vitrine :is(h2,h3,p,ul){margin:0; padding:0} html.nieuw #vitrine ul{list-style:none}
+html.nieuw #vitrine h3{font-family:var(--lees); font-weight:700; font-size:1.3rem; line-height:1.2}
+html.nieuw #vitrine small{color:var(--ink-2); font-size:.82rem; line-height:1.3}
+html.nieuw #vitrine button{font:inherit; color:inherit; border:0; background:none; cursor:pointer}
+html.nieuw #vitrine button:focus-visible,html.nieuw .vt-rij:focus-visible{outline:2px solid var(--green); outline-offset:2px; border-radius:var(--r-s)}
+.vt-balk{display:block; height:8px; border-radius:999px; background:var(--none); overflow:hidden; margin-top:6px}
+.vt-balk i{display:block; height:100%; border-radius:999px; background:var(--green)}
+.vt-med{width:58px; height:72px; display:block}
+/* bijna behaald */
+.vt-bijna{background:var(--leaf); border:1px solid var(--rule); border-radius:var(--r-l); padding:16px 16px 6px; box-shadow:var(--schaduw); max-width:640px}
+html.nieuw #vitrine .vt-bijna button{width:100%; display:grid; grid-template-columns:48px minmax(0,1fr) 72px; gap:12px; align-items:center; padding:12px 0; text-align:left}
+.vt-bijna li+li{border-top:1px solid var(--rule)}
+.vt-bijna .vt-ic :is(svg,.vt-stempel){width:48px; height:48px; margin:0 auto}
+.vt-bt{display:grid; min-width:0} .vt-bt b{font-weight:800; line-height:1.25}
+.vt-st{font-weight:800; font-size:.85rem; color:var(--ink-2); white-space:nowrap; text-align:right}
+/* planken */
+.vt-plank{min-width:0}
+.vt-plank header{display:flex; align-items:baseline; gap:10px}
+.vt-tel{font-size:.88rem; font-weight:800; color:var(--ink-2)}
+html.nieuw #vitrine .vt-alles{margin:-12px -8px -12px auto; padding:12px 8px; min-height:44px; font:800 .92rem var(--body); color:var(--green)}
+.vt-plank > p{color:var(--ink-2); font-size:.9rem; line-height:1.4; max-width:62ch}
+html.nieuw #vitrine .vt-rij{display:flex; gap:4px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; margin-top:10px; padding:0 0 4px; position:relative;
+  background:linear-gradient(var(--vt-hout),var(--vt-hout)) 0 88px/100% 7px no-repeat, linear-gradient(var(--vt-sch),transparent) 0 95px/100% 6px no-repeat}
+.vt-rij::-webkit-scrollbar{display:none}
+@media (max-width:700px){ html.nieuw #vitrine .vt-rij{margin-inline:-16px; padding-inline:10px} }
+@media (hover:hover) and (pointer:fine){ html.nieuw #vitrine .vt-rij{scrollbar-width:thin; scrollbar-color:var(--rule) transparent} .vt-rij::-webkit-scrollbar{display:block; height:8px} }
+.vt-ding{flex:0 0 122px}
+.vt-ding > *{width:100%; display:grid!important; justify-items:center; align-content:start; text-align:center; padding:0!important}
+.vt-ding .vt-ic{height:88px; width:100%; display:grid; place-items:end center; margin-bottom:19px}
+.vt-ding .vt-ic svg:not(.vt-med){width:78px; height:78px; display:block}
+.vt-ding b{font-size:.88rem; font-weight:800; line-height:1.2; padding:0 3px; text-wrap:balance; overflow-wrap:break-word} .vt-ding small{padding:1px 4px 0}
+.vt-ding:not(.on) b{color:var(--ink-2)}
+.vt-ding.uitlicht{animation:uitlicht 1.8s ease-in-out; border-radius:var(--r-m)} .vt-cat li.uitlicht{animation:uitlicht 1.8s ease-in-out; border-radius:var(--r-s)}
+@media (prefers-reduced-motion:reduce){ :is(.vt-ding,.vt-cat li).uitlicht{animation:none; box-shadow:0 0 0 3px var(--green)} }
+.vt-vraag{width:70px; height:70px; margin-bottom:5px; border-radius:50%; border:2px dashed #b9c0b1; display:grid; place-items:center; font:800 1.7rem var(--body); color:var(--ink-3)}
+.vt-info{margin-top:12px; padding:12px 14px; background:var(--leaf); border:1px solid var(--rule); border-radius:var(--r-m); max-width:640px; line-height:1.45} html.nieuw #vitrine .vt-info p{margin-top:4px}
+.vt-meester{display:grid; grid-template-columns:repeat(3,1fr); margin-top:12px; background:var(--leaf); border:1px solid var(--rule); border-radius:var(--r-m); padding:14px 8px; max-width:640px}
+.vt-meester > span{display:flex; align-items:center; justify-content:center; gap:7px} .vt-meester b{font-size:1.25rem; font-weight:900}
+.vt-meester .mzegel{width:30px; height:30px} .vt-meester .mzegel svg{width:18px; height:18px}
+html.nieuw #vitrine .vt-rij.weken{background:none; gap:10px} @media (max-width:700px){ html.nieuw #vitrine .vt-rij.weken{padding-inline:16px} }
+.vt-week{flex:0 0 206px; display:grid; gap:2px; background:var(--leaf); border:1px solid var(--rule); border-radius:var(--r-m); padding:12px 14px}
+.vt-week b{font-weight:800} .vt-week.on{border:2px solid var(--green); padding:11px 13px}
+/* vol = goed, half = wel gespeeld maar niet gevonden, open = niet gespeeld */
+.vt-stip{display:flex; gap:5px; margin-top:8px} .vt-stip i{width:18px; height:18px; border-radius:50%; border:1.5px dashed #b9c0b1} .vt-stip i.ok{border:0; background:var(--green)}
+.vt-stip i.mis{border:2px solid var(--green); background:color-mix(in srgb, var(--green) 22%, transparent)}
+.vt-stempel{width:70px; height:70px; margin-bottom:5px; border-radius:50%; border:3px solid; outline:1.5px solid; outline-offset:-8px; color:var(--oef-2); display:grid; place-content:center; text-align:center; transform:rotate(-7deg)}
+html.donker .vt-stempel{color:#d9b98a}
+#vitrine .vt-stempel b{font-size:1.05rem; font-weight:900; line-height:1; color:inherit} html.nieuw #vitrine .vt-stempel small{font-size:.66rem; font-weight:800; line-height:1.2; color:inherit; padding:0}
+.vt-stempel.open{border:2px dashed; outline:0} #vitrine .vt-bijna .vt-stempel b{font-size:.8rem} #vitrine .vt-bijna .vt-stempel small{display:none}
+/* alle prestaties */
+html.nieuw #vitrine .vt-terug{justify-self:start; display:inline-flex; align-items:center; gap:6px; min-height:44px; margin:-8px 0 -18px -4px; padding:0 8px 0 0; font:800 1rem var(--body); color:var(--green)}
+html.nieuw #vitrine .vt-lk{font-family:var(--lees); font-weight:900; font-size:2rem; line-height:1.15; outline:0}
+html.nieuw #vitrine .vt-lz{color:var(--ink-2); margin-top:-18px; line-height:1.5}
+html.nieuw #vitrine .vt-cat h3{display:flex; justify-content:space-between; align-items:baseline; font-family:var(--body); font-weight:900; font-size:1.05rem; margin-bottom:8px} .vt-cat h3 span{font-size:.85rem; font-weight:800; color:var(--ink-2)}
+html.nieuw #vitrine .vt-cat ul{background:var(--leaf); border:1px solid var(--rule); border-radius:var(--r-m); padding:2px 14px}
+.vt-cat li{display:grid; grid-template-columns:32px minmax(0,1fr) auto; gap:12px; align-items:center; padding:12px 0} .vt-cat li+li{border-top:1px solid var(--rule)}
+.vt-cat .vt-med{width:32px; height:40px}
+.vt-een{display:inline-block; font-size:.72rem; font-weight:800; color:#a3341f; border:1.5px solid; border-radius:999px; padding:0 7px; line-height:1.45; vertical-align:1px} html.donker .vt-een{color:#e48a74}
+.vt-eik{display:inline-flex; align-items:center; gap:4px; font-weight:800; font-size:.88rem} .vt-eik svg{width:18px; height:18px}
+@media (min-width:900px){ #dexView.vt-lijst #vitrine{max-width:760px; margin-inline:auto} }
+html.nieuw.vt #dexView .dexhead:has(> .nw-blokje){grid-template-areas:"t t" "s s" "n n" "c b"} html.nieuw.vt #dexView.vt-open .dexhead:has(> .nw-blokje){grid-template-areas:"t t" "s s" "n n"}
+html.nieuw.vt #dexView .dexhead > .nw-blokje{grid-area:n; margin:0; max-width:420px} html.nieuw.vt #dexView .dexhead > .nw-blokje p{color:inherit}
+html.nieuw.vt #dexView .dexhead > .nw-blokje .nw-pijl{left:75%}

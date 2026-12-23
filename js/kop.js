@@ -199,14 +199,14 @@ function stempelkaart(st, vw){
   const dagen = speeldagen(st), goed = goedeDagen(st), vandaag = todayIndex();
   /* voorbeeld (?veldweek=demo): de dagen vóór vandaag als gespeeld, de meeste goed */
   if (vw.demo) for (let d = vw.start; d < vandaag; d++){ dagen.add(d); if ((d - vw.start) % 3 !== 1) goed.add(d); else goed.delete(d); }
-  let n = 0;
+  let n = 0; const gespeeld = [];
   const vakjes = Array.from({ length: 7 }, (_, j) => {
-    const d = vw.start + j, ok = dagen.has(d), g = ok && goed.has(d); if (ok) n++;
+    const d = vw.start + j, ok = dagen.has(d), g = ok && goed.has(d); if (ok) n++; gespeeld.push(ok ? (g ? "ok" : "mis") : "");
     const dagnaam = new Intl.DateTimeFormat("nl-NL", { weekday: "short", timeZone: "UTC" }).format(new Date(START + d * DAY));
     const uitleg = ok ? (g ? `${dagnaam}: goed gedetermineerd` : `${dagnaam}: gespeeld, niet gevonden`) : dagnaam;
     return `<li class="${ok ? (g ? "ok goed" : "ok mis") : d < vandaag ? "gemist" : d === vandaag ? "nu" : ""}" title="${uitleg}" aria-label="${uitleg}">${ok ? `${VINK}<small>${esc(dagnaam)}</small>` : `<span>${esc(dagnaam)}</span>`}</li>`;
   }).join("");
-  return { n, html: `<ol class="stempels" aria-label="${n} van 7 dagen gespeeld">${vakjes}</ol>` };
+  return { n, dagen: gespeeld, html: `<ol class="stempels" aria-label="${n} van 7 dagen gespeeld">${vakjes}</ol>` };
 }
 let veldweekOpen = null;
 function renderVeldweek(st, d, daily){

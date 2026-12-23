@@ -100,6 +100,12 @@ const Meester = (() => {
     s.innerHTML = `<div class="msam-t"><b>${vol() ? "Laag 2 · Meesterschap" : "Meesterschap"}</b><small>open voor ${esc(wie)}</small></div>
       <div class="msam-n">${["b", "z", "g"].map(n => `<span>${zegel(n)}<b>${tel[n]}</b> ${NIV[n]}</span>`).join("")}</div>`;
   }
+  /* rij 65 stap 2: de samenvatting voor de Vitrine; null zolang er nog geen groep open is */
+  function stand(){
+    const groepen = openGroepen(), dex = store.get().dex || {}; if (!groepen.length) return null;
+    const tel = tellers(TARGETS.filter(t => open(t.g) && dex[t.id] && dex[t.id].w > 0));
+    return { b: tel.b, z: tel.z, g: tel.g, voor: vol() ? "alle diergroepen" : groepen.map(g => GROUPS[g].toLowerCase()).join(", ").replace(/, ([^,]*)$/, " en $1") };
+  }
   function plaatBlok(id){
     const t = BY_ID.get(id), e = (store.get().dex || {})[id];
     if (!t || !open(t.g) || !e || !(e.w > 0)) return "";
@@ -355,5 +361,5 @@ const Meester = (() => {
   /* na elk spel de stand van de server ophalen (duels en andere apparaten tellen mee) */
   function naSpel(){ setTimeout(() => haal(), 2500); }
 
-  return { dagen, niveau, open, vol, haal, naSpel, naTrofeeen, laag2, groepMoment, versier, uitslagBlok };
+  return { stand, zegel, dagen, niveau, open, vol, haal, naSpel, naTrofeeen, laag2, groepMoment, versier, uitslagBlok };
 })();

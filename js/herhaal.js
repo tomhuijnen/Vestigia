@@ -178,5 +178,5 @@ const Herhaal = (() => {
   function na(){ uitslag(); teken(); }
   const r = render; render = function(){ const u = r.apply(this, arguments); na(); return u; };
   const kop = renderKop; renderKop = function(){ const u = kop.apply(this, arguments); teken(); return u; };
-  return { nog, teken, volgende, geteld, samen, haal, START, stand: d => { if (demo){ Object.assign(demo.doel, d.doel || {}); if (d.klaar !== undefined){ const h = set(); h.uit = {}; h.s.slice(0, d.klaar).forEach((x, i) => h.uit[x[0]] = i === 1 ? 0 : 1); } } teken(); } };
+  return { doelNu, nog, teken, volgende, geteld, samen, haal, START, stand: d => { if (demo){ Object.assign(demo.doel, d.doel || {}); if (d.klaar !== undefined){ const h = set(); h.uit = {}; h.s.slice(0, d.klaar).forEach((x, i) => h.uit[x[0]] = i === 1 ? 0 : 1); } } teken(); } };
 })();

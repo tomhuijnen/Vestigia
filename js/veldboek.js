@@ -330,7 +330,9 @@ function nextAward(){
   $("awardNext").focus();
   $("awardNext").onclick = nextAward;
   /* update 75: ‘Bekijk Vestiarium’ scrollt naar de titel of medaille die je net verdiende en licht hem uit */
-  $("awardDex").onclick = () => { awardQueue = []; $("awardPop").hidden = true; naAwards(); showDex(); if ($("trofRij")) $("trofRij").open = true;
+  $("awardDex").onclick = () => { awardQueue = []; $("awardPop").hidden = true; naAwards();
+    if (typeof Vitrine !== "undefined" && Vitrine.toon(k.replace(/^W:/, ""))) return;      // rij 65 stap 2
+    showDex(); if ($("trofRij")) $("trofRij").open = true;
     lichtUitEl(document.querySelector(`.trophies [data-award="${CSS.escape(k.replace(/^W:/, ""))}"]`)); };
   if ($("awardProf")) $("awardProf").onclick = () => { awardQueue = []; $("awardPop").hidden = true; naAwards(); showProfiel(); };
 }
