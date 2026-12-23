@@ -446,7 +446,7 @@ const BIEB_TEKST = {
     leefgebied:[
       "Hij houdt van overgangen tussen bos, akker en grasland, waar het meeste voedsel is. Hij eet vooral woelmuizen, konijnen en hazen, maar ook vogels, eieren, insecten, fruit, bessen, aas en afval. Een territorium is meestal 100 tot 400 ha, in een stad soms maar 20.",
       "Vroeger zat de vos vooral op de hoge gronden in het oosten, zuiden en Utrecht. Hij heeft zich uitgebreid naar het noorden, het westen en de duinen. Van nature komt hij niet op de Waddeneilanden voor."],
-    kal:[["Paartijd","bb0000000000"],["Jongen in het hol, vanaf half juni boven","000jjj000000"],["Jongen zoeken een eigen gebied","00000000bbb0"]],
+    kal:[["Paartijd","bb000000000b"],["Jongen in het hol, vanaf half juni boven","000jjj000000"],["Jongen zoeken een eigen gebied","00000000bbb0"]],
     na:"Een worp telt meestal 4 of 5 jongen. Vier op de vijf jonge vossen overleven het eerste jaar niet. Een gevonden jong vosje kun je het best laten liggen: vaak neemt de moeder of een andere vos het weer op.",
     bescherming:["Nationaal beschermd (Omgevingswet, bijlage IX). Toch mag hij in grote delen van het land het hele jaar worden bejaagd bij schade, behalve in steden en sommige natuurgebieden. Kippen beschermen kan het best met een dicht nachthok of schrikdraad."],
     veld:["Een vossenhol kan van maart tot en met juni jongen bevatten: dan niet verstoren.",
@@ -468,7 +468,7 @@ const BIEB_TEKST = {
     na:"Na de bronst in de zomer ligt het embryo maandenlang stil en groeit pas vanaf eind december verder. Eind mei of begin juni komen er meestal twee kalfjes met witte vlekken.",
     bescherming:["Nationaal beschermd (Omgevingswet, bijlage IX). Het aantal wordt geregeld door de jacht. Verkeer, loslopende honden en verdrinking zijn belangrijke doodsoorzaken. Een kalfje dat alleen in het gras ligt, is niet verlaten."],
     veld:["Grasland van mei tot half juni niet maaien zonder eerst kalfjes te laten opsporen, bijvoorbeeld met een drone.",
-          "Een gevonden kalf niet aanraken: de moeder komt het een paar keer per dag zogen."],
+          "Een gevonden kalf niet aanraken: de moeder komt het vaak, maar steeds kort zogen."],
     kal2:[["Kalveren in het gras","0000xx000000"]],
     bronnen:"Zodion, soortpagina ree" },
   edelhert: { fam:"Hertachtigen", rl:"thans niet bedreigd",

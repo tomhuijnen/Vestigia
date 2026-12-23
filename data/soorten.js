@@ -144,13 +144,13 @@ const SPECIES = [
       "Een grindplas en een zijgeul met wilgenstruweel en populieren.",
       "Een dam van takken en modder over een sloot, met daarachter een opgestuwde, hogere plas.",
       "Een grote hoop takken tegen de oever met een ingang onder water; in de schemering een harde klap op het water.",
-      "Groot, tot 30 kilo, met een brede, platte en kale staart."
+      "Groot, tot 35 kilo, met een brede, platte en kale staart."
     ] },
-    { bron:"Zodion, soortpagina bever", sl:{ i:3, t:"Met geurhoopjes van modder en plantendelen, ingesmeerd met bevergeil, markeert hij zijn territorium. Het ruikt naar schoensmeerolie en ziekenhuis." }, wn:[
+    { bron:"Zodion, soortpagina bever", sl:{ i:3, t:"Met geurhoopjes van modder en plantendelen, ingesmeerd met bevergeil, markeert hij zijn territorium. Dat ruikt scherp, een beetje als medicijnen." }, wn:[
       "Gelderland, maart.",
       "Een uiterwaard met wilgen en populieren langs een oude rivierarm.",
       "De oever, met een glijbaan van een paar decimeter breed die het water in loopt.",
-      "Op de oever liggen hoopjes modder en plantendelen van een paar decimeter breed, met een scherpe geur van schoensmeerolie en ziekenhuis.",
+      "Op de oever liggen hoopjes modder en plantendelen van een paar decimeter breed, met een scherpe geur, een beetje als medicijnen.",
       "Grote oranje voortanden en een platte, horizontale staart."
     ] },
     { bron:"Zodion, soortpagina bever", sl:{ i:3, t:"De jongen worden meestal in mei geboren en komen eind juni voor het eerst naar buiten, beschermd door de ouders en oudere jongen." }, wn:[
@@ -177,7 +177,7 @@ const SPECIES = [
       "Zuid-Nederland, mei.",
       "Een akkerbouwgebied op diepe löss, met gerst en strokenteelt.",
       "Een perceel op het Plateau van Margraten dat niet diep wordt geploegd en waar de gerst laat wordt gemaaid.",
-      "In de jonge tarwe een paar gaten van zo'n 8 cm; bij de ingang afgebeten graanhalmen. 's Nachts staat een dier rechtop met dikke wangen.",
+      "In de jonge tarwe een paar gaten van zo'n 7 cm; bij de ingang afgebeten graanhalmen. 's Nachts staat een dier rechtop met dikke wangen.",
       "Zo groot als een cavia, met een roodbruine rug, witte flankvlekken en een zwarte buik."
     ] },
     { bron:"Zodion, soortpagina hamster", sl:{ i:3, t:"Verrast richt hij zich dreigend op en laat zijn zwarte buik met witte vlekken zien." }, wn:[
@@ -266,14 +266,14 @@ const SPECIES = [
 { id:"boommarter", no:138, g:"Z", n:"Boommarter", s:"Martes martes", r:"BAL", l:70, zz:"MA", twin:null,
   h:["BOS"], a:["NACHT","SCHEMER"], v:["GEW","PLANT"], b:["BOOM"], w:["ACT"],
   x:"steenmarter",
-  t:"De steenmarter heeft een witte, vaak gevorkte keelvlek die doorloopt over de voorpoten en een lichte neus, en rust bij voorkeur in gebouwen.",
+  t:"De steenmarter heeft meestal een witte keelvlek die doorloopt tot op de voorpoten en een roze neus, en rust bij voorkeur in gebouwen.",
   cs:[
-    { sl:{ i:4, t:"Een gelige keelvlek zonder vork. Bij de steenmarter is die wit en gevorkt." }, bron:null, wn:[
+    { sl:{ i:4, t:"Een gele keelvlek en een donkere neus. De steenmarter heeft meestal een witte keelvlek en een roze neus." }, bron:null, wn:[
       "Veluwe, april. Een groot, aaneengesloten boscomplex.",
       "Oud gemengd bos met grove den, beuk en eik en veel staand dood hout.",
       "Grote, ovale holen hoog in de beuken; weinig paden en weinig verstoring.",
       "Gedraaide uitwerpselen met haren en bessenpitten op een omgevallen stam; krabsporen op de bast.",
-      "Een gelige keelvlek zonder vork."
+      "Een gele keelvlek en een donkere neus."
     ] },
     { bron:"Zodion, soortpagina boommarter", sl:{ i:3, t:"Hij jaagt door de boomkronen: zijn spoor stopt bij een stam en gaat in een andere boom verder. Ook eekhoornnesten breekt hij open." }, wn:[
       "Drenthe, februari. Vers poedersneeuw na een heldere nacht.",
@@ -300,21 +300,21 @@ const SPECIES = [
 { id:"steenmarter", no:139, g:"Z", n:"Steenmarter", s:"Martes foina", r:"BAL", l:70, zz:"MA", twin:null,
   h:["BEB","HALF"], a:["NACHT"], v:["GEW","PLANT"], b:["GEB"], w:["ACT"],
   x:"boommarter",
-  t:"De boommarter heeft een romige tot oranjegele keelvlek die niet gevorkt is, behaarde voetzolen en grotere oren, en rust in boomholtes.",
+  t:"De boommarter heeft een gele tot roomkleurige keelvlek, een donkere neus en grotere oren, en rust vooral in boomholtes.",
   cs:[
-    { sl:{ i:4, t:"Een witte, gevorkte keelvlek die over de voorpoten doorloopt. Hij woont graag in en om huizen." }, bron:null, wn:[
+    { sl:{ i:4, t:"Een witte keelvlek die doorloopt tot op de voorpoten, en een roze neus. Hij woont graag in en om huizen." }, bron:null, wn:[
       "De Betuwe, mei. Een dorpskern tussen boomgaarden.",
       "Oude boerderijen met rieten kappen, schuren en houtstapels.",
       "Een zolder met losse isolatie, bereikbaar via een kier onder de dakgoot.",
       "Gedraaide uitwerpselen vol kersenpitten; ’s nachts gestommel, en de buren hebben een kapotte bougiekabel.",
-      "Een witte, gevorkte keelvlek die doorloopt over de voorpoten."
+      "Een witte keelvlek die doorloopt tot op de voorpoten, en een roze neus."
     ] },
     { bron:"Zodion, soortpagina steenmarter", sl:{ i:3, t:"Doorgebeten koelslangen en kabels in een geparkeerde auto. Geen ander dier doet dat zo vaak." }, wn:[
       "Utrecht-stad, januari. Een vochtige, zachte nacht.",
       "Een oude woonwijk met binnentuinen, schuurtjes en volle containers.",
       "Een motorruimte van een geparkeerde auto en een kruipruimte onder een schuur.",
       "Doorgebeten koelslangen en isolatieschuim onder de motor; op de schuur gedraaide uitwerpselen vol haren en veertjes.",
-      "Grijsbruin, slank, met een lange pluimstaart en een witte, in tweeën gesplitste keelvlek."
+      "Grijsbruin, slank, met een lange pluimstaart en een witte keelvlek die tot op de voorpoten loopt."
     ] },
     { bron:"Zodion, soortpagina steenmarter", sl:{ i:3, t:"Rond de schuilplaats liggen latrines met puntige uitwerpselen vol pitjes, en leeggegeten eieren wijzen ook op hem. De jongen worden in maart of april geboren." }, wn:[
       "Noord-Brabant, mei.",
@@ -343,8 +343,8 @@ const SPECIES = [
       "Kegelspillen met een rafelig topje; hazelnoten in twee helften gekraakt.",
       "Een pluimstaart en, in de winter, oorpluimpjes."
     ] },
-    { bron:"Zodion, soortpagina eekhoorn", sl:{ i:3, t:"In het vroege voorjaar zitten ze elkaar in spiralen rond de stam achterna: de paringsjacht." }, wn:[
-      "Gelderse Vallei, maart. Een zonnige ochtend.",
+    { bron:"Zodion, soortpagina eekhoorn", sl:{ i:3, t:"Aan het eind van de winter zitten ze elkaar in spiralen rond de stam achterna: de paringsjacht." }, wn:[
+      "Gelderse Vallei, februari. Een zonnige ochtend.",
       "Een gemengd bos met grove den, lariks en een paar oude eiken.",
       "Een kogelvormig nest van takjes en mos, tegen de stam hoog in een spar.",
       "Twee dieren die elkaar in spiralen rond een stam achternazitten; onder de bomen liggen afgeknaagde dennenappels.",
@@ -548,7 +548,7 @@ const SPECIES = [
       "Ovale prent met vier tenen; tussen de buitenste tenen en de bal past een kruis."
     ] },
     { bron:"Zodion, soortpagina vos", sl:{ i:4, t:"Een rossige vacht en een pluimstaart met een witte punt. Zijn hol ruikt sterk naar muskus." }, wn:[
-      "Amsterdam, april. Een volkstuincomplex aan de rand van de stad.",
+      "Amsterdam, begin mei. Een volkstuincomplex aan de rand van de stad.",
       "Tuinen met schuurtjes, composthopen en een begroeide spoordijk.",
       "Een gat onder een schuurtje met een paar kleinere pijpen ernaast en een sterke, muskusachtige geur.",
       "Jongen spelen overdag bij het hol; botjes, veren en een kippenpoot liggen verspreid rond de ingang.",
@@ -683,7 +683,7 @@ const SPECIES = [
       "Grote stukken omgewoelde bodem; bomen met modder op kniehoogte.",
       "Prent met twee hoeven en breed uitstaande bijhoeven."
     ] },
-    { bron:"Zodion, soortpagina wild zwijn", sl:{ i:3, t:"De jongen zijn het eerste half jaar gestreept, als kleine watermeloenen. Ze lopen in een rij achter hun moeder aan." }, wn:[
+    { bron:"Zodion, soortpagina wild zwijn", sl:{ i:3, t:"De jongen zijn de eerste vier maanden gestreept, als kleine watermeloenen. Ze lopen in een rij achter hun moeder aan." }, wn:[
       "Midden-Limburg bij Roermond, april. Een droge ochtend.",
       "Een gemengd bos naast een maïsakker en een natuurgebied met heide.",
       "Een kuil van ruim een meter, bekleed met afgebroken takken en gras, in een dichte struik.",
@@ -720,7 +720,7 @@ const SPECIES = [
     { bron:"Zodion, soortpagina haas", sl:{ i:2, t:"Hij graaft geen holen, maar ligt in een leger: een ondiepe kuil in het open veld. Pas op het laatste moment springt hij op." }, wn:[
       "Bij Den Bosch, september. Een stoppelveld na de maïsoogst.",
       "Een open akkerlandschap met sloten en een paar knotwilgen.",
-      "Een ondiepe kuil, de leger, in de rand van het veld.",
+      "Een ondiepe kuil, het leger, in de rand van het veld.",
       "Een dier dat pas op het laatste moment opspringt en zigzaggend wegrent; in de modder lange achterpoten voor de korte voorpoten.",
       "Groot en goudbruin, met lange oren met zwarte punten en lange achterpoten."
     ] },
@@ -783,7 +783,7 @@ const SPECIES = [
       "Tuinen met gazons, borders en heggen.",
       "Ruige hoeken met bladhopen en schuttingen met hier en daar een gat.",
       "Glanzende, zwarte uitwerpselen vol keverresten; ’s nachts luid gesnuif.",
-      "Prent met vijf tenen, ±3 cm."
+      "Prent met vijf tenen, zo'n 2,5 cm breed."
     ] },
     { bron:"Zodion, soortpagina egel", sl:{ i:4, t:"Een lijf vol stekels. In de winter slaapt hij opgerold in een hoop blad." }, wn:[
       "Leiden, november. Na de eerste nachtvorst.",
@@ -823,7 +823,7 @@ const SPECIES = [
       "Drenthe, februari. Dunne sneeuw.",
       "Een akker met houtwallen en ruige bermen.",
       "Een gangetje van een veldmuis aan de rand van een takkenhoop.",
-      "In de sneeuw heel kleine prenten die steeds in muizengangen verdwijnen; het dier past in een gangetje van 2 cm.",
+      "In de sneeuw heel kleine prenten die steeds in muizengangen verdwijnen; het dier past door een gaatje van 3 cm.",
       "Heel klein en bruin met een witte buik, met een korte staart zonder zwarte punt."
     ] },
     { bron:"Zodion, soortpagina wezel", sl:{ i:4, t:"Een korte, bruine staart zonder zwarte punt en een grillige grens tussen rug en buik. De hermelijn is groter en heeft een zwarte staartpunt." }, wn:[
@@ -5968,6 +5968,11 @@ const CASUS_VERSIE = {
   "rivierrombout#3": 2, "rivierrombout#4": 2, "sierlijke-witsnuitlibel#1": 2, "sierlijke-witsnuitlibel#3": 2, "sierlijke-witsnuitlibel#4": 2,
   "sleedoornpage#1": 2, "spiegeldikkopje#2": 2, "teunisbloempijlstaart#1": 2, "teunisbloempijlstaart#2": 2, "teunisbloempijlstaart#3": 2,
   "teunisbloempijlstaart#4": 2, "vermiljoenkever#2": 2, "vliegend-hert#1": 2,
+  // overige zoogdieren, eerste helft (rij 241, SQL 111)
+  "bever#2": 2, "bever#3": 2, "boommarter#1": 2, "damhert#1": 2, "eekhoorn#2": 2,
+  "egel#1": 2, "eikelmuis#1": 2, "haas#2": 2, "hamster#1": 2, "hamster#2": 2,
+  "ree#4": 2, "steenmarter#1": 2, "steenmarter#2": 2, "vos#1": 2, "vos#2": 2,
+  "wezel#2": 2, "wild-zwijn#2": 2,
   "franjestaart#3": 2,
   "gewone-baardvleermuis#1": 2, "gewone-baardvleermuis#2": 2,
   "gewone-grootoorvleermuis#1": 2, "gewone-grootoorvleermuis#2": 2,
