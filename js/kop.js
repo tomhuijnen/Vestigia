@@ -83,6 +83,7 @@ const dayPoints = (st, i) => { const m = eersteModus(st, i); return m === null ?
 const MAAND_VANAF = 56;
 function monthStartDay(i){ return i - (new Date(START + i * DAY).getUTCDate() - 1); }
 function maandAan(){ try { const u = new URLSearchParams(location.search).get("maand"); if (u === "demo") sessionStorage.setItem("vestigia:maanddemo", "1"); if (u === "uit") sessionStorage.removeItem("vestigia:maanddemo"); if (sessionStorage.getItem("vestigia:maanddemo")) return true; } catch(e){} return todayIndex() >= MAAND_VANAF; }
+if (maandAan() && $("helpMaand")) $("helpMaand").hidden = false;   // Spelregels: pas noemen als hij er is
 function weekStartDay(i){ const dow = (new Date(START + i * DAY).getUTCDay() + 6) % 7; return i - dow; }
 /* dagen op rij waarop je de dagcasus speelde (klassiek of expert); vandaag telt mee zodra je hem gespeeld hebt */
 /* Reeks: dagen waarop je de dagcasus afrondde. Uit de spellen op dit apparaat én uit het logboek, dat met je andere
@@ -222,12 +223,13 @@ function renderVeldweek(st, d, daily){
   let gezien = null; try { gezien = localStorage.getItem("vestigia:veldweek"); } catch(e){}
   if (vw.demo){ if (veldweekOpen === null) veldweekOpen = vw.start; }
   else if (gezien !== String(vw.start)){ veldweekOpen = vw.start; try { localStorage.setItem("vestigia:veldweek", String(vw.start)); } catch(e){} }
-  const nieuw = veldweekOpen === vw.start;
+  /* in het nieuwe uiterlijk altijd ingeklapt: anders duwt de kaart de eerste waarneming achter de invoerbalk */
+  const nieuw = veldweekOpen === vw.start && !document.documentElement.classList.contains("nieuw");
   const k = stempelkaart(st, vw);
   el.className = "veldweek";
   el.innerHTML = `<div class="vwkop"><span class="caps">Veldweek · dag ${vw.dag + 1} van 7${vw.demo ? " · voorbeeld" : ""}</span><h3>${esc(vw.titel)}</h3></div>
     ${k.html}
-    <details class="vwintro"${nieuw ? " open" : ""}><summary>Over deze veldweek</summary><p>${esc(vw.intro)}</p>
+    <details class="vwintro"${nieuw ? " open" : ""}><summary>${document.documentElement.classList.contains("nieuw") ? "Uitleg" : "Over deze veldweek"}</summary><p>${esc(vw.intro)}</p>
       <p class="fine">Speel alle zeven dagcasussen van deze week voor +25 eikels (5 of 6 dagen: +10). Gespeeld telt; je hoeft ze niet allemaal te vinden. Je stempelkaart komt in je ${NAAM.vestiarium}.</p></details>`;
 }
 
@@ -361,7 +363,7 @@ const Thema = (() => {
     root.classList.toggle("donker", donker());
     const b = $("themaBtn"); if (b) b.setAttribute("aria-checked", String(donker()));
     const a = $("themaAutoRij"); if (a) a.hidden = !eigen();
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = donker() ? "#152219" : "#4b7a5e";
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = donker() ? "#152219" : root.classList.contains("nieuw") ? "#2c5c40" : "#4b7a5e";
   }
   function zet(t){ try { t ? localStorage.setItem("vestigia:thema", t) : localStorage.removeItem("vestigia:thema"); } catch(e){} pas(true); }
   if ($("themaBtn")) $("themaBtn").onclick = () => zet(donker() ? "licht" : "donker");

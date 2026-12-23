@@ -506,6 +506,8 @@ Wachtrij.voeg({ id: "leerwinst2027", prio: 2.605, combi: true, naam: "Privacy en
       if (localStorage.getItem("vestigia:nieuw:leerwinst2027")) return false;
       if (nu >= Date.parse("2027-01-01T00:00:00+01:00") && nu < Date.parse("2027-01-08T00:00:00+01:00") && !localStorage.getItem("vestigia:wrapped-gezien")) return false;
     } catch(e){ return false; }
+    /* niet meteen achter het slot van de Wrapped aan: pas de volgende keer dat je de app opent */
+    if (typeof Wrapped !== "undefined" && Wrapped.netGezien()) return false;
     return Nieuw.veteraan("leerwinst2027");
   },
   toon(){

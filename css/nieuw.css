@@ -169,6 +169,8 @@ html.nieuw .menulist button[aria-current="page"]{background:var(--none); color:v
 /* ── kop: licht, compact, chips rechts; de vier tegels en de smalle balk vervallen ── */
 html.nieuw .masthead{position:sticky; top:0; z-index:16; color:var(--ink); background:color-mix(in srgb, var(--paper) 90%, transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); overflow:visible}
 html.nieuw.donker .masthead{background:color-mix(in srgb, var(--paper) 90%, transparent)}
+/* de app op het iPhone-beginscherm zet klok en batterij altijd in het wit: in licht dus een groene strook boven de kop */
+html.nieuw:not(.donker) .statusband{background:var(--bos-d); z-index:18}
 html.nieuw .masthead canvas,html.nieuw #tiles,html.nieuw .slimbar{display:none}
 html.nieuw .mh-in{padding-top:calc(10px + env(safe-area-inset-top)); padding-bottom:10px; gap:0}
 html.nieuw .mh-bar{gap:8px}
@@ -323,6 +325,9 @@ html.nieuw .verder .vd-naam p b{color:var(--green)}
 
 /* balken boven de kaart: veldweek, spelersduel, oefenkader */
 html.nieuw .veldweek{border:1px solid var(--rule); border-left:0; border-top:6px solid var(--moss); border-radius:var(--r-l); box-shadow:var(--schaduw)}
+/* telefoon: zolang de uitleg dicht is, staat de knop rechts naast ‘Veldweek · dag 1 van 7’, zodat de eerste waarneming in beeld past */
+@media (max-width:700px){ html.nieuw .veldweek{position:relative} html.nieuw .veldweek .vwintro:not([open]){margin:0}
+  html.nieuw .veldweek .vwintro:not([open])>summary{position:absolute; top:8px; right:8px; margin:0; padding:10px; font-size:.86rem; line-height:1.3} }
 html.nieuw .veldweek .vwkop h3{font-weight:900; color:var(--green)}
 html.nieuw .duelbalk{border-radius:var(--r-l); border:2px solid color-mix(in srgb, var(--duel-2) 45%, var(--rule))}
 html.nieuw .duelbalk b{font-weight:900}

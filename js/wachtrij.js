@@ -32,7 +32,7 @@ const Wachtrij = (() => {
 
   /* Staat er een nieuwe versie klaar (melding ‘Vernieuwen’), dan geen pop-ups: die komen na het vernieuwen.
      Eerst even wachten tot de controle op een nieuwe versie klaar is (js/app.js, window.__swKlaar). */
-  const update = () => !!window.__nieuweVersie;
+  const update = () => !!window.__nieuweVersie || !!window.__wisselUiterlijk;   // __wisselUiterlijk: zie js/uiterlijk.js
   async function start(){
     if (gedaan) return; gedaan = true;
     await ronde();

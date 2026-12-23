@@ -73,9 +73,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vestigia">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Karla:ital,wght@0,400;0,500;0,700;1,400&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
 <!-- thema: eigen keuze (licht/donker) of anders de instelling van het toestel; vóór de opmaak, dus geen witte flits -->
 <script>(function(){var t=null;try{t=localStorage.getItem("vestigia:thema")}catch(e){}var d=t?t==="donker":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);if(d)document.documentElement.classList.add("donker")})()</script>
 <!-- nieuw uiterlijk 2027 (css/nieuw.css): vanaf 1 januari 2027 (Nederlandse tijd) voor iedereen. Vóór de opmaak, dus geen flits.
@@ -88,7 +85,7 @@ try{if(new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Amsterdam"}).format(new
 if(TERUG_NAAR_OUD)n=false;
 try{var q=new URLSearchParams(location.search).get("uiterlijk");if(q==="nieuw"||q==="oud")sessionStorage.setItem("vestigia:uiterlijk",q);k=sessionStorage.getItem("vestigia:uiterlijk")}catch(e){}
 if(k==="nieuw")n=true;if(k==="oud")n=false;
-if(n){h.classList.add("nieuw");var l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Nunito:wght@500..900&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,500..700&display=swap";document.head.appendChild(l)}})()</script>
+if(n){h.classList.add("nieuw");["nunito","fraunces"].forEach(function(f){var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="anonymous";l.href="fonts/"+f+".woff2";document.head.appendChild(l)})}})()</script>
 <!-- openingsanimatie (update 26): in dezelfde sessie al gezien → niet tonen. Anders (html.opent) is de hele pagina vanaf
      het allereerste beeld groen en is de app zelf onzichtbaar tot het openingsscherm wegvaagt, zodat de menubalk onderin
      nooit door de opening heen schemert (iPhone, november 2026). Dit staat bewust hier en niet in vestigia.css: zo geldt het
@@ -102,6 +99,7 @@ html.opent body>:not(#opening){visibility:hidden}
 #opening{position:fixed;inset:0;z-index:60;background:#3f7a57}
 html.donker #opening{background:#2c5c40}
 </style>
+<link rel="stylesheet" href="css/letters.css?v=202612211419">
 <link rel="stylesheet" href="css/vestigia.css?v=202612211419">
 <link rel="stylesheet" href="css/nieuw.css?v=202612211419">
 <link rel="stylesheet" href="css/soortencheck.css?v=202612211419">
@@ -451,6 +449,7 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
     <p>Met een spelersnaam duikt er één keer per maand een dwaalgast bij je op: een zeldzaam dier dat normaal niet in Nederland leeft. De dag en het dier verschillen per speler. Beantwoord drie vragen over het dier goed, dan komt hij bij de dwaalgasten in je <span data-naam="vestiarium">Vestiarium</span>, met 50 eikels en zijn avatar. Is een antwoord fout, dan dwaalt hij weg en blijft er een vraagteken achter.</p>
     <h3>Ranglijst</h3>
     <p>Met een spelersnaam doe je mee aan de ranglijst. Alleen je eerste poging aan de dagcasus telt: 5 punten in één poging, 1 punt bij de vijfde. In de expertmodus krijg je 7 punten als je na één waarneming goed zit, 1 bij de vijfde, en 1 punt als je hem pas via het vangnet hebt. Klassiek en expert hebben dezelfde casus; daarom telt alleen de modus die je die dag als eerste speelt. Staan spelers gelijk (evenveel punten en evenveel gedetermineerde dagen), dan delen ze de plaats en krijgen ze dezelfde beloning.</p>
+    <p id="helpMaand" hidden>Naast de weekranglijst is er een maandranglijst, die op de 1e van elke maand opnieuw begint. De eerste tien van de week en van de maand krijgen eikels.</p>
     <h3>Prestaties en mijlpalen</h3>
     <p>Prestaties hebben drie niveaus (brons, zilver en goud) en staan per categorie, zoals Determineren, Specialist en Volhouden. Goud levert een ondertitel op. Mijlpalen haal je maar één keer: bijvoorbeeld een week in de top 3 of als nummer 1 van de weekranglijst. Een week telt zodra hij voorbij is. Elke mijlpaal levert eenmalig eikels op, de grootste ook een ondertitel. Wat je eenmaal behaald hebt, raak je nooit meer kwijt.</p>
     <h3>Installeren</h3>
@@ -462,7 +461,7 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
     </ul>
     <h3>Modi</h3>
     <ul>
-      <li><b>Dagcasus:</b> elke dag één nieuwe casus, voor iedereen dezelfde, en passend bij het seizoen.</li>
+      <li><b>Dagcasus:</b> elke dag één nieuwe casus, voor iedereen dezelfde.</li>
       <li><b>Oefenen:</b> onbeperkt willekeurige casussen, eventueel uit één diergroep of alleen soorten die je nog niet hebt. Oefenen telt niet mee voor de punten in de ranglijst, wel voor je platen. Een oefencasus blijft staan tot je hem determineert of opgeeft (opgeven telt als niet gevonden), ook als je weggaat of een andere keuze maakt.</li>
       <li><b>Expert:</b> je opent zelf waarnemingen en hebt één determinatie: 7 · 6 · 4 · 3 · 1 punten bij 1 tot 5 waarnemingen. Zit je mis, dan gaan alle waarnemingen open en heb je nog één gok (het vangnet): goed levert 1 punt en de plaat op.</li>
     </ul>
