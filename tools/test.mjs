@@ -2090,6 +2090,26 @@ const TESTS = [
       t.klopt(opgeslagen.includes(395000), "de bewaarde dagcasus mist a");
   } },
 
+  /* rij 273: alles wat je hebt, gekocht of verdiend, staat in de shop onder één kop ‘In bezit’ */
+  { naam: "shop-in-bezit", stappen: async t => {
+      const w = (item, label, price, for_sale) => ({ item, kind: item.split(":")[0], label, price, for_sale, sort: 0 });
+      const DATA = { wallet: [{ saldo: 995 }], my_items: ["lijst:goud", "lijst:sneeuwvlokken", "lijst:kerst", "lijst:dwaalgast", "lijst:meester", "titel:Spoorzoeker", "titel:Dwaalgastjager"],
+        shop: [w("lijst:hout", "Hout", 50, true), w("lijst:mos", "Mos", 75, true), w("lijst:goud", "Goud", 400, true), w("lijst:vuurvliegjes", "Vuurvliegjes", 1650, true), w("lijst:noorderlicht", "Noorderlicht", 2200, true), w("lijst:eikenkrans", "Eikenkrans", 3300, true),
+          w("lijst:sneeuwvlokken", "Sneeuwvlokken", 0, false), w("lijst:kerst", "Kerstlijst", 0, false), w("lijst:dwaalgast", "Dwaalgast", 0, false), w("lijst:meester", "Meester van het Vestiarium", 0, false), w("titel:Spoorzoeker", "Spoorzoeker", 100, true), w("titel:Veldbioloog", "Veldbioloog", 150, true)],
+        player_profiles: [{ name: "Testspeler", avatar: "zeearend", subtitle: null, frame: "meester", color: "smaragd", niveau: 1 }] };
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, r => { const fn = r.request().url().split("/rpc/")[1];
+        return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(DATA[fn] || []) }); });
+      await t.app(() => localStorage.setItem("vestigia:player", JSON.stringify({ name: "Testspeler", id: "11111111-1111-1111-1111-111111111111", key: "a".repeat(64) })));
+      await t.app(() => showShop("lijst")); await t.wacht(1200); await t.sluitPopups();
+      const kijk = () => t.app(() => { let kop = ""; const uit = {}; for (const e of document.querySelector("#shopOpties").children){ if (e.matches("h4")) uit[kop = e.textContent] = []; else if (e.matches(".pfopt") && kop) uit[kop].push(e.querySelector(".pl").textContent.replace(/\u00ad/g, "")); } return uit; });
+      const l = await kijk();
+      t.klopt(!("Verdiend" in l) && l["In bezit"] && l["In bezit"].length === 5, "lijsten: " + JSON.stringify(l));
+      await t.app(() => [...document.querySelectorAll("#shopOpties h4")].pop().scrollIntoView({ block: "center" })); await t.beeld("lijsten");
+      await t.app(() => showShop("titel")); await t.wacht(400);
+      const n = await kijk();
+      t.klopt(!("Verdiend" in n) && n["In bezit"] && n["In bezit"].length === 2 && (n["Nog te verdienen"] || []).length > 0, "ondertitels: " + JSON.stringify(n));
+      await t.app(() => [...document.querySelectorAll("#shopOpties h4")].pop().scrollIntoView({ block: "center" })); await t.beeld("ondertitels");
+  } },
   { naam: "actieve-speeltijd-oefenen-heropenen", op: ["telefoon"], stappen: async t => {
       /* een oefencasus telt door na herladen, en een casus die je opgeeft terwijl hij niet in beeld is telt niets bij */
       await t.app(() => { window.__nu = Date.now(); Date.now = () => window.__nu; startFree(); S._s = window.__nu; });
