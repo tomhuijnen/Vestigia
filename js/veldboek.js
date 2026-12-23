@@ -197,6 +197,7 @@ function progressData(st, withLog){
     /* update 82 (b): de open oefencasus, zodat een ander apparaat dezelfde teruggeeft */
     if (st.oefen) out.oefen = st.oefen;
     if (st.oefenKlaar) out.oefenKlaar = st.oefenKlaar;
+    const mee = Verhuis.bagage(); if (mee) out.verhuis = mee;      // rij 188: een halve casus vanuit het verhuisloket
   }
   return out;
 }

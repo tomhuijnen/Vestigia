@@ -395,7 +395,8 @@ const online = (() => {
   /* na het koppelen met een code: welkom, en alles wat op een naam wacht */
   async function naKoppel(name){
     if (name){ $("welcome").hidden = true; $("koppelregel").hidden = true; renderRank(); renderMenu(); const extra = await League.naNaam(false); prof("naNaam"); if (typeof Duel !== "undefined") Duel.naNaam(); toast(`Welkom terug, ${name}! Je ${NAAM.vestiarium} is bijgewerkt.${extra}`); }
-    else { renderRank(); toast("Gekoppeld. Dit apparaat blijft nu gelijk met je andere apparaat."); }
+    else { renderRank(); toast(Verhuis.aankomst() ? "Welkom terug! Je voortgang staat er weer in." : "Gekoppeld. Dit apparaat blijft nu gelijk met je andere apparaat."); }
+    Verhuis.gelukt();                                  // rij 188: op het nieuwe adres het oude apparaat afmelden
   }
 
   /* Voortgang van je andere apparaten ophalen en samenvoegen (platen, trofeeën, statistieken, logboek).
@@ -479,9 +480,23 @@ const online = (() => {
     } else { setPlayer({ id: m[1], key: m[2], name }); setKoppeling(null); }
     const prog = await rpc("get_progress", { p_id: m[1], p_key: m[2] });
     if (prog && (prog.dex || prog.dexId)) mergeProgressData(prog);
+    if (prog) Verhuis.pakUit(prog.verhuis);
     laatsteHaal = Date.now();
     queueRecentDaily(); await syncNu(); flush(); naSamenvoegen();
     return String(name).startsWith("~") ? null : name;
+  }
+  /* rij 188: op het oude adres speelde je zonder naam, en hier koos je er al een. Dan komt die voortgang bij je naam. De spellen
+     gaan ook onder je naam naar de server (up eraf), anders telt hij de platen niet. Geeft false als het account een naam heeft:
+     dan gaat het via koppel(). oud = het apparaatnummer van het oude adres (mag leeg zijn). */
+  async function neemOver(id, key, oud){
+    const a = { p_id: id, p_key: key };
+    if (!player() || !String(await rpc("player_name", a)).startsWith("~")) return false;
+    const prog = await rpc("get_progress", a);
+    if (prog && (prog.dex || prog.dexId)) mergeProgressData(Object.assign({}, prog, { log: (prog.log || []).map(({ up, ...e }) => e) }));
+    if (prog) Verhuis.pakUit(prog.verhuis);
+    queueRecentDaily(); await flush(); await syncNu(); naSamenvoegen();
+    rpc("verhuis_meld", Object.assign({ p_oud: oud || null }, a)).catch(() => {});
+    return true;
   }
   /* naam wijzigen (hooguit 3 keer); geeft het aantal resterende wijzigingen terug */
   async function hernoem(naam){
@@ -503,7 +518,7 @@ const online = (() => {
       rpc("lw_bekeken_log", { p_id: p.id, p_key: p.key, p_soort: soort, p_waar: waar }).catch(() => {});
     } catch(e){}
   }
-  return { enabled, rpc, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, bewaarZeker, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
+  return { enabled, rpc, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, bewaarZeker, koppel, neemOver, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
            setMode: (m, s) => { rankMode = m; if (s !== undefined) setScope(s); else renderRank(); } };
 })();
 

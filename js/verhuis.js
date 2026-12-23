@@ -1,7 +1,7 @@
 /* Vestigia – het verhuisloket (rij 188). Vestigia verhuist naar een eigen adres; dezelfde code draait op het oude én het nieuwe.
    De browser bewaart je sleutel per adres, dus op het nieuwe adres begint de app leeg. Daarom neem je hem hier mee, met een
    koppelcode (js/apparaat.js, SQL 019). Er wordt op het oude adres nooit iets gewist.
-   Instellen in config.js (verhuizing): oud = de oude hosts, nieuw = het nieuwe adres, stand =
+   Instellen in config.js (verhuizing): oud = de oude hosts, terug = het oude adres, nieuw = het nieuwe adres, stand =
      "uit"    niets te zien (zo staat het tot de verhuizing);
      "balk"   het oude adres werkt gewoon door, met een balk ‘Verhuis mee’;
      "loket"  op het oude adres kun je alleen nog verhuizen.
@@ -35,13 +35,15 @@ const Verhuis = (() => {
   /* wat er achter het adres stond (uitnodiging, duel, league), zonder resten van het koppelen of de proef */
   const zoek = (() => { try { const u = new URLSearchParams(location.search); u.delete("koppel"); u.delete("verhuis"); const s = u.toString(); return s ? "?" + s : ""; } catch(e){ return ""; } })();
   const naar = hash => nieuw.origin + nieuw.pathname + zoek + (hash || "");
-  /* staat hier iets dat mee moet? Een naam, een koppeling, een aanmelding die onderweg is, of een gespeeld spel */
+  /* staat hier iets dat mee moet? Een naam, een koppeling, een aanmelding die onderweg is, of voortgang. Die laatste staat
+     onder veldcasus:… (STORE_KEY in js/kern.js), ook van wie nooit een naam koos. */
   function leeg(){
     try {
       if (["vestigia:player", "vestigia:sync", "vestigia:aanmelding"].some(k => localStorage.getItem(k))) return false;
       for (let i = 0; i < localStorage.length; i++){
-        const k = localStorage.key(i); if (!/^vestigia/.test(k)) continue;
-        const v = lees(k); if (v && typeof v === "object" && ((v.games && Object.keys(v.games).length) || (v.log && v.log.length))) return false;
+        const k = localStorage.key(i); if (!/^veldcasus:/.test(k)) continue;
+        const v = lees(k), vol = x => !!x && typeof x === "object" && Object.keys(x).length > 0;
+        if (v && (vol(v.games) || vol(v.log) || vol(v.dex) || vol(v.oefen))) return false;
       }
     } catch(e){}
     return true;
@@ -60,21 +62,55 @@ const Verhuis = (() => {
   })();
   const aankomst = () => opNieuw ? lees(K.in, sessionStorage) : null;
   /* gekoppeld: het oude apparaatnummer bewaren tot de server het heeft */
-  function gelukt(){
-    const a = aankomst(); if (!a) return;
-    zet(K.oud, a.oud); zet(K.gemeld, null); zet(K.in, null, sessionStorage);
-    meld();
-    if (a.app && !alsApp()) setTimeout(() => Apparaat.app(), 1200);       // je had de app: zet de nieuwe er meteen op
+  async function gelukt(){
+    if (!opNieuw) return;
+    const a = aankomst();
+    if (a) zet(K.oud, a.oud);
+    zet(K.gemeld, null); zet(K.in, null, sessionStorage);
+    /* had je de oude app, dan zet je de nieuwe er meteen op. Met een overgetypte code (iPhone) weet alleen de server dat */
+    const app = () => { if (!alsApp()) setTimeout(() => Apparaat.app(), 1200); };
+    if (a && a.app) app();
+    const r = await meld();
+    if (r && r.oud && r.app && !(a && a.app)) app();
+  }
+  /* alleen vanuit het loket: daar kun je een halve dagcasus of duelcasus niet meer afmaken, dus de stand reist mee met de
+     voortgang (progressData in js/veldboek.js). Anders begon hij hier opnieuw, met wat je al wist. */
+  function bagage(){
+    if (!oud) return null;
+    let thema = null; try { thema = localStorage.getItem("vestigia:thema"); } catch(e){}      // zelf voor licht of donker gekozen
+    if (!loket()) return thema ? { thema } : null;
+    const i = todayIndex(), games = {};
+    for (const [k, g] of Object.entries(store.get().games || {})) if (vanDag(k) === i && bezigMet(g)) games[k] = g;
+    const duels = Duel.standen();
+    return { games, duels, ...(thema ? { thema } : {}) };
+  }
+  function pakUit(b){
+    if (!opNieuw || !b || typeof b !== "object") return;
+    const st = store.get(), i = todayIndex(), stap = g => ((g && g.guesses) || []).length * 10 + ((g && g.revealed) || 1);
+    st.games = st.games || {};
+    for (const [k, g] of Object.entries(b.games || {})) if (vanDag(k) === i && bezigMet(g) && BY_ID.has(g.target)
+        && (!st.games[k] || (st.games[k].status === "playing" && stap(g) > stap(st.games[k])))) st.games[k] = g;
+    store.set(st);
+    Duel.zetStanden(b.duels);
+    try { if (/^(licht|donker)$/.test(b.thema) && !localStorage.getItem("vestigia:thema")) Thema.zet(b.thema); } catch(e){}
+    if (S && S.mode === "daily" && S.status === "playing" && !S.guesses.length) startDaily();
+  }
+  /* de link is verlopen of al gebruikt: de weg terug, in plaats van een knop die nooit meer lukt */
+  function verlopen(){
+    const a = aankomst() || {};
+    Apparaat.blad("Deze link werkt niet meer", "Vestigia is verhuisd", `<p>Hij is verlopen of al een keer gebruikt. ${a.app ? "Open je oude app en maak daar een nieuwe link." : "Ga terug naar het oude adres en tik daar nog een keer op <b>Verhuis mee</b>."} Er is niets kwijt.</p>
+      ${a.app || !C.terug ? "" : `<div class="actions"><a class="btn" href="${esc(C.terug)}">Naar het oude adres</a></div>`}`);
   }
   let bezig = false;
   async function meld(){
     const a = online.enabled && online.account();
-    if (!opNieuw || !a || bezig || (lees(K.gemeld) === a.id && !lees(K.oud))) return;
+    if (!opNieuw || !a || bezig || (lees(K.gemeld) === a.id && !lees(K.oud))) return null;
     bezig = true;
     try {
-      await online.rpc("verhuis_meld", { p_id: a.id, p_key: a.key, p_apparaat: Apparaat.nummer(), p_oud: lees(K.oud) });
+      const r = await online.rpc("verhuis_meld", { p_id: a.id, p_key: a.key, p_apparaat: Apparaat.nummer(), p_oud: lees(K.oud) });
       zet(K.gemeld, a.id); zet(K.oud, null);
-    } catch(e){} finally { bezig = false; }                               // geen internet: de volgende keer opnieuw
+      return r;
+    } catch(e){ return null; } finally { bezig = false; }                 // geen internet: de volgende keer opnieuw
   }
 
   /* ---------- op het oude adres ---------- */
@@ -83,16 +119,19 @@ const Verhuis = (() => {
     const a = online.enabled && online.account(); if (!a) return;
     try {
       const r = await online.rpc("verhuis_stand", { p_id: a.id, p_key: a.key, p_apparaat: Apparaat.nummer() });
+      const was = verhuisd();
       zet(K.hier, r && r.verhuisd ? a.id : null); teken();
+      if (verhuisd() !== was && $("verhuisLoket")) loketTekst();
     } catch(e){}
   }
   function teken(){
     const el = $("verhuisBalk"); if (!el || !oud || loket()) return;
     const al = verhuisd();
-    el.innerHTML = `<p>${al ? `<b>Je bent verhuisd.</b> Speel verder op <span class="vh-adres">${esc(adres)}</span>` : `<b>Vestigia verhuist.</b> Neem je voortgang mee.`}</p>
+    el.innerHTML = `<p>${al ? `<b>Je bent verhuisd.</b> Speel verder op <span class="vh-adres">${esc(adres)}</span>. <button class="linklike" type="button" id="vhBalkNog">Niet gelukt?</button>` : `<b>Vestigia verhuist.</b> Neem je voortgang mee.`}</p>
       <button class="btn" type="button" id="vhGo">${al ? "Openen" : "Verhuis mee"}</button>`;
     el.hidden = false;
     $("vhGo").onclick = () => al && !iosApp() ? location.assign(naar()) : open();
+    if (al) $("vhBalkNog").onclick = () => { zet(K.hier, null); open(); };
   }
   const mooi = c => c.slice(0, 3) + " " + c.slice(3);
   const blad = (titel, html) => {
@@ -100,10 +139,9 @@ const Verhuis = (() => {
     else Apparaat.blad(titel, "Verhuizen", html);
   };
   /* de dagcasus van vandaag is begonnen maar niet af: die gaat niet mee (rij 218) en zou daar opnieuw beginnen */
-  function halverwege(){
-    const i = todayIndex();
-    return Object.entries(store.get().games || {}).some(([k, g]) => +(k.match(/^d(\d+)/) || [, -9])[1] === i && g && g.status === "playing" && ((g.guesses || []).length || (g.revealed || 1) > 1));
-  }
+  const vanDag = k => +(k.match(/^d(\d+)/) || [, -9])[1];
+  const bezigMet = g => !!g && g.status === "playing" && ((g.guesses || []).length > 0 || (g.revealed || 1) > 1);
+  const halverwege = () => Object.entries(store.get().games || {}).some(([k, g]) => vanDag(k) === todayIndex() && bezigMet(g));
   let nu = 0;
   async function open(){
     const keer = ++nu;
@@ -114,9 +152,17 @@ const Verhuis = (() => {
       $("vhCasus").onclick = () => { Apparaat.sluit(); if (typeof MENU_GO !== "undefined" && MENU_GO.daily) MENU_GO.daily(); };
       return;
     }
+    const duel = !loket() && Duel.openCasus();
+    if (duel){
+      blad("Eerst je duelcasus", `<p>Je bent bezig met een casus in je duel${duel.tegen ? ` tegen <b>${esc(duel.tegen)}</b>` : ""}. Een halve casus kan niet mee. Maak hem eerst af en verhuis daarna.</p>
+        <div class="actions"><button class="btn" id="vhDuel">Naar je duel</button></div>`);
+      $("vhDuel").onclick = () => { Apparaat.sluit(); Duel.open(); };
+      return;
+    }
     blad("Verhuis mee", `<p role="status">Je voortgang wordt opgeslagen…</p>`);
     let r;
     try {
+      await Duel.verstuurAlles();
       await online.bewaarZeker();
       const a = online.account();
       r = await online.rpc("koppel_maak", { p_id: a.id, p_key: a.key });
@@ -131,6 +177,7 @@ const Verhuis = (() => {
     if (keer !== nu || (!loket() && $("appPop").hidden)) return;           // intussen gesloten: niet alsnog vertrekken
     const link = naar(`#verhuis=${r.code}.${Apparaat.nummer()}${alsApp() ? ".app" : ""}`);
     if (!iosApp()){ location.assign(link); vangnet(link); return; }
+    { const a = online.account(); online.rpc("verhuis_start", { p_id: a.id, p_key: a.key, p_apparaat: Apparaat.nummer() }).catch(() => {}); }      // voor wie de code overtypt
     blad("Verhuis mee", `<ol class="apstappen">
         <li><b>Kopieer je link.</b> Hij is 10 minuten geldig en alleen voor jou.</li>
         <li><b>Open Safari</b>, plak de link in de adresbalk en open hem.</li>
@@ -138,7 +185,8 @@ const Verhuis = (() => {
       <div class="actions"><button class="btn groot" id="vhKopie">Kopieer mijn link</button></div>
       <p class="msg" id="vhMsg" role="status"></p>
       <p class="fine">Lukt plakken niet? Ga in Safari naar <b>${esc(adres)}</b> en vul deze koppelcode in: <b class="vh-code">${esc(mooi(r.code))}</b></p>
-      <p class="fine">Haal de oude app pas weg als je naam en voortgang in de nieuwe staan.</p>`);
+      <p class="fine">Haal de oude app pas weg als je voortgang in de nieuwe staat. Link verlopen? <button class="linklike" type="button" id="vhOpnieuw">Maak een nieuwe</button></p>`);
+    $("vhOpnieuw").onclick = open;
     $("vhKopie").onclick = () => kopieer(link);
   }
   async function kopieer(link){
@@ -149,7 +197,8 @@ const Verhuis = (() => {
   function vangnet(link){
     blad("Verhuis mee", `<p>Het nieuwe adres gaat open. Tik daar op <b>Speel verder</b>.</p>
       <div class="actions"><a class="btn" href="${esc(link)}">Open ${esc(adres)}</a></div>
-      <p class="fine">De link is 10 minuten geldig en werkt één keer. Deel hem met niemand.</p>`);
+      <p class="fine">De link is 10 minuten geldig en werkt één keer. Deel hem met niemand. <button class="linklike" type="button" id="vhOpnieuw">Maak een nieuwe link</button></p>`);
+    $("vhOpnieuw").onclick = open;
   }
   function klaarApp(){
     blad("Je bent verhuisd", `<p>Open voortaan de nieuwe Vestigia op je beginscherm. Staat die er nog niet? Ga in Safari naar <b>${esc(adres)}</b> en zet hem daar op je beginscherm. Deze oude app mag daarna weg.</p>
@@ -159,19 +208,23 @@ const Verhuis = (() => {
 
   /* het loket: een vast venster over de app; er start verder niets */
   function toonLoket(){
-    const el = document.createElement("div"), niets = leeg(), al = !niets && verhuisd();
+    const el = document.createElement("div");
     el.className = "uitleg welkom"; el.id = "verhuisLoket";
     el.innerHTML = `<div class="wk-kaart vh-kaart apsheet" role="dialog" aria-modal="true" aria-labelledby="vhH"><h2 id="vhH">Vestigia is verhuisd</h2><div id="vhBody"></div></div>`;
     document.documentElement.classList.remove("opent"); document.documentElement.classList.add("geen-opening");      // geen openingsanimatie eroverheen
     for (const x of document.body.children) if (x.tagName !== "SCRIPT") x.inert = true;
     document.body.appendChild(el);
-    const p = online.enabled && online.player();
+    loketTekst();
+  }
+  function loketTekst(){
+    const p = online.enabled && online.player(), niets = leeg(), al = !niets && verhuisd();
+    $("vhH").textContent = "Vestigia is verhuisd";
     $("vhBody").innerHTML = niets || al
       ? `<p>Je speelt nu op <b>${esc(adres)}</b>.${iosApp() ? " Open dat adres in Safari en zet Vestigia daar op je beginscherm." : ""}</p>${iosApp() ? "" : `<div class="actions"><a class="btn" href="${esc(naar())}">Openen</a></div>`}
          ${niets ? "" : `<p class="fine">Staan je naam en voortgang daar niet? <button class="linklike" id="vhGo2" type="button">Verhuis nog een keer</button></p>`}`
-      : `<p>${p ? `Hoi ${esc(p.name)}! ` : ""}Je speelt voortaan op <b>${esc(adres)}</b>. Je naam, platen, eikels en reeks gaan mee.</p>
+      : `<p>${p ? `Hoi ${esc(p.name)}! ` : ""}Je speelt voortaan op <b>${esc(adres)}</b>. ${p ? "Je naam, platen, eikels en reeks gaan mee." : "Je voortgang gaat mee."}</p>
          <div class="actions"><button class="btn groot" id="vhGo2" type="button">Verhuis mee</button></div>`;
-    const b = $("vhGo2"), eerst = el.querySelector(".btn"); if (b) b.onclick = open;
+    const b = $("vhGo2"), eerst = $("vhBody").querySelector(".btn"); if (b) b.onclick = open;
     if (eerst) eerst.focus({ preventScroll: true });
   }
   /* true = de rest van de app start niet (het loket staat er, of je gaat al door naar het nieuwe adres) */
@@ -179,12 +232,13 @@ const Verhuis = (() => {
     if (weg) return true;
     if (opNieuw){ Apparaat.meld().catch(() => {}).then(meld); return false; }
     if (!oud) return false;
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !verhuisd()) vraagStand(); });      // terug van het nieuwe adres
     if (loket() || (iosApp() && leeg() && !Apparaat.linkWacht())){ toonLoket(); vraagStand(); return true; }
     teken(); vraagStand();
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !verhuisd()) vraagStand(); });      // terug van het nieuwe adres
     return false;
   }
-  return { start, open, gelukt, aankomst, meld,
+  return { start, open, gelukt, verlopen, aankomst, bagage, pakUit,
+           opNieuw: () => opNieuw,
            balk: () => oud,                                               // op het oude adres, terwijl de verhuizing loopt
            basis: () => oud ? nieuw.origin + nieuw.pathname : null };     // links die je deelt, wijzen meteen naar het nieuwe adres
 })();

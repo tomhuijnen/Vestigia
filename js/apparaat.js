@@ -307,9 +307,9 @@ const Apparaat = (() => {
     const p = online.enabled && online.player();
     const vh = !!code && !!Verhuis.aankomst();        // rij 188: je komt van het oude adres
     if (vh) toon(kop("Welkom op het nieuwe adres", "Vestigia is verhuisd") + `
-      <p>Tik op <b>Speel verder</b>. Je naam, platen, eikels en reeks staan er dan weer in.</p>
+      <p>Tik op <b>Speel verder</b>, dan staat je voortgang er weer in.</p>
       <input id="apIn" type="hidden" value="${esc(code)}">
-      ${p ? `<p class="fine">Hier speel je nu als <b>${esc(p.name)}</b>. Is dat iemand anders dan op het oude adres, dan speel je daarna verder als de speler van het oude adres.</p>` : ""}
+      ${p ? `<p class="fine">Je speelt hier nu als <b>${esc(p.name)}</b>. Had je op het oude adres een andere naam, dan speel je daarna verder onder die naam.</p>` : ""}
       <div class="actions"><button class="btn groot" id="apGo">Speel verder</button></div>
       <p class="msg" id="apMsg" role="status"></p>`);
     else toon(kop("Ik heb een koppelcode", "Koppel je apparaten") + `
@@ -340,7 +340,7 @@ const Apparaat = (() => {
     if (demo){ msg.textContent = "Dit is een voorbeeld: hier wordt niet echt gekoppeld."; return; }
     const p = online.player();
     /* speel je hier al onder een naam, dan eerst bevestigen; je oude spelerscode bewaren we voor de zekerheid */
-    if (p && zeker !== (lang || code)){ zeker = lang || code; msg.textContent = `Weet je het zeker? Tik nogmaals op ${Verhuis.aankomst() ? "‘Speel verder’" : lang ? "‘Verder spelen’" : "‘Koppel’"}. Is de code van ${p.name}, dan verandert er niets.`; return; }
+    if (p && !Verhuis.aankomst() && zeker !== (lang || code)){ zeker = lang || code; msg.textContent = `Weet je het zeker? Tik nogmaals op ${lang ? "‘Verder spelen’" : "‘Koppel’"}. Is de code van ${p.name}, dan verandert er niets.`; return; }
     zeker = "";
     knop.disabled = true; msg.textContent = "Even geduld…";
     try {
@@ -348,13 +348,16 @@ const Apparaat = (() => {
       if (!lang){
         const r = await online.rpc("koppel_gebruik", { p_code: code });
         if (!r || !r.ok){
+          if (Verhuis.aankomst() && !(r && r.reden === "druk")) return Verhuis.verlopen();
           knop.disabled = false;
           msg.textContent = r && r.reden === "druk" ? "Er werd net te vaak een foute code geprobeerd. Wacht een paar minuten en probeer het opnieuw."
-            : Verhuis.aankomst() ? "Deze link is verlopen of al gebruikt. Ga terug naar het oude adres en tik nog een keer op ‘Verhuis mee’."
             : "Deze code klopt niet of is verlopen. Maak op je andere apparaat een nieuwe code.";
           return;
         }
         vsp = "VSP-" + r.id + "." + r.key;
+        if (p && Verhuis.opNieuw() && await online.neemOver(r.id, r.key, (Verhuis.aankomst() || {}).oud)){
+          sluit(); toast(`Gelukt, ${p.name}. Je voortgang van het oude adres staat erbij.`); Verhuis.gelukt(); return;
+        }
       }
       const a = online.account();
       if (a && vsp.toLowerCase() === ("VSP-" + a.id + "." + a.key).toLowerCase()){ sluit(); toast("Dit apparaat was al gekoppeld. Alles is gelijk."); online.haalVoortgang(); Verhuis.gelukt(); return; }
@@ -362,7 +365,7 @@ const Apparaat = (() => {
       const name = await online.koppel(vsp);
       sluit();
       online.naKoppel(name);
-      meld(true).catch(() => {}).then(() => Verhuis.gelukt());
+      meld(true).catch(() => {});
       if (VIEW === "profiel") Profiel.naNaam();
     } catch(e){
       knop.disabled = false;

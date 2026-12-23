@@ -26,7 +26,7 @@ for (const f of APP_BESTANDEN) fs.cpSync(path.join(ROOT, f), uit(f), { recursive
 fs.writeFileSync(uit("config.js"), `/* TESTVERSIE: praat met de testdatabase, niet met de echte. */
 window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true,
   /* rij 188: dezelfde testversie staat op twee adressen, zodat het verhuizen echt te proberen is (zie testversie.yml) */
-  verhuizing: { stand: "balk", oud: ["oud.vestigia-test.pages.dev"], nieuw: "https://vestigia-test.pages.dev/" } };
+  verhuizing: { stand: "balk", oud: ["oud.vestigia-test.pages.dev"], terug: "https://oud.vestigia-test.pages.dev/", nieuw: "https://vestigia-test.pages.dev/" } };
 `);
 vervang("index.html", "<title>Vestigia</title>", '<title>TEST – Vestigia</title>\n<meta name="robots" content="noindex">');
 vervang("index.html", 'name="apple-mobile-web-app-title" content="Vestigia"', 'name="apple-mobile-web-app-title" content="Vestigia TEST"');
