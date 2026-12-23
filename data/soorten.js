@@ -1737,7 +1737,7 @@ const SPECIES = [
       "Een vervellingshuid met gladde, niet gekielde schubben.",
       "Ronde pupil en een donkere streep door het oog."
     ] },
-    { bron:"RAVON, soortpagina gladde slang", sl:{ i:4, t:"Een donkere kopvlek en rijen losse vlekjes in plaats van een zigzagband, met een ronde pupil. Opgepakt wikkelt hij zich om je hand." }, wn:[
+    { bron:"RAVON, Wie is er bang voor de gladde slang?", sl:{ i:4, t:"Een donkere kopvlek en rijen losse vlekjes in plaats van een zigzagband, met een ronde pupil. Opgepakt wikkelt hij zich om je hand." }, wn:[
       "Noord-Brabant, mei. Een zonnige ochtend na een koude nacht.",
       "Een heideterrein met vliegdennen, braam en hier en daar een houtwal.",
       "Onder een golfplaat die monitoringsvrijwilligers hebben neergelegd.",
@@ -1771,12 +1771,12 @@ const SPECIES = [
       "Meerdere exemplaren liggen dicht bij elkaar in de zon; in april duwen twee mannetjes tegen elkaar op.",
       "Verticale spleetpupil en een zigzagband."
     ] },
-    { bron:"RAVON, soortpagina adder", sl:{ i:4, t:"Een rode iris met spleetpupil en een zigzagband. Hij is onze enige gifslang en brengt levende jongen ter wereld." }, wn:[
+    { bron:"RAVON, soortpagina adder", sl:{ i:4, t:"Een driehoekige kop met een spleetpupil en een zigzagband. Hij is onze enige gifslang en brengt levende jongen ter wereld." }, wn:[
       "Grens van Drenthe en Friesland, eind augustus. Een broeierige dag.",
       "Hoogveen en natte heide met dopheide en pijpenstrootje.",
       "Een zonnige pol in de luwte van een berkenopslag.",
       "Een paar dikke, drachtige vrouwtjes liggen dicht bij elkaar te zonnen; een week later liggen er kleine, levend geboren jongen.",
-      "Bruin met een donkere zigzag over de rug, een rode iris en een spleetpupil."
+      "Bruin met een donkere zigzag over de rug, een driehoekige kop en een spleetpupil."
     ] },
     { bron:"RAVON, soortpagina adder", sl:{ i:3, t:"Hij wacht een prooi op of volgt een geurspoor. Grotere prooien bijt hij eerst, zodat het gif ze verlamt." }, wn:[
       "Friesland, juni. Een warme ochtend.",
@@ -1873,7 +1873,7 @@ const SPECIES = [
       "In augustus piepkleine, zwarte jongen; nergens eieren te vinden.",
       "Een oranje buik met zwarte vlekjes."
     ] },
-    { bron:"RAVON, soortpagina levendbarende hagedis", sl:{ i:3, t:"Bij gevaar vlucht ze het water in en zwemt ze weg. Ze leeft in natte heide en hoogveen." }, wn:[
+    { bron:"RAVON, natuurbericht Hagedis duikt onder (2012)", sl:{ i:3, t:"Bij gevaar vlucht ze het water in en zwemt ze weg. Ze leeft in natte heide en hoogveen." }, wn:[
       "Brabantse Kempen, juli. Een zonnige ochtend na regen.",
       "Vochtige heide langs een ven, met dopheide en veenmos.",
       "Pollen pijpenstrootje vlak langs de waterkant.",
@@ -1914,10 +1914,10 @@ const SPECIES = [
       "Jonge dieren van dit jaar zonnen plat tegen de warme stenen; bij een schaduw verdwijnen ze bliksemsnel in een spleet.",
       "Slank, met een lange staart en een platte kop, bruin of grijs met een donkere zijband."
     ] },
-    { bron:"RAVON, soortpagina muurhagedis", sl:{ i:3, t:"Hij legt eieren, die zich door de zonnewarmte ontwikkelen. Een legsel telt hooguit vijf of zes eieren." }, wn:[
-      "Maastricht, juni. Een warme middag.",
+    { bron:"RAVON, soortpagina muurhagedis", sl:{ i:3, t:"Het vrouwtje graaft haar eieren 's nachts in op een plek waar overdag de zon op staat. Meer dan vijf of zes zijn het er niet." }, wn:[
+      "Maastricht, juni. Een zwoele nacht.",
       "Een oude stadsmuur met een zonnige, onverharde voet.",
-      "Een kier met los, warm zand aan de voet van de muur, in de volle zon.",
+      "Een kier met los zand aan de voet van de muur, waar overdag de zon op staat.",
       "Een vrouwtje graaft zich met de voorpoten in en laat even later vijf eitjes achter.",
       "Slank, met een smalle, platte kop, een lange staart en lange tenen."
     ] },
@@ -2492,7 +2492,7 @@ const SPECIES = [
       "In het gezeefde slib dunne, slijmerige larfjes, en een paar zilverige dieren die net van larve naar volwassen veranderen.",
       "Zo'n 15 cm, aalvormig, met zeven kieuwopeningen achter het oog."
     ] },
-    { bron:"RAVON, soortpagina beekprik", sl:{ i:3, t:"Ze maken een nestkuil door met hun mondschijf steentjes weg te slepen. Het vrouwtje zuigt zich vast aan een steen, het mannetje draait zich om haar heen." }, wn:[
+    { bron:"RAVON, soortpagina beekprik", sl:{ i:3, t:"Met hun zuigmond ruimen ze steentjes weg tot er een kuil in het grind ontstaat. Tijdens de paai slingert het mannetje zich om het vrouwtje." }, wn:[
       "Noord-Brabant, april. Een heldere, koele ochtend.",
       "Een kronkelende, herstelde waterloop door een bosgebied.",
       "Een ondiepe stroomversnelling met fijn grind.",
@@ -2512,7 +2512,7 @@ const SPECIES = [
   x:"aal",
   t:"De aal heeft geen baarddraad en geen afzonderlijke rugvinnen: rug-, staart- en aarsvin lopen in één zoom door.",
   cs:[
-    { sl:{ i:3, t:"Hij paait in de koudste weken van de winter, onder het ijs. Dat doet geen andere zoetwatervis bij ons." }, bron:null, wn:[
+    { sl:{ i:3, t:"Hij paait in de koudste weken van de winter, soms zelfs onder het ijs. Daarin verschilt hij van veel andere zoetwatervissen." }, bron:null, wn:[
       "IJssel, januari.",
       "Uiterwaarden met oude, afgesneden rivierarmen en rustige vakken tussen de kribben.",
       "IJskoud, helder water; in het voorjaar ondergelopen graslanden.",
@@ -2520,7 +2520,7 @@ const SPECIES = [
       "Eén baarddraad aan de kin."
     ] },
     { bron:"RAVON, soortpagina kwabaal", sl:{ i:4, t:"Eén baarddraad aan de kin en een lange tweede rugvin. Hij is de enige kabeljauwachtige in zoet water." }, wn:[
-      "Noord-Drenthe, april. Een zonnige dag na een natte winter.",
+      "Noord-Brabant, april. Een zonnige dag na een natte winter.",
       "Een beekdal met hooilanden die in de winter onderlopen.",
       "Ondiep, met gras begroeid water dat langzaam wegzakt.",
       "Tussen het ondergelopen gras zwemmen piepkleine, donkere jongen.",
@@ -2533,7 +2533,7 @@ const SPECIES = [
       "In het donker draaien een paar grote dieren rond, omringd door tientallen kleinere.",
       "Langgerekt, groenbruin gemarmerd, met een platte, brede kop, twee rugvinnen en één lange baarddraad midden onder de kin."
     ] },
-    { bron:"RAVON, soortpagina kwabaal", sl:{ i:3, t:"Hij is nachtactief en schuilt overdag in oeverholtes of tussen stenen." }, wn:[
+    { bron:"RAVON, soortpagina kwabaal", sl:{ i:3, t:"Overdag ligt hij stil in een holte van de oever of tussen stenen; pas in het donker wordt hij actief." }, wn:[
       "Utrecht, juli. Een warme dag.",
       "Diepe plassen die ooit door veenwinning zijn ontstaan, met helder, koel water.",
       "Een stenige oever met holtes onder overhangende wortels.",
@@ -2554,24 +2554,24 @@ const SPECIES = [
       "Zeer fijne schubben en een donkere lengteband."
     ] },
     { bron:"RAVON, soortpagina elrits", sl:{ i:4, t:"Een rij donkere vlekken langs de flank en zeer fijne schubben. Bij gevaar schiet de hele school tegelijk weg." }, wn:[
-      "Achterhoek, augustus. Een warme dag met laag water.",
+      "Limburg, augustus. Een warme dag met laag water.",
       "Een beek met snelstromende stukken en zandige kommen.",
       "Een ondiep grindbed vlak onder een stuw.",
       "Tientallen kleine, slanke dieren staan bij de kant tegen de stroom in; bij verstoring schieten ze allemaal tegelijk weg.",
-      "Klein, tot 10 cm, met een rij donkere vlekken langs de flank en een goudkleurige streep erboven."
+      "Klein, tot 12 cm, met een rij donkere vlekken langs de flank en een goudkleurige streep erboven."
     ] },
-    { bron:"RAVON, soortpagina elrits", sl:{ i:2, t:"In de winter verzamelt hij zich op plekken met weinig stroming en verschuilt hij zich tussen stenen." }, wn:[
+    { bron:"RAVON, soortpagina elrits", sl:{ i:2, t:"In de koude maanden zoekt hij de luwte op, dicht bij soortgenoten en weggekropen tussen stenen." }, wn:[
       "Zuid-Limburg, januari. Hoog, koud water.",
       "Een snelstromend riviertje in een dal met weilanden en hellingbos.",
       "Een luwe kom achter een grote steen, waar het water bijna stilstaat.",
       "Tussen de stenen schuilen tientallen kleine, slanke dieren dicht bij elkaar.",
       "Een donker olijfgroene rug, onregelmatige vlekken op de flanken, en de rugvin begint duidelijk achter de buikvinnen."
     ] },
-    { bron:"RAVON, soortpagina elrits", sl:{ i:3, t:"Het mannetje verdedigt in paaikleed een plekje boven grind; het vrouwtje legt haar eitjes diep tussen het grind." }, wn:[
+    { bron:"RAVON, soortpagina elrits", sl:{ i:3, t:"In paaikleed jaagt het mannetje rivalen weg van zijn plekje; het vrouwtje verstopt er haar eitjes tussen de steentjes." }, wn:[
       "Midden-Limburg, mei.",
       "Een riviertje met grindbanken en een natuurlijke oever.",
       "Een ondiep, zuurstofrijk stuk boven schoon grind.",
-      "Een mannetje met een rode onderkant, een groene waas op de rug en pikzwarte flankvlekken verdedigt een plekje; een vrouwtje legt er haar eitjes diep tussen het grind.",
+      "Een mannetje met een rode buik, een groenige rug en diepzwarte vlekken op zijn zij verdedigt een plekje; een vrouwtje verstopt er haar eitjes tussen de steentjes.",
       "Klein en slank, tot 12 cm."
     ] }
   ] },
@@ -2588,8 +2588,8 @@ const SPECIES = [
       "Een brede, platte kop en waaiervormige borstvinnen."
     ] },
     { bron:"RAVON, soortpagina beekdonderpad", sl:{ i:1, t:"Hij heeft geen zwemblaas en hipt in korte sprongetjes over de bodem van koude bovenlopen." }, wn:[
-      "Veluwe, augustus. Een warme nacht.",
-      "Een koude, gegraven bronbeek in een loofbos.",
+      "Zuid-Limburg, augustus. Een warme nacht.",
+      "Een koude bovenloop in een hellingbos.",
       "Een stenige bodem met takken en wortels in de stroming.",
       "Met een zaklamp zie je iets dat roerloos op de bodem ligt en perfect opgaat in de stenen; het schiet in korte sprongetjes weg.",
       "Een plompe bodemvis zonder schubben, met een brede kop en grote, uitgespreide vinnen aan de zijkant."
@@ -2621,14 +2621,14 @@ const SPECIES = [
       "Een school zilverachtige dieren van ±10 cm boven grind.",
       "Een dubbele rij stippen langs de zijlijn."
     ] },
-    { bron:"RAVON, soortpagina gestippelde alver", sl:{ i:4, t:"Een zijlijn met aan beide kanten een rij donkere puntjes. Hij leeft in scholen boven grindbanken in snelstromende beken." }, wn:[
+    { bron:"RAVON, soortpagina gestippelde alver", sl:{ i:4, t:"Een zijlijn met aan beide kanten een rij donkere puntjes. In de paaitijd zoekt hij in kleine groepjes ondiepe grindbanken op." }, wn:[
       "Limburg, mei. Een zonnige ochtend.",
       "De Geul, waar ze door het heuvelland meandert.",
       "Ondiepe, snelstromende grindbanken.",
-      "Grote scholen staan dicht opeen boven het grind; mannetjes hebben kleine witte knobbeltjes op de kop.",
+      "Kleine groepjes staan dicht opeen boven het grind; mannetjes hebben kleine witte knobbeltjes op de kop.",
       "Zilverig, met een zijlijn die aan weerszijden door een rij donkere puntjes wordt begeleid."
     ] },
-    { bron:"RAVON, soortpagina gestippelde alver", sl:{ i:4, t:"Een zwart gevlekte, omlaag gebogen zijlijn: die hebben andere karperachtigen niet." }, wn:[
+    { bron:"RAVON, soortpagina gestippelde alver", sl:{ i:4, t:"De zijlijn buigt naar de buik toe en is bezet met zwarte vlekjes. Dat zie je bij geen andere karperachtige." }, wn:[
       "Zuid-Limburg, augustus. Een warme middag.",
       "Een snelstromend riviertje door het heuvelland, met weilanden en bomen langs de oever.",
       "Een zuurstofrijk stuk boven grind, onder overhangende takken.",
@@ -2655,12 +2655,12 @@ const SPECIES = [
       "Zilverachtige dieren verzamelen zich om naar zoet water te trekken.",
       "Een kleine vetvin en een spitse, overhangende snuit."
     ] },
-    { bron:"RAVON, soortpagina noordzeehouting", sl:{ i:4, t:"Een zilverige trekvis met een vetvin en een overhangende snuit. De jongen trekken in het voorjaar naar zee." }, wn:[
-      "Haringvliet, april. Een heldere voorjaarsdag.",
+    { bron:"RAVON, soortpagina noordzeehouting", sl:{ i:4, t:"Een zilverige trekvis met een vetvin en een overhangende snuit. De jongen zakken in de zomer af naar zee." }, wn:[
+      "Haringvliet, juni. Een heldere zomerdag.",
       "Een groot zoetwaterbekken achter sluizen die op een kier staan.",
       "De sluisopening, waar zoet en zout water mengen.",
       "Jonge, zilverige dieren van een paar centimeter trekken met het spuiwater mee naar zee.",
-      "Een zalmachtige met een vetvin en een stompe neus die over de bek steekt."
+      "Een zalmachtige met een vetvin en een spitse neus die over de bek steekt."
     ] },
     { bron:"RAVON, soortpagina noordzeehouting", sl:{ i:3, t:"Een zilverige vis met een vetvin en een spitse, blauwzwarte snuit. Een deel van de populatie groeit op in het IJsselmeer." }, wn:[
       "IJsselmeer, september. Een winderige dag.",
@@ -2669,7 +2669,7 @@ const SPECIES = [
       "In het net van een visser zit een zilverig dier met een vetvin en een spitse, blauwzwarte snuit.",
       "Zo'n 45 cm, met een kleine kop en een onderstandige bek."
     ] },
-    { bron:"RAVON, soortpagina noordzeehouting", sl:{ i:2, t:"Volwassen dieren trekken rond november de rivieren op om te paaien boven grind of zand met een matige stroming." }, wn:[
+    { bron:"RAVON, soortpagina noordzeehouting", sl:{ i:2, t:"In de late herfst zwemt hij de rivier op. Hij paait op een bodem van zand of grind, waar het water niet te hard stroomt." }, wn:[
       "Gelderland, december.",
       "Een grote rivier met kribben en zandige oevers.",
       "Een matig stromend stuk boven grind en zand.",
@@ -5953,6 +5953,10 @@ const CASUS_VERSIE = {
   "zwarte-wouw#2": 2,  // aangepast 21 december 2026
   "zwarte-wouw#3": 2,  // aangepast 21 december 2026 (toelichting en weetje)
   // rij 241 (23 december 2026): vleermuizen naast Zodion en amfibieën naast RAVON gelegd; ook in casus_versies (SQL 109)
+  "adder#1": 2, "adder#2": 2, "ringslang#2": 2, "muurhagedis#3": 2, "levendbarende-hagedis#1": 2, "levendbarende-hagedis#2": 2,  // reptielen (SQL 110)
+  "boomkikker#3": 2, "boomkikker#4": 2,  // SQL 110
+  "beekprik#3": 2, "kwabaal#1": 2, "kwabaal#2": 2, "kwabaal#4": 2, "elrits#2": 2, "elrits#3": 2, "elrits#4": 2, "beekdonderpad#2": 2,  // vissen (SQL 110)
+  "gestippelde-alver#2": 2, "gestippelde-alver#3": 2, "gestippelde-alver#4": 2, "noordzeehouting#2": 2, "noordzeehouting#4": 2,  // SQL 110
   "vinpootsalamander#2": 2, "geelbuikvuurpad#1": 2, "geelbuikvuurpad#2": 2, "bruine-kikker#3": 2, "kamsalamander#2": 2, "knoflookpad#2": 2,
   "franjestaart#3": 2,
   "gewone-baardvleermuis#1": 2, "gewone-baardvleermuis#2": 2,
