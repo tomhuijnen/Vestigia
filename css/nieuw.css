@@ -271,10 +271,18 @@ html.nieuw .uitslagbalk .ub-tekst b{font-weight:900}
   html.nieuw.nw-toetsenbord .layout:not(.afgerond) .det{bottom:var(--nw-kb, 0px)}
   html.nieuw.nw-toetsenbord .tabbar{display:none}
   html.nieuw .layout:not(.afgerond){padding-bottom:calc(var(--nw-dock, 120px) + 8px)}
+  /* genoeg pagina onder de waarnemingen, zodat ook waarneming 5 boven het toetsenbord in beeld kan */
+  html.nieuw.nw-toetsenbord .layout:not(.afgerond){padding-bottom:calc(var(--nw-dock, 120px) + var(--nw-kb, 0px) + 45vh)}
   html.nieuw .layout:not(.afgerond) .det .sechead{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
   html.nieuw .layout:not(.afgerond) .det .det-status{order:-1}
   html.nieuw .layout:not(.afgerond) .det .combo{position:static}
-  html.nieuw .layout:not(.afgerond) .det .opts{top:auto; bottom:calc(100% + 6px); left:12px; right:12px; max-height:min(320px, 45vh)}
+  html.nieuw .layout:not(.afgerond) .det .opts{top:auto; bottom:calc(100% + 6px); left:12px; right:12px; max-height:var(--nw-lijst, min(320px, 45vh))}
+  /* update 270: de keuzelijst groeit uit de balk (één vlak, geen los kader); de nieuwste waarneming blijft erboven staan */
+  html.nieuw .layout:not(.afgerond) .det .opts{left:0; right:0; bottom:100%; padding:6px 8px; border:0; border-top:1px solid var(--rule); border-radius:var(--r-l) var(--r-l) 0 0; background:var(--leaf); box-shadow:0 -10px 24px -18px var(--sh-3)}
+  html.nieuw .layout:not(.afgerond) .det:has(.opts:not([hidden])){border-radius:0; border-top-color:transparent; box-shadow:none}
+  html.nieuw .layout:not(.afgerond) .det .opts li[role="option"]{display:flex; align-items:center; min-height:44px; padding:4px 10px; gap:10px}
+  html.nieuw .layout:not(.afgerond) .det .opts li[role="option"] span{flex:0 1 auto}
+  html.nieuw .layout:not(.afgerond) .det .opts li[role="option"] i{flex:1; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:.84rem}
   html.nieuw .layout:not(.afgerond) .det .geefop{margin:0}
   html.nieuw .layout:not(.afgerond) .det .det-row{flex-direction:row; align-items:stretch}
   html.nieuw .layout:not(.afgerond) .det .combo input{font-size:1rem}
@@ -766,7 +774,7 @@ html.nieuw :is(.clue p,.plate .nm,.dexgrid.klein .plate .nm,.splist div span,.op
 .clue .lab{display:inline-block}
 .clue .labsub{margin-left:7px; font-size:.86rem; color:var(--ink-2); line-height:1.3; white-space:nowrap}
 .clue .labsub::before{content:"· "}
-html:not(.nieuw) .clue.locked .labsub{margin-left:0}
+html:not(.nieuw) .clue .labsub{display:none}   /* Tom, 23 dec: te druk in het oude uiterlijk */
 html.nieuw .clue.locked{position:relative; padding-right:26px}
 html.nieuw .clue.locked > div{display:flex; flex-wrap:wrap; align-items:baseline; gap:0}
 html.nieuw .clue.locked .lab{display:inline-block}
