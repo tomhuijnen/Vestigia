@@ -805,3 +805,31 @@ html.nieuw #gridEmpty{padding:4px 0 2px; margin:0}
 /* na ‘Later’: één regel in plaats van de welkomstbalk */
 .koppelregel{margin:0 0 12px; font-size:.95rem; display:flex; flex-wrap:wrap; gap:4px 16px}
 .koppelregel[hidden]{display:none}
+
+/* ═══ rij 65 · ‘Vandaag herhalen’ en het maanddoel ═══ */
+html.nieuw .hh-kaart{border-radius:var(--r-m); padding:16px; margin:0 0 14px; background:var(--leaf); border:2px solid var(--oef-zacht); box-shadow:var(--schaduw)}
+html.nieuw .hh-kop{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap}
+html.nieuw .hh-kop h2{margin:0; font-family:var(--lees); font-size:1.35rem; line-height:1.2}
+html.nieuw .hh-kaart > p{margin:8px 0 0; color:var(--ink-2); line-height:1.4}
+html.nieuw .hh-vak{display:inline-flex; gap:6px}
+html.nieuw .hh-vak i{width:28px; height:28px; border-radius:50%; display:grid; place-items:center; font:800 .85rem/1 var(--body); background:var(--none); color:var(--ink-2)}
+html.nieuw .hh-vak i.goed{background:var(--act-d); color:var(--wit)}
+html.nieuw .hh-vak i.niet{background:var(--oef-2); color:var(--wit)}
+html.nieuw .hh-vak i.nu{background:var(--leaf); color:var(--ink); box-shadow:0 0 0 2px var(--oef-2) inset}
+html.nieuw .hh-start{display:block; width:100%; margin-top:14px; min-height:48px}
+html.nieuw .hh-doel{margin-top:16px; padding-top:14px; border-top:1px solid var(--rule)}
+html.nieuw .hh-dk{display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:.88rem; color:var(--ink-2)}
+html.nieuw .hh-eik{display:inline-flex; align-items:center; gap:4px; color:var(--ink)}
+html.nieuw .hh-doel p{margin:2px 0 8px; font-weight:800}
+html.nieuw .hh-balk{display:flex; align-items:center; gap:10px; font-size:.88rem}
+html.nieuw .hh-balk span{flex:1; height:10px; border-radius:999px; background:var(--none); overflow:hidden}
+html.nieuw .hh-balk span i{display:block; height:100%; border-radius:999px; background:var(--gold)}
+html.nieuw .hh-doel.vol .hh-dk{color:var(--gold-ink); font-weight:800}
+html.nieuw .hh-strook{display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 0 12px; padding:9px 14px; border-radius:var(--r-m); background:var(--oef-bg); border:2px solid var(--oef-zacht)}
+html.nieuw .kiezen.herhalen .nw-held{display:none}
+html.nieuw.donker .oefenkader .okeuze{color:var(--ink)}
+html.nieuw.donker .oefenkader summary .caps{color:var(--gold-tekst)}
+@media (min-width:900px){
+  html.nieuw .kiezen.herhalen :is(#herhaalKaart,.oefenkader){float:left; width:calc(50% - 8px); box-sizing:border-box}
+  html.nieuw .kiezen.herhalen .oefenkader{margin-left:16px}
+}
