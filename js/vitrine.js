@@ -5,7 +5,7 @@
    (nooit reeks, ranglijst, duels of uitnodigingen). Wie nog nergens op de helft is, ziet ‘Je eerste doelen’.
    Aan vanaf dezelfde dag als ‘Vandaag herhalen’ (Herhaal.START), alleen in het nieuwe uiterlijk. Daarvóór blijft alles zoals het was.
    Wat je nog niet kent, staat er niet: dwaalgasten en meesterschap pas als je ze hebt, gemiste maanden en veldweken nooit.
-   De server geeft de gehaalde maanddoelen (RPC maanddoelen, Vestigia-database 105).
+   De server geeft de gehaalde maanddoelen (RPC maanddoelen, Vestigia-database 106).
    Voorbeeld: ?uiterlijk=nieuw&vitrine=demo (&leeg=1 voor een nieuwe speler); niets wordt bewaard. */
 "use strict";
 const Vitrine = (() => {
@@ -49,7 +49,7 @@ const Vitrine = (() => {
       const oud = JSON.stringify(maanden());
       try { localStorage.setItem(CACHE, JSON.stringify({ speler: a.id, lijst: r })); } catch(e){}
       if (oud !== JSON.stringify(maanden())) teken();
-    } catch(e){}                                    // 105 nog niet gedraaid, of geen internet: de laatst bekende stempels blijven staan
+    } catch(e){}                                    // 106 nog niet gedraaid, of geen internet: de laatst bekende stempels blijven staan
   }
 
   /* ---------- tekeningen: gestippeld = nog niet van jou ---------- */
