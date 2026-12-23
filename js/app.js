@@ -24,7 +24,7 @@ $("splist").innerHTML = Object.entries(GROUPS).map(([g, lab]) => {
   const soorten = KIESBAAR.filter(x => x.g === g).sort((a, b) => a.n.localeCompare(b.n, "nl"));
   if (!soorten.length) return "";
   return `<section><h3 style="--c:var(--g-${g})">${esc(lab)}<small>${soorten.length} ${soorten.length === 1 ? "soort" : "soorten"}</small></h3>`
-    + soorten.map(x => `<div class="${x.cs && sterretje ? "tgt" : ""}"><span>${esc(x.n)}</span><i>${esc(x.s)}</i></div>`).join("") + `</section>`;
+    + soorten.map(x => `<div class="${x.cs && sterretje ? "tgt" : ""}"><span>${naamBreuk(x.n)}</span><i>${esc(x.s)}</i></div>`).join("") + `</section>`;
 }).join("");
 $("listSum").textContent = KIESBAAR.length === TARGETS.length ? `${TARGETS.length} beschermde soorten` : `${KIESBAAR.length} soorten · ${TARGETS.length} met casus (*)`;
 /* aantallen in de spelregels en het veldboek komen uit de data, zodat ze kloppen als er soorten bijkomen */

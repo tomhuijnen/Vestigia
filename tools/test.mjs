@@ -2140,6 +2140,14 @@ const TESTS = [
       t.klopt(!mis.length, "geen afbreekplek (NAAM_BREUK in js/kern.js): " + [...new Set(mis)].join(", "));
       const anders = await t.app(() => TARGETS.filter(x => naamBreuk(x.n).replace(/&shy;/g, "") !== esc(x.n)).map(x => x.n));
       t.klopt(!anders.length, "de naam verandert door het afbreken: " + anders.join(", "));
+      /* en op de echte plekken: platen, soortenregister en keuzelijst */
+      await t.sluitPopups();
+      await t.app(() => { const st = store.get(); st.dex = {}; for (const x of TARGETS) st.dex[x.id] = { w: 1, f: "2026-11-25" }; store.set(st); });
+      t.klopt(await t.app(() => [...document.querySelectorAll(".splist div span")].some(e => e.textContent === "Huis\u00adspits\u00admuis")), "het soortenregister breekt namen niet netjes");
+      await t.page.locator("#gInput").fill("huisspits"); await t.wacht(300);
+      t.klopt(await t.app(() => /\u00ad/.test(document.querySelector('.opts li[role="option"] span').textContent)), "de keuzelijst breekt namen niet netjes");
+      await t.page.locator("#gInput").fill(""); await t.tab("dex"); await t.sluitPopups();
+      t.klopt(await t.app(() => /\u00ad/.test(document.querySelector('.plate[data-n] .nm') && [...document.querySelectorAll(".plate .nm")].find(e => /^Huis/.test(e.textContent)).textContent)), "de platen in het Vestiarium breken namen niet netjes");
   } },
   { naam: "wrapped-klaar-leesbaar", url: "?wrapped=demo", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
       const k = await t.app(() => { const w = document.querySelector(".wrapped"), b = document.createElement("button"), d = document.createElement("i"); b.className = "btn ghost"; d.style.color = "var(--wr-ink)"; w.append(b, d); return [getComputedStyle(b).color, getComputedStyle(d).color]; });
