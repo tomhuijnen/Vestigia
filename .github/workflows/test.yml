@@ -57,7 +57,7 @@ jobs:
   iphone:
     name: iPhone (WebKit)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -66,7 +66,9 @@ jobs:
       - name: Playwright installeren
         run: |
           npm i -g playwright@1.63.0
-          npx playwright install --with-deps webkit
+          # de pakketbron van Ubuntu hangt soms minutenlang: dan na 4 minuten opnieuw proberen
+          for poging in 1 2 3; do timeout -k 10 240 npx playwright install --with-deps webkit && exit 0; echo "poging $poging lukte niet"; sleep 5; done
+          exit 1
       - name: Kerntests in WebKit
         run: NPM_GLOBAL="$(npm root -g)" node tools/test.mjs --webkit --beelden
       - name: Schermafbeeldingen bewaren

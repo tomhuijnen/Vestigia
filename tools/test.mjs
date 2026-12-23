@@ -2072,7 +2072,7 @@ const TESTS = [
       await t.page.locator("#meesterPop").click(); await t.wacht(900);
       await t.page.locator("#meesterPop").click(); await t.wacht(500);
       await t.zie("#meesterPop .l2-2 h2", "stap 2 van Laag 2");
-      t.klopt(await t.app(() => /Afgelopen week/.test($("meesterPop").textContent) && !!document.querySelector("#meesterPop .l2-trofee")), "stap 2: tekst voor wie al vol had of de trofee ontbreekt");
+      t.klopt(await t.app(() => /Afgelopen week/.test($("meesterPop").textContent) && !!document.querySelector("#meesterPop .l2-vesti svg:not(.l2-trofee)")), "stap 2: tekst voor wie al vol had, of een juichende Vesti ontbreekt");
       await t.beeld("laag2-stap2");
       await t.klik("#l2Verder"); await t.zie("#meesterPop .l2-avatar", "de lijst in stap 3");
       await t.klik("#l2Verder"); await t.zie("#meesterPop .mlaag", "de tellers in stap 4");
