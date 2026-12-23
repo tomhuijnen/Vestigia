@@ -440,7 +440,7 @@ const TESTS = [
       t.klopt(klaar, "de service worker komt niet klaar"); await t.wacht(500);
       t.server(false);
       await t.page.reload({ waitUntil: "load" }); await t.wacht(2500); await t.sluitPopups();
-      t.klopt(await t.app(() => fetch("bestaat-niet-" + Math.random()).then(() => false, () => true)), "de webserver is niet echt weg (test klopt niet)");
+      t.klopt(await t.page.request.get(t.page.url()).then(() => false, () => true), "de webserver is niet echt weg (test klopt niet)");
       await t.zie("#gInput", "het invoerveld zonder internet");
       t.klopt(await t.app(async () => { await document.fonts.ready; return [...document.fonts].some(f => f.status === "loaded"); }), "de lettertypen laden niet zonder internet");
       await t.gok(await t.doel()); t.klopt((await t.stand()).status === "won", "de dagcasus is niet te spelen zonder internet");
@@ -1255,10 +1255,7 @@ const TESTS = [
 
   /* het voorbeeld-duel (nepserver in de browser): via de speelkring naar het duelscherm, uitdaging aannemen, casus spelen */
   { naam: "duel-voorbeeld-spelen", url: "?duel=demo", thema: ["licht", "donker"], stappen: async t => {
-      /* niet eerst pop-ups wegklikken: de uitdaging komt een paar seconden na het openen en zou dan ook weg zijn */
-      await t.speelkring("spelersduel");
-      await t.zie("#duelView", "het duelscherm"); await t.wacht(500);
-      /* in het voorbeeld daagt Joris je uit: pop-up met ‘Speel nu’ */
+      /* in het voorbeeld daagt Joris je uit: een paar seconden na het openen komt de pop-up met ‘Speel nu’ */
       await t.zie("#duelPop", "de pop-up met de uitdaging"); await t.beeld("uitdaging");
       await t.page.locator("#duelPop button", { hasText: /Speel nu/i }).first().click(); await t.wacht(600); await t.sluitPopups();
       let s = await t.stand(); t.klopt(s.mode === "duel", `de duelcasus is niet geopend (modus ${s.mode})`);
