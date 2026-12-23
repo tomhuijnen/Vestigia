@@ -44,6 +44,7 @@ html.nieuw .mh-in{padding-top:calc(22px + env(safe-area-inset-top))}
 .wr-balk{margin-top:14px} .wr-dicht{margin-top:14px}
 .slimbar{padding-top:calc(17px + env(safe-area-inset-top))}
 .dexplak{top:calc(60px + env(safe-area-inset-top))}
+html.nieuw.nw-typt .layout:not(.afgerond){padding-top:calc(26px + env(safe-area-inset-top))}
 </style>
 <div class="testbalk" role="button" aria-label="Testversie, tik voor het testmenu"><span>TEST – tik voor testmenu</span></div>
 <script src="testmenu.js"></script>

@@ -213,48 +213,84 @@ const Uiterlijk = (() => {
   /* update 270: alleen als je echt in een tekstveld staat. Bij het doorveren aan het eind van de pagina meldt de iPhone ook een
      verschil; dan sprong de balk omhoog en verdween de tabbalk, zonder dat er een toetsenbord was (opname van Tom, 23 dec). */
   const typt = () => { const a = document.activeElement; return !!a && a.matches("input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]),textarea,[contenteditable=true]"); };
+  /* update 272 (opname van Tom, 23 dec 10:00): met het toetsenbord open schoof de iPhone de pagina én het zichtbare deel, en de balk
+     liep daar een paar beelden achteraan. Daarom staat de pagina stil zolang je typt (html.nw-typt): de waarnemingen krijgen een
+     eigen vast vak boven de balk en alleen dat vak scrolt. De pagina zelf verschuift niet, dus na het typen sta je waar je was. */
+  const vast = () => getComputedStyle(det).position === "fixed";
+  const KBKEY = "vestigia:toetsenbord";                       // hoogte van de vorige keer, per schermbreedte
+  const kbOud = () => { try { const [b, h] = (localStorage.getItem(KBKEY) || "").split(":").map(Number); return b === innerWidth && h > 80 && h < innerHeight * .7 ? h : 0; } catch(e){ return 0; } };
+  let opentTot = 0;                                           // het toetsenbord schuift omhoog: tot dan geldt de vorige hoogte
+  const inVeld = () => document.activeElement === $("gInput");
   const kb = () => {
     if (innerWidth !== kbBreed){ kbBreed = innerWidth; kbHoog = innerHeight; }
     kbHoog = Math.max(kbHoog, innerHeight);
-    const vv = window.visualViewport, h = vv && typt() ? Math.max(0, Math.round(innerHeight - vv.height - Math.max(0, vv.offsetTop))) : 0;
-    const krap = document.activeElement === $("gInput") && kbHoog - innerHeight > 150 && matchMedia("(pointer: coarse)").matches;
+    const vv = window.visualViewport, top = vv ? Math.max(0, Math.round(vv.offsetTop)) : 0;
+    let h = vv && typt() ? Math.max(0, Math.round(innerHeight - vv.height - top)) : 0;
+    const krap = inVeld() && kbHoog - innerHeight > 150 && matchMedia("(pointer: coarse)").matches;
+    if (h > 80 && inVeld() && top < 2 && Date.now() > opentTot){ try { localStorage.setItem(KBKEY, innerWidth + ":" + h); } catch(e){} }
+    if (!krap && Date.now() < opentTot && inVeld()) h = Math.max(h, kbOud());
     html.style.setProperty("--nw-kb", h + "px");
+    html.style.setProperty("--nw-vt", (h > 80 ? top : 0) + "px");
     html.classList.toggle("nw-toetsenbord", h > 80 || krap);
+    zetTypt((h > 80 || krap) && inVeld() && !layout.classList.contains("afgerond") && vast());
   };
+  function zetTypt(aan){
+    if (html.classList.contains("nw-typt") === aan) return;
+    const veld = $("gameView");
+    if (aan) veld.style.minHeight = veld.offsetHeight + "px";  // de pagina houdt haar hoogte, dus ook haar plek
+    html.classList.toggle("nw-typt", aan);
+    if (aan){ layout.scrollTop = 0; naarHint(false); } else veld.style.minHeight = "";
+  }
   if (window.visualViewport){ visualViewport.addEventListener("resize", kb); visualViewport.addEventListener("scroll", kb); }
   addEventListener("resize", kb);
   ["focusin", "focusout"].forEach(e => document.addEventListener(e, () => setTimeout(kb, 60)));
 
-  /* update 270: tik je op de vaste determineerbalk, dan schuift je nieuwste waarneming boven in beeld; de keuzelijst krijgt de
-     ruimte tussen die waarneming en de balk, zodat je de hint blijft lezen terwijl je typt */
-  const vast = () => getComputedStyle(det).position === "fixed";
+  /* update 270: de nieuwste waarneming staat in beeld en de keuzelijst krijgt de ruimte tussen die waarneming en de balk */
   const nieuwste = () => [...document.querySelectorAll("#clues > li:not(.locked)")].pop();
-  const zoneTop = () => { const vv = window.visualViewport, m = $("masthead"); return Math.max(vv ? vv.offsetTop : 0, m ? m.getBoundingClientRect().bottom : 0); };
-  const lijstMaat = () => {
-    const li = nieuwste(); if (!li || !vast()) return;
-    const boven = det.getBoundingClientRect().top, onder = li.getBoundingClientRect().bottom, vrij = boven - Math.max(onder, zoneTop()) - 8;
-    /* te weinig plek (lange waarneming, klein scherm): dan gaat de lijst voor */
-    html.style.setProperty("--nw-lijst", Math.round(vrij >= 132 ? Math.min(vrij, 400) : Math.max(132, Math.min(220, boven - zoneTop() - 8))) + "px");
-  };
-  let naarNr = 0;
-  function naarWaarneming(){
-    if (!vast() || !S || S.status !== "playing") return;
-    const nr = ++naarNr;
-    /* het toetsenbord schuift in ±0,3 s omhoog en de iPhone schuift zelf ook: daarom twee keer kijken */
-    [120, 420].forEach(ms => setTimeout(() => {
-      const li = nieuwste(); if (nr !== naarNr || !li || document.activeElement !== $("gInput")) return;
-      kb();
-      const d = li.getBoundingClientRect().top - zoneTop() - 8;
-      if (Math.abs(d) > 4) window.scrollBy({ top: d, behavior: "auto" });
-      lijstMaat();
-    }, ms));
+  const vakTop = () => layout.getBoundingClientRect().top + parseFloat(getComputedStyle(layout).paddingTop);
+  function naarHint(rustig){
+    const li = nieuwste(); if (!li || !html.classList.contains("nw-typt")) return;
+    const r = li.getBoundingClientRect(), dek = det.getBoundingClientRect().top;
+    /* past alles vanaf het begin, met plek voor een paar soorten? Dan niet schuiven */
+    const naar = r.bottom + layout.scrollTop <= dek - 150 ? 0 : layout.scrollTop + r.top - vakTop();
+    if (Math.abs(naar - layout.scrollTop) > 2) layout.scrollTo({ top: naar, behavior: rustig && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "smooth" : "auto" });
+    lijstMaat();
   }
-  if ($("gInput")){
-    $("gInput").addEventListener("focus", naarWaarneming);
-    $("gInput").addEventListener("click", naarWaarneming);
-    $("gInput").addEventListener("input", lijstMaat);
-    addEventListener("touchmove", e => { if (!e.target.closest || !e.target.closest(".det")) naarNr++; }, { passive: true });   // zelf scrollen gaat voor
-    addEventListener("scroll", () => { if (!$("gOpts").hidden) lijstMaat(); }, { passive: true });
+  function lijstMaat(){
+    const li = nieuwste(); if (!li || !vast()) return;
+    const typend = html.classList.contains("nw-typt"), top = typend ? vakTop() : $("masthead").getBoundingClientRect().bottom;
+    const boven = det.getBoundingClientRect().top, vrij = boven - Math.max(li.getBoundingClientRect().bottom, top) - 8;
+    /* te weinig plek (lange waarneming, klein scherm): dan gaat de lijst voor */
+    html.style.setProperty("--nw-lijst", Math.round(vrij >= 132 ? Math.min(vrij, 400) : Math.max(132, Math.min(220, boven - top - 8))) + "px");
+  }
+  const veldIn = $("gInput");
+  if (veldIn){
+    /* Zelf de focus geven, zonder dat de iPhone de pagina verschuift; de balk staat dan al op de hoogte van de vorige keer */
+    let tik = null;
+    veldIn.addEventListener("touchstart", e => { tik = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
+    veldIn.addEventListener("touchend", e => {
+      const p = e.changedTouches[0];
+      if (!tik || inVeld() || veldIn.disabled || !vast() || Math.hypot(p.clientX - tik[0], p.clientY - tik[1]) > 10) return;
+      e.preventDefault();
+      if (kbOud()){ opentTot = Date.now() + 900; setTimeout(kb, 950); }
+      veldIn.focus({ preventScroll: true });
+      kb();
+    });
+    veldIn.addEventListener("click", () => naarHint(true));
+    veldIn.addEventListener("input", lijstMaat);
+    addEventListener("nieuwe-waarneming", () => naarHint(true));
+    layout.addEventListener("scroll", () => { if (!$("gOpts").hidden) lijstMaat(); }, { passive: true });
+
+    /* zolang je typt scrolt alleen het vak met waarnemingen of de keuzelijst; aan het eind daarvan mag de pagina niet meebewegen */
+    let y0 = 0;
+    document.addEventListener("touchstart", e => { y0 = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener("touchmove", e => {
+      if (!html.classList.contains("nw-typt") || !e.cancelable || e.touches.length > 1) return;
+      const doel = e.target.closest ? e.target : document.body, y = e.touches[0].clientY, d = y - y0; y0 = y;
+      if (doel.closest(".misrij,.tablewrap")) return;
+      const vak = doel.closest(".opts") || (doel.closest(".det") ? null : doel.closest(".layout"));
+      if (!vak || (d > 0 && vak.scrollTop <= 0) || (d < 0 && vak.scrollTop + vak.clientHeight >= vak.scrollHeight - 1)) e.preventDefault();
+    }, { passive: false });
   }
 
   function hoogtelijnen(){
