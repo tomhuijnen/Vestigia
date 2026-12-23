@@ -1898,6 +1898,8 @@ const TESTS = [
           return { vesti: r(".vesti-kijkt"), wolk: r(".vesti-wolk"), kaart: r(".ui-kaart"), spot: r(".ui-spot"), hoog: innerHeight, breed: innerWidth, kop: document.querySelector("#uitlegH").textContent, tekst: document.querySelector(".ui-tekst").textContent }; });
         const raakt = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
         t.klopt(!raakt(m.kaart, m.spot), `stap ${i}: het kaartje bedekt de lichtvlek`);
+        /* het doel van de lichtvlek (style), want hij schuift er in een kwart seconde naartoe */
+        if (i === 1) t.klopt(await t.app(() => { const s = document.querySelector(".ui-spot").style, d = document.querySelector("#clues li").getBoundingClientRect(); return Math.abs(d.top - 8 - parseFloat(s.top)) < 2 && Math.abs(d.height + 16 - parseFloat(s.height)) < 2; }), "stap 1: de lichtvlek ligt niet om de waarneming");
         t.klopt(m.kaart.t >= 0 && m.kaart.b <= m.hoog, `stap ${i}: het kaartje past niet op het scherm`);
         t.klopt(m.vesti || t.info.apparaat === "liggend", `stap ${i}: Vesti ontbreekt`);
         if (m.vesti){
@@ -2286,6 +2288,25 @@ const TESTS = [
   } },
 
   /* rij 273: alles wat je hebt, gekocht of verdiend, staat in de shop onder één kop ‘In bezit’ */
+  /* 23 dec, grote controle in WebKit: Safari brak lange namen midden in een woord af, zonder streepje */
+  { naam: "namen-breken-netjes", op: ["telefoon"], stappen: async t => {
+      const mis = await t.app(() => TARGETS.flatMap(x => x.n.split(/[ -]/)).filter(w => w.length >= 11 && !naamBreuk(w).includes("&shy;")));
+      t.klopt(!mis.length, "geen afbreekplek (NAAM_BREUK in js/kern.js): " + [...new Set(mis)].join(", "));
+      const anders = await t.app(() => TARGETS.filter(x => naamBreuk(x.n).replace(/&shy;/g, "") !== esc(x.n)).map(x => x.n));
+      t.klopt(!anders.length, "de naam verandert door het afbreken: " + anders.join(", "));
+      /* en op de echte plekken: platen, soortenregister en keuzelijst */
+      await t.sluitPopups();
+      await t.app(() => { const st = store.get(); st.dex = {}; for (const x of TARGETS) st.dex[x.id] = { w: 1, f: "2026-11-25" }; store.set(st); });
+      t.klopt(await t.app(() => [...document.querySelectorAll(".splist div span")].some(e => e.textContent === "Huis\u00adspits\u00admuis")), "het soortenregister breekt namen niet netjes");
+      await t.page.locator("#gInput").fill("huisspits"); await t.wacht(300);
+      t.klopt(await t.app(() => /\u00ad/.test(document.querySelector('.opts li[role="option"] span').textContent)), "de keuzelijst breekt namen niet netjes");
+      await t.page.locator("#gInput").fill(""); await t.tab("dex"); await t.sluitPopups();
+      t.klopt(await t.app(() => /\u00ad/.test(document.querySelector('.plate[data-n] .nm') && [...document.querySelectorAll(".plate .nm")].find(e => /^Huis/.test(e.textContent)).textContent)), "de platen in het Vestiarium breken namen niet netjes");
+  } },
+  { naam: "wrapped-klaar-leesbaar", url: "?wrapped=demo", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      const k = await t.app(() => { const w = document.querySelector(".wrapped"), b = document.createElement("button"), d = document.createElement("i"); b.className = "btn ghost"; d.style.color = "var(--wr-ink)"; w.append(b, d); return [getComputedStyle(b).color, getComputedStyle(d).color]; });
+      t.klopt(k[0] === k[1], `de knop ‘Klaar’ hoort de inktkleur van de kaart te hebben: ${k}`);
+  } },
   { naam: "shop-in-bezit", stappen: async t => {
       const w = (item, label, price, for_sale) => ({ item, kind: item.split(":")[0], label, price, for_sale, sort: 0 });
       const DATA = { wallet: [{ saldo: 995 }], my_items: ["lijst:goud", "lijst:sneeuwvlokken", "lijst:kerst", "lijst:dwaalgast", "lijst:meester", "titel:Spoorzoeker", "titel:Dwaalgastjager"],

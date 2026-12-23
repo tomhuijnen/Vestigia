@@ -144,7 +144,7 @@ const Wrapped = (() => {
         wolk: pct >= 80 ? "Wauw, bijna alles goed!" : pct >= 50 ? "Meer goed dan fout. Netjes!" : "Elke foute gok leert je iets.",
         kop: `In ${JAAR} speelde je`,
         html: `<p class="wr-groot">${nr(ik.casussen)}</p><p class="wr-lead">casussen in Vestigia</p>
-          <ul class="wr-rij"><li><b>${nr(ik.gewonnen)}</b><span>keer goed gedetermineerd</span></li>
+          <ul class="wr-rij"><li><b>${nr(ik.gewonnen)}</b><span>keer goed gedeter&shy;mineerd</span></li>
             <li><b>${pct}%</b><span>van je casussen goed</span></li><li><b>${nr(ik.dagen)}</b><span>${ik.dagen === 1 ? "dagcasus" : "dagcasussen"} gespeeld</span></li></ul>` });
       if (ik.reeks > 0) k.push({ id: "reeks", kleur: "koraal", vesti: { t: "opzij.trots", plek: "rechts" },
         wolk: ik.reeks >= 14 ? "Zelfs ik vergeet weleens een dag." : ik.reeks >= 7 ? "Een hele week! Knap volgehouden." : "Elke dag een beetje, zo word je veldbioloog.",
@@ -157,7 +157,7 @@ const Wrapped = (() => {
         k.push({ id: "favoriet", kleur: "geel", vesti: { t: "kijkt.knipoog", plek: "onder" },
         wolk: goed == null || goed >= f.n * .6 ? "Die herken je inmiddels met je ogen dicht." : "Hij spookte door je hoofd. Volgend jaar is hij van jou!",
         kop: "Deze soort zat het vaakst in je hoofd",
-        html: `<p class="wr-soort">${esc(soort(f.soort))}</p>
+        html: `<p class="wr-soort">${naamBreuk(soort(f.soort))}</p>
           <p class="wr-lead">${goed == null ? `${keer(f.n)} goed gedetermineerd.`
             : goed === f.n ? `${keer(f.n)} ingevoerd en elke keer goed.`
             : goed === 0 ? `${keer(f.n)} ingevoerd, maar nog geen enkele keer goed.`
@@ -166,7 +166,7 @@ const Wrapped = (() => {
       k.push(nm ? { id: "nemesis", kleur: "nacht", vesti: { t: "kijkt.verlegen", plek: "zij" },
         wolk: "Ik haal ze zelf ook weleens door elkaar, hoor.",
         kop: "Deze soort haalde je het vaakst door elkaar",
-        html: `<p class="wr-soort">${esc(soort(nm.soort))}</p>
+        html: `<p class="wr-soort">${naamBreuk(soort(nm.soort))}</p>
           <p class="wr-tegen"><span>verward met</span><b>${esc(soort(nm.met))}</b></p>
           <p class="wr-lead">${keer(nm.n)}. Je nemesis van ${JAAR}!</p>
           <p class="wr-fijn">In Statistieken staat ‘Vaakst verward’, met een knop om juist deze soorten te oefenen.</p>` }
@@ -178,7 +178,7 @@ const Wrapped = (() => {
         k.push({ id: "beste", kleur: "groen", vesti: { t: "opzij.lacht", plek: "links" },
           wolk: b.pogingen <= 1 ? "In één keer! Ik zag het aan je gezicht." : "Die ging je goed af.",
           kop: `Je beste dagcasus speelde je op ${datum(b.dag)}`,
-          html: `${wat ? `<p class="wr-soort">${esc(soort(wat))}</p>` : ""}
+          html: `${wat ? `<p class="wr-soort">${naamBreuk(soort(wat))}</p>` : ""}
             <ul class="wr-chips"><li>${b.expert ? "expert" : "klassiek"}</li><li>${b.pogingen <= 1 ? "in één poging" : `in ${b.pogingen} pogingen`}</li>
               <li>${b.waarnemingen === 1 ? "na 1 waarneming" : `na ${b.waarnemingen} waarnemingen`}</li></ul>
             <p class="wr-groot middel">${nr(b.punten)} <small>punten</small></p>` });
@@ -223,7 +223,7 @@ const Wrapped = (() => {
       if (s.lastig && s.lastig.soort) k.push({ id: "lastig", kleur: "paars", vesti: { t: "heel.teleurgesteld", plek: "links" }, soort: "gedachte",
         wolk: "Deze vond ik zelf ook pittig…",
         kop: "Deze dagcasus vond bijna iedereen lastig",
-        html: `<p class="wr-soort">${esc(soort(s.lastig.soort))}</p>
+        html: `<p class="wr-soort">${naamBreuk(soort(s.lastig.soort))}</p>
           <div class="wr-ring" style="--p:${s.lastig.pct}" aria-hidden="true"><b>${s.lastig.pct}%</b></div>
           <p class="wr-lead">Op ${datum(s.lastig.dag)} had maar ${s.lastig.pct}% van de ${nr(s.lastig.spelers)} spelers hem goed.</p>` });
     }

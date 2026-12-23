@@ -32,7 +32,7 @@ const Uitleg = (() => {
     return !Object.keys(st.dex || {}).length && !Object.keys(st.games || {}).length && !(st.log || []).length && !online.player();
   }
 
-  let root = null, stap = 0, klaar = null, doelEl = null;
+  let root = null, stap = 0, klaar = null, doelEl = null, meet = null;
   /* zichtbaar, ook als het vast in beeld staat (position: fixed, zoals de tabbalk) */
   const zichtbaar = e => !!e && !e.hidden && e.getClientRects().length > 0;
   /* één element of een lijst: de rechthoek om alles wat zichtbaar is */
@@ -106,6 +106,7 @@ const Uitleg = (() => {
   function stop(){
     if (!root) return;
     markeer();
+    if (meet){ meet.disconnect(); meet = null; }
     removeEventListener("resize", plaats); removeEventListener("scroll", plaats, true);
     document.removeEventListener("keydown", toets, true);
     if (typeof Vesti !== "undefined") Vesti.weg();
@@ -153,6 +154,8 @@ const Uitleg = (() => {
       root.querySelector(".ui-overslaan").onclick = stop;
       root.querySelector(".ui-volgende").onclick = () => stap < STAPPEN.length - 1 ? toon(stap + 1) : stop();
       addEventListener("resize", plaats); addEventListener("scroll", plaats, true);
+      /* schuift de pagina nog nadat de lichtvlek geplaatst is (letters binnen, een regel erbij), dan schuift hij mee; anders sneed hij de waarneming door */
+      if (window.ResizeObserver){ meet = new ResizeObserver(() => requestAnimationFrame(plaats)); for (const e of [document.body, ...document.querySelectorAll("#gameView, #clues, #clues li")]) meet.observe(e); }
       document.addEventListener("keydown", toets, true);
       toon(0);
     });
