@@ -213,7 +213,7 @@ const Uiterlijk = (() => {
   /* update 270: alleen als je echt in een tekstveld staat. Bij het doorveren aan het eind van de pagina meldt de iPhone ook een
      verschil; dan sprong de balk omhoog en verdween de tabbalk, zonder dat er een toetsenbord was (opname van Tom, 23 dec). */
   const typt = () => { const a = document.activeElement; return !!a && a.matches("input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]),textarea,[contenteditable=true]"); };
-  /* update 271 (opname van Tom, 23 dec 10:00): met het toetsenbord open schoof de iPhone de pagina én het zichtbare deel, en de balk
+  /* update 272 (opname van Tom, 23 dec 10:00): met het toetsenbord open schoof de iPhone de pagina én het zichtbare deel, en de balk
      liep daar een paar beelden achteraan. Daarom staat de pagina stil zolang je typt (html.nw-typt): de waarnemingen krijgen een
      eigen vast vak boven de balk en alleen dat vak scrolt. De pagina zelf verschuift niet, dus na het typen sta je waar je was. */
   const vast = () => getComputedStyle(det).position === "fixed";

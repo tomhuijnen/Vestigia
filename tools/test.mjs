@@ -1848,7 +1848,7 @@ const TESTS = [
       await t.page.locator("#gInput").pressSequentially("s"); await t.wacht(200); x = await m();
       t.klopt(x.lijst >= x.onder - 1 || x.det - x.onder < 140, "de keuzelijst staat over de nieuwste waarneming"); await t.beeld("lijst");
   } },
-  /* update 271 (opname van Tom, 23 dec 10:00): met het toetsenbord open staat de pagina stil en scrolt alleen het vak met waarnemingen */
+  /* update 272 (opname van Tom, 23 dec 10:00): met het toetsenbord open staat de pagina stil en scrolt alleen het vak met waarnemingen */
   { naam: "typen-pagina-staat-stil", url: "?uiterlijk=nieuw", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
       await t.app(() => { const h = Object.getOwnPropertyDescriptor(VisualViewport.prototype, "height").get; window.__kb = 0;
         Object.defineProperty(visualViewport, "height", { configurable: true, get(){ return h.call(this) - window.__kb; } }); });

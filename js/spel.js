@@ -217,7 +217,7 @@ function misWeg(){ if (misNu){ misNu = null; $("misBalk").hidden = true; } }
 /* op de telefoon kan de nieuwe waarneming achter de invoerbalk vallen: schuif hem dan rustig in beeld */
 function toonNieuweWaarneming(){
   if (!misNu || !misNu.open && !S.expert) return;
-  if (document.documentElement.classList.contains("nw-typt")){ dispatchEvent(new Event("nieuwe-waarneming")); return; }   // update 271: het vak schuift, niet de pagina
+  if (document.documentElement.classList.contains("nw-typt")){ dispatchEvent(new Event("nieuwe-waarneming")); return; }   // update 272: het vak schuift, niet de pagina
   const el = $("clues").children[S.expert ? 1 : S.revealed - 1], det = document.querySelector(".det"); if (!el || !det) return;
   const vast = getComputedStyle(det).position === "fixed", r = el.getBoundingClientRect();
   const kop = $("masthead") ? Math.max(0, $("masthead").getBoundingClientRect().bottom) : 0, onder = vast ? det.getBoundingClientRect().top : innerHeight;
