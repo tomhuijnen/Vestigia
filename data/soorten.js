@@ -2048,7 +2048,7 @@ const SPECIES = [
       "Een akker met aardappels op losse, zandige grond, naast een poel.",
       "De rand van de akker, waar het zand rul en kaal is.",
       "Een dier dat zich met de hielen achterwaarts in het zand graaft en binnen een minuut verdwenen is; opgepakt ruikt het naar ui.",
-      "Glad, grijsbruin met olijfgroene vlekken, met grote, uitpuilende ogen met een verticale pupil."
+      "Glad, lichtbruin met donkere vlekken, met grote, uitpuilende ogen met een verticale pupil."
     ] },
     { bron:"RAVON, soortpagina knoflookpad", sl:{ i:3, t:"Grote, egaal grijze larven met een hoge vinzoom hangen aan het wateroppervlak en duiken bij verstoring weg. 's Avonds vind je ze met een zaklamp." }, wn:[
       "Drenthe, juli. Een warme avond.",
@@ -2070,19 +2070,19 @@ const SPECIES = [
   x:"vroedmeesterpad",
   t:"De vroedmeesterpad heeft een verticale pupil en geen felgekleurde buik, en het mannetje draagt de eieren mee.",
   cs:[
-    { sl:{ i:4, t:"Een hartvormige pupil en een felgele buik met zwarte vlekken." }, bron:null, wn:[
+    { sl:{ i:4, t:"Een hartvormige pupil en een zwarte buik met felgele vlekken." }, bron:null, wn:[
       "Zuid-Nederland, juni.",
       "Een Zuid-Limburgse groeve en bospaden met kale, verdichte grond.",
       "Karrensporen en ondiepe plasjes vol regenwater.",
       "Losse eitjes in een modderig plasje; een zacht ‘oe… oe’.",
       "Een hartvormige pupil."
     ] },
-    { bron:"RAVON, soortpagina geelbuikvuurpad", sl:{ i:3, t:"Bij gevaar maakt hij de 'onkenreflex': rug hol en poten omhoog, zodat de felgele buik als waarschuwing te zien is." }, wn:[
+    { bron:"RAVON, soortpagina geelbuikvuurpad", sl:{ i:3, t:"Bij gevaar maakt hij de 'unkenreflex': rug hol en poten omhoog, zodat de felgele vlekken op zijn buik als waarschuwing te zien zijn." }, wn:[
       "Zuid-Nederland, augustus. Na een hevige onweersbui.",
       "Een groeve in Zuid-Limburg waar graafmachines rijden.",
       "Vers water van de bui in diepe bandensporen.",
-      "Bij gevaar holt het dier de rug, steekt de poten omhoog en laat een felgele buik met zwarte vlekken zien.",
-      "Klein, grijsbruin en wrattig, met een geel-zwart gevlekte buik."
+      "Bij gevaar holt het dier de rug, steekt de poten omhoog en laat een zwarte onderkant met felgele vlekken zien.",
+      "Klein, grijsbruin en erg wrattig, met een driehoekige tot hartvormige pupil."
     ] },
     { bron:"RAVON, soortpagina geelbuikvuurpad", sl:{ i:3, t:"Overdag een zacht, melodieus 'oeh, oeh, oeh', dat wel meer dan 40 keer per minuut herhaald wordt." }, wn:[
       "Zuid-Limburg, juni. Een warme middag.",
@@ -2102,7 +2102,7 @@ const SPECIES = [
 { id:"vroedmeesterpad", no:307, g:"A", n:"Vroedmeesterpad", s:"Alytes obstetricans", r:"HR", l:5, zz:"ZZ", twin:null,
   h:["HALF","BEB"], a:["NACHT"], v:["ONG"], b:["STEEN","GROND"], w:["SLAAP"],
   x:"geelbuikvuurpad",
-  t:"De geelbuikvuurpad heeft een hartvormige pupil en een gele buik met zwarte vlekken, en legt losse eitjes in tijdelijke plasjes.",
+  t:"De geelbuikvuurpad heeft een hartvormige pupil en een zwarte buik met gele vlekken, en legt losse eitjes in tijdelijke plasjes.",
   cs:[
     { sl:{ i:3, t:"Het mannetje draagt de eisnoeren om zijn achterpoten tot de eitjes uitkomen. Geen andere inheemse pad doet dat." }, bron:null, wn:[
       "Zuid-Nederland, juni.",
@@ -2350,7 +2350,7 @@ const SPECIES = [
       "Een lichte, ongevlekte keel."
     ] },
     { bron:"RAVON, soortpagina vinpootsalamander", sl:{ i:3, t:"Het mannetje heeft zwemvliezen tussen de tenen van de achterpoten. Daar komt zijn naam vandaan." }, wn:[
-      "Veluwe, mei. Een zonnige middag.",
+      "Midden-Limburg, mei. Een zonnige middag.",
       "Een heideven omringd door bos.",
       "Ondiep, helder water met veenmos aan de oever.",
       "Mannetjes met zwemvliezen tussen de tenen van de achterpoten en een lage, rechte rugkam.",
@@ -5952,7 +5952,8 @@ const CASUS_VERSIE = {
   "aardmuis#3": 2,     // aangepast 1 december 2026
   "zwarte-wouw#2": 2,  // aangepast 21 december 2026
   "zwarte-wouw#3": 2,  // aangepast 21 december 2026 (toelichting en weetje)
-  // rij 241 (23 december 2026): vleermuizen naast Zodion gelegd; ook in casus_versies (SQL 109)
+  // rij 241 (23 december 2026): vleermuizen naast Zodion en amfibieën naast RAVON gelegd; ook in casus_versies (SQL 109)
+  "vinpootsalamander#2": 2, "geelbuikvuurpad#1": 2, "geelbuikvuurpad#2": 2, "bruine-kikker#3": 2, "kamsalamander#2": 2, "knoflookpad#2": 2,
   "franjestaart#3": 2,
   "gewone-baardvleermuis#1": 2, "gewone-baardvleermuis#2": 2,
   "gewone-grootoorvleermuis#1": 2, "gewone-grootoorvleermuis#2": 2,
