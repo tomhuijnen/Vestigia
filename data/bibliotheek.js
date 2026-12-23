@@ -1060,7 +1060,7 @@ const BIEB_TEKST = {
     bronnen:"Zodion, soortpagina goudjakhals · Staatsblad 2026, 186 (wijziging Besluit activiteiten leefomgeving, wolf en goudjakhals)" },
   /* reptielen (5 dec 2026): RAVON-soortpagina's, RAVON-atlas (Nederlandse Fauna 9) en BIJ12-kennisdocumenten; Rode Lijst volgens RAVON (2023/2024) */
   zandhagedis: { fam:"Echte hagedissen", rl:"thans niet bedreigd",
-    maten:[["Lengte","tot ca. 20 cm"],["Gewicht","6–8 g (tot ruim 15 g)"]],
+    maten:[["Lengte","tot ca. 21 cm"],["Gewicht","6–8 g (tot ruim 15 g)"]],
     intro:"De zandhagedis is de grootste en zwaarst gebouwde hagedis van ons land, met een hoge kop en een stompe snuit. In het voorjaar kleuren de mannetjes groen op kop, flanken en buik. Hij leeft op droge heide en in de duinen, waar hij zonnige, open plekken nodig heeft.",
     herkenning:[
       ["Man en vrouw","Het mannetje heeft een zwaardere kop en in het voorjaar groene flanken. Het vrouwtje blijft bruin, met een gelige tot crèmekleurige buik en minder vlekken. Jongen lijken op vrouwtjes, met opvallende oogvlekken op de flanken."],
@@ -1222,7 +1222,7 @@ const BIEB_TEKST = {
       "Hij heeft zonnige, beschutte poelen nodig zonder vis, met goede onderwatervegetatie en zachte oevers. Overdag zit hij in zonnige struwelen, braam, gele lis en hoge kruiden, meestal binnen zo'n 300 m van het water. Een hoge grondwaterstand is belangrijk.",
       "Van oudsher leeft hij ten oosten van de lijn Groningen–Apeldoorn–Breda–Middelburg, vooral op de zandgronden. Na een dieptepunt rond 1990 is hij weer flink toegenomen, onder meer in de Achterhoek, Zeeuws-Vlaanderen, Twente, Noord-Brabant en Limburg. Dat komt door het aanleggen en opknappen van poelen en betere landhabitat."],
     kal:[["Winterrust op het land","rr0000000rrr"],["Koor van roepende mannetjes","000bb0000000"],["Larven, daarna jonge kikkertjes","0000jjjj0000"]],
-    na:"Vrouwtjes komen 5 tot 10 dagen na de mannetjes naar het water en leggen hun eitjes vaak in één nacht, meestal in de eerste helft van mei. Na 65 tot 80 dagen zijn de larven kikkertjes. De meeste boomkikkers planten zich voor het eerst voort in hun derde jaar.",
+    na:"Vrouwtjes komen 5 tot 10 dagen na de mannetjes naar het water en leggen hun eitjes vaak in één nacht, meestal eind april of in de eerste helft van mei. Na 65 tot 80 dagen zijn de larven kikkertjes. De meeste boomkikkers planten zich voor het eerst voort in hun derde jaar.",
     bescherming:["Streng beschermd (Habitatrichtlijn bijlage IV). Op de Rode Lijst van 2024 staat hij als kwetsbaar, een lichtere categorie dan eerst. Verlies en versnippering van leefgebied, verdroging, overbemesting, vis in poelen en intensief bermbeheer hebben hem vroeger sterk doen afnemen."],
     veld:["Luister half april tot mei bij poelen naar roepende mannetjes.",
           "Juni is de beste maand voor larven; half juli zitten de jonge kikkertjes in struiken en ruigte bij het water.",

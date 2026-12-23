@@ -1737,7 +1737,7 @@ const SPECIES = [
       "Een vervellingshuid met gladde, niet gekielde schubben.",
       "Ronde pupil en een donkere streep door het oog."
     ] },
-    { bron:"RAVON, soortpagina gladde slang", sl:{ i:4, t:"Een donkere kopvlek en rijen losse vlekjes in plaats van een zigzagband, met een ronde pupil. Opgepakt wikkelt hij zich om je hand." }, wn:[
+    { bron:"RAVON, Wie is er bang voor de gladde slang?", sl:{ i:4, t:"Een donkere kopvlek en rijen losse vlekjes in plaats van een zigzagband, met een ronde pupil. Opgepakt wikkelt hij zich om je hand." }, wn:[
       "Noord-Brabant, mei. Een zonnige ochtend na een koude nacht.",
       "Een heideterrein met vliegdennen, braam en hier en daar een houtwal.",
       "Onder een golfplaat die monitoringsvrijwilligers hebben neergelegd.",
@@ -1771,12 +1771,12 @@ const SPECIES = [
       "Meerdere exemplaren liggen dicht bij elkaar in de zon; in april duwen twee mannetjes tegen elkaar op.",
       "Verticale spleetpupil en een zigzagband."
     ] },
-    { bron:"RAVON, soortpagina adder", sl:{ i:4, t:"Een rode iris met spleetpupil en een zigzagband. Hij is onze enige gifslang en brengt levende jongen ter wereld." }, wn:[
+    { bron:"RAVON, soortpagina adder", sl:{ i:4, t:"Een driehoekige kop met een spleetpupil en een zigzagband. Hij is onze enige gifslang en brengt levende jongen ter wereld." }, wn:[
       "Grens van Drenthe en Friesland, eind augustus. Een broeierige dag.",
       "Hoogveen en natte heide met dopheide en pijpenstrootje.",
       "Een zonnige pol in de luwte van een berkenopslag.",
       "Een paar dikke, drachtige vrouwtjes liggen dicht bij elkaar te zonnen; een week later liggen er kleine, levend geboren jongen.",
-      "Bruin met een donkere zigzag over de rug, een rode iris en een spleetpupil."
+      "Bruin met een donkere zigzag over de rug, een driehoekige kop en een spleetpupil."
     ] },
     { bron:"RAVON, soortpagina adder", sl:{ i:3, t:"Hij wacht een prooi op of volgt een geurspoor. Grotere prooien bijt hij eerst, zodat het gif ze verlamt." }, wn:[
       "Friesland, juni. Een warme ochtend.",
@@ -1873,7 +1873,7 @@ const SPECIES = [
       "In augustus piepkleine, zwarte jongen; nergens eieren te vinden.",
       "Een oranje buik met zwarte vlekjes."
     ] },
-    { bron:"RAVON, soortpagina levendbarende hagedis", sl:{ i:3, t:"Bij gevaar vlucht ze het water in en zwemt ze weg. Ze leeft in natte heide en hoogveen." }, wn:[
+    { bron:"RAVON, natuurbericht Hagedis duikt onder (2012)", sl:{ i:3, t:"Bij gevaar vlucht ze het water in en zwemt ze weg. Ze leeft in natte heide en hoogveen." }, wn:[
       "Brabantse Kempen, juli. Een zonnige ochtend na regen.",
       "Vochtige heide langs een ven, met dopheide en veenmos.",
       "Pollen pijpenstrootje vlak langs de waterkant.",
@@ -1914,10 +1914,10 @@ const SPECIES = [
       "Jonge dieren van dit jaar zonnen plat tegen de warme stenen; bij een schaduw verdwijnen ze bliksemsnel in een spleet.",
       "Slank, met een lange staart en een platte kop, bruin of grijs met een donkere zijband."
     ] },
-    { bron:"RAVON, soortpagina muurhagedis", sl:{ i:3, t:"Hij legt eieren, die zich door de zonnewarmte ontwikkelen. Een legsel telt hooguit vijf of zes eieren." }, wn:[
-      "Maastricht, juni. Een warme middag.",
+    { bron:"RAVON, soortpagina muurhagedis", sl:{ i:3, t:"Het vrouwtje graaft haar eieren 's nachts in op een plek waar overdag de zon op staat. Meer dan vijf of zes zijn het er niet." }, wn:[
+      "Maastricht, juni. Een zwoele nacht.",
       "Een oude stadsmuur met een zonnige, onverharde voet.",
-      "Een kier met los, warm zand aan de voet van de muur, in de volle zon.",
+      "Een kier met los zand aan de voet van de muur, waar overdag de zon op staat.",
       "Een vrouwtje graaft zich met de voorpoten in en laat even later vijf eitjes achter.",
       "Slank, met een smalle, platte kop, een lange staart en lange tenen."
     ] },
@@ -5953,6 +5953,8 @@ const CASUS_VERSIE = {
   "zwarte-wouw#2": 2,  // aangepast 21 december 2026
   "zwarte-wouw#3": 2,  // aangepast 21 december 2026 (toelichting en weetje)
   // rij 241 (23 december 2026): vleermuizen naast Zodion en amfibieën naast RAVON gelegd; ook in casus_versies (SQL 109)
+  "adder#1": 2, "adder#2": 2, "ringslang#2": 2, "muurhagedis#3": 2, "levendbarende-hagedis#1": 2, "levendbarende-hagedis#2": 2,  // reptielen (SQL 110)
+  "boomkikker#3": 2, "boomkikker#4": 2,  // SQL 110
   "vinpootsalamander#2": 2, "geelbuikvuurpad#1": 2, "geelbuikvuurpad#2": 2, "bruine-kikker#3": 2, "kamsalamander#2": 2, "knoflookpad#2": 2,
   "franjestaart#3": 2,
   "gewone-baardvleermuis#1": 2, "gewone-baardvleermuis#2": 2,
