@@ -1744,6 +1744,7 @@ const TESTS = [
           return { vesti: r(".vesti-kijkt"), wolk: r(".vesti-wolk"), kaart: r(".ui-kaart"), spot: r(".ui-spot"), hoog: innerHeight, breed: innerWidth, kop: document.querySelector("#uitlegH").textContent, tekst: document.querySelector(".ui-tekst").textContent }; });
         const raakt = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
         t.klopt(!raakt(m.kaart, m.spot), `stap ${i}: het kaartje bedekt de lichtvlek`);
+        if (i === 1) t.klopt(await t.app(() => { const s = document.querySelector(".ui-spot").getBoundingClientRect(), d = document.querySelector("#clues li").getBoundingClientRect(); return Math.abs(d.top - s.top - 8) < 3 && Math.abs(s.bottom - d.bottom - 8) < 3; }), "stap 1: de lichtvlek ligt niet om de waarneming");
         t.klopt(m.kaart.t >= 0 && m.kaart.b <= m.hoog, `stap ${i}: het kaartje past niet op het scherm`);
         t.klopt(m.vesti || t.info.apparaat === "liggend", `stap ${i}: Vesti ontbreekt`);
         if (m.vesti){
@@ -2132,6 +2133,17 @@ const TESTS = [
   } },
 
   /* rij 273: alles wat je hebt, gekocht of verdiend, staat in de shop onder één kop ‘In bezit’ */
+  /* 23 dec, grote controle in WebKit: Safari brak lange namen midden in een woord af, zonder streepje */
+  { naam: "namen-breken-netjes", op: ["telefoon"], stappen: async t => {
+      const mis = await t.app(() => TARGETS.flatMap(x => x.n.split(/[ -]/)).filter(w => w.length >= 11 && !naamBreuk(w).includes("&shy;")));
+      t.klopt(!mis.length, "geen afbreekplek (NAAM_BREUK in js/kern.js): " + [...new Set(mis)].join(", "));
+      const anders = await t.app(() => TARGETS.filter(x => naamBreuk(x.n).replace(/&shy;/g, "") !== esc(x.n)).map(x => x.n));
+      t.klopt(!anders.length, "de naam verandert door het afbreken: " + anders.join(", "));
+  } },
+  { naam: "wrapped-klaar-leesbaar", url: "?wrapped=demo", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      const k = await t.app(() => { const w = document.querySelector(".wrapped"), b = document.createElement("button"), d = document.createElement("i"); b.className = "btn ghost"; d.style.color = "var(--wr-ink)"; w.append(b, d); return [getComputedStyle(b).color, getComputedStyle(d).color]; });
+      t.klopt(k[0] === k[1], `de knop ‘Klaar’ hoort de inktkleur van de kaart te hebben: ${k}`);
+  } },
   { naam: "shop-in-bezit", stappen: async t => {
       const w = (item, label, price, for_sale) => ({ item, kind: item.split(":")[0], label, price, for_sale, sort: 0 });
       const DATA = { wallet: [{ saldo: 995 }], my_items: ["lijst:goud", "lijst:sneeuwvlokken", "lijst:kerst", "lijst:dwaalgast", "lijst:meester", "titel:Spoorzoeker", "titel:Dwaalgastjager"],
