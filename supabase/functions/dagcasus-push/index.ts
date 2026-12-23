@@ -63,12 +63,15 @@ function bijnaTekst(o: Ontvanger) {
   const tijd = uur >= 1 ? `nog ${uur} uur` : "nog minder dan een uur";
   const tegen = o.tegen ? `je spelersduel tegen ${o.tegen}` : "je spelersduel";
   const te = 3 - (o.gespeeld || 0);
+  // rij 182 (SQL 099): vóór het aannemen gaat het om aannemen, erna is te laat verlies; leeg = een duel met de oude regels
+  if (o.aangenomen === false) return `Je hebt ${tijd} om ${o.tegen ? `de uitdaging van ${o.tegen}` : "je uitdaging"} aan te nemen. Neem je hem aan?`;
+  if (o.aangenomen === true) return `Je hebt ${tijd} voor ${tegen}. Speel nog ${te === 1 ? "één casus" : `${te} casussen`}, want te laat is verlies!`;
   if (!o.gespeeld) return `Je hebt ${tijd} voor ${tegen}. Speel je drie casussen voordat het duel verloopt!`;
   return `Je hebt ${tijd} voor ${tegen}. Nog ${te === 1 ? "één casus" : `${te} casussen`} en je bent klaar!`;
 }
 
 type Ontvanger = { endpoint: string; p256dh: string; auth: string; reeks?: number; uitdager?: string; expert?: boolean; code?: string; open_n?: number;
-                   tegen?: string; gespeeld?: number; minuten?: number; tekst?: string };
+                   tegen?: string; gespeeld?: number; minuten?: number; aangenomen?: boolean | null; tekst?: string };
 type Opties = { tag?: string; url?: (o: Ontvanger) => string; klaar?: string; badge?: (o: Ontvanger) => number };
 async function verstuur(lijst: Ontvanger[], maak: (o: Ontvanger, i: number) => string, markeer: boolean, opt: Opties = {}) {
   const k = await sleutels();
