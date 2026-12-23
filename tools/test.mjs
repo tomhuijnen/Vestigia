@@ -1744,7 +1744,8 @@ const TESTS = [
           return { vesti: r(".vesti-kijkt"), wolk: r(".vesti-wolk"), kaart: r(".ui-kaart"), spot: r(".ui-spot"), hoog: innerHeight, breed: innerWidth, kop: document.querySelector("#uitlegH").textContent, tekst: document.querySelector(".ui-tekst").textContent }; });
         const raakt = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
         t.klopt(!raakt(m.kaart, m.spot), `stap ${i}: het kaartje bedekt de lichtvlek`);
-        if (i === 1) t.klopt(await t.app(() => { const s = document.querySelector(".ui-spot").getBoundingClientRect(), d = document.querySelector("#clues li").getBoundingClientRect(); return Math.abs(d.top - s.top - 8) < 3 && Math.abs(s.bottom - d.bottom - 8) < 3; }), "stap 1: de lichtvlek ligt niet om de waarneming");
+        /* het doel van de lichtvlek (style), want hij schuift er in een kwart seconde naartoe */
+        if (i === 1) t.klopt(await t.app(() => { const s = document.querySelector(".ui-spot").style, d = document.querySelector("#clues li").getBoundingClientRect(); return Math.abs(d.top - 8 - parseFloat(s.top)) < 2 && Math.abs(d.height + 16 - parseFloat(s.height)) < 2; }), "stap 1: de lichtvlek ligt niet om de waarneming");
         t.klopt(m.kaart.t >= 0 && m.kaart.b <= m.hoog, `stap ${i}: het kaartje past niet op het scherm`);
         t.klopt(m.vesti || t.info.apparaat === "liggend", `stap ${i}: Vesti ontbreekt`);
         if (m.vesti){
