@@ -503,7 +503,7 @@ function renderDexGrid(){
     if (!e) return `<div class="plate unknown" aria-label="Plaat ${no}: nog niet waargenomen">${band}<div class="mid"><span class="q">?</span><span class="sc">nog niet waargenomen</span></div><div class="ft"><span>&nbsp;</span></div></div>`;
     const won = e.w > 0;
     const best = won ? [e.b ? `beste ${e.b}${e.b <= MAX ? "/" + MAX : ""}` : "", e.bx ? `expert ${e.bx}` : ""].filter(Boolean).join(" · ") : "&nbsp;";   /* de stempel ‘waargenomen’ zegt het al */
-    return `<button class="plate${won ? "" : " seen"}${won && medalIds.has(t.id) ? " rare" : ""}" data-n="${esc(t.id)}">${band}<div class="mid"><span class="nm${t.n.length > 19 ? " xl" : t.n.length > 15 ? " l" : ""}">${esc(t.n)}</span><span class="sc">${esc(t.s)}</span></div>
+    return `<button class="plate${won ? "" : " seen"}${won && medalIds.has(t.id) ? " rare" : ""}" data-n="${esc(t.id)}">${band}<div class="mid"><span class="nm${t.n.length > 19 ? " xl" : t.n.length > 15 ? " l" : ""}">${naamBreuk(t.n)}</span><span class="sc">${esc(t.s)}</span></div>
       <span class="stamp">${won ? "gedetermineerd" : "waargenomen"}</span><div class="ft"><span>${best}</span><span>${won ? `<b>${e.w}×</b>` : ""}</span></div></button>`;
   }).join("") : leeg;
   $("dexGrid").querySelectorAll("button.plate").forEach(b => b.onclick = () => openPlate(b.dataset.n, b));
