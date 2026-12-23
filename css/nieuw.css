@@ -271,8 +271,6 @@ html.nieuw .uitslagbalk .ub-tekst b{font-weight:900}
   html.nieuw.nw-toetsenbord .layout:not(.afgerond) .det{bottom:var(--nw-kb, 0px)}
   html.nieuw.nw-toetsenbord .tabbar{display:none}
   html.nieuw .layout:not(.afgerond){padding-bottom:calc(var(--nw-dock, 120px) + 8px)}
-  /* genoeg pagina onder de waarnemingen, zodat ook waarneming 5 boven het toetsenbord in beeld kan */
-  html.nieuw.nw-toetsenbord .layout:not(.afgerond){padding-bottom:calc(var(--nw-dock, 120px) + var(--nw-kb, 0px) + 45vh)}
   html.nieuw .layout:not(.afgerond) .det .sechead{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
   html.nieuw .layout:not(.afgerond) .det .det-status{order:-1}
   html.nieuw .layout:not(.afgerond) .det .combo{position:static}
@@ -288,6 +286,12 @@ html.nieuw .uitslagbalk .ub-tekst b{font-weight:900}
   html.nieuw .layout:not(.afgerond) .det .combo input{font-size:1rem}
   html.nieuw .layout:not(.afgerond) .det #gBtn{flex:none; width:auto}
 }
+/* update 271: zolang je typt (telefoon) staat de pagina stil; de waarnemingen hebben een eigen vak dat scrolt, boven de balk */
+html.nieuw.nw-typt,html.nieuw.nw-typt body{overflow:hidden}
+html.nieuw.nw-typt .tabbar{display:none}
+html.nieuw.nw-typt .layout:not(.afgerond){position:fixed; z-index:17; top:var(--nw-vt, 0px); bottom:var(--nw-kb, 0px); left:0; right:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
+  align-content:start; background:var(--paper); padding:calc(10px + env(safe-area-inset-top)) 16px calc(var(--nw-dock, 120px) + 16vh)}
+html.nieuw.nw-typt .layout:not(.afgerond) .register{display:none}
 html.nieuw .det-row{gap:8px}
 html.nieuw .combo input{height:50px}
 html.nieuw #gBtn{height:50px; padding:0 16px}

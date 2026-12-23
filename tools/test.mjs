@@ -1843,10 +1843,35 @@ const TESTS = [
       for (let i = 0; i < 4; i++){ await t.gok(await t.fout(i)); await t.wacht(300); }
       await t.app(() => { document.activeElement.blur(); scrollTo(0, 0); }); await t.wacht(200);
       await t.page.locator("#gInput").click(); await zet(380, 0); await t.wacht(700);
-      const m = () => t.app(() => { const r = q => document.querySelector(q).getBoundingClientRect(), l = document.querySelectorAll("#clues > li")[4].getBoundingClientRect(); return { top: l.top, onder: l.bottom, kop: r("#masthead").bottom, det: r(".det").top, lijst: r("#gOpts").top }; });
+      const m = () => t.app(() => { const r = q => document.querySelector(q).getBoundingClientRect(), l = document.querySelectorAll("#clues > li")[4].getBoundingClientRect(); return { top: l.top, onder: l.bottom, kop: r(".layout").top, det: r(".det").top, lijst: r("#gOpts").top }; });
       let x = await m(); t.klopt(x.top >= x.kop - 1 && x.onder <= x.det + 1, `de nieuwste waarneming staat niet in beeld na een tik op het veld: ${JSON.stringify(x)}`);
       await t.page.locator("#gInput").pressSequentially("s"); await t.wacht(200); x = await m();
       t.klopt(x.lijst >= x.onder - 1 || x.det - x.onder < 140, "de keuzelijst staat over de nieuwste waarneming"); await t.beeld("lijst");
+  } },
+  /* update 271 (opname van Tom, 23 dec 10:00): met het toetsenbord open staat de pagina stil en scrolt alleen het vak met waarnemingen */
+  { naam: "typen-pagina-staat-stil", url: "?uiterlijk=nieuw", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => { const h = Object.getOwnPropertyDescriptor(VisualViewport.prototype, "height").get; window.__kb = 0;
+        Object.defineProperty(visualViewport, "height", { configurable: true, get(){ return h.call(this) - window.__kb; } }); });
+      const zet = kb => t.app(kb => { window.__kb = kb; visualViewport.dispatchEvent(new Event("resize")); }, kb);
+      const stand = () => t.app(() => ({ y: scrollY, h: document.documentElement.scrollHeight, balk: Math.round(document.querySelector(".det").getBoundingClientRect().bottom), typt: document.documentElement.classList.contains("nw-typt"), vak: document.querySelector(".layout").scrollTop }));
+      const tik = async () => { const b = await t.page.locator("#gInput").boundingBox(); await t.page.touchscreen.tap(b.x + 60, b.y + b.height / 2); };
+      await t.gok(await t.fout(0)); await t.app(() => { document.activeElement.blur(); scrollTo(0, 120); }); await t.wacht(200);
+      const voor = await stand();
+      for (let ronde = 0; ronde < 2; ronde++){
+        await tik();
+        if (ronde){ await t.wacht(30); const s = await stand(); t.klopt(s.typt && s.balk === 844 - 380, `de balk wacht op het toetsenbord in plaats van er meteen te staan: ${JSON.stringify(s)}`); }
+        await zet(380); await t.wacht(1100); await zet(380); await t.wacht(100);
+        let s = await stand(); t.klopt(s.typt && s.y === voor.y && s.balk === 844 - 380, `de pagina verschuift bij het openen van het toetsenbord: ${JSON.stringify(s)}`);
+        await t.page.mouse.move(200, 150); await t.page.mouse.wheel(0, 200); await t.wacht(200); await t.page.mouse.wheel(0, 2000); await t.wacht(300);
+        s = await stand(); t.klopt(s.y === voor.y && s.balk === 844 - 380, `de pagina of de balk beweegt bij scrollen tijdens het typen: ${JSON.stringify(s)}`);
+        t.klopt(s.vak > 0, "de waarnemingen scrollen niet"); if (!ronde) await t.beeld("typen");
+        await t.app(() => document.activeElement.blur()); await zet(0); await t.wacht(200);
+        s = await stand(); t.klopt(!s.typt && s.y === voor.y && s.h === voor.h && s.balk === voor.balk, `na het typen staat de pagina ergens anders: ${JSON.stringify([voor, s])}`);
+      }
+      await tik(); await zet(380); await t.wacht(200);
+      await t.gok(await t.doel()); await zet(0); await t.wacht(400);
+      t.klopt(!(await stand()).typt, "na de laatste gok hoort het vak weg te zijn");
+      await t.zie("#uitslagBalk", "de uitslagbalk na een goede gok");
   } },
   { naam: "foute-gok-expert-vangnet", url: "?uiterlijk=nieuw", stappen: async t => {
       await t.klik("#modeExpert"); await t.sluitPopups();
