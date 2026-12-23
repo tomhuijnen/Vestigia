@@ -1269,7 +1269,7 @@ const BIEB_TEKST = {
     bronnen:"RAVON, soortpagina knoflookpad · RAVON, De amfibieën en reptielen van Nederland (Nederlandse Fauna 9, 2009) · Rode Lijst Amfibieën (Staatscourant 2024)" },
   geelbuikvuurpad: { fam:"Vuurpadden", rl:"kwetsbaar",
     maten:[["Lengte","3,5–4,5 cm (max. 5,5)"],["Gewicht","3,5–6,5 g"],["Larve","tot 5 cm"]],
-    intro:"Geen amfibie is in Nederland zo zeldzaam als de geelbuikvuurpad. Van boven is dit kleine, platte padje grijsbruin en wrattig, maar draai je hem om, dan zie je een knalgele onderkant met zwarte vlekken. Van nature leeft hij alleen in Zuid-Limburg. Bij gevaar buigt hij zijn rug hol en laat hij zijn gele zijkanten zien.",
+    intro:"Geen amfibie is in Nederland zo zeldzaam als de geelbuikvuurpad. Van boven is dit kleine, platte padje grijsbruin en wrattig, maar draai je hem om, dan zie je een zwarte onderkant met knalgele vlekken. Van nature leeft hij alleen in Zuid-Limburg. Bij gevaar buigt hij zijn rug hol en laat hij zijn gele zijkanten zien.",
     herkenning:[
       ["Oog","Een driehoekige tot hartvormige pupil, en geen zichtbaar trommelvlies."],
       ["Roep","Een zacht, melodieus 'oeh… oeh', overdag en op warme avonden, tot meer dan 40 keer per minuut. Je hoort het alleen van dichtbij."],
