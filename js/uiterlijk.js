@@ -11,7 +11,29 @@
 const Uiterlijk = (() => {
   const html = document.documentElement;
   const aan = () => html.classList.contains("nieuw");
-  if (!aan()) return { aan };
+  if (!aan()){
+    /* Bleef de app openstaan over de jaarwisseling, dan zou hij het oude uiterlijk houden en speelde de Wrapped daarin, zonder
+       de zin over het nieuwe jasje. Daarom herlaadt hij één keer, met de opening erbij. Niet midden in een casus of met een
+       venster open; de pop-ups wachten zolang (window.__wisselUiterlijk, js/wachtrij.js). */
+    const VANAF = Date.parse("2027-01-01T00:00:00+01:00"), AL = "vestigia:wissel";
+    let mag = Date.now() < VANAF && !TERUG_NAAR_OUD;
+    try { if (sessionStorage.getItem("vestigia:uiterlijk") || sessionStorage.getItem(AL)) mag = false; } catch(e){ mag = false; }
+    if (mag){
+      const kijk = terug => {
+        if (Date.now() < VANAF) return;
+        window.__wisselUiterlijk = true;
+        if (document.visibilityState !== "visible" || typeof S === "undefined" || !S || Wachtrij.ietsOpen()) return;
+        if (S.status === "playing" ? (S.guesses.length || S.revealed > 1 || S.mode === "duel" || $veld()) : !terug) return;
+        try { sessionStorage.setItem(AL, "1"); sessionStorage.removeItem("vestigia:geopend"); } catch(e){ return; }
+        location.reload();
+      };
+      const $veld = () => { const v = document.getElementById("gInput"); return !!(v && v.value); };
+      document.addEventListener("visibilitychange", () => kijk(true));
+      addEventListener("focus", () => kijk(true));
+      setInterval(() => kijk(false), 20 * 1000);
+    }
+    return { aan };
+  }
   const $ = id => document.getElementById(id);
 
   /* ── reeks-chip ── */
