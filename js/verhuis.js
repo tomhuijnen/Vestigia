@@ -171,7 +171,8 @@ const Verhuis = (() => {
          ${niets ? "" : `<p class="fine">Staan je naam en voortgang daar niet? <button class="linklike" id="vhGo2" type="button">Verhuis nog een keer</button></p>`}`
       : `<p>${p ? `Hoi ${esc(p.name)}! ` : ""}Je speelt voortaan op <b>${esc(adres)}</b>. Je naam, platen, eikels en reeks gaan mee.</p>
          <div class="actions"><button class="btn groot" id="vhGo2" type="button">Verhuis mee</button></div>`;
-    const b = $("vhGo2"); if (b){ b.onclick = open; b.focus({ preventScroll: true }); }
+    const b = $("vhGo2"), eerst = el.querySelector(".btn"); if (b) b.onclick = open;
+    if (eerst) eerst.focus({ preventScroll: true });
   }
   /* true = de rest van de app start niet (het loket staat er, of je gaat al door naar het nieuwe adres) */
   function start(){

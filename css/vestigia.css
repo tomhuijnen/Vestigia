@@ -3358,5 +3358,6 @@ html.donker .vraagwolk{background:rgba(255,255,255,.07)}
 .apsheet a.btn{text-decoration:none; display:inline-flex; align-items:center; justify-content:center}
 #verhuisLoket .iplink, .apsheet .iplink{width:100%; box-sizing:border-box; margin-top:6px; font-size:16px}
 #verhuisLoket .vh-kaart{text-align:left}
-#verhuisLoket .actions{display:flex; justify-content:center; margin-top:14px}
+#verhuisLoket .actions{display:flex; justify-content:center; margin:14px 0 4px}
+#verhuisLoket #vhBody{width:100%} #verhuisLoket .fine{margin-top:12px} #verhuisLoket .apstappen{margin-top:4px}
 html.donker .verhuisbalk{background:#18241d}
