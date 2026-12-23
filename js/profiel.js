@@ -761,24 +761,22 @@ const Profiel = (() => {
        terug kunt; hij bestaat niet als product, dus zonder data-item (koop() zet hem dan meteen in gebruik) */
     const standaard = shopTab === "avatar" ? "" : knop("", voorbeeld(shopTab, null), shopTab === "kleur" ? "Groen" : shopTab === "lijst" ? "Geen lijst" : shopTab === "vleugels" ? "Geen vleugels" : "Geen ondertitel", me[VELD[shopTab]] ? "gratis" : "aan");
     let html = (shopTab === "avatar" ? n2ShopRij() : "") + standaard + gratis.map(i => knop(waardeVan(i), voorbeeld(shopTab, waardeVan(i)), i.label, me[VELD[shopTab]] === waardeVan(i) ? "aan" : "gratis", i)).join("")
-             + koopGroepen(koopbaar)
-             /* update 76 (16 november): wat je al hebt onder een eigen kop, zodat het niet onder ‘Prestige’ lijkt te vallen */
-             + (gekocht.length ? `<h4 class="shopkop">In bezit</h4>` : "")
-             + gekocht.map(i => knop(waardeVan(i), voorbeeld(shopTab, waardeVan(i)), i.label, me[VELD[shopTab]] === waardeVan(i) ? "aan" : "heb", i)).join("");
+             + koopGroepen(koopbaar);
     if (!koopbaar.length) html = `<p class="fine pfnoot">Je hebt alles uit deze rij al.</p>` + html;
     /* verdiend (prijs 0, niet te koop): medaille- en dwaalgast-avatars, en sinds 15 november ook verdiende lijsten,
        kleuren en ondertitels (Dwaalgast, Dwaalgastjager, kerstlijst, Adventkampioen, rangen, prestatietitels).
        Eerst stonden alleen de avatars hier; de rest was alleen in Mijn profiel te kiezen. */
     const verdiend = (winkel || []).filter(i => i.kind === shopTab && !i.for_sale && i.price === 0 && own.has(i.item));
     /* update 76: bij avatars krijgen de medaille-avatars een eigen kop (verdiend + nog te verdienen, met de stand),
-       de overige verdiende avatars (dwaalgasten, kerstavondcadeau) staan onder ‘Verdiend’ */
+       de overige verdiende avatars (dwaalgasten, kerstavondcadeau) staan onder ‘In bezit’ */
     const isMed = i => i.kind === "avatar" && MEDALS.some(m => m.id === i.item.slice(7));
     const verdiendRij = shopTab === "avatar" ? verdiend.filter(i => !isMed(i)) : verdiend;
     const losTitels = shopTab === "titel" ? (() => { const inW = new Set((winkel || []).map(i => i.item));
       return [...own].filter(x => x.startsWith("titel:") && !inW.has(x)).map(x => x.slice(6)).sort((a, b) => a.localeCompare(b, "nl")); })() : [];
-    if (verdiendRij.length || losTitels.length) html += `<h4 class="shopkop">Verdiend</h4>`;
-    html += verdiendRij.map(i => knop(waardeVan(i), voorbeeld(shopTab, waardeVan(i)), i.label, me[VELD[shopTab]] === waardeVan(i) ? "aan" : "verdiend", i)).join("");
-    html += losTitels.map(t => knop(t, "", t, me.subtitle === t ? "aan" : "verdiend")).join("");
+    /* 23 december: alles wat je hebt, gekocht of verdiend, staat samen onder ‘In bezit’ */
+    if (gekocht.length || verdiendRij.length || losTitels.length) html += `<h4 class="shopkop">In bezit</h4>`;
+    html += [...gekocht, ...verdiendRij].map(i => knop(waardeVan(i), voorbeeld(shopTab, waardeVan(i)), i.label, me[VELD[shopTab]] === waardeVan(i) ? "aan" : "heb", i)).join("");
+    html += losTitels.map(t => knop(t, "", t, me.subtitle === t ? "aan" : "heb")).join("");
     if (shopTab === "avatar"){
       const medHeb = verdiend.filter(isMed);
       const medailles = (winkel || []).filter(i => i.kind === "avatar" && !i.for_sale && !own.has(i.item) && isMed(i));   // alleen echte medaille-avatars: dwaalgasten, het kerstavondcadeau en de nachtegaal (124) blijven een verrassing   // dwaalgasten en het kerstavondcadeau blijven een verrassing
@@ -792,6 +790,7 @@ const Profiel = (() => {
       const verdien = [...Object.entries(TITLES).map(([g, t]) => [t, `alle ${GROUPS[g].toLowerCase()} in je ${NAAM.vestiarium}`]), [TITLE_ALL, `alle soorten in je ${NAAM.vestiarium}`],
                        ...pr.map(r => [r.goud_titel, `goud bij ‘${r.label}’`]),
                        ...(lees(K.mijl) || []).filter(m => m.titel).map(m => [m.titel, `mijlpaal ‘${m.label}’`]), ...Levels.teVerdienen(heb)].filter(([t]) => !heb.includes(t));
+      if (verdien.length) html += `<h4 class="shopkop">Nog te verdienen</h4>`;
       html += verdien.map(([t, hoe]) => `<div class="pfopt dicht"><span class="pl">${esc(t)}</span><span class="ps">${esc(hoe)}</span></div>`).join("");
     }
     return html;
