@@ -513,14 +513,14 @@ const Kerst = (() => {
     return !(g === String(todayIndex()) && !demo());
   }
   Wachtrij.voeg({ id: "advent", prio: 1.2,      // update 79: vóór duel en weekpop-up, want een gemist vakje is weg
-    async kan(){
-      if (!(await klaarVoorPop())) return false;
-      try { localStorage.setItem("vestigia:adventGetoond", String(todayIndex())); } catch(e){}
-      return true;
-    },
+    kan: klaarVoorPop,
     /* update 160: kwam de pop-up niet aan bod (er ging een andere los voor), dan een korte melding; zonder bijwerkingen */
     async rest(){ return (await klaarVoorPop()) ? "Het adventvakje van vandaag is nog dicht." : null; },
-    toon: open });
+    /* pas bij tonen bewaren: kwam er na kan() toch iets tussen (‘nieuwe versie’), dan komt hij de volgende keer gewoon (Mart, 22 december) */
+    toon(){
+      try { localStorage.setItem("vestigia:adventGetoond", String(todayIndex())); } catch(e){}
+      return open();
+    } });
 
   versier();
   if (winter() && speler()) haal().then(stip);

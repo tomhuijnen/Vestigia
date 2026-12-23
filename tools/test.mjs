@@ -1475,6 +1475,31 @@ const TESTS = [
       t.klopt(r.klein === 50, "een kort logboek werd ingekort");
   } },
 
+  /* 22 december (Mart): kwam er tijdens de controle iets tussen (‘nieuwe versie’), dan stond de kalender al als getoond
+     genoteerd zonder dat hij in beeld kwam, en kwam hij die dag niet meer vanzelf. */
+  { naam: "advent-pas-getoond-als-in-beeld", datum: "2026-12-22T10:00:00+01:00", op: ["telefoon"], stappen: async t => {
+      const ronde = tussendoor => t.app(async tussendoor => {
+        window.__swKlaar = Promise.resolve(); online.voortgangKlaar = async () => {};
+        localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-0000-0000-000000000001", key: "test", name: "Test" }));
+        window.__nieuweVersie = false;
+        online.rpc = async naam => {
+          if (naam !== "advent_status") throw new Error("geen internet");
+          if (tussendoor) window.__nieuweVersie = true;
+          return [{ jaar: 2026, vandaag: 22, vandaag_spoor: null, geopend: [] }];
+        };
+        Wachtrij.opnieuw(); await new Promise(r => setTimeout(r, 2500));
+        return { open: !document.getElementById("adventPop").hidden, getoond: localStorage.getItem("vestigia:adventGetoond") };
+      }, tussendoor);
+      await t.app(() => localStorage.removeItem("vestigia:adventGetoond"));
+      const een = await ronde(true);
+      t.klopt(!een.open && !een.getoond, "niet in beeld, maar wel als getoond bewaard: " + JSON.stringify(een));
+      const twee = await ronde(false);
+      t.klopt(twee.open && !!twee.getoond, "de kalender kwam de volgende keer niet: " + JSON.stringify(twee));
+      await t.app(() => { document.getElementById("adventPop").hidden = true; });
+      const drie = await ronde(false);
+      t.klopt(!drie.open, "de kalender kwam dezelfde dag twee keer vanzelf");
+  } },
+
   { naam: "advent-december", datum: "2026-12-05T10:00:00", stappen: async t => {
       await t.wacht(800); await t.beeld("december"); await t.sluitPopups();
   } },
