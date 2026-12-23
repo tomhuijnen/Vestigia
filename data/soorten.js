@@ -846,7 +846,7 @@ const SPECIES = [
   x:"steenmarter",
   t:"De steenmarter is groter, heeft een witte keelvlek en geen gezichtsmasker, klimt veel en woont vooral op zolders.",
   cs:[
-    { sl:{ i:3, t:"Een voorraad verlamde padden met een beet in de kop, en een sterke, onaangename geur. Hij legt graag zo'n voorraad aan." }, bron:null, wn:[
+    { sl:{ i:3, t:"Een voorraad verlamde padden en kikkers met een beet in de rug, en een sterke, onaangename geur. Hij legt graag zo'n voorraad aan." }, bron:null, wn:[
       "Utrecht, december. Veenweidegebied.",
       "Sloten met veel kikkers, en knotwilgen.",
       "Een boerenerf met houtstapels en een schuur met een kruipruimte.",
@@ -935,7 +935,7 @@ const SPECIES = [
       "Uit de holte kijken drie gestreepte jongen; het moederdier rust vlakbij op een tak met uitzicht.",
       "Een dikke staart met een stompe zwarte punt en 3 tot 5 losse zwarte ringen."
     ] },
-    { bron:"Zodion, soortpagina wilde kat", sl:{ i:3, t:"De donkere rugstreep begint achter de schouders en stopt bij de staartwortel, zodat de ringen niet verbonden zijn, zoals bij veel huiskatten." }, wn:[
+    { bron:"Zodion, soortpagina wilde kat", sl:{ i:3, t:"De donkere rugstreep begint achter de schouders en stopt bij de staartwortel, dus de staartringen staan los. Bij veel huiskatten loopt de streep door." }, wn:[
       "Zuid-Limburg, februari.",
       "Een bosrand met een veldschuur vol hooibalen.",
       "Tussen de hooibalen in de schuur.",
@@ -960,9 +960,9 @@ const SPECIES = [
       "Een tuin naast een bos.",
       "Een stapel brandhout en een kist met zaden in een schuur.",
       "Een voorraad zaden in een laars; dieren die met grote sprongen wegschieten.",
-      "Een roodbruin muisje met grote oren, grote ogen en een lange staart."
+      "Een bruin muisje met grote oren, grote ogen en een lange staart."
     ] },
-    { bron:"Zodion, soortpagina bosmuis", sl:{ i:3, t:"Hij legt voorraden aan in zijn hol en in kleine, ronde putjes van zo'n 3 cm, vaak op akkerranden en gevuld met graan- of maïskorrels." }, wn:[
+    { bron:"Zodion, soortpagina bosmuis", sl:{ i:3, t:"Hij verstopt maïs en graan in ronde kuiltjes van zo'n 3 cm langs de akker. Ook in zijn hol ligt een voorraad." }, wn:[
       "Noord-Brabant, oktober.",
       "Een maïsakker met een ruige rand langs een houtwal.",
       "De akkerrand, tussen de stoppels en het gras.",
@@ -1048,20 +1048,20 @@ const SPECIES = [
 { id:"woelrat", no:122, g:"Z", n:"Woelrat", s:"Arvicola amphibius", r:"BAL", l:30, zz:"MA", twin:null,
   h:["STIL","MOER","STROOM"], a:["DAG","NACHT"], v:["PLANT"], b:["HOL"], w:["ACT"],
   x:"bruine-rat",
-  t:"De bruine rat heeft een spitse snuit, grotere oren en een lange, kale, geschubde staart. Zijn keutels zijn groter, met stompe uiteinden.",
+  t:"De bruine rat heeft een spitse snuit, grotere oren en een lange, kale, geschubde staart. Zijn keutels zijn groter.",
   cs:[
     { sl:{ i:3, t:"Hoopjes schuin afgeknipt riet en keutels op vaste plekken langs de oever. Hij leeft half in het water." }, bron:null, wn:[
       "Noord-Holland, april. Veenweidegebied.",
       "Sloten met een ruige, begroeide oever.",
-      "Flauwe, onbeschoeide oevers met weinig onderhoud.",
+      "Onbeschoeide oevers met weinig onderhoud, steil genoeg voor een hol.",
       "Hoopjes schuin afgeknipt riet en keutels van ±1 cm op vaste plekken.",
       "Een stompe snuit en een behaarde staart."
     ] },
-    { bron:"Zodion, soortpagina woelrat", sl:{ i:4, t:"Een stompe snuit, kleine oren en een behaarde staart: een grote woelmuis, geen rat. Hij zwemt met alleen de kop boven water." }, wn:[
+    { bron:"Zodion, soortpagina woelrat", sl:{ i:4, t:"Een stompe snuit, kleine oren en een behaarde staart: een grote woelmuis, geen rat. Bij het zwemmen steekt zijn lijf hoog boven het water uit." }, wn:[
       "Drenthe, juli. Een veenkoloniaal kanaal.",
       "Een sloot met dichte begroeiing van gras en riet.",
       "Een hol in de oever met een ingang boven de waterlijn.",
-      "Een dier dat met een plons het water in gaat en zwemt met alleen de kop boven water.",
+      "Een dier dat met een plons het water in gaat en hoog op het water ligt als het zwemt.",
       "Groot, donkerbruin, met een stompe snuit, kleine oren en een behaarde staart."
     ] },
     { bron:"Zodion, soortpagina woelrat", sl:{ i:3, t:"In het water trekt hij een duidelijk V-vormig spoor, en zijn lijf steekt hoog boven het water uit. Zo is hij van de bruine rat te onderscheiden." }, wn:[
@@ -1109,7 +1109,7 @@ const SPECIES = [
       "Overijssel, april.",
       "Een ruig, vochtig grasland langs een veenrand.",
       "Onder een dikke graspol, met gangetjes ernaartoe.",
-      "Een rond nest van fijn gesnipperd gras, en eromheen stukjes stengel van zo'n 5 cm en keutels van 2 à 3 mm.",
+      "Een rond nest van fijn gesnipperd gras, en eromheen stukjes stengel van zo'n 5 cm en keutels van 4 tot 7 mm lang.",
       "Een staart van bijna een derde van de kop-romplengte, en een ruige vacht."
     ] }
   ] },
@@ -1132,7 +1132,7 @@ const SPECIES = [
       "Overdag klimt iets kleins en roodbruins behendig in een struik en eet bessen van de lijsterbes; afgeknaagde bast aan jonge twijgjes.",
       "Een knaagdiertje met een roodbruine rug, grijze flanken, kleine oren en een staart van zo'n halve lichaamslengte."
     ] },
-    { bron:"Zodion, soortpagina rosse woelmuis", sl:{ i:3, t:"Een bolvormig nest van bladeren, mos, gras en veertjes, 2 tot 10 cm onder de grond, vaak onder boomwortels of omgevallen bomen." }, wn:[
+    { bron:"Zodion, soortpagina rosse woelmuis", sl:{ i:3, t:"Zijn ronde nest zit een paar centimeter diep, het liefst onder een boomwortel of een omgevallen stam." }, wn:[
       "Utrechtse Heuvelrug, juni.",
       "Een gemengd woud met een dichte kruidlaag.",
       "Onder de wortels van een omgevallen boom.",
@@ -1162,8 +1162,8 @@ const SPECIES = [
     { bron:"Zodion, soortpagina gewone bosspitsmuis", sl:{ i:3, t:"Hij houdt geen winterslaap: met zijn snelle stofwisseling moet hij de hele winter om de paar uur eten. Rode tandpunten en een driekleurige vacht." }, wn:[
       "Drenthe, februari. Een dun laagje sneeuw op de akkerranden.",
       "Een akkerlandschap met houtwallen, slootkanten en ruige bermen.",
-      "Onder de sneeuw lopen smalle gangetjes door het dorre gras aan de voet van een houtwal.",
-      "Een klein, spitssnuitig diertje schiet tussen de graspollen door; het jaagt ook midden in de winter op kevers, spinnen en wormen.",
+      "Aan de voet van een houtwal verdwijnen smalle gangetjes in de grond.",
+      "In zo'n gangetje schiet een klein, spitssnuitig diertje weg; het jaagt daar ook midden in de winter op kevers, spinnen en wormen.",
       "Een donkerbruine rug, lichtere flanken en een grijswitte buik: drie kleuren."
     ] },
     { bron:"Zodion, soortpagina gewone bosspitsmuis", sl:{ i:4, t:"Een driekleurige vacht: donkerbruin op de rug, lichtbruin op de flanken en grijswit op de buik." }, wn:[
@@ -1173,7 +1173,7 @@ const SPECIES = [
       "Een moeder met een paar jongen scharrelt door het hoge gras, op zoek naar kevers en pissebedden.",
       "Een driekleurige vacht: donkerbruin op de rug, lichtbruin op de flanken en grijswit op de buik."
     ] },
-    { bron:"Zodion, soortpagina gewone bosspitsmuis", sl:{ i:1, t:"Hij leeft in graslanden en bossen met bodembedekkende vegetatie, zoals varens; in moerassen en losse zandgrond ontbreekt hij." }, wn:[
+    { bron:"Zodion, soortpagina gewone bosspitsmuis", sl:{ i:1, t:"Varens en hoog gras geven hem de dekking die hij nodig heeft. Moeras en los zand mijdt hij." }, wn:[
       "Gelderland, september.",
       "Een loofwoud met een dichte varenlaag.",
       "De vochtige strooisellaag onder de varens.",
@@ -1212,7 +1212,7 @@ const SPECIES = [
       "Een duingebied met duinroosjes, kruipwilg en vochtige duinvalleien.",
       "Een gangetje van een woelmuis onder het mos, aan de rand van een vochtige vallei.",
       "Een piepklein diertje met een lange, beweeglijke snuit laat een hoog gepiep horen dat je net kunt horen.",
-      "Zandbruin van boven en grauwwit van onder; de staart is bijna zo lang als het lijf."
+      "Zandbruin van boven en grauwwit van onder; de staart is zo'n driekwart van het lijf."
     ] }
   ] },
 { id:"huisspitsmuis", no:103, g:"Z", n:"Huisspitsmuis", s:"Crocidura russula", r:"BAL", l:11, zz:"MA", twin:null,
@@ -1633,7 +1633,7 @@ const SPECIES = [
       "Ruig rietland met zeggen en biezen, nauwelijks gemaaid.",
       "Lage, natte delen die bij hoog water onderlopen, met hogere pollen ertussen.",
       "Paadjes door de vegetatie, afgeknipte stukjes zegge en groene keutels van ±6 mm.",
-      "Een donker knaagdiertje met een staart van ongeveer een derde van de lichaamslengte."
+      "Een donker knaagdiertje met een staart die bijna half zo lang is als het lijf."
     ] },
     { bron:"Zodion, soortpagina noordse woelmuis; BIJ12", sl:{ i:2, t:"Hij is een relict uit de ijstijd en een echte moerasbewoner: bij hoog water zwemt hij van pol naar pol." }, wn:[
       "Friesland, november. Een periode met hoog water.",
@@ -1673,10 +1673,10 @@ const SPECIES = [
       "Waddenzee bij Vlieland, juli. Een heldere zomerdag.",
       "Een grote zandplaat aan de rand van het Vliestroom-zeegat.",
       "De hoge rand van de plaat, met diep water direct ernaast.",
-      "Honderden dieren liggen bij laagwater op de plaat; enorme mannetjes van wel drie meter liggen apart en klinken als jammerend gezang.",
+      "Honderden dieren liggen bij laagwater op de plaat; enorme mannetjes van soms tweeënhalve meter liggen apart en klinken als jammerend gezang.",
       "Een langgerekte kop met een 'Romeinse neus' en parallelle neusgaten; vaak gevlekt."
     ] },
-    { bron:"Zodion, soortpagina grijze zeehond", sl:{ i:3, t:"Hij duikt tot zo'n 25 meter diep en tot 20 minuten lang, en maakt tochten van meer dan 100 km." }, wn:[
+    { bron:"Zodion, soortpagina grijze zeehond", sl:{ i:3, t:"Hij duikt vaak zo'n 25 meter diep, soms tot 100 meter, blijft tot 20 minuten onder en maakt tochten van meer dan 100 km." }, wn:[
       "Noordzee voor de Hollandse kust, mei. Een windstille dag.",
       "Open zee, ver buiten de branding.",
       "Een windmolenpark op zee, rond de funderingen.",
@@ -3610,7 +3610,7 @@ const SPECIES = [
     { bron:"Zodion, soortpagina veldmuis", sl:{ i:2, t:"Hij leeft in kolonies met honderden holletjes en kale wisseltjes ertussen." }, wn:[
       "Flevoland, mei. Na een zachte winter.",
       "Een luzerneveld en grasdijken tussen grote akkers.",
-      "Op de dijkhelling honderden holletjes van 2 tot 3 cm, met kale wisseltjes ertussen.",
+      "Op de dijkhelling honderden holletjes van zo'n 3,5 cm, met kale wisseltjes ertussen.",
       "Bij elk gaatje een hoopje afgeknipte halmen; blauwe kiekendieven en velduilen jagen er overdag.",
       "Klein en gedrongen, grijsbruin, met kleine oren in de vacht en een korte staart."
     ] },
@@ -4226,7 +4226,7 @@ const SPECIES = [
       "Doggersbank, juni. Ver uit de kust, vanaf een onderzoeksschip.",
       "Diep, koel en helder zeewater, ver van de kust.",
       "Een windmolenpark op volle zee, waar veel vis rond de funderingen zit.",
-      "Een groep van zo'n tien krachtige dieren die rond het schip springen en een stuk meezwemmen.",
+      "Een groepje van zes krachtige dieren die rond het schip springen en een stuk meezwemmen.",
       "Zwart en wit, met een lichte vlek achter de rugvin en een korte, witte snavel."
     ] },
     { bron:"Zodion, soortpagina witsnuitdolfijn", sl:{ i:3, t:"Hij springt vaak drie of vier keer achter elkaar uit het water en leeft in groepjes van twee tot zes dieren." }, wn:[
@@ -4247,7 +4247,7 @@ const SPECIES = [
 { id:"wolf", no:132, g:"Z", n:"Wolf", s:"Canis lupus", r:"BAL", l:150, zz:"ZZ", twin:null,
   h:["BOS","HEI","HALF"], a:["NACHT","SCHEMER"], v:["GEW"], b:["HOL"], w:["ACT"],
   x:"vos",
-  t:"Vossenprenten zijn kleiner (ongeveer 5 cm lang) en lopen vaak in een licht zigzaggend spoor. Deze prenten zijn 9–11 cm lang en liggen in draf vrijwel op één rechte lijn.",
+  t:"Vossenprenten zijn kleiner (ongeveer 5 cm lang) en lopen vaak in een licht zigzaggend spoor. Deze prenten zijn 8–10 cm lang en liggen in draf vrijwel op één rechte lijn.",
   cs:[
     { sl:{ i:4, t:"Een prent van zo'n 10 cm waarbij de twee middelste tenen ver naar voren staan. Hij loopt lange, kaarsrechte sporen." }, bron:"BIJ12, wolf in Nederland; Zodion, soortpagina wolf", wn:[
       "Noord-Veluwe, januari. Een dun laagje sneeuw.",
@@ -5949,7 +5949,7 @@ const SPECIES = [
    én zet in de database een rij in casus_versies (soort, casus_no, versie, vanaf) met het tijdstip waarop het live gaat.
    Zo weten we later welke tekst een speler zag. Gaat mee naar game_results.casus_versie (SQL 083). */
 const CASUS_VERSIE = {
-  "aardmuis#3": 2,     // aangepast 1 december 2026
+  "aardmuis#3": 3,     // aangepast 1 december 2026 (versie 2) en 23 december 2026 (versie 3, SQL 111)
   "zwarte-wouw#2": 2,  // aangepast 21 december 2026
   "zwarte-wouw#3": 2,  // aangepast 21 december 2026 (toelichting en weetje)
   // rij 241 (23 december 2026): vleermuizen naast Zodion en amfibieën naast RAVON gelegd; ook in casus_versies (SQL 109)
@@ -5973,6 +5973,11 @@ const CASUS_VERSIE = {
   "egel#1": 2, "eikelmuis#1": 2, "haas#2": 2, "hamster#1": 2, "hamster#2": 2,
   "ree#4": 2, "steenmarter#1": 2, "steenmarter#2": 2, "vos#1": 2, "vos#2": 2,
   "wezel#2": 2, "wild-zwijn#2": 2,
+  // overige zoogdieren, tweede helft (rij 241, SQL 111)
+  "aardmuis#4": 2, "bosmuis#2": 2, "bosmuis#3": 2, "bunzing#1": 2, "dwergspitsmuis#4": 2,
+  "gewone-bosspitsmuis#2": 2, "gewone-bosspitsmuis#3": 2, "gewone-bosspitsmuis#4": 2, "grijze-zeehond#1": 2, "grijze-zeehond#2": 2,
+  "grijze-zeehond#3": 2, "noordse-woelmuis#1": 2, "rosse-woelmuis#3": 2, "veldmuis#2": 2, "wilde-kat#1": 2,
+  "wilde-kat#4": 2, "witsnuitdolfijn#2": 2, "witsnuitdolfijn#3": 2, "woelrat#1": 2, "woelrat#2": 2,
   "franjestaart#3": 2,
   "gewone-baardvleermuis#1": 2, "gewone-baardvleermuis#2": 2,
   "gewone-grootoorvleermuis#1": 2, "gewone-grootoorvleermuis#2": 2,

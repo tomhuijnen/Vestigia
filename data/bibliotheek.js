@@ -689,7 +689,7 @@ const BIEB_TEKST = {
       ["Staart","Korter dan een derde van de lichaamslengte, maar duidelijk langer dan bij de veldmuis. De noordse woelmuis heeft een veel langere staart."],
       ["Vraatsporen","Gras- en zeggestengels in stukjes van ongeveer 5 cm, waarvan alleen het merg is opgegeten. In de winter knaagt hij jonge eiken en beuken vlak boven de grond aan."],
       ["Paadjes","Gangetjes van ongeveer 3 cm breed onder de vegetatie, vaak lastig te volgen."],
-      ["Braakballen","In braakballen van kerkuil en bosuil zitten bijna altijd schedeltjes van aardmuizen."]],
+      ["Braakballen","In braakballen van kerkuil en ransuil zitten bijna altijd schedeltjes van aardmuizen."]],
     leefgebied:[
       "De aardmuis houdt van vochtig, ruig terrein met een dichte kruidlaag: hoog grasland, jonge bosaanplant, heide, hoogveen en moeras. Een jonge aanplant wordt ongeschikt zodra de bomen het gras gaan beschaduwen. Hij eet vooral de sappige onderkant van grasstengels.",
       "Hij komt bijna overal in Nederland veel voor, iets minder in het noordwesten. Op Vlieland, Terschelling en Schiermonnikoog ontbreekt hij."],
@@ -729,7 +729,7 @@ const BIEB_TEKST = {
     bronnen:"Zodion, soortpagina gewone bosspitsmuis" },
   dwergspitsmuis: { fam:"Spitsmuizen", rl:"thans niet bedreigd",
     maten:[["Kop-romp","4–6,4 cm"],["Staart","3,3–4,7 cm"],["Gewicht","2,5–5,5 g"]],
-    intro:"Een van de kleinste zoogdieren van Nederland, ongeveer zo groot als een walnoot. De rug en flanken zijn zandbruin tot donkerbruin, de buik grauwwit, met de grens laag op de flank. Hij heeft een korte, smalle snuit en oortjes die bijna helemaal in de vacht verdwijnen.",
+    intro:"Het kleinste zoogdier van Nederland, ongeveer zo groot als een walnoot. De rug en flanken zijn zandbruin tot donkerbruin, de buik grauwwit, met de grens laag op de flank. Hij heeft een korte, smalle snuit en oortjes die bijna helemaal in de vacht verdwijnen.",
     herkenning:[
       ["Staart","Relatief lang (70 tot 80% van het lichaam), dicht behaard en duidelijk ingesnoerd bij de basis."],
       ["Verschil met de huisspitsmuis","De huisspitsmuis heeft oren die duidelijk uitsteken, een staart met lange zilverwitte haren en witte tanden."],
@@ -799,7 +799,7 @@ const BIEB_TEKST = {
     leefgebied:[
       "Hij leeft aan rotskusten, op zandplaten, in riviermondingen en op stranden. Hij eet vooral vis van de bodem, zoals zandspiering, kabeljauw, wijting en platvis, en meer rondvis dan de gewone zeehond. Sinds kort weten we dat hij ook bruinvissen en gewone zeehonden doodt.",
       "In de middeleeuwen werd hij in de Waddenzee uitgeroeid. Sinds 2006 krijgt hij weer jongen in de Voordelta. In 2024 werden er in de Waddenzee ongeveer 7800 geteld en in 2023 in de Delta zo'n 3500. Een deel komt van de Britse eilanden."],
-    kal:[["Pups in de Waddenzee (ongeveer 400 per jaar)","jj000000000j"],["Verharen","bbb000000000"]],
+    kal:[["Pups in de Waddenzee (ongeveer 400 per jaar)","jj00000000jj"],["Verharen","bbb00000000b"]],
     na:"De pups worden geboren op zandplaten die alleen bij springtij overstromen. Ze drinken twee tot drie weken en komen dan 1,5 tot 2 kg per dag aan.",
     bescherming:["Nationaal beschermd (Omgevingswet, bijlage IX) en opgenomen in bijlage II en V van de Habitatrichtlijn. Hoog water op de werpplaatsen, visnetten, verstoring door toerisme en vervuiling zijn de grootste bedreigingen. Het verbod op PCB's en DDT heeft hem geholpen."],
     veld:["In de winter liggen op de zandplaten pups die nog niet kunnen zwemmen: daar extra afstand houden.",
