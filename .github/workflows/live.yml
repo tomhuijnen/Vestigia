@@ -39,3 +39,15 @@ jobs:
           path: .
       - id: deploy
         uses: actions/deploy-pages@v4
+      # rij 188: hetzelfde versienummer ook naar het nieuwe adres (Cloudflare Pages, project vestigia-app). Staat uit tot de verhuizing:
+      # aanzetten met Settings, Secrets and variables, Actions, Variables: NIEUW_ADRES = aan.
+      - name: Nieuw adres
+        if: vars.NIEUW_ADRES == 'aan'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node tools/nieuwadres.mjs
+          npx --yes wrangler@4 pages project create vestigia-app --production-branch=main 2>&1 | tee maak.txt || grep -qi "already exists" maak.txt || { echo "::error::$(grep -m1 -i error maak.txt)"; exit 1; }
+          npx --yes wrangler@4 pages deploy uit-app --project-name=vestigia-app --branch=main --commit-dirty=true 2>&1 | tee zet.txt || { echo "::error::$(grep -m1 -i error zet.txt)"; exit 1; }
+        shell: bash   # met pipefail

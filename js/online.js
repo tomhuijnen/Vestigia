@@ -395,7 +395,8 @@ const online = (() => {
   /* na het koppelen met een code: welkom, en alles wat op een naam wacht */
   async function naKoppel(name){
     if (name){ $("welcome").hidden = true; $("koppelregel").hidden = true; renderRank(); renderMenu(); const extra = await League.naNaam(false); prof("naNaam"); if (typeof Duel !== "undefined") Duel.naNaam(); toast(`Welkom terug, ${name}! Je ${NAAM.vestiarium} is bijgewerkt.${extra}`); }
-    else { renderRank(); toast("Gekoppeld. Dit apparaat blijft nu gelijk met je andere apparaat."); }
+    else { renderRank(); toast(Verhuis.aankomst() ? "Welkom terug! Je voortgang staat er weer in." : "Gekoppeld. Dit apparaat blijft nu gelijk met je andere apparaat."); }
+    Verhuis.gelukt();                                  // rij 188: op het nieuwe adres het oude apparaat afmelden
   }
 
   /* Voortgang van je andere apparaten ophalen en samenvoegen (platen, trofeeën, statistieken, logboek).
@@ -456,6 +457,18 @@ const online = (() => {
     } else { await syncNu(); await flush(); }
     return "VSP-" + a.id + "." + a.key;
   }
+  /* rij 188: alles zeker op de server vóór het verhuizen. Anders dan syncNu() geeft dit een fout als het niet lukt, en het haalt
+     eerst op wat er al staat: speelde je intussen op het nieuwe adres, dan mag dit oude apparaat dat niet overschrijven. */
+  async function bewaarZeker(){
+    if (!account()) await koppelcode();
+    const a = account(), prog = await rpc("get_progress", { p_id: a.id, p_key: a.key });
+    if (prog && (prog.dex || prog.dexId)) mergeProgressData(prog);
+    await flush();
+    const st = store.get(), dex = st.dex || {};
+    clearTimeout(syncT);
+    await rpc("save_progress", { p_id: a.id, p_key: a.key, p_progress: voortgangVoorServer(progressData(st, true)),
+      p_found: TARGETS.filter(t => dex[t.id] && dex[t.id].w > 0).length, p_trophies: earned(st).length });
+  }
   /* een code van een ander apparaat gebruiken: spelerscode = verder spelen als die speler, koppelcode = koppelen */
   async function koppel(code){
     const m = String(code || "").trim().match(/^VSP-([0-9a-f-]{36})\.([0-9a-f]{64})$/i);
@@ -467,9 +480,25 @@ const online = (() => {
     } else { setPlayer({ id: m[1], key: m[2], name }); setKoppeling(null); }
     const prog = await rpc("get_progress", { p_id: m[1], p_key: m[2] });
     if (prog && (prog.dex || prog.dexId)) mergeProgressData(prog);
+    if (prog) Verhuis.pakUit(prog.verhuis);
     laatsteHaal = Date.now();
     queueRecentDaily(); await syncNu(); flush(); naSamenvoegen();
     return String(name).startsWith("~") ? null : name;
+  }
+  /* rij 188: op het oude adres speelde je zonder naam, en hier koos je er al een. Dan komt die voortgang bij je naam. De server
+     verhuist de gespeelde casussen (SQL 108): één keer en naar één account, dus kopiëren levert niets op. Geeft false als het account een naam heeft:
+     dan gaat het via koppel(). oud = het apparaatnummer van het oude adres (mag leeg zijn). */
+  async function neemOver(id, key, oud){
+    const a = { p_id: id, p_key: key };
+    if (!player() || !String(await rpc("player_name", a)).startsWith("~")) return false;
+    const prog = await rpc("get_progress", a), ik = player();
+    const r = await rpc("verhuis_samenvoegen", { p_id: ik.id, p_key: ik.key, p_van: id, p_van_key: key });
+    if (!r || !r.ok) throw new Error("opgegaan");
+    if (prog && (prog.dex || prog.dexId)) mergeProgressData(prog);
+    if (prog) Verhuis.pakUit(prog.verhuis);
+    queueRecentDaily(); await flush(); await syncNu(); naSamenvoegen();
+    rpc("verhuis_meld", Object.assign({ p_oud: oud || null }, a)).catch(() => {});
+    return true;
   }
   /* naam wijzigen (hooguit 3 keer); geeft het aantal resterende wijzigingen terug */
   async function hernoem(naam){
@@ -491,7 +520,7 @@ const online = (() => {
       rpc("lw_bekeken_log", { p_id: p.id, p_key: p.key, p_soort: soort, p_waar: waar }).catch(() => {});
     } catch(e){}
   }
-  return { enabled, rpc, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
+  return { enabled, rpc, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, bewaarZeker, koppel, neemOver, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
            setMode: (m, s) => { rankMode = m; if (s !== undefined) setScope(s); else renderRank(); } };
 })();
 

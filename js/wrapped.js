@@ -456,7 +456,7 @@ const Wrapped = (() => {
     let y = 840;
     if (ik.favoriet && ik.favoriet.n >= 2){ tekst("Zat het vaakst in mijn hoofd", 80, y, 34, "#f2c94c", 600, "Poppins"); tekst(soort(ik.favoriet.soort), 80, y + 60, 54, "#ffffff", 600); y += 140; }
     if (nm){ tekst("Haalde ik het vaakst door elkaar", 80, y, 34, "#f2c94c", 600, "Poppins"); tekst(soort(nm.soort), 80, y + 60, 54, "#ffffff", 600); y += 140; }
-    tekst("tomhuijnen.github.io/Vestigia", 80, H - 70, 32, "#edfbe2", 500, "Karla");
+    tekst(APP_URL.replace(/^https?:\/\/|\/$/g, ""), 80, H - 70, 32, "#edfbe2", 500, "Karla");
     /* Vesti rechtsonder */
     try {
       const svg = vestiSvg("heel.juicht").replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="467" ');
@@ -472,7 +472,7 @@ const Wrapped = (() => {
       const blob = await beeld();
       if (!blob) throw new Error("geen beeld");
       const bestand = new File([blob], `vestigia-wrapped-${JAAR}.png`, { type: "image/png" });
-      const tekst = `Mijn Vestigia Wrapped ${JAAR}: ${data.ik.casussen} casussen gespeeld. Speel mee: https://tomhuijnen.github.io/Vestigia/`;
+      const tekst = `Mijn Vestigia Wrapped ${JAAR}: ${data.ik.casussen} casussen gespeeld. Speel mee: ${APP_URL}`;
       if (navigator.canShare && navigator.canShare({ files: [bestand] })){
         try { await navigator.share({ files: [bestand], text: tekst }); } catch(e){ if (e && e.name === "AbortError") return; throw e; }
         return;

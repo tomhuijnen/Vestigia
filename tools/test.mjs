@@ -188,7 +188,182 @@ async function draai(browser, base, test, apparaat, thema){
    DE TESTS
    ===================================================================================================== */
 const DEMO = ["apparaat", "boost", "dubbel", "duel", "dwaalgast", "kerst", "levels", "maand", "prestatie", "push", "veldweek", "vesti", "week"];
+/* rij 188: het verhuisloket. De testserver is op twee adressen te bereiken (127.0.0.1 = oud, localhost = nieuw), elk met een eigen
+   opslag, net als straks. De database is hier een klein geheugen met alleen de functies die het verhuizen nodig heeft. */
+const VH = { id: "11111111-1111-4111-8111-111111111111", key: "a".repeat(64) }, VH2 = { id: "22222222-2222-4222-8222-222222222222", key: "b".repeat(64) };
+async function verhuizing(t, stand, opties = {}){
+  const poort = new URL(t.page.url()).port, oud = `http://127.0.0.1:${poort}/`, nieuw = `http://localhost:${poort}/`;
+  /* prog: de voortgang per account; VH heet Testspeler, VH2 is een account zonder naam (of, met opties.naam2, een tweede naam) */
+  const db = { prog: opties.prog || null, prog2: null, code: null, van: null, oudApparaat: null, weiger: false, aanroepen: [] }, ctx = t.page.context();
+  await ctx.route(/\/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: `window.VESTIGIA_CONFIG = { supabaseUrl: "https://test.supabase.co", supabaseKey: "x",
+    verhuizing: { stand: "${stand}", oud: ["127.0.0.1:${poort}"], terug: "${oud}", nieuw: "${nieuw}" } };` }));
+  await ctx.route(/supabase\.co\/rest\/v1\/rpc\//, r => {
+    const fn = r.request().url().split("/rpc/")[1], kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+    if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: kop });
+    const p = r.request().postDataJSON() || {}, geef = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: kop, body: JSON.stringify(d) });
+    db.aanroepen.push(fn);
+    const vak = p.p_id === VH2.id ? "prog2" : "prog";
+    if (fn === "save_progress"){ if (db.weiger) return geef({ message: "vol" }, 500); db[vak] = p.p_progress; return geef(null); }
+    if (fn === "get_progress") return geef(db[vak]);
+    if (fn === "register_hidden") return geef([VH2]);
+    if (fn === "submit_games") return geef(p.p_games.length);
+    if (fn === "verhuis_samenvoegen"){ db.samen = p; return geef(opties.elders ? { ok: false, reden: "elders" } : { ok: true, spellen: 1, dagen: 0 }); }
+    if (fn === "player_name") return geef(p.p_id === VH2.id ? "~0123456789ab" : p.p_id === VH.id ? "Testspeler" : "Iemandanders");
+    if (fn === "koppel_maak"){ db.code = "K7M3QP"; db.van = p.p_id === VH2.id ? VH2 : VH; return geef({ code: db.code, seconden: 600 }); }
+    if (fn === "koppel_gebruik"){ const ok = db.code && p.p_code === db.code; db.code = null; return geef(ok ? { ok: true, id: db.van.id, key: db.van.key } : { ok: false, reden: "onbekend" }); }
+    if (fn === "verhuis_start"){ db.vraag = p.p_apparaat; return geef(null); }
+    if (fn === "apparaat_meld") return geef({ apparaten: 1, app: false });
+    if (fn === "verhuis_meld"){ const o = p.p_oud || db.vraag; db.vraag = null; if (o) db.oudApparaat = o; return geef({ ok: true, oud: !!o, app: !!o && !p.p_oud }); }
+    if (fn === "verhuis_stand") return geef({ verhuisd: !!db.oudApparaat && p.p_apparaat === db.oudApparaat });
+    return geef({ message: "niet nagebootst" }, 404);
+  });
+  /* een speler op het oude adres, met één gespeelde casus die alleen op dit apparaat staat */
+  if (opties.speler !== false) await t.app(v => { localStorage.setItem("vestigia:codeBewaard", "1"); if (v.naam) localStorage.setItem("vestigia:player", JSON.stringify({ id: v.id, key: v.key, name: "Testspeler" }));
+    const st = store.get(); st.dex = { das: { w: 1, seen: 1, f: "2026-12-01", b: 1, ks: [0] } };
+    st.log = [{ t: Date.parse("2026-12-01T12:00:00Z"), m: "daily", d: 25, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }]; store.set(st); }, { ...VH, naam: !opties.naamloos });
+  return { oud, nieuw, db, ga: async u => { await t.page.goto(u, { waitUntil: "load" }); await t.wacht(2500); await t.sluitPopups(); } };
+}
 const TESTS = [
+  { naam: "verhuizen-uit-verandert-niets", op: ["telefoon"], stappen: async t => {
+      t.klopt(await t.app(() => $("verhuisBalk").hidden && !Verhuis.balk() && !Verhuis.basis() && APP_URL === location.origin + "/"), "de verhuizing is al te zien");
+  } },
+  { naam: "verhuizen-met-de-balk", kern: true, thema: ["licht", "donker"], stappen: async t => {
+      const v = await verhuizing(t, "balk"); await v.ga(v.oud);
+      await t.zie("#verhuisBalk", "de balk"); await t.zie("#gInput", "de casus onder de balk"); await t.beeld("1-balk");
+      t.klopt(await t.app(n => appLink({ duel: "ABC234" }) === n + "?duel=ABC234", v.nieuw), "een deellink wijst nog naar het oude adres");
+      const app = await t.app(() => Apparaat.nummer());
+      await t.klik("#vhGo"); await t.page.waitForURL(u => u.href.startsWith(v.nieuw)); await t.wacht(3000);
+      await t.zie("#apGo", "‘Speel verder’"); await t.beeld("2-welkom");
+      t.klopt(!/verhuis|K7M3QP/.test(t.page.url()), "de code staat nog in de adresbalk");
+      await t.klik("#apGo"); await t.wacht(2500);
+      const r = await t.app(() => ({ naam: (online.player() || {}).name, log: (store.get().log || []).length, das: ((store.get().dex || {}).das || {}).w, app: Apparaat.nummer() }));
+      t.klopt(r.naam === "Testspeler" && r.log === 1 && r.das === 1, "de voortgang kwam niet mee: " + JSON.stringify(r));
+      t.klopt(v.db.oudApparaat === app && r.app !== app, "het oude apparaat is niet afgemeld"); await t.beeld("3-verhuisd");
+      await v.ga(v.oud);
+      t.klopt(/Je bent verhuisd/.test(await t.page.locator("#verhuisBalk").innerText()), "het oude adres weet niet dat je verhuisd bent"); await t.beeld("4-oud-na-verhuizen");
+      t.klopt(await t.app(() => (store.get().log || []).length === 1 && !!online.player()), "op het oude adres is iets gewist");
+  } },
+  { naam: "verhuizen-niets-kwijt-bij-een-fout", op: ["telefoon"], stappen: async t => {
+      const v = await verhuizing(t, "balk"); v.db.weiger = true; await v.ga(v.oud);
+      await t.klik("#vhGo"); await t.zie("#vhWeer", "‘Probeer opnieuw’"); await t.beeld("fout");
+      t.klopt(t.page.url().startsWith(v.oud) && !v.db.aanroepen.includes("koppel_maak"), "zonder opgeslagen voortgang toch een code gemaakt");
+      v.db.weiger = false; await t.klik("#vhWeer"); await t.page.waitForURL(u => u.href.startsWith(v.nieuw));
+  } },
+  /* controle-agent 23 december: wie nooit een naam koos, telde als leeg en werd doorgestuurd zonder voortgang */
+  { naam: "verhuizen-zonder-naam", kern: true, op: ["telefoon"], stappen: async t => {
+      const v = await verhuizing(t, "balk", { naamloos: true }); await t.app(() => localStorage.setItem("vestigia:thema", "donker")); await v.ga(v.oud);
+      t.klopt(t.page.url().startsWith(v.oud), "een speler zonder naam wordt doorgestuurd zonder zijn voortgang");
+      await t.klik("#vhGo"); await t.page.waitForURL(u => u.href.startsWith(v.nieuw)); await t.klik("#apGo"); await t.wacht(2500);
+      t.klopt(await t.app(() => (store.get().log || []).length === 1 && !!online.koppeling() && !online.player()), "de voortgang zonder naam kwam niet mee");
+      t.klopt(await t.app(() => document.documentElement.classList.contains("donker") && localStorage.getItem("vestigia:thema") === "donker"), "je eigen keuze voor donker ging niet mee");
+      await v.ga(v.oud); await t.zie("#vhBalkNog", "‘Niet gelukt?’"); await t.beeld("balk-daarna");
+      await t.klik("#vhBalkNog"); await t.page.waitForURL(u => u.href.startsWith(v.nieuw));
+  } },
+  /* … en wie op het nieuwe adres al een naam koos, liep vast. Nu komt de voortgang bij die naam */
+  { naam: "verhuizen-zonder-naam-naar-naam", op: ["telefoon"], stappen: async t => {
+      const v = await verhuizing(t, "balk", { naamloos: true }); await v.ga(v.nieuw);
+      await t.app(a => { localStorage.setItem("vestigia:player", JSON.stringify({ id: a.id, key: a.key, name: "Testspeler" })); localStorage.setItem("vestigia:codeBewaard", "1");
+        const st = store.get(); st.dex = { otter: { w: 1, seen: 1, f: "2026-12-02", b: 1, ks: [0] } }; store.set(st); }, VH);
+      await v.ga(v.oud); await t.klik("#vhGo"); await t.page.waitForURL(u => u.href.startsWith(v.nieuw)); await t.wacht(1500);
+      await t.beeld("welkom"); await t.klik("#apGo"); await t.wacht(2500); await t.beeld("gelukt");
+      const r = await t.app(() => ({ naam: (online.player() || {}).name, dex: Object.keys(store.get().dex).sort().join(), open: !$("appPop").hidden }));
+      t.klopt(r.naam === "Testspeler" && r.dex === "das,otter" && !r.open, "niet samengevoegd: " + JSON.stringify(r));
+      t.klopt(v.db.samen && v.db.samen.p_id === VH.id && v.db.samen.p_van === VH2.id && v.db.prog.dexId.das, "de server voegde niet samen");
+      await v.ga(v.oud); t.klopt(/Je bent verhuisd/.test(await t.page.locator("#verhuisBalk").innerText()), "het oude adres weet niet dat je verhuisd bent");
+  } },
+  { naam: "verhuizen-zonder-naam-maar-een-keer", op: ["telefoon"], stappen: async t => {
+      const v = await verhuizing(t, "balk", { naamloos: true, elders: true }); await v.ga(v.nieuw);
+      await t.app(a => localStorage.setItem("vestigia:player", JSON.stringify({ id: a.id, key: a.key, name: "Testspeler" })), VH);
+      await v.ga(v.oud); await t.klik("#vhGo"); await t.page.waitForURL(u => u.href.startsWith(v.nieuw)); await t.wacht(1500); await t.klik("#apGo"); await t.wacht(1200);
+      t.klopt(/hoort al bij een andere speler/.test(await t.page.locator("#apMsg").innerText()) && !(await t.app(() => (store.get().dex || {}).das)), "voortgang zonder naam is naar een tweede speler te kopiëren");
+  } },
+  /* op het nieuwe adres speelt al iemand anders: eerst vragen, met de namen */
+  { naam: "verhuizen-andere-speler", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      const v = await verhuizing(t, "balk"); await v.ga(v.nieuw);
+      await t.app(() => localStorage.setItem("vestigia:player", JSON.stringify({ id: "33333333-3333-4333-8333-333333333333", key: "c".repeat(64), name: "Iemandanders" })));
+      await v.ga(v.oud); await t.klik("#vhGo"); await t.page.waitForURL(u => u.href.startsWith(v.nieuw)); await t.wacht(1500); await t.klik("#apGo");
+      await t.zie("#vhDaar", "de vraag als wie je verder speelt"); await t.beeld("keuze"); const ja = t.info.thema === "licht";
+      await t.klik(ja ? "#vhDaar" : "#vhHier"); await t.wacht(2000);
+      t.klopt(await t.app(n => online.player().name === n && $("appPop").hidden && !Verhuis.aankomst(), ja ? "Testspeler" : "Iemandanders"), "de keuze klopt niet");
+  } },
+  { naam: "verhuizen-niet-midden-in-een-duel", op: ["telefoon"], stappen: async t => {
+      const v = await verhuizing(t, "balk"); await v.ga(v.oud);
+      await t.app(() => { const d = { id: "d1", tegen: "Dasje", status: "bezig", expert: false, mijn: [], rondes: [{ s: "das", k: 0 }, { s: "otter", k: 0 }, { s: "bever", k: 0 }] };
+        localStorage.setItem("vestigia:duellijst", JSON.stringify([d])); localStorage.setItem("vestigia:duels", JSON.stringify({ d1: { r: 0, t0: Date.now(), klaar: 0, g: { s: "das", guesses: ["otter"], revealed: 2, status: "playing" } } })); });
+      await t.klik("#vhGo"); await t.zie("#vhDuel", "‘Naar je duel’"); await t.beeld("eerst-het-duel"); t.klopt(!v.db.code, "er is toch een code gemaakt");
+      /* gespeeld maar nog niet verstuurd: dan ook niet vertrekken (de nagebootste server kent duel_ronde niet en geeft hier 503) */
+      await t.page.context().route(/rpc\/duel_ronde/, r => r.fulfill({ status: 503, headers: { "access-control-allow-origin": "*" }, body: "{}" }));
+      await t.app(() => { localStorage.setItem("vestigia:duels", JSON.stringify({ d1: { r: 0, t0: Date.now(), klaar: 1, g: { s: "das", guesses: [], revealed: 1, status: "won" }, stuur: [{ r: 0, won: true, tries: 1, clues: 1, ms: 5000 }] } })); Apparaat.sluit(); });
+      await t.klik("#vhGo"); await t.zie("#vhWeer", "‘Probeer opnieuw’ bij een niet verstuurde duelcasus"); t.klopt(!v.db.code, "er is een code gemaakt terwijl een duelcasus nog niet verstuurd was");
+  } },
+  /* in het loket kun je niets meer afmaken: een halve casus reist dan mee */
+  { naam: "verhuizen-loket-halve-casus-mee", op: ["telefoon"], stappen: async t => {
+      const v = await verhuizing(t, "loket"); await t.gok(await t.fout()); await t.gok(await t.fout(1));
+      await t.app(() => localStorage.setItem("vestigia:duels", JSON.stringify({ d1: { r: 1, t0: 5, klaar: 1, g: { s: "das", guesses: ["otter"], revealed: 2, status: "playing" } } })));
+      await v.ga(v.oud); await t.klik("#vhGo2"); await t.page.waitForURL(u => u.href.startsWith(v.nieuw)); await t.klik("#apGo"); await t.wacht(2500);
+      const s = await t.stand(), d = await t.app(() => JSON.parse(localStorage.getItem("vestigia:duels") || "{}"));
+      t.klopt(s.guesses === 2 && s.revealed >= 3, "de halve dagcasus begon opnieuw: " + JSON.stringify(s));
+      t.klopt(d.d1 && d.d1.t0 === 5 && d.d1.g.guesses.length === 1, "de halve duelcasus begon opnieuw: " + JSON.stringify(d));
+      t.klopt(!v.db.prog.verhuis, "de halve casus blijft bij de voortgang op de server staan");
+      /* nog eens verhuizen terwijl je hier al speelt: een derde gok op het oude adres gaat ook mee */
+      await v.ga(v.oud); await t.app(() => { const st = store.get(), k = Object.keys(st.games).find(x => st.games[x].status === "playing"); st.games[k].guesses.push(KIESBAAR.find(s => s.id !== st.games[k].target && !st.games[k].guesses.includes(s.id)).id); store.set(st); });
+      await t.klik("#vhGo2"); await t.page.waitForURL(u => u.href.startsWith(v.nieuw)); await t.klik("#apGo"); await t.wacht(2500);
+      t.klopt((await t.stand()).guesses === 3, "bij een tweede keer verhuizen begon de halve dagcasus opnieuw");
+  } },
+  /* gaat het nieuwe adres in een ander venster open (geïnstalleerde app), dan blijft hier een uitweg staan */
+  { naam: "verhuizen-loket-nieuwe-link", op: ["telefoon"], stappen: async t => {
+      const v = await verhuizing(t, "loket"); await v.ga(v.oud);
+      await t.page.context().route(u => u.href.startsWith(v.nieuw), r => r.request().isNavigationRequest() ? r.abort("aborted") : r.fallback());
+      await t.klik("#vhGo2"); await t.zie("#vhOpnieuw", "‘Maak een nieuwe link’"); await t.beeld("link"); v.db.code = null;
+      await t.klik("#vhOpnieuw"); await t.wacht(800); t.klopt(v.db.code, "er kwam geen nieuwe code");
+      v.db.oudApparaat = await t.app(() => Apparaat.nummer()); await t.app(() => { document.dispatchEvent(new Event("visibilitychange")); }); await t.wacht(800);
+      t.klopt(/Je speelt nu op/.test(await t.page.locator("#vhBody").innerText()), "het loket ziet niet dat je verhuisd bent");
+  } },
+  /* speelde je intussen verder op het nieuwe adres, dan mag het oude apparaat dat niet overschrijven */
+  { naam: "verhuizen-overschrijft-niets-nieuwers", op: ["telefoon"], stappen: async t => {
+      const v = await verhuizing(t, "balk", { prog: { v: 2, dexId: { otter: { w: 1, seen: 1, f: "2026-12-02", b: 1, ks: [0] } }, dex: {}, log: [] } });
+      await v.ga(v.oud); await t.klik("#vhGo"); await t.page.waitForURL(u => u.href.startsWith(v.nieuw));
+      t.klopt(v.db.prog.dexId.das && v.db.prog.dexId.otter, "de server mist een plaat: " + Object.keys(v.db.prog.dexId));
+  } },
+  { naam: "verhuizen-niet-midden-in-de-dagcasus", op: ["telefoon"], stappen: async t => {
+      const v = await verhuizing(t, "balk"); await v.ga(v.oud); await t.gok(await t.fout());
+      await t.klik("#vhGo"); await t.zie("#vhCasus", "‘Naar de dagcasus’"); await t.beeld("eerst-de-casus");
+      t.klopt(!v.db.code, "er is toch een code gemaakt"); await t.klik("#vhCasus"); await t.nietZie("#appPop", "het venster");
+  } },
+  { naam: "verhuizen-alleen-nog-het-loket", kern: true, thema: ["licht", "donker"], stappen: async t => {
+      const v = await verhuizing(t, "loket"); await v.ga(v.oud + "?duel=ABC234");
+      await t.zie("#verhuisLoket #vhGo2", "de knop in het loket"); await t.beeld("loket");
+      await t.klik("#vhGo2"); await t.page.waitForURL(u => u.href.startsWith(v.nieuw)); await t.zie("#apGo", "‘Speel verder’");
+      t.klopt(await t.app(() => /ABC234/.test(localStorage.getItem("vestigia:duel-link") || "")), "het duel uit de link ging niet mee");
+  } },
+  { naam: "verhuizen-nieuwe-speler-gaat-door", op: ["telefoon"], speler: false, stappen: async t => {
+      const v = await verhuizing(t, "balk", { speler: false }); await t.app(() => localStorage.clear());
+      await t.page.goto(v.oud + "?van=Dasje&league=DAS-7K2", { waitUntil: "load" }).catch(() => {}); await t.page.waitForURL(u => u.href.startsWith(v.nieuw)); await t.wacht(1500);
+      t.klopt(await t.app(() => /Dasje/.test(localStorage.getItem("vestigia:van") || "")), "de uitnodiging ging niet mee");
+  } },
+  { naam: "verhuizen-verlopen-link", op: ["telefoon"], stappen: async t => {
+      const v = await verhuizing(t, "balk"); await v.ga(v.nieuw + "#verhuis=ABC234.22222222-2222-4222-8222-222222222222");
+      await t.klik("#apGo"); await t.wacht(800);
+      await t.zie(`#appPop a[href="${v.oud}"]`, "‘Naar het oude adres’ bij een verlopen link"); await t.beeld("verlopen");
+      t.klopt(await t.app(() => !Verhuis.aankomst()), "het nieuwe adres blijft in de verhuisstand");
+  } },
+  /* de app op het iPhone-beginscherm: niet vanzelf vertrekken (los venstertje met eigen geheugen), maar een link voor Safari */
+  { naam: "verhuizen-iphone-app", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      const v = await verhuizing(t, "balk");
+      await t.page.addInitScript(() => { Object.defineProperty(navigator, "standalone", { get: () => location.hostname === "127.0.0.1" }); Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1" });
+        Object.defineProperty(navigator, "clipboard", { get: () => ({ writeText: async x => { window.__kopie = x; } }) }); });
+      await v.ga(v.oud); await t.klik("#vhGo"); await t.zie("#vhKopie", "‘Kopieer mijn link’"); await t.klik("#vhKopie"); await t.beeld("stappen");
+      const link = await t.app(() => window.__kopie);
+      t.klopt(t.page.url().startsWith(v.oud) && /#verhuis=K7M3QP\.[0-9a-f-]{36}\.app$/.test(link), "link: " + link);
+      t.klopt(v.db.vraag, "de server weet niet welke app om een code vroeg");
+      if (t.info.thema === "donker"){                                       // de code overgetypt in plaats van de link
+        await v.ga(v.nieuw); await t.app(() => Apparaat.invoer()); await t.page.locator("#apIn").fill("K7M3QP");
+      } else await v.ga(link);
+      await t.klik("#apGo"); await t.wacht(3000);
+      await t.zie(".apstappen.ios", "de uitleg voor het beginscherm na het verhuizen"); await t.beeld("daarna-beginscherm");
+      t.klopt(v.db.oudApparaat, "de oude app is niet afgemeld");
+  } },
+
   /* eerste week van januari 2027 */
   { naam: "januari-geen-google-letters", url: "?uiterlijk=nieuw", stappen: async t => {
       const r = await t.app(async () => { await document.fonts.ready; await Promise.all(["700 16px Nunito", "500 16px Fraunces"].map(f => document.fonts.load(f)));

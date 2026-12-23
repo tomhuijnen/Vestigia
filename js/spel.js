@@ -449,7 +449,7 @@ function renderGrid(){
    Eén deelfunctie voor alles wat later ook gedeeld wordt (uitnodiging, league, duel): tekst + link.
    Via het deelmenu van de telefoon gaat de link apart mee, zodat WhatsApp en Teams er een voorbeeld van maken.
    extra.params komt later achter de link, bijvoorbeeld { league: "DAS-7K2" }. */
-const APP_URL = new URL("./", location.href).href;
+const APP_URL = Verhuis.basis() || new URL("./", location.href).href;   // rij 188: tijdens de verhuizing meteen het nieuwe adres
 function appLink(params){
   const u = new URL(APP_URL);
   for (const [k, v] of Object.entries(params || {})) if (v) u.searchParams.set(k, v);
