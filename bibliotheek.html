@@ -247,6 +247,13 @@ html.donker .leaf .vlak::after{content:""; position:absolute; inset:0; backgroun
 .omslag .achter{background:var(--leer), linear-gradient(var(--k), var(--k2)); transition:opacity .4s ease}
 .omslag .achter > .marmer{position:absolute; display:flex; border-radius:6px 0 0 6px}
 .omslag.vervaag .achter{opacity:0}
+/* 23 december (grote controle in WebKit): Safari negeert backface-visibility op de kaft en toonde bij het openen de binnenkant in
+   spiegelbeeld in plaats van de titel. Nu wisselen voor- en binnenkant zelf, op het moment dat de kaft op zijn kant staat (90 graden:
+   0.883 s in de draai van 2,2 s hierboven; verandert die, reken dit dan opnieuw uit). */
+.omslag .achter{visibility:hidden}
+.boek.open .omslag .voor{visibility:hidden; transition:visibility 0s 0.883s}
+.boek.open .omslag .achter{visibility:visible; transition:opacity .4s ease, visibility 0s 0.883s}
+.omslag.plat .voor,.boek.open .omslag.plat .voor,.boek.open .omslag.plat .achter{visibility:hidden; transition:none}
 .marmer{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='m'><feTurbulence type='turbulence' baseFrequency='.012 .03' numOctaves='4' seed='11'/><feColorMatrix values='0 0 0 .55 .08  0 0 0 .35 .1  0 0 0 .3 .18  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>"), #3b2c3a}
 .exlibris{margin:auto; width:62%; padding:16px 12px; text-align:center; background:var(--blad); border:1px solid var(--inkt2); box-shadow:inset 0 0 0 4px var(--blad), inset 0 0 0 5px rgba(93,74,53,.6), 0 2px 6px rgba(0,0,0,.3); color:var(--inkt)}
 .exlibris small{font-family:var(--oudsc); letter-spacing:.2em; color:var(--inkt2)} .exlibris b{display:block; font-family:var(--oud); font-weight:400; font-size:1.6rem; margin:4px 0}
@@ -1065,7 +1072,7 @@ async function openBoek(d, rug){
 }
 $("toneel").addEventListener("click", () => {
   if (!opening) return; const boek = $("boek"), om = $("omslag");
-  [boek, om].forEach(el => { el.style.transition = "none"; requestAnimationFrame(() => requestAnimationFrame(() => el.style.transition = "")); });
+  [boek, om, ...om.children].forEach(el => { el.style.transition = "none"; requestAnimationFrame(() => requestAnimationFrame(() => el.style.transition = "")); });
 }, true);
 function naarKast(){ ronde++; if (sla) sla(); if (skip){ skip(); skip = null; } tip(false); document.body.classList.remove("open"); $("boek").classList.remove("open"); $("boek").classList.add("binnen"); $("omslag").classList.remove("plat", "vervaag");
   opening = false; $("terug").textContent = "‹ Vestigia"; document.querySelectorAll(".rug.gekozen").forEach(r => r.classList.remove("gekozen")); }
