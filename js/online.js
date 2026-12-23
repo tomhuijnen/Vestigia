@@ -634,12 +634,21 @@ const Veld = (() => {
     for (const id of ["veldPill", "veldPillSlim"]){ const b = $(id); if (b) b.hidden = !aan; }
     document.documentElement.classList.toggle("veldmodus", aan);
   }
+  /* rij 248: zonder internet gaat de veldmodus al aan terwijl de pagina nog laadt. toast() staat in app.js, het laatste
+     bestand; roep je hem eerder aan, dan stopt zet() met een fout. Dan wacht de melding tot alles geladen is, en vervalt
+     hij als de stand intussen weer veranderd is. */
+  function meld(tekst, duur){
+    if (typeof toast === "function"){ toast(tekst, { duur }); return; }
+    const stand = aan;
+    /* 3 seconden langer: zo lang ligt de openingsanimatie er nog overheen */
+    document.addEventListener("DOMContentLoaded", () => { if (aan === stand && typeof toast === "function") toast(tekst, { duur: duur + 3000 }); }, { once: true });
+  }
   function zet(v){
     if (v === aan) return;
     aan = v; toon();
     if (!aan) missers = [];
-    if (aan && !gemeld){ gemeld = true; toast("Geen verbinding: veldmodus staat aan. Je speelt gewoon verder; je dagscore wordt verstuurd zodra je weer verbinding hebt.", { duur: 7000 }); }
-    if (!aan && gemeld){ gemeld = false; online.flush().then(() => toast("Weer online. Je scores zijn verstuurd.", { duur: 4000 })).catch(() => {}); }
+    if (aan && !gemeld){ gemeld = true; meld("Geen verbinding: veldmodus staat aan. Je speelt gewoon verder; je dagscore wordt verstuurd zodra je weer verbinding hebt.", 7000); }
+    if (!aan && gemeld){ gemeld = false; online.flush().then(() => meld("Weer online. Je scores zijn verstuurd.", 4000)).catch(() => {}); }
     clearInterval(peil); peil = null;
     if (aan && online.enabled) peil = setInterval(() => { if (document.visibilityState === "visible") probeer(); }, 20000);
   }
@@ -676,7 +685,7 @@ const Veld = (() => {
 })();
 window.addEventListener("online", () => { Veld.zet(false); online.flush(); });
 window.addEventListener("offline", () => Veld.zet(true));
-if (navigator.onLine === false) setTimeout(() => Veld.zet(true), 0);   // na het laden van app.js (toast)
+if (navigator.onLine === false) Veld.zet(true);   // app.js (toast) is er nu nog niet: meld() wacht daarop
 online.haalVoortgang().then(() => online.flush()).then(() => online.refreshWeek()).catch(() => {});
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible"){ Veld.probeer(); online.herstelAanmelding(); online.haalVoortgang(); } });
 /* update 62: een aanmelding waarvan het antwoord nooit aankwam, alsnog ophalen (na het laden van de andere onderdelen) */
