@@ -75,7 +75,7 @@ function bewaarOefen(){
   if (!S || S.mode !== "free") return;
   const st = store.get();
   if (S.status === "playing") st.oefen = { t: S.t, target: S.target, k: S.k, expert: !!S.expert, guesses: S.guesses, revealed: S.revealed,
-    groep: S.groep || null, nieuw: !!S.nieuw, ids: S.ids || null, a: Actief.waarde() };
+    groep: S.groep || null, nieuw: !!S.nieuw, ids: S.ids || null, a: Actief.waarde(), herhaal: S.herhaal || null };
   else { if (st.oefen && st.oefen.t === S.t) delete st.oefen; st.oefenKlaar = Math.max(st.oefenKlaar || 0, S.t || 0); }
   store.set(st);
 }
@@ -100,6 +100,7 @@ function recordDex(){
   store.set(st);
 }
 function recordLog(){
+  if (typeof Herhaal !== "undefined") Herhaal.geteld();                          // rij 65
   Actief.sluit();                                      // update 227: laatste stukje actieve tijd afsluiten
   const st = store.get();
   const tw = S.guesses.filter(isTwin).length;
@@ -174,6 +175,13 @@ function randomFree(exclude, f){
   if (t.id === exclude && S && S.target === exclude && ks.length > 1) ks = ks.filter(k => k !== S.k);
   else if (t.id === exclude && S && S.target === exclude && alle.length > 1) ks = alle.filter(k => k !== S.k);
   return { id: t.id, k: ks[Math.floor(Math.random() * ks.length)], alles: !!f.nieuw && !open0.length };
+}
+
+/* rij 65: een casus van precies deze soort, liefst een die je nog niet had */
+function casusVan(id){
+  const t = BY_ID.get(id), seen = new Set(((store.get().dex || {})[id] || {}).ks || []);
+  const alle = t.cs.map((c, k) => k), vers = alle.filter(k => !seen.has(k)), ks = vers.length ? vers : alle;
+  return { id, k: ks[Math.floor(Math.random() * ks.length)], alles: false };
 }
 
 /* update 97: bij elke tweelinggok een kaartje onder het invoerveld dat na ±4 s vanzelf verdwijnt (de uitleg-pop-up blijft één keer) */
@@ -953,7 +961,7 @@ function startFree(keuze){
   if (o){
     const vorige = S && S.mode === "free" && S.t === o.t, volgende = keuze || (S && S.mode === "free" && S.volgende) || null;
     S = Object.assign(newGame("free", o.expert, o.target, o.k, 0), { t: o.t, guesses: (o.guesses || []).slice(), revealed: o.revealed || 1,
-      groep: o.groep, nieuw: o.nieuw, ids: o.ids, a: o.a || 0 });
+      groep: o.groep, nieuw: o.nieuw, ids: o.ids, a: o.a || 0, herhaal: o.herhaal || null });
     if (volgende) S.volgende = volgende;
     showGame(); inBeeld($("gameView"));
     if (!vorige) window.scrollTo({ top:0, behavior:"auto" });
@@ -966,7 +974,7 @@ function startFree(keuze){
   /* update 117 (c): zonder lopende oefenstand (na een casus weggeklikt, app opnieuw geopend) de bewaarde keuze uit het kader */
   keuze = keuze || (S && S.mode === "free" ? (S.volgende || { g: S.groep || null, nieuw: !!S.nieuw, ids: S.ids || null })
     : (typeof Spelen !== "undefined" ? Spelen.keuze() : { g: null, nieuw: false }));
-  const f = randomFree(S && S.target, keuze);
+  const f = keuze.soort ? casusVan(keuze.soort) : randomFree(S && S.target, keuze);     // keuze.soort: deze soort (rij 65)
   S = newGame("free", pref.expert, f.id, f.k, 0);
   S.groep = oefengroep(keuze.g); S.nieuw = !!keuze.nieuw; S.ids = keuze.ids || null;
   S.t = Math.max(Date.now(), (store.get().oefenKlaar || 0) + 1);
@@ -1029,7 +1037,7 @@ function geefLopendeOp(){
     for (const c of lijst){
       if (c.inBeeld) continue;
       if (c.o) S = Object.assign(newGame("free", c.o.expert, c.o.target, c.o.k, 0), { t: c.o.t, guesses: (c.o.guesses || []).slice(),
-        revealed: c.o.revealed || 1, groep: c.o.groep, nieuw: c.o.nieuw, ids: c.o.ids, a: c.o.a || 0 });
+        revealed: c.o.revealed || 1, groep: c.o.groep, nieuw: c.o.nieuw, ids: c.o.ids, a: c.o.a || 0, herhaal: c.o.herhaal || null });
       else if (c.g) S = Object.assign(newGame("daily", c.x, c.g.target, c.g.k, c.i + 1), { guesses: (c.g.guesses || []).slice(), revealed: c.g.revealed || 1, a: c.g.a || 0, ...(c.g.b ? { b: c.g.b } : {}) });     // controle 227: begin niet kwijtraken
       else if (c.b){
         S = Object.assign(newGame("duel", !!c.b.d.expert, c.b.ronde.s, c.b.ronde.k, 0), { guesses: (c.b.lok.g.guesses || []).slice(), revealed: c.b.lok.g.revealed || 1, a: c.b.lok.g.a || 0 });

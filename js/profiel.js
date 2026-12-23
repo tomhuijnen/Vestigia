@@ -529,7 +529,7 @@ const Profiel = (() => {
   const vleugelsZichtbaar = () => typeof Vleugels !== "undefined" && (winkel || []).some(i => i.kind === "vleugels" && (i.for_sale || bezit().has(i.item)));
   const tabs = () => vleugelsZichtbaar() ? [...TABS, ["vleugels", "Vleugels"]] : TABS;
   const OPBOUW = [["dagcasus", "Dagcasussen"], ["reeksen", "Reeksen van 7 dagen"], ["veldweken", "Veldweken"], ["platen", `Platen in het ${NAAM.vestiarium}`],
-                  ["trofeeen", "Titels en medailles"], ["uitnodigingen", "Uitgenodigde spelers"], ["prestaties", "Prestaties"], ["mijlpalen", "Mijlpalen"], ["minispellen", "Minigames"], ["spelersduels", "Spelersduels"], ["advent", "Adventkalender"], ["dwaalgasten", "Dwaalgasten"], ["levels", "Levels"], ["weekprijzen", "Weekprijzen"], ["maandprijzen", "Maandprijzen"]];
+                  ["trofeeen", "Titels en medailles"], ["uitnodigingen", "Uitgenodigde spelers"], ["prestaties", "Prestaties"], ["mijlpalen", "Mijlpalen"], ["minispellen", "Minigames"], ["spelersduels", "Spelersduels"], ["advent", "Adventkalender"], ["dwaalgasten", "Dwaalgasten"], ["levels", "Levels"], ["weekprijzen", "Weekprijzen"], ["maandprijzen", "Maandprijzen"], ["maanddoel", "Maanddoelen"]];
   const zonderNaam = (body, wat) => {
     body.innerHTML = `<div class="playerbox"><p><b>Kies eerst een spelersnaam.</b> ${wat}</p>
       <div class="row2"><button class="btn" id="pfNaam">Kies een spelersnaam</button></div>
