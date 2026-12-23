@@ -427,6 +427,32 @@ const TESTS = [
       t.klopt(s.reeks === 0, "na opgeven hoort de reeks goed op rij opnieuw te beginnen");
   } },
 
+  /* rij 164: onder het eerste deel van elke soort een knop naar de foto's op waarneming.nl; zonder soortnummer geen knop */
+  { naam: "bibliotheek-fotoknop", thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      const f = t.page.frameLocator(".bieblaag iframe");
+      const naar = async (rug, soort) => {
+        await f.locator(".rug").nth(rug).click(); await t.wacht(9000);
+        const link = f.locator(`#boek [data-soort="${soort}"]`).last();
+        for (let i = 0; i < 6 && !(await link.count()); i++){ await f.locator("#volg").click(); await t.wacht(1600); }
+        await link.click(); await t.wacht(2500);
+      };
+      const knop = naam => f.locator("#boek article.soort", { hasText: naam }).last().locator("[data-fotos]");
+      await naar(1, "adder");
+      t.klopt(await knop("Vipera berus").getAttribute("href") === "https://waarneming.nl/species/437/photos/", "de fotoknop van de adder gaat niet naar de goede pagina");
+      const k = await knop("Vipera berus").evaluate(a => ({ target: a.target, rel: a.rel, h: a.getBoundingClientRect().height,
+        na: a.closest(".fotos").previousElementSibling.tagName, voor: a.closest(".fotos").nextElementSibling.innerText }));
+      t.klopt(k.target === "_blank" && /noopener/.test(k.rel) && k.h >= 44, `de fotoknop opent niet in een nieuw tabblad of is te klein (${JSON.stringify(k)})`);
+      t.klopt(k.na === "DL" && /^II/.test(k.voor), `de fotoknop staat niet onder het eerste deel (${JSON.stringify(k)})`);
+      await knop("Vipera berus").scrollIntoViewIfNeeded(); await t.wacht(300); await t.beeld("adder");
+      await f.locator("#terug").click(); await t.wacht(1500);
+      await naar(4, "niet:Aalscholver");
+      t.klopt(await knop("Phalacrocorax carbo").getAttribute("href") === "https://waarneming.nl/species/58/photos/", "de fotoknop van de aalscholver (niet in het spel) klopt niet");
+      await knop("Phalacrocorax carbo").scrollIntoViewIfNeeded(); await t.wacht(300); await t.beeld("aalscholver");
+      const mis = await t.app(() => SPECIES.filter(s => s.no && !/^https:\/\/waarneming\.nl\/species\/\d+\/photos\/$/.test(fotoLink(s))).map(s => s.n));
+      t.klopt(!mis.length, `soorten uit het spel zonder fotolink naar waarneming.nl: ${mis.join(", ")}`);
+  } },
+
   /* bugjacht bibliotheek 6 december 2026: snel terug naar de kast en een ander boek pakken terwijl het eerste nog opengaat.
      Het eerste boek ging op de achtergrond door met openslaan en verstoorde het tweede (verkeerde bladzijde, haperend boek). */
   { naam: "bibliotheek-snel-ander-boek", stappen: async t => {

@@ -332,6 +332,8 @@ h3.hfd b{font-family:var(--oud); font-weight:400; font-size:1.7rem}
 
 .leeg{margin:20px 0; font-family:var(--oud); font-style:italic; color:var(--inkt2); text-align:center}
 .oefen{margin-top:16px}
+.fotos{margin-top:16px}
+.fotos .knop{display:inline-flex; align-items:center; gap:8px; min-height:44px; box-sizing:border-box; text-decoration:none}
 /* bladeren */
 .hoek{position:absolute; bottom:0; width:58px; height:58px; border:0; padding:0; background:none; z-index:4}
 .hoek::before{content:""; position:absolute; bottom:0; width:0; height:0; border-style:solid; transition:border-width .25s}
@@ -470,7 +472,7 @@ html.donker .kamer{background:#120b06}
 {
 const W = window.parent && window.parent !== window ? window.parent : window;
 /* de gegevens staan als const in de app (geen window-eigenschap); W.Function leest ze uit de globale scope van de app */
-const G = (() => { try { return W.Function("return { SPECIES, LABELS, GROUPS, BIEB_DELEN, BIEB_NIET, BIEB_TEKST, BIEB_STATUS, Bibliotheek: typeof Bibliotheek === 'undefined' ? null : Bibliotheek }")(); } catch(e){ return {}; } })();
+const G = (() => { try { return W.Function("return { SPECIES, LABELS, GROUPS, BIEB_DELEN, BIEB_NIET, BIEB_TEKST, BIEB_STATUS, fotoLink: typeof fotoLink === 'undefined' ? null : fotoLink, Bibliotheek: typeof Bibliotheek === 'undefined' ? null : Bibliotheek }")(); } catch(e){ return {}; } })();
 const SPECIES = G.SPECIES || [], BIEB_DELEN = G.BIEB_DELEN || [], BIEB_NIET = G.BIEB_NIET || [], BIEB_TEKST = G.BIEB_TEKST || {}, BIEB_STATUS = G.BIEB_STATUS || {};
 const LBL = (G.LABELS && G.LABELS.r) || {}, GROUPS = G.GROUPS || {};
 const B = G.Bibliotheek && G.Bibliotheek.brug ? G.Bibliotheek.brug : {
@@ -655,6 +657,9 @@ const label = r => `<span class="label${r === "HR" || r === "BERN" ? " eu" : ""}
 const matenHtml = m => m && m.length ? `<div class="maten" style="grid-template-columns:repeat(${Math.min(m.length, 3)},1fr)">${m.map(([k, v]) => `<div><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join("")}</div>` : "";
 const kalHtml = rijen => rijen && rijen.length ? `<div class="kal">${maanden}${rijen.map(([l, c]) => kal(esc(l), c)).join("")}</div>` : "";
 
+/* rij 164: onder het eerste deel van elke soort een knop naar de foto's op waarneming.nl (nieuw tabblad). Zonder bekend nummer geen knop */
+const fotoKnop = s => { const u = G.fotoLink ? G.fotoLink(s) : "";
+  return u ? `<div class="fotos"><a class="knop licht" data-fotos href="${esc(u)}" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 16 16" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="4" width="12" height="9" rx="1.5"/><path d="M5.5 4l1-1.6h3L10.5 4"/><circle cx="8" cy="8.5" r="2.3"/></svg>Foto’s op waarneming.nl</a></div>` : ""; };
 /* een soort uit het spel */
 function soortPagina(s){
   const t = BIEB_TEKST[s.id], dex = B.dex(), heb = dex[s.id] && dex[s.id].w > 0;
@@ -662,11 +667,11 @@ function soortPagina(s){
   const kop = `${kopregel(esc((t && t.fam) || GROUPS[s.g] || ""), "Plaat nº " + s.no)}<article class="soort">${stempel}
     <h2 class="naam">${esc(s.n)}</h2><p class="wet">${esc(s.s)}</p>
     <div class="labels">${label(s.r)}${t && t.rl ? `<span>Rode Lijst: ${esc(t.rl)}</span>` : ""}</div>`;
-  if (!t) return kop + `${matenHtml([["Lengte", s.l ? s.l + " cm" : "–"]])}<p class="leeg">Deze bladzijde wordt nog geschreven.</p>${heb ? "" : oefenKnop(s)}</article>`;
+  if (!t) return kop + `${matenHtml([["Lengte", s.l ? s.l + " cm" : "–"]])}<p class="leeg">Deze bladzijde wordt nog geschreven.</p>${fotoKnop(s)}${heb ? "" : oefenKnop(s)}</article>`;
   const fig = t.prent && TEKENING[t.prent] ? `<figure class="figuur">${TEKENING[t.prent]}<figcaption>Prent van een voorpoot: vijf tenen in een boog, nagels tot 3 cm</figcaption></figure>` : "";
   return kop + matenHtml(t.maten) +
     `<h4><span class="rom">I.</span> Herkenning en sporen</h4><p class="lees init">${esc(t.intro)}</p>${fig}
-     <dl>${(t.herkenning || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+     <dl>${(t.herkenning || []).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>${fotoKnop(s)}
      <h4><span class="rom">II.</span> Leefgebied en het jaar rond</h4>${(t.leefgebied || []).map(p => `<p class="lees">${esc(p)}</p>`).join("")}
      ${kalHtml(t.kal)}${t.na ? `<p class="lees">${esc(t.na)}</p>` : ""}
      <h4><span class="rom">III.</span> Bescherming en beheer</h4>${(t.bescherming || []).map(p => `<p class="lees">${esc(p)}</p>`).join("")}
@@ -681,7 +686,7 @@ function nietPagina(n){
     <h2 class="naam">${esc(n.n)}</h2>${n.s ? `<p class="wet">${esc(n.s)}</p>` : ""}
     <div class="labels">${label(n.r)}${n.rl ? `<span>Rode Lijst: ${esc(n.rl)}</span>` : ""}</div>${matenHtml(n.maten)}
     <h4><span class="rom">✦</span> Waarom niet in Vestigia?</h4>
-    ${n.reden ? `<p class="lees init">${esc(n.reden)}</p>` : `<p class="leeg">De reden volgt nog.</p>`}
+    ${n.reden ? `<p class="lees init">${esc(n.reden)}</p>` : `<p class="leeg">De reden volgt nog.</p>`}${fotoKnop(n)}
     ${(n.extra || []).length ? `<h4><span class="rom">✦</span> Waar en wanneer</h4>${n.extra.map(p => `<p class="lees">${esc(p)}</p>`).join("")}` : ""}
     ${n.bron ? `<div class="bron">Bron: ${esc(n.bron)}</div>` : ""}</article>`;
 }
@@ -1017,6 +1022,7 @@ function bindLinks(el){
     const zelfde = !mobiel() && (doel % 2 === 0 ? doel : doel - 1) === (idx % 2 === 0 ? idx : idx - 1);
     if (!zelfde) slaOm(doel > idx ? 1 : -1, doel);
   });
+  el.querySelectorAll("[data-fotos]").forEach(a => a.onclick = e => e.stopPropagation());   // niet ook bladeren
   el.querySelectorAll("[data-oefen]").forEach(b => b.onclick = e => { e.stopPropagation(); B.oefen(b.dataset.oefen); });
 }
 

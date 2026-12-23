@@ -51,8 +51,13 @@ const WAARNEMING = {
   "kleine-ijsvogelvlinder":690,
   /* update 14, opgezocht op 12 november 2026 via de zoekfunctie van waarneming.nl */
   "gevlekte-witsnuitlibel":645, "sierlijke-witsnuitlibel":643, "rivierrombout":602, "beekrombout":603, "bosbeekjuffer":579,
-  "vermiljoenkever":264382, "vliegend-hert":1660
+  "vermiljoenkever":264382, "vliegend-hert":1660,
+  /* rij 164 (23 december 2026): deze drie vielen nog terug op Wikimedia Commons */
+  "gentiaanblauwtje":1715, "veldparelmoervlinder":671, "oostelijke-witsnuitlibel":9118
 };
+/* het adres van de fotopagina op waarneming.nl; "" als het soortnummer niet bekend is. Voor soorten uit het spel staat het nummer
+   hierboven, voor soorten die alleen in de bibliotheek staan bij de soort zelf (veld wn in BIEB_NIET, data/bibliotheek.js) */
+const fotoLink = t => { const nr = t && (WAARNEMING[t.id] || t.wn); return nr ? `https://waarneming.nl/species/${nr}/photos/` : ""; };
 /* afwijkende adressen: { id: "https://…" }, of { id: { naam, url } } als de pagina bij een andere organisatie staat */
 const BRON_LOS = {
   "gewone-baardvleermuis":   "https://www.zodion.nl/zoogdiersoorten/baardvleermuis",
@@ -73,8 +78,8 @@ function bronLinks(t){
   const los = BRON_LOS[t.id];
   if (los && typeof los === "object") uit.push({ soort: "bron", label: los.naam, url: los.url });
   else if (site) uit.push({ soort: "bron", label: site.naam, url: los || site.url + slugVan(t.n) + (site.eind || "") });
-  uit.push(WAARNEMING[t.id]
-    ? { soort: "foto", label: "Foto's op waarneming.nl", url: `https://waarneming.nl/species/${WAARNEMING[t.id]}/photos/` }
+  uit.push(fotoLink(t)
+    ? { soort: "foto", label: "Foto's op waarneming.nl", url: fotoLink(t) }
     : { soort: "foto", label: "Foto's", url: "https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=" + encodeURIComponent(t.s) });
   return uit;
 }
