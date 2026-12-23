@@ -1,0 +1,20 @@
+name: WebKit na (tijdelijk)
+on:
+  push:
+    branches: [webkit-alles]
+permissions:
+  contents: write
+jobs:
+  na:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i -g playwright@1.63.0
+      - run: |
+          sed -i 's/(!WEBKIT || t.kern)/true/' tools/test.mjs
+          export HOME=/root NPM_GLOBAL="$(npm root -g)"; for n in meesterschap vestiarium opstarten namen-breken; do node tools/test.mjs $n --webkit --beelden || true; done
+          rm -rf /tmp/b && mkdir /tmp/b && cp test-uit/* /tmp/b/ && cd /tmp/b && git init -q -b x && git add -A
+          git -c user.name=ci -c user.email=ci@example.com commit -qm beelden
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "x:refs/heads/tijdelijk-beelden-na"
