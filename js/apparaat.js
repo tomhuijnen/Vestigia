@@ -143,6 +143,7 @@ const Apparaat = (() => {
 
   /* ---------- Gebruik de app! ---------- */
   function app(){
+    if (Verhuis.balk()) return Verhuis.open();        // rij 188: niet meer op het oude adres installeren
     if (isApp()){
       toon(kop("Je gebruikt de app al", "Gebruik de app!") + `<p>Je hebt Vestigia al als app geopend. Speel je ook op een ander apparaat? Koppel het, dan blijft alles gelijk.</p>
         <div class="actions"><button class="btn" id="apNaarKoppel">Koppel je apparaten</button></div>`);
@@ -276,7 +277,7 @@ const Apparaat = (() => {
       $("apTerug").onclick = () => koppel();
       return;
     }
-    const link = location.origin + location.pathname + "#code=" + r.code;
+    const link = (Verhuis.basis() || location.origin + location.pathname) + "#code=" + r.code;
     const tot = Date.now() + (+r.seconden || 600) * 1000;
     toon(kop("Koppel een nieuw apparaat", "Koppel je apparaten") + `
       <div class="apcode">${qr(link)}<div><span class="caps">Je koppelcode${demo ? " · voorbeeld" : ""}</span><b class="apletters" aria-label="${r.code.split("").join(" ")}">${mooi(r.code)}</b><p class="fine" id="apTijd" aria-live="off">Nog 10:00 geldig</p></div></div>
@@ -304,7 +305,14 @@ const Apparaat = (() => {
   /* een code van een ander apparaat invoeren (ook via de QR-code) */
   function invoer(code){
     const p = online.enabled && online.player();
-    toon(kop("Ik heb een koppelcode", "Koppel je apparaten") + `
+    const vh = !!code && !!Verhuis.aankomst();        // rij 188: je komt van het oude adres
+    if (vh) toon(kop("Welkom op het nieuwe adres", "Vestigia is verhuisd") + `
+      <p>Tik op <b>Speel verder</b>. Je naam, platen, eikels en reeks staan er dan weer in.</p>
+      <input id="apIn" type="hidden" value="${esc(code)}">
+      ${p ? `<p class="fine">Hier speel je nu als <b>${esc(p.name)}</b>. Is dat iemand anders dan op het oude adres, dan speel je daarna verder als de speler van het oude adres.</p>` : ""}
+      <div class="actions"><button class="btn groot" id="apGo">Speel verder</button></div>
+      <p class="msg" id="apMsg" role="status"></p>`);
+    else toon(kop("Ik heb een koppelcode", "Koppel je apparaten") + `
       <p>${code ? "Je koppelcode staat al klaar. Tik op <b>Koppel</b>, dan speel je hier verder als jij." : "Maak op je andere apparaat een code: Mijn profiel → Koppel je apparaten → <b>Koppel een nieuw apparaat</b>. Typ hem hier in."}</p>
       <label class="flab" for="apIn">Koppelcode (6 tekens)</label>
       <div class="row2"><input id="apIn" class="apin" maxlength="8" placeholder="ABC 234" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" value="${code ? esc(mooi(code)) : ""}"><button class="btn" id="apGo">Koppel</button></div>
@@ -312,6 +320,7 @@ const Apparaat = (() => {
       ${p ? `<p class="fine">Op dit apparaat speel je nu als <b>${esc(p.name)}</b>. Is de code van een andere speler, dan speel je hier daarna als die speler.</p>` : ""}
       <details class="aplang"><summary>Ik heb een lange spelerscode (VSP-…)</summary>
         <div class="row2"><input id="apLang" placeholder="VSP-…" spellcheck="false" autocomplete="off"><button class="btn line" id="apLangGo">Verder spelen</button></div></details>`);
+    if (vh){ $("apGo").onclick = () => gebruik(); $("apGo").focus({ preventScroll: true }); return; }
     const inp = $("apIn");
     inp.addEventListener("input", () => {
       const c = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -331,7 +340,7 @@ const Apparaat = (() => {
     if (demo){ msg.textContent = "Dit is een voorbeeld: hier wordt niet echt gekoppeld."; return; }
     const p = online.player();
     /* speel je hier al onder een naam, dan eerst bevestigen; je oude spelerscode bewaren we voor de zekerheid */
-    if (p && zeker !== (lang || code)){ zeker = lang || code; msg.textContent = `Weet je het zeker? Tik nogmaals op ${lang ? "‘Verder spelen’" : "‘Koppel’"}. Is de code van ${p.name}, dan verandert er niets.`; return; }
+    if (p && zeker !== (lang || code)){ zeker = lang || code; msg.textContent = `Weet je het zeker? Tik nogmaals op ${Verhuis.aankomst() ? "‘Speel verder’" : lang ? "‘Verder spelen’" : "‘Koppel’"}. Is de code van ${p.name}, dan verandert er niets.`; return; }
     zeker = "";
     knop.disabled = true; msg.textContent = "Even geduld…";
     try {
@@ -341,18 +350,19 @@ const Apparaat = (() => {
         if (!r || !r.ok){
           knop.disabled = false;
           msg.textContent = r && r.reden === "druk" ? "Er werd net te vaak een foute code geprobeerd. Wacht een paar minuten en probeer het opnieuw."
+            : Verhuis.aankomst() ? "Deze link is verlopen of al gebruikt. Ga terug naar het oude adres en tik nog een keer op ‘Verhuis mee’."
             : "Deze code klopt niet of is verlopen. Maak op je andere apparaat een nieuwe code.";
           return;
         }
         vsp = "VSP-" + r.id + "." + r.key;
       }
       const a = online.account();
-      if (a && vsp.toLowerCase() === ("VSP-" + a.id + "." + a.key).toLowerCase()){ sluit(); toast("Dit apparaat was al gekoppeld. Alles is gelijk."); online.haalVoortgang(); return; }
+      if (a && vsp.toLowerCase() === ("VSP-" + a.id + "." + a.key).toLowerCase()){ sluit(); toast("Dit apparaat was al gekoppeld. Alles is gelijk."); online.haalVoortgang(); Verhuis.gelukt(); return; }
       if (p) zet(K.vorige, { name: p.name, code: "VSP-" + p.id + "." + p.key, op: new Date().toISOString() });
       const name = await online.koppel(vsp);
       sluit();
       online.naKoppel(name);
-      meld(true).catch(() => {});
+      meld(true).catch(() => {}).then(() => Verhuis.gelukt());
       if (VIEW === "profiel") Profiel.naNaam();
     } catch(e){
       knop.disabled = false;
@@ -377,7 +387,7 @@ const Apparaat = (() => {
   function stappen(s){
     const o = Nieuw.ONDERDELEN.find(x => x.id === "apparaten"); if (!o) return [];
     const app = isApp() || (s && s.app), twee = s && s.n >= 2;
-    return o.stappen.filter(st => !(st.wat === "app" && app) && !(st.wat === "koppel" && twee));
+    return o.stappen.filter(st => !(st.wat === "app" && (app || Verhuis.balk())) && !(st.wat === "koppel" && twee));
   }
   Wachtrij.voeg({ id: "apparaten", prio: 2.5, combi: true, naam: "Vestigia op je apparaten",
     async kan(){
@@ -403,5 +413,6 @@ const Apparaat = (() => {
     if (online.enabled && online.account()) meld().catch(() => {});
   }
   const linkWacht = () => { try { return !!sessionStorage.getItem(K.in); } catch(e){ return false; } };
-  return { start, meld, sectie, bind, app, koppel, invoer, verwerkLink, linkWacht, nummer, isApp, stand };
+  const blad = (titel, caps, html) => toon(kop(titel, caps) + html);      // voor het verhuisloket (js/verhuis.js)
+  return { blad, sluit, start, meld, sectie, bind, app, koppel, invoer, verwerkLink, linkWacht, nummer, isApp, stand };
 })();

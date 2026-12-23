@@ -6,7 +6,7 @@
    Gebruik:  node tools/testversie.mjs */
 import fs from "fs";
 import path from "path";
-import { ROOT } from "./laad.mjs";
+import { ROOT, APP_BESTANDEN } from "./laad.mjs";
 
 const ECHT = "qspjhhqpcpfbkwyeejoi", TEST = "pduvmzctxujzmqxbnlky";
 const ADRES = `https://${TEST}.supabase.co`, SLEUTEL = "sb_publishable_W73uxy696oBVJQRQdn_zOA_fmb5Uu1U";   // openbaar, mag in de app staan
@@ -21,10 +21,12 @@ function vervang(f, wat, door){
 fs.rmSync(UIT, { recursive: true, force: true });
 fs.mkdirSync(UIT);
 /* alleen wat de app zelf nodig heeft */
-for (const f of ["index.html", "bibliotheek.html", "app.webmanifest", "sw.js", "css", "data", "fonts", "icons", "js"]) fs.cpSync(path.join(ROOT, f), uit(f), { recursive: true });
+for (const f of APP_BESTANDEN) fs.cpSync(path.join(ROOT, f), uit(f), { recursive: true });
 
 fs.writeFileSync(uit("config.js"), `/* TESTVERSIE: praat met de testdatabase, niet met de echte. */
-window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true };
+window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true,
+  /* rij 188: dezelfde testversie staat op twee adressen, zodat het verhuizen echt te proberen is (zie testversie.yml) */
+  verhuizing: { stand: "balk", oud: ["oud.vestigia-test.pages.dev"], nieuw: "https://vestigia-test.pages.dev/" } };
 `);
 vervang("index.html", "<title>Vestigia</title>", '<title>TEST – Vestigia</title>\n<meta name="robots" content="noindex">');
 vervang("index.html", 'name="apple-mobile-web-app-title" content="Vestigia"', 'name="apple-mobile-web-app-title" content="Vestigia TEST"');

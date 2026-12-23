@@ -4,12 +4,15 @@
 (function(){
   "use strict";
   var BEWAARD = "testmenu:bewaard";
+  var OUD = "https://oud.vestigia-test.pages.dev/";
   var GROEPEN = [
     ["1 januari naspelen", [["Intro, dan Wrapped, dan pas Vesti", januari]]],
     ["Uiterlijk", [["Nieuw uiterlijk", "?uiterlijk=nieuw"], ["Oud uiterlijk", "?uiterlijk=oud"]]],
+    ["Verhuizen (188)", [["1. Oud adres: maak hier een speler en speel iets", OUD + "?verhuis=uit"], ["2. Oud adres met de balk ‘Verhuis mee’", OUD + "?verhuis=balk"],
+      ["3. Oud adres, alleen nog het loket", OUD + "?verhuis=loket"], ["Nieuw adres", "https://vestigia-test.pages.dev/"]]],
     ["Overig", [["Gewoon spelen", "./"]]]
   ];
-  function ga(q){ location.href = q === "./" ? "./" : "./" + q; }
+  function ga(q){ location.href = q === "./" || /^https:/.test(q) ? q : "./" + q; }
   /* de huidige testspeler gaat opzij en komt terug via ‘Terug naar mijn testspeler’ */
   function opzij(){
     var alles = localStorage.getItem(BEWAARD);

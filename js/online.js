@@ -456,6 +456,18 @@ const online = (() => {
     } else { await syncNu(); await flush(); }
     return "VSP-" + a.id + "." + a.key;
   }
+  /* rij 188: alles zeker op de server vóór het verhuizen. Anders dan syncNu() geeft dit een fout als het niet lukt, en het haalt
+     eerst op wat er al staat: speelde je intussen op het nieuwe adres, dan mag dit oude apparaat dat niet overschrijven. */
+  async function bewaarZeker(){
+    if (!account()) await koppelcode();
+    const a = account(), prog = await rpc("get_progress", { p_id: a.id, p_key: a.key });
+    if (prog && (prog.dex || prog.dexId)) mergeProgressData(prog);
+    await flush();
+    const st = store.get(), dex = st.dex || {};
+    clearTimeout(syncT);
+    await rpc("save_progress", { p_id: a.id, p_key: a.key, p_progress: voortgangVoorServer(progressData(st, true)),
+      p_found: TARGETS.filter(t => dex[t.id] && dex[t.id].w > 0).length, p_trophies: earned(st).length });
+  }
   /* een code van een ander apparaat gebruiken: spelerscode = verder spelen als die speler, koppelcode = koppelen */
   async function koppel(code){
     const m = String(code || "").trim().match(/^VSP-([0-9a-f-]{36})\.([0-9a-f]{64})$/i);
@@ -491,7 +503,7 @@ const online = (() => {
       rpc("lw_bekeken_log", { p_id: p.id, p_key: p.key, p_soort: soort, p_waar: waar }).catch(() => {});
     } catch(e){}
   }
-  return { enabled, rpc, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
+  return { enabled, rpc, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, bewaarZeker, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
            setMode: (m, s) => { rankMode = m; if (s !== undefined) setScope(s); else renderRank(); } };
 })();
 

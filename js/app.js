@@ -83,6 +83,7 @@ function start(){
   Duel.start();
   Spelerskaart.start();
   Apparaat.start();
+  if (Verhuis.start()) return;                                   // rij 188: het verhuisloket staat er, verder start er niets
   /* update 179: vraag de browser om de opslag niet zelf op te ruimen (anders ben je zomaar uitgelogd, zoals Lars op 12 dec).
      Chrome op Android geeft dit meestal stil voor een geïnstalleerde app; Safari vanaf iOS 17. Een ‘nee’ verandert niets. */
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(al => al || navigator.storage.persist()).catch(() => {}); } catch(e){}
@@ -144,7 +145,7 @@ async function naarAndereBrowser(viaEdge){
   let code;
   try { code = await online.koppelcode(); }
   catch(e){ msg.textContent = foutTekst(e, "Dat lukt nu niet.", false); return; }
-  const link = location.origin + location.pathname + "#koppel=" + encodeURIComponent(code);
+  const link = (Verhuis.basis() || location.origin + location.pathname) + "#koppel=" + encodeURIComponent(code);
   if (viaEdge){ location.href = "microsoft-edge:" + link; msg.textContent = "Edge wordt geopend. Gebeurt er niets? Kopieer dan de link en plak hem in Edge."; return; }
   try { await navigator.clipboard.writeText(link); msg.textContent = "Link gekopieerd. Plak hem in de adresbalk van Chrome of Edge. Deel hem met niemand: met deze link speel je als jou."; }
   catch(e){ msg.innerHTML = `Kopieer deze link en plak hem in Chrome of Edge. Deel hem met niemand.<input class="iplink" readonly value="${esc(link)}">`; const i = msg.querySelector("input"); i.focus(); i.select(); }
@@ -183,6 +184,7 @@ function installUitleg(){
   if ($("ipChrome")) $("ipChrome").onclick = () => naarAndereBrowser(false);
 }
 async function installApp(){
+  if (Verhuis.balk()) return Verhuis.open();                     // rij 188: niet meer op het oude adres installeren
   if (!installEvt){ installUitleg(); return; }
   installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = window.__installEvt = null;
 }
