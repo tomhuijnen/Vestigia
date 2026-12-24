@@ -446,7 +446,7 @@ const BIEB_TEKST = {
     leefgebied:[
       "Hij houdt van overgangen tussen bos, akker en grasland, waar het meeste voedsel is. Hij eet vooral woelmuizen, konijnen en hazen, maar ook vogels, eieren, insecten, fruit, bessen, aas en afval. Een territorium is meestal 100 tot 400 ha, in een stad soms maar 20.",
       "Vroeger zat de vos vooral op de hoge gronden in het oosten, zuiden en Utrecht. Hij heeft zich uitgebreid naar het noorden, het westen en de duinen. Van nature komt hij niet op de Waddeneilanden voor."],
-    kal:[["Paartijd","bb0000000000"],["Jongen in het hol, vanaf half juni boven","000jjj000000"],["Jongen zoeken een eigen gebied","00000000bbb0"]],
+    kal:[["Paartijd","bb000000000b"],["Jongen in het hol, vanaf half juni boven","000jjj000000"],["Jongen zoeken een eigen gebied","00000000bbb0"]],
     na:"Een worp telt meestal 4 of 5 jongen. Vier op de vijf jonge vossen overleven het eerste jaar niet. Een gevonden jong vosje kun je het best laten liggen: vaak neemt de moeder of een andere vos het weer op.",
     bescherming:["Nationaal beschermd (Omgevingswet, bijlage IX). Toch mag hij in grote delen van het land het hele jaar worden bejaagd bij schade, behalve in steden en sommige natuurgebieden. Kippen beschermen kan het best met een dicht nachthok of schrikdraad."],
     veld:["Een vossenhol kan van maart tot en met juni jongen bevatten: dan niet verstoren.",
@@ -468,7 +468,7 @@ const BIEB_TEKST = {
     na:"Na de bronst in de zomer ligt het embryo maandenlang stil en groeit pas vanaf eind december verder. Eind mei of begin juni komen er meestal twee kalfjes met witte vlekken.",
     bescherming:["Nationaal beschermd (Omgevingswet, bijlage IX). Het aantal wordt geregeld door de jacht. Verkeer, loslopende honden en verdrinking zijn belangrijke doodsoorzaken. Een kalfje dat alleen in het gras ligt, is niet verlaten."],
     veld:["Grasland van mei tot half juni niet maaien zonder eerst kalfjes te laten opsporen, bijvoorbeeld met een drone.",
-          "Een gevonden kalf niet aanraken: de moeder komt het een paar keer per dag zogen."],
+          "Een gevonden kalf niet aanraken: de moeder komt het vaak, maar steeds kort zogen."],
     kal2:[["Kalveren in het gras","0000xx000000"]],
     bronnen:"Zodion, soortpagina ree" },
   edelhert: { fam:"Hertachtigen", rl:"thans niet bedreigd",
@@ -689,7 +689,7 @@ const BIEB_TEKST = {
       ["Staart","Korter dan een derde van de lichaamslengte, maar duidelijk langer dan bij de veldmuis. De noordse woelmuis heeft een veel langere staart."],
       ["Vraatsporen","Gras- en zeggestengels in stukjes van ongeveer 5 cm, waarvan alleen het merg is opgegeten. In de winter knaagt hij jonge eiken en beuken vlak boven de grond aan."],
       ["Paadjes","Gangetjes van ongeveer 3 cm breed onder de vegetatie, vaak lastig te volgen."],
-      ["Braakballen","In braakballen van kerkuil en bosuil zitten bijna altijd schedeltjes van aardmuizen."]],
+      ["Braakballen","In braakballen van kerkuil en ransuil zitten bijna altijd schedeltjes van aardmuizen."]],
     leefgebied:[
       "De aardmuis houdt van vochtig, ruig terrein met een dichte kruidlaag: hoog grasland, jonge bosaanplant, heide, hoogveen en moeras. Een jonge aanplant wordt ongeschikt zodra de bomen het gras gaan beschaduwen. Hij eet vooral de sappige onderkant van grasstengels.",
       "Hij komt bijna overal in Nederland veel voor, iets minder in het noordwesten. Op Vlieland, Terschelling en Schiermonnikoog ontbreekt hij."],
@@ -729,7 +729,7 @@ const BIEB_TEKST = {
     bronnen:"Zodion, soortpagina gewone bosspitsmuis" },
   dwergspitsmuis: { fam:"Spitsmuizen", rl:"thans niet bedreigd",
     maten:[["Kop-romp","4–6,4 cm"],["Staart","3,3–4,7 cm"],["Gewicht","2,5–5,5 g"]],
-    intro:"Een van de kleinste zoogdieren van Nederland, ongeveer zo groot als een walnoot. De rug en flanken zijn zandbruin tot donkerbruin, de buik grauwwit, met de grens laag op de flank. Hij heeft een korte, smalle snuit en oortjes die bijna helemaal in de vacht verdwijnen.",
+    intro:"Het kleinste zoogdier van Nederland, ongeveer zo groot als een walnoot. De rug en flanken zijn zandbruin tot donkerbruin, de buik grauwwit, met de grens laag op de flank. Hij heeft een korte, smalle snuit en oortjes die bijna helemaal in de vacht verdwijnen.",
     herkenning:[
       ["Staart","Relatief lang (70 tot 80% van het lichaam), dicht behaard en duidelijk ingesnoerd bij de basis."],
       ["Verschil met de huisspitsmuis","De huisspitsmuis heeft oren die duidelijk uitsteken, een staart met lange zilverwitte haren en witte tanden."],
@@ -799,7 +799,7 @@ const BIEB_TEKST = {
     leefgebied:[
       "Hij leeft aan rotskusten, op zandplaten, in riviermondingen en op stranden. Hij eet vooral vis van de bodem, zoals zandspiering, kabeljauw, wijting en platvis, en meer rondvis dan de gewone zeehond. Sinds kort weten we dat hij ook bruinvissen en gewone zeehonden doodt.",
       "In de middeleeuwen werd hij in de Waddenzee uitgeroeid. Sinds 2006 krijgt hij weer jongen in de Voordelta. In 2024 werden er in de Waddenzee ongeveer 7800 geteld en in 2023 in de Delta zo'n 3500. Een deel komt van de Britse eilanden."],
-    kal:[["Pups in de Waddenzee (ongeveer 400 per jaar)","jj000000000j"],["Verharen","bbb000000000"]],
+    kal:[["Pups in de Waddenzee (ongeveer 400 per jaar)","jj00000000jj"],["Verharen","bbb00000000b"]],
     na:"De pups worden geboren op zandplaten die alleen bij springtij overstromen. Ze drinken twee tot drie weken en komen dan 1,5 tot 2 kg per dag aan.",
     bescherming:["Nationaal beschermd (Omgevingswet, bijlage IX) en opgenomen in bijlage II en V van de Habitatrichtlijn. Hoog water op de werpplaatsen, visnetten, verstoring door toerisme en vervuiling zijn de grootste bedreigingen. Het verbod op PCB's en DDT heeft hem geholpen."],
     veld:["In de winter liggen op de zandplaten pups die nog niet kunnen zwemmen: daar extra afstand houden.",
@@ -2585,7 +2585,7 @@ const BIEB_TEKST = {
     bronnen:"De Vlinderstichting, soortpagina pimpernelblauwtje" },
   "donker-pimpernelblauwtje": { fam:"Blauwtjes", rl:"ernstig bedreigd",
     maten:[["Voorvleugel","ca. 17 mm"],["Generaties","1 per jaar"]],
-    intro:"Het donker pimpernelblauwtje is donkerder dan zijn naamgenoot: mannetjes zijn dof donkerblauw met een bruine waas, vrouwtjes bruin met wat blauw bij de vleugelwortel. Net als het pimpernelblauwtje groeit zijn rups op in een mierennest. In Nederland is hij uiterst zeldzaam.",
+    intro:"Het donker pimpernelblauwtje is donkerder dan zijn naamgenoot: mannetjes zijn dof donkerblauw met een bruine waas, vrouwtjes bruin met wat blauw bij de vleugelwortel. Net als het pimpernelblauwtje groeit zijn rups op in een mierennest. In 2024 werd er in Nederland geen enkele meer gezien.",
     herkenning:[
       ["Onderkant","Kaneelbruin, met hooguit een rij vage vlekjes langs de achterrand: het betrouwbaarste kenmerk."],
       ["Verschil met het pimpernelblauwtje","Dat vliegt eerder, kiest kleinere bloemhoofdjes en legt één ei per hoofdje."]],
@@ -2610,7 +2610,7 @@ const BIEB_TEKST = {
     na:"De winter brengt hij door als pop, verstopt tussen het strooisel op de bodem.",
     bescherming:["Streng beschermd (Habitatrichtlijn bijlage IV), al geldt hij in Nederland zelf niet als bedreigd."],
     veld:["Als nachtvlinder komt hij op licht: tijdens de vliegtijd kun je hem met een lichtval tellen.",
-          "Laat teunisbloemen en wilgenroosjes op open, vochtige plekken staan."],
+          "Laat teunisbloemen en harige wilgenroosjes op open, vochtige plekken staan."],
     bronnen:"De Vlinderstichting, soortpagina teunisbloempijlstaart" },
   "grote-vos": { fam:"Aurelia's", rl:"kwetsbaar",
     maten:[["Voorvleugel","27–32 mm"],["Generaties","1 per jaar"]],
@@ -2653,7 +2653,7 @@ const BIEB_TEKST = {
     leefgebied:[
       "Hij leeft in vochtig, gevarieerd gemengd bos of loofbos, zoals elzenbroekbos, waar de kamperfoelie in de halfschaduw groeit. De vlinders vliegen op open plekken, brede bospaden en bosranden. 's Ochtends komen ze lager om te drinken, van mest, rottend fruit of braamnectar.",
       "Tussen 1960 en 2000 nam hij steeds verder af; in 2000 was hij teruggevallen tot een kwart van zijn stand in 1992. Daarna herstelde hij sterk, mede door gericht natuurbeheer. Hij komt nu weer voor in Limburg, Noord-Brabant, Gelderland en Overijssel, en heeft Flevoland gekoloniseerd."],
-    kal:[["Vliegtijd","00000bbb0000"],["Rups (overwintert in een opgerold blad)","jjjj000jjjjj"]],
+    kal:[["Vliegtijd","00000bbb0000"],["Rups (overwintert in een gevouwen blad)","jjjj000jjjjj"]],
     na:"Elk eitje komt apart bovenop een bladtop, op een halve tot anderhalve meter hoogte, vooral op kamperfoelie die zich om een boomstam windt. De half volgroeide rups overwintert in een tentje van een half opgegeten blad, dat hij met het steeltje aan de stengel vastspint.",
     bescherming:["Nationaal beschermd onder de Omgevingswet (bijlage IX)."],
     veld:["Laat wilde kamperfoelie in de halfschaduw langs bospaden staan.",
@@ -2714,7 +2714,7 @@ const BIEB_TEKST = {
       ["Verwarring","Het morgenrood heeft een lichtbruine onderkant met duidelijke witte vlekken; ook de kleine en de rode vuurvlinder lijken erop."]],
     leefgebied:[
       "Hij leeft in laagveen met een mozaïek van open veenmosriet, riet en hooiland, en heeft grote oppervlakten nodig. Zijn waardplant is waterzuring. Voor nectar kiezen de vlinders vooral grote kattenstaart.",
-      "Hij komt alleen voor in drie laagveengebieden in Noordwest-Overijssel en Zuidoost-Friesland, waaronder De Weerribben en de Rottige Meente. Sinds de jaren vijftig gaat hij gestaag achteruit; De Weerribben lijkt nu het belangrijkste bolwerk."],
+      "Hij komt alleen nog voor in het laagveen van Noordwest-Overijssel en Zuidoost-Friesland, in De Weerribben en de Rottige Meente. Bij de Brandemeer is hij sinds 2024 verdwenen. Sinds de jaren vijftig gaat hij gestaag achteruit; De Weerribben lijkt nu het belangrijkste bolwerk."],
     kal:[["Vliegtijd","00000bbb0000"],["Rups (overwintert half volgroeid)","jjjjj00jjjjj"]],
     na:"Elk eitje komt apart bovenop een blad van waterzuring, vaak aan de waterkant of in open riet; één plant kan er ruim honderd dragen. Jonge rupsen eten van de onderkant en laten 'venstertjes' achter. Van ei tot volgroeide rups sterft 90 tot 98% van de dieren.",
     bescherming:["Streng beschermd (Habitatrichtlijn bijlage II en IV). Hij geldt als ernstig bedreigd. Hij is afhankelijk van een specifiek mozaïek in het laagveen."],
@@ -2723,7 +2723,7 @@ const BIEB_TEKST = {
     bronnen:"De Vlinderstichting, soortpagina grote vuurvlinder" },
   "bruine-eikenpage": { fam:"Kleine pages en blauwtjes", rl:"bedreigd",
     maten:[["Voorvleugel","ca. 16 mm"],["Generaties","1 per jaar"]],
-    intro:"De bruine eikenpage is een donkerbruin vlindertje met een klein staartje; het vrouwtje heeft een oranje vlek op de voorvleugel. Hij legt zijn eitjes op kleine, magere eikjes in de zon. Uit het binnenland is hij grotendeels verdwenen.",
+    intro:"De bruine eikenpage is een donkerbruin vlindertje met een klein staartje; het vrouwtje heeft een oranje vlek op de voorvleugel. Hij legt zijn eitjes op kleine eikjes: jonge boompjes, of boompjes die kwijnen in de schaduw of op arme grond. Uit het binnenland is hij grotendeels verdwenen.",
     herkenning:[
       ["Onderkant","Een dunne rij witte vlekjes, die bij de binnenrandhoek onregelmatig zigzagt, met zwart omrande rode maanvlekjes."],
       ["Verwarring","De iepenpage en de pruimenpage hebben een duidelijkere W en altijd blauwe vlekjes bij het staartje."]],
@@ -2738,7 +2738,7 @@ const BIEB_TEKST = {
     bronnen:"De Vlinderstichting, soortpagina bruine eikenpage" },
   kommavlinder: { fam:"Dikkopjes", rl:"bedreigd",
     maten:[["Voorvleugel","12–15 mm"],["Generaties","1 per jaar"]],
-    intro:"De kommavlinder is een dikkopje van droge, schrale graslanden en heide. Op de grijsgroene onderkant van zijn achtervleugel zitten witte vlekjes, met dicht bij het lijf een grotere vlek: de 'komma'. Hij drinkt veel nectar en vliegt pas in de nazomer.",
+    intro:"De kommavlinder is een dikkopje van droge, schrale graslanden en heide. Op de grijsgroene onderkant van zijn achtervleugel zitten witte vlekjes, met dicht bij het lijf een grotere vlek: de 'komma'. Hij drinkt veel nectar en vliegt van half juli tot eind augustus.",
     herkenning:[
       ["Man en vrouw","Alleen het mannetje draagt boven op de voorvleugel een grote geurstreep."],
       ["Verwarring","Het groot dikkopje heeft ook vlekjes, maar die zijn geelbruin en minder opvallend, en een komma ontbreekt."]],
@@ -2805,7 +2805,7 @@ const BIEB_TEKST = {
       ["Verwarring","De oostelijke witsnuitlibel, met een minder knotsvormig achterlijf, een vagere grijze waas alleen aan de basis en zwarte vleugelvlekjes."]],
     leefgebied:[
       "Hij leeft bij schone, plantenrijke vennen, plassen, petgaten en dode rivierarmen. Een mannetje kiest graag een drijvend blad van waterlelie of gele plomp, een paar meter van de kant, als uitvalsbasis voor rondjes boven het water.",
-      "Jonge dieren die nog niet geslachtsrijp zijn, houden zich op in bomen en langs bosranden, verder van het water. Hij koloniseert nieuwe plekken niet gemakkelijk."],
+      "Jonge dieren die nog niet geslachtsrijp zijn, houden zich op in bomen en langs bosranden, verder van het water. Lang gold hij als een libel die moeilijk nieuwe plekken vindt, maar de laatste jaren blijkt hij dat prima te kunnen als het water geschikt is."],
     kal:[["Vliegtijd","0000bbb00000"],["Larve in het water","jjjjjjjjjjjj"]],
     na:"Ook deze larven overwinteren twee keer en kruipen vooral in de eerste helft van juni uit. Het vrouwtje legt alleen: ritmisch tikt ze met haar achterlijfspunt op het water, zodat de kleine bruine eitjes naar de ondergedoken waterplanten zinken.",
     bescherming:["Streng beschermd (Habitatrichtlijn bijlage IV)."],
