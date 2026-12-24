@@ -2757,21 +2757,21 @@ const SPECIES = [
       "Grote, zwart glanzende braakballen met complete schedeltjes.",
       "Een hartvormige, witte sluier."
     ] },
-    { bron:"Vogelbescherming, vogelgids kerkuil", sl:{ i:4, t:"Een witte hartvormige sluier. Hij jaagt in een langzame zoekvlucht laag boven het land of vanaf lage zitposten, en is gevoelig voor winters met lange vorst en sneeuw." }, wn:[
+    { bron:"Vogelbescherming, vogelgids kerkuil", sl:{ i:4, t:"Een witte hartvormige sluier. Hij vliegt traag en laag over het land of loert vanaf een paaltje. Een winter met veel sneeuw en vorst is zwaar voor hem." }, wn:[
       "Overijssel, februari. Al een week vorst en sneeuw.",
       "Een polder met lange, ruige wegbermen.",
       "Een laag paaltje langs een stille weg.",
-      "In het donker glijdt iets lichts in een langzame zoekvlucht laag boven de berm; er klinkt een spookachtige krijs in plaats van een hoe-hoe.",
+      "In het donker zweeft iets lichts traag en laag over de berm; het krijst, in plaats van hoe-hoe te roepen.",
       "Een geelbruine, gespikkelde onderkant, lange poten en een witte, hartvormige sluier."
     ] },
-    { bron:"Vogelbescherming, vogelgids kerkuil", sl:{ i:3, t:"Op het nest blaast en krijst hij. Met jongen in de kast begint hij al vroeg in de schemering te jagen." }, wn:[
+    { bron:"Vogelbescherming, vogelgids kerkuil", sl:{ i:3, t:"Op het nest blaast en krijst hij. Heeft hij jongen te voeren, dan gaat hij al op pad voordat het echt donker is." }, wn:[
       "Betuwe, juli. Kort na zonsondergang.",
       "Een afwisselend landschap met grasland, akkers met kruidenrijke randen en een paar bosjes.",
       "Een schuur met een nestkast achter een gat in de topgevel.",
       "Uit de kast klinkt aanhoudend geblaas en gekrijs; nog vroeg in de schemering vertrekt er een volwassen dier om te jagen.",
       "Lange poten, een geelbruine, gespikkelde onderkant en een hartvormige gezichtssluier."
     ] },
-    { bron:"Vogelbescherming, vogelgids kerkuil", sl:{ i:3, t:"Hij kan broeden van februari tot ver in het najaar, vooral in muizenrijke jaren. De jongen komen niet tegelijk uit het ei en verschillen dus in grootte." }, wn:[
+    { bron:"Vogelbescherming, vogelgids kerkuil", sl:{ i:3, t:"In een goed muizenjaar kan hij in november nog jongen hebben. Die komen na elkaar uit het ei en verschillen dus in grootte." }, wn:[
       "Rivierengebied, november. Een zachte herfst.",
       "Wijde graslanden met dijken en ruige bermen, waar het dit jaar wemelt van de veldmuizen.",
       "Een nestkast in een stal, op een rustige, donkere plek.",
@@ -3020,7 +3020,7 @@ const SPECIES = [
 { id:"oehoe", no:520, g:"B", n:"Oehoe", s:"Bubo bubo", r:"VRJ", l:65, zz:"Z", twin:null,
   h:["BOS"], a:["NACHT","SCHEMER"], v:["GEW"], b:["STEEN","GEB"], w:["ACT"],
   x:"ransuil",
-  t:"De ransuil heeft ook oranje ogen en oorpluimen, maar is ruim de helft kleiner, broedt in oude kraaiennesten en eet vooral muizen.",
+  t:"De ransuil heeft ook oranje ogen en oorpluimen, maar is ongeveer half zo groot, broedt in oude kraaiennesten en eet vooral muizen.",
   cs:[
     { sl:{ i:4, t:"Oranje ogen, oorpluimen en een lengte van zo'n 65 cm. Hij is de grootste uil van Europa." }, bron:null, wn:[
       "Limburg, februari.",
@@ -3034,7 +3034,7 @@ const SPECIES = [
       "Een rivierdal met akkers, bos en een oude groeve.",
       "Een richel in een steile groevewand.",
       "Grote donzige jongen zitten op de richel; de ouders brengen 's nachts een egel en een jonge buizerd.",
-      "Groot, tot 70 cm, met oorpluimen en oranje ogen."
+      "Groot, tot 75 cm, met oorpluimen en oranje ogen."
     ] },
     { bron:"Vogelbescherming, vogelgids oehoe", sl:{ i:3, t:"Prikkeldraad en drukke wegen zijn een gevaar voor deze grote uil." }, wn:[
       "Limburg, december. Een mistige ochtend.",
@@ -3138,11 +3138,11 @@ const SPECIES = [
       "Een hoog, snel 'kie-kie-kie'; onder de boom witte uitwerpselen en veertjes van vinken.",
       "Klein, met korte vleugels en een lange staart; het mannetje heeft oranje wangen."
     ] },
-    { bron:"Vogelbescherming, vogelgids sperwer", sl:{ i:3, t:"Buiten de broedtijd zitten vrouwtjes vaak in open land. Daar pakken ze soms ook steltlopers zoals kieviten." }, wn:[
+    { bron:"Vogelbescherming, vogelgids sperwer", sl:{ i:3, t:"Buiten de broedtijd zitten vrouwtjes vaak in open land. Daar pakken ze ook grotere prooien, zoals spreeuwen." }, wn:[
       "Groningen, december.",
       "Open akkerland met een paar erven en heggen.",
-      "Een heg langs een akker waar een groep kieviten zoekt naar voedsel.",
-      "Een fors vrouwtje schiet vanachter de heg laag over het land en grijpt een kievit.",
+      "Een heg langs een akker waar een groep spreeuwen zoekt naar voedsel.",
+      "Een fors vrouwtje schiet vanachter de heg laag over het land en grijpt een spreeuw.",
       "Korte, brede vleugels, een lange staart met hoekige punten en lange, dunne gele poten."
     ] },
     { bron:"Vogelbescherming, vogelgids sperwer", sl:{ i:3, t:"Veel sperwers uit Scandinavië en Noord-Rusland trekken overdag langs de kust naar het zuidwesten, van augustus tot november." }, wn:[
@@ -3320,7 +3320,7 @@ const SPECIES = [
       "Een groot heideveld met stuifzand.",
       "Een paaltje aan de rand van de heide.",
       "Een slank dier laat zich vanaf het paaltje op de grond vallen en komt terug met een sprinkhaan; dat doet het telkens weer.",
-      "Een roodbruine rug, korte tenen en een lange staart die in rust ver voorbij de vleugelpunten steekt."
+      "Een roodbruine rug, korte tenen en een staart die veel langer is dan de samengevouwen vleugels."
     ] }
   ] },
 { id:"boerenzwaluw", no:542, g:"B", n:"Boerenzwaluw", s:"Hirundo rustica", r:"VR", l:18, zz:"A", twin:null,
@@ -3428,7 +3428,7 @@ const SPECIES = [
 { id:"zwarte-specht", no:529, g:"B", n:"Zwarte specht", s:"Dryocopus martius", r:"VR", l:46, zz:"Z", twin:null,
   h:["BOS"], a:["DAG"], v:["ONG"], b:["BOOM"], w:["ACT"],
   x:"groene-specht",
-  t:"De groene specht is kleiner en groen met een gele stuit, foerageert vooral op de grond en maakt ronde, kleinere holen.",
+  t:"De groene specht is kleiner en groen met een zwarte vlek rond het oog, foerageert vooral op de grond en maakt ronde, kleinere holen.",
   cs:[
     { sl:{ i:4, t:"Geheel zwart met een rode kruin, zo groot als een kraai. Hij hakt grote, ovale holen." }, bron:null, wn:[
       "Veluwe, februari.",
@@ -3464,19 +3464,19 @@ const SPECIES = [
   x:"zwarte-specht",
   t:"De zwarte specht is veel groter, helemaal zwart met een rode kruin, en hakt grote, ovale holen in beuken.",
   cs:[
-    { sl:{ i:4, t:"Een gele stuit op een groene vogel. Hij zoekt op gazons naar mieren." }, bron:null, wn:[
+    { sl:{ i:4, t:"Een rode kruin en een zwart masker. Hij zoekt op gazons naar mieren en zijn roep klinkt als een schaterlach." }, bron:null, wn:[
       "Een landgoed, april.",
       "Parkachtig landschap.",
       "Grasvelden met veel mieren en oude bomen.",
       "Kegelvormige gaten in het gazon; een harde, schaterende roep.",
-      "Een gele stuit."
+      "Een rode kruin en een zwarte vlek rond het oog."
     ] },
     { bron:"Vogelbescherming, vogelgids groene specht", sl:{ i:3, t:"Hij eet vooral mieren en graaft in de winter zelfs tunnels door de sneeuw tot in mierenhopen. Zijn roep klinkt als een schaterlach." }, wn:[
       "Veluwe, januari. Een week met sneeuw.",
       "Heide met mierenhopen.",
       "Een hoop van rode bosmieren.",
       "Een tunnel door de sneeuw tot in de mierenhoop; een luid, lachend roepen.",
-      "Groen met een rode kruin en een zwart masker."
+      "Een rode kruin, een zwart masker en een stevige, grijze snavel."
     ] },
     { bron:"Vogelbescherming, vogelgids groene specht", sl:{ i:3, t:"Na het uitvliegen blijft de familie weken samen. Jonge dieren zijn over het hele lijf sterk gevlekt." }, wn:[
       "Rotterdam, juli.",
@@ -3490,7 +3490,7 @@ const SPECIES = [
       "Een recreatiebos in een polder.",
       "Een hoge nestkast waarvan de ronde opening aan de rand is vergroot, met verse spaanders eronder.",
       "Een mannetje met een rode baardstreep onder het oog roept een lange, lachende roep; even later kruipt het de kast in.",
-      "Een gelige stuit, een rode kruin en een diep golvende vlucht."
+      "Een rode kruin, een zwart masker en een diep golvende vlucht."
     ] }
   ] },
 { id:"tapuit", no:555, g:"B", n:"Tapuit", s:"Oenanthe oenanthe", r:"VR", l:15, zz:"Z", twin:null,
@@ -4178,7 +4178,7 @@ const SPECIES = [
       "Oost-Brabant, januari. Er ligt een dun laagje sneeuw.",
       "Kleinschalig akkerland met hagen, ruige slootkanten en een bloemenblok.",
       "Een overjarige akkerrand met distels en zaaddragende kruiden, naast een perceel wintertarwe.",
-      "In de sneeuw een rij kuiltjes dicht bij elkaar; in de schemering een schurend, bijna mechanisch roepen. Een groepje van tien gedrongen dieren vliegt laag en snorrend op.",
+      "In de sneeuw een rij kuiltjes dicht bij elkaar. Een groepje van tien gedrongen dieren vliegt laag en snorrend op en roept daarbij.",
       "Grijs en gedrongen, ± 30 cm, met een oranjebruin gezicht, kastanjebruine flankstrepen en een grote donkerbruine vlek op de buik."
     ] },
     { sl:{ i:3, t:"Een legsel van vijftien eieren in een kuiltje in de vegetatie: weinig soorten leggen er zoveel. De kuikens leven eerst alleen van insecten." }, bron:"Sovon en Vogelbescherming, soortpagina patrijs", wn:[
@@ -4195,7 +4195,7 @@ const SPECIES = [
       "Een groep van twaalf gedrongen, grijsbruine dieren vliegt laag op uit de strook en laat een roodbruine staart zien.",
       "Een oranjebruin gezicht, kastanjebruine flankstrepen en een grote donkere vlek op de buik."
     ] },
-    { bron:"Vogelbescherming, vogelgids patrijs", sl:{ i:3, t:"Legsels in juli zijn bijna altijd vervanging van een eerder mislukt nest. In natte voorjaren verhongeren veel kuikens." }, wn:[
+    { bron:"Vogelbescherming, vogelgids patrijs", sl:{ i:3, t:"Een patrijs die in juli nog eieren legt, is meestal aan een tweede poging bezig. Een nat voorjaar overleven veel kuikens niet." }, wn:[
       "Achterhoek, juli. Na weken met veel regen.",
       "Een kleinschalig akkerland met ruige slootkanten.",
       "Dichte begroeiing in een kruidenrijke akkerrand.",
@@ -4356,16 +4356,16 @@ const SPECIES = [
       "Een park met oude eiken en platanen.",
       "Een losse schorsflap waarachter takjes en veertjes zitten.",
       "Een hoog, ijl liedje ‘tie-tie-tietere-tiet’; iets schuift als een muisje omhoog langs de stam.",
-      "Bruin gestreept van boven, vuilwit van onder, met een dunne, gebogen snavel en stijve staartveren."
+      "Bruin gestreept van boven, roomwit van onder, met een dunne, gebogen snavel en stijve staartveren."
     ] },
-    { bron:"Vogelbescherming, vogelgids boomkruiper", sl:{ i:4, t:"Vuilwitte, iets bruinige flanken en een lange snavel. De taigaboomkruiper is zuiverder wit van onder." }, wn:[
+    { bron:"Vogelbescherming, vogelgids boomkruiper", sl:{ i:4, t:"Een roomwitte onderkant en een onopvallende wenkbrauwstreep. De taigaboomkruiper is witter van onder en heeft een duidelijkere wenkbrauwstreep." }, wn:[
       "Zeeland, november. Een koude dag.",
       "Een park met oude populieren.",
       "Stammen met ruwe schors.",
       "Iets kleins klimt spiraalsgewijs omhoog langs een stam en vliegt dan naar de voet van de volgende boom.",
-      "Bruin gestreept, met een dunne gebogen snavel en vuilwitte, iets bruinige flanken."
+      "Bruin gestreept, met een dunne, gebogen snavel, een roomwitte onderkant en een onopvallende wenkbrauwstreep."
     ] },
-    { bron:"Vogelbescherming, vogelgids boomkruiper", sl:{ i:3, t:"Op koude nachten slapen ze dicht tegen elkaar; soms steken er tien of meer staarten uit het bolletje veren." }, wn:[
+    { bron:"Vogelbescherming, vogelgids boomkruiper", sl:{ i:3, t:"In een vriesnacht houden ze elkaar warm: ze slapen als één bal van veren, met alleen de staarten naar buiten." }, wn:[
       "Utrecht, januari. Een strenge vriesnacht.",
       "Een tuin met een paar oude bomen en klimop.",
       "Een smalle spleet in een oude muur onder de klimop.",
@@ -4424,7 +4424,7 @@ const SPECIES = [
       "Een groot zoet meer met dijken en luwe havens.",
       "Een kom achter een strekdam, waar groepjes telkens wegduiken.",
       "Een man die zijn kop ver naar achteren gooit bij de balts; zingende vleugels bij het opvliegen.",
-      "Een zwarte, driehoekige kop met een ronde witte vlek tussen snavel en geel oog."
+      "Een donkergroene, driehoekige kop met een ronde witte vlek tussen snavel en geel oog."
     ] },
     { bron:"Vogelbescherming, vogelgids brilduiker", sl:{ i:4, t:"Het vrouwtje heeft een chocoladebruine kop, een witte halsband en een gele snavelpunt." }, wn:[
       "Veerse Meer, februari. Een koude dag.",
@@ -4440,7 +4440,7 @@ const SPECIES = [
       "Een asgrijs vrouwtje met een bruine kop vliegt het gat in en verdwijnt; het is een van de weinige broedgevallen in het land.",
       "Een grijze snavel met een gele punt, een witte halsband en een wat puntig kopprofiel."
     ] },
-    { bron:"Vogelbescherming, vogelgids brilduiker", sl:{ i:3, t:"Hij is schuw en vliegt al van ver op voor schepen. In de vlucht maken de vleugels een fluitend, bellend geluid." }, wn:[
+    { bron:"Vogelbescherming, vogelgids brilduiker", sl:{ i:3, t:"Schepen laat hij niet dichtbij komen: hij gaat er al op grote afstand vandoor. In de vlucht hoor je zijn vleugels fluiten." }, wn:[
       "Randmeren, februari.",
       "Een breed, ondiep meer tussen polder en vasteland.",
       "Open water ver van de oever, waar een plezierboot langs vaart.",
@@ -4593,7 +4593,7 @@ const SPECIES = [
       "Zuid-Nederland, december. Een vochtig hellingbos.",
       "Een oud loofbos met eiken, beuken en hazelaar.",
       "Een kleine, bestaande holte laag in een rotte stam.",
-      "Een explosief ‘pitsjoe’; zaadjes worden één voor één verstopt in schorsspleten.",
+      "Een explosieve roep; zaadjes worden één voor één verstopt in schorsspleten.",
       "Grijsbruin, met een glanzend zwart kapje en een klein zwart befje."
     ] },
     { bron:"Vogelbescherming, vogelgids glanskop", sl:{ i:4, t:"Een glanzend kapje en geen lichte vleugelvlek. De matkop heeft een dof kapje." }, wn:[
@@ -4613,7 +4613,7 @@ const SPECIES = [
     { bron:"Vogelbescherming, vogelgids glanskop", sl:{ i:3, t:"Hij nestelt in een holte in rottend hout, en kan ook zelf een holte uithakken in droog dood hout. Zijn zang is een metaalachtig 'tiu-tiu-tiu'." }, wn:[
       "Utrechtse Heuvelrug, juni.",
       "Een oud loofbos van tientallen hectare.",
-      "Een dode, droge tak van een eik vlak bij de grond, met een vers uitgehakt gaatje.",
+      "Een dode, droge tak van een eik vlak bij de grond, met een uitgehakt gaatje.",
       "Een ouder voert acht pas uitgevlogen jongen op de takken; ondertussen klinkt een metaalachtig 'tiu-tiu-tiu'.",
       "Vaalbruin, met een zwart, glimmend kapje en een kleine zwarte kinvlek."
     ] }
@@ -4661,7 +4661,7 @@ const SPECIES = [
       "Het Gooi, februari. Een windstille, koude ochtend.",
       "Een gemengd bos met grove dennen en eiken.",
       "Een ‘smidse’: een spleet in een stam vol uitgepikte dennenkegels, met lege kegels eronder.",
-      "Een kort, snel roffel dat ver draagt, en een scherp ‘kik’.",
+      "Een korte, snelle roffel die ver draagt, en een luide, felle roep.",
       "Zwart-wit, met grote witte schoudervlekken en een rode onderstaart."
     ] },
     { bron:"Vogelbescherming, vogelgids grote bonte specht", sl:{ i:4, t:"Grote witte schoudervlekken en een rode onderstaart. Hij roffelt kort en snel." }, wn:[
@@ -4841,7 +4841,7 @@ const SPECIES = [
       "Iets kleins hangt met de buik naar boven aan een wilgenkatje.",
       "Een blauw petje en een gele buik."
     ] },
-    { bron:"Vogelbescherming, vogelgids pimpelmees", sl:{ i:3, t:"Hij is altijd alert en slaat vaak als eerste alarm bij katten of roofvogels. Hij is behendig bij pindasilo's." }, wn:[
+    { bron:"Vogelbescherming, vogelgids pimpelmees", sl:{ i:3, t:"Hij is waakzaam: komt er een kat of roofvogel aan, dan waarschuwt hij vaak vóór alle andere vogels. Hij is behendig bij pindasilo's." }, wn:[
       "Leiden, februari.",
       "Een stadstuin met struiken en een voederplek.",
       "Een pindasilo aan een tak van een appelboom.",
@@ -5980,6 +5980,12 @@ const CASUS_VERSIE = {
   "wilde-kat#4": 2, "witsnuitdolfijn#2": 2, "witsnuitdolfijn#3": 2, "woelrat#1": 2, "woelrat#2": 2,
   // tuimelaar (rij 241, SQL 111)
   "tuimelaar#1": 2, "tuimelaar#2": 2, "tuimelaar#4": 2,
+  // vogels, ronde 1 (rij 241, SQL 112)
+  "boomkruiper#1": 2, "boomkruiper#2": 2, "boomkruiper#3": 2, "bosuil#3": 2, "brilduiker#1": 2,
+  "brilduiker#4": 2, "glanskop#1": 2, "glanskop#2": 2, "glanskop#4": 2, "groene-specht#1": 2,
+  "groene-specht#2": 2, "groene-specht#4": 2, "grote-bonte-specht#1": 2, "kerkuil#2": 2, "kerkuil#3": 2,
+  "kerkuil#4": 2, "oehoe#2": 2, "patrijs#1": 2, "patrijs#4": 2, "pimpelmees#3": 2,
+  "ransuil#3": 2, "sperwer#3": 2, "torenvalk#4": 2,
   "franjestaart#3": 2,
   "gewone-baardvleermuis#1": 2, "gewone-baardvleermuis#2": 2,
   "gewone-grootoorvleermuis#1": 2, "gewone-grootoorvleermuis#2": 2,

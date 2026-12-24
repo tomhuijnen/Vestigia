@@ -1645,7 +1645,7 @@ const BIEB_TEKST = {
     veld:["Blijf op de aangewezen routes als je wandelt of vaart op de Waddenzee of in de Delta."],
     bronnen:"Vogelbescherming, vogelgids eider" },
   brilduiker: { fam:"Eenden, ganzen en zwanen", rl:"gevoelig",
-    maten:[["Spanwijdte","ca. 42 cm"],["Broedparen in NL","2–6"]],
+    maten:[["Lengte","ca. 42 cm"],["Broedparen in NL","2–6"]],
     intro:"De brilduiker is een duikeend met een wat puntige kop. Mannetjes hebben op hun donkergroene kop een witte, ronde wangvlek tussen snavel en oog: de 'bril'. Het vrouwtje is grijs met een bruine kop en een witte halsband. Bijzonder voor een eend: hij broedt in een boomholte.",
     herkenning:[
       ["Mannetje","Groene kop, wit wangvlekje, geel oog, zwarte rug en witte flanken."],
@@ -1966,7 +1966,7 @@ const BIEB_TEKST = {
     leefgebied:[
       "Hij leeft in open boerenland, open bos en bosranden, parken, duinen, heide en moeras, maar mijdt grote, dichte bossen. Hij jaagt in open veld en langs bermen, vooral op veldmuizen, en daarnaast op bosmuizen en kleine vogels. Broeden en rusten doet hij het liefst in naaldbomen.",
       "Vanaf het najaar verzamelen ransuilen zich op vaste roestplaatsen dicht bij hun voedselgebied. Sinds de jaren zeventig is hij sterk achteruitgegaan, vooral in gebieden met intensieve landbouw."],
-    kal:[["Eieren (eind maart tot half april)","00bb00000000"],["Jongen","000jj0000000"],["Winterroestplaatsen","bb00000000bb"]],
+    kal:[["Eieren (eind maart tot half april)","00bb00000000"],["Jongen","000jjj000000"],["Winterroestplaatsen","bb00000000bb"]],
     na:"Hij bouwt geen eigen nest en gebruikt vaak een oud nest van een kraai of ekster. In goede muizenjaren legt hij tot 8 eieren, in slechte jaren broedt hij soms niet. Jonge ransuilen verlaten na zo'n drie weken het nest en klauteren dan door de boomkruin.",
     bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet. Zijn nest is het hele jaar beschermd, en ook gemeenschappelijke winterroestplaatsen zijn beschermd. Op de Rode Lijst van broedvogels staat hij als kwetsbaar. Weinig veldmuizen, het verdwijnen van hagen en houtwallen en minder kraaien- en eksternesten bedreigen hem."],
     veld:["Een kunstnest van takken of een mand kan helpen waar nesten ontbreken.",
@@ -2049,11 +2049,11 @@ const BIEB_TEKST = {
     bronnen:"Vogelbescherming, vogelgids draaihals" },
   "groene-specht": { fam:"Spechten",
     maten:[["Lengte","30–36 cm"],["Broedparen in NL","9.500–11.500"]],
-    intro:"De groene specht is een stevige specht met een groene rug en stuit, een rode kruin en een zwarte vlek rond het oog. Je hoort hem vaker dan je hem ziet: in de late winter en het voorjaar klinkt zijn luide, lachende roep. Hij zoekt zijn eten vooral op de grond.",
+    intro:"De groene specht is een stevige specht met een groene rug, een rode kruin en een zwarte vlek rond het oog. Je hoort hem vaker dan je hem ziet: in de late winter en het voorjaar klinkt zijn luide, lachende roep. Hij zoekt zijn eten vooral op de grond.",
     herkenning:[
       ["Man en vrouw","Het mannetje heeft een rode vlek onder het oog, het vrouwtje een zwarte."],
       ["Jonge vogels","Over het hele lijf sterk gevlekt."],
-      ["Vlucht","Diep golvend, waarbij je de groene rug en stuit goed ziet."]],
+      ["Vlucht","Diep golvend, waarbij je de groene rug goed ziet."]],
     leefgebied:[
       "Hij leeft in open loofbos, hoogstamboomgaarden, parken en oude houtsingels, in kleinschalig landschap met oude bomen, in de duinen en in polders. In grote, open landschappen ontbreekt hij. Hij eet vooral mieren en kan flink tekeergaan op een mierenhoop.",
       "Hij is een echte standvogel. Tussen 1975 en 2000 verdween hij uit veel grote bossen op de zandgronden, maar in de lage delen van Nederland nam hij sterk toe. Sneeuwrijke winters zijn zwaar voor hem, omdat hij dan bijna geen insecten vindt."],
@@ -2201,7 +2201,7 @@ const BIEB_TEKST = {
       "Hij broedt in ouder loofbos van minstens 4 hectare, en ook in bosrijke tuinen. In de zomer eet hij insecten en andere kleine ongewervelden, in de winter vooral zaden. Af en toe legt hij een voorraadje aan.",
       "Hij is een standvogel die nauwelijks trekt. Tot ongeveer 1990 nam hij toe, toen de bossen ouder werden; daarna is zijn aantal ongeveer gelijk gebleven. Strenge winters hebben weinig invloed."],
     kal:[["Broeden (vanaf half april)","000bbb000000"]],
-    na:"Hij broedt in rottend hout, in een nestkast, of in een holte die hij zelf uit dood hout pikt. Een legsel telt meestal 6 tot 9 eieren.",
+    na:"Hij broedt in rottend hout, heel soms in een nestkast, of in een holte die hij zelf uit dood hout pikt. Een legsel telt meestal 6 tot 9 eieren.",
     bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet; het nest is beschermd zolang het in gebruik is. Natuurlijk bosbeheer en ouder wordend loofbos zijn gunstig voor hem."],
     veld:["Laat in een hoek van de tuin een groepje bomen staan, met veel struikgewas.",
           "In de winter komt hij op pindanetjes, voedersilo's en vetbollen."],
