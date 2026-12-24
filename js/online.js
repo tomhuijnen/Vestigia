@@ -17,7 +17,7 @@ const online = (() => {
      moet hier zijn spelerscode plakken in plaats van opnieuw een naam te kiezen (anders: 'naam bezet' of een tweede account). */
   const appApart = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && (navigator.standalone === true ||
     (window.matchMedia && matchMedia("(display-mode: standalone)").matches));
-  async function rpc(fn, args){
+  async function rpc(fn, args, pas){                 // pas: het inlogbewijs van js/inlog.js (rij 185)
     if (navigator.onLine === false){ Veld.zet(true); throw Object.assign(new Error("Geen internet"), { status: 0, offline: true }); }
     /* in het veld is het netwerk vaak traag of half: na 10 seconden geven we het op in plaats van te blijven hangen */
     const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -26,7 +26,7 @@ const online = (() => {
     try {
       r = await fetch(CFG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, {
         method: "POST", signal: ctl ? ctl.signal : undefined,
-        headers: Object.assign({ apikey: CFG.supabaseKey, "Content-Type": "application/json" }, /^eyJ/.test(CFG.supabaseKey) ? { Authorization: "Bearer " + CFG.supabaseKey } : {}),
+        headers: Object.assign({ apikey: CFG.supabaseKey, "Content-Type": "application/json" }, pas ? { Authorization: "Bearer " + pas } : /^eyJ/.test(CFG.supabaseKey) ? { Authorization: "Bearer " + CFG.supabaseKey } : {}),
         body: JSON.stringify(args || {})
       });
     } catch(e){ Veld.mislukt(); throw Object.assign(new Error("Geen verbinding"), { status: 0, offline: true }); }
@@ -117,6 +117,15 @@ const online = (() => {
         opslagGemeld = true; window.__meldFout("save_progress " + e.status + ": " + (e.message || ""), "syncNu");
       }
     }
+  }
+  /* rij 185: alles van dit account op de server zetten en een fout wél laten horen; pas daarna mag dit apparaat leeg */
+  async function bewaarZeker(){
+    const p = account(), st = store.get(), dex = st.dex || {};
+    queueRecentDaily(); await flush();
+    for (let i = 0; i < 20 && logBusy; i++) await new Promise(r => setTimeout(r, 250));
+    if (logBusy || queue().length || (store.get().log || []).some(e => !e.up && GAME[e.m])) throw new Error("bewaar");
+    await rpc("save_progress", { p_id: p.id, p_key: p.key, p_progress: voortgangVoorServer(progressData(st, true)),
+      p_found: TARGETS.filter(t => dex[t.id] && dex[t.id].w > 0).length, p_trophies: earned(st).length });
   }
   function syncSoon(){
     if (!enabled || !account()) return;
@@ -272,11 +281,13 @@ const online = (() => {
         <div class="pal" id="pAl" hidden aria-live="polite"></div>
         <details id="pCodeBox"${appApart() ? " open" : ""}><summary>Ik speel al op een ander apparaat of in een andere browser</summary>
           <p id="pCodeUitleg" style="margin:8px 0 0;font-size:.9em;opacity:.85">${appApart() ? "Speelde je eerder op de webpagina? De app op je beginscherm heeft een eigen geheugen. Open Vestigia op de webpagina, ga naar Mijn profiel → Koppel je apparaten → Koppel een nieuw apparaat, en typ de code van 6 tekens hier in. Kies dus geen nieuwe naam." : "Maak op je andere apparaat een koppelcode: Mijn profiel → Koppel je apparaten. Typ de 6 tekens hier in, of plak je lange spelerscode."}</p>
+          ${typeof Inlog !== "undefined" ? Inlog.link("pMail") : ""}
           <div class="row2" style="margin-top:8px"><input id="pCode" placeholder="ABC 234 of VSP-…" autocapitalize="characters" spellcheck="false"><button class="btn line" id="pLogin">Verder spelen</button></div>
         </details>`;
       $("pJoin").onclick = join;
       $("pName").addEventListener("keydown", e => { if (e.key === "Enter") join(); });
       $("pLogin").onclick = login;
+      if ($("pMail")) $("pMail").onclick = () => Inlog.login();
     }
   }
   /* update 62: een aanmelding die onderweg is. De app maakt zelf de sleutel en bewaart hem vóór het versturen,
@@ -323,7 +334,7 @@ const online = (() => {
     nap(() => prof("naNaam"));
     if (typeof Duel !== "undefined") nap(() => Duel.naNaam());
     nap(queueRecentDaily); nap(syncSoon); nap(() => flush().then(() => refreshWeek()));
-    nap(renderRank); nap(renderMenu);
+    nap(renderRank); nap(renderMenu); nap(() => typeof Inlog !== "undefined" && Inlog.naNaam());
     toast(`Welkom, ${r.name}! Je doet nu mee aan de ranglijst.${extra}`);
   }
   /* 'Speel je al als …?': koppelen met de code van 6 tekens, of (alleen bij 'lijkt') toch deze naam */
@@ -491,7 +502,7 @@ const online = (() => {
       rpc("lw_bekeken_log", { p_id: p.id, p_key: p.key, p_soort: soort, p_waar: waar }).catch(() => {});
     } catch(e){}
   }
-  return { enabled, rpc, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
+  return { enabled, rpc, bewaarZeker, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
            setMode: (m, s) => { rankMode = m; if (s !== undefined) setScope(s); else renderRank(); } };
 })();
 
@@ -579,21 +590,24 @@ function vraagEerst(){
     el.className = "uitleg welkom";
     el.innerHTML = `<div class="wk-kaart" role="dialog" aria-modal="true" aria-labelledby="eerstH">
         <h2 id="eerstH">Speel je al Vestigia?</h2>
-        <p>Heb je Vestigia al eerder gespeeld, op een ander apparaat of in je browser, en ben je hier uitgelogd? Koppel dan met een koppelcode, dan staan je naam en voortgang er meteen weer in.</p>
+        <p>Heb je Vestigia al eerder gespeeld, op een ander apparaat of in je browser, en ben je hier uitgelogd? ${typeof Inlog !== "undefined" && Inlog.aan ? "Gebruik een koppelcode of log in met je e-mail" : "Koppel dan met een koppelcode"}, dan staan je naam en voortgang er meteen weer in.</p>
         <button class="btn wk-door" id="eerstKoppel" type="button">Ja, ik heb een koppelcode</button>
+        ${typeof Inlog !== "undefined" && Inlog.aan ? `<button class="btn line wk-door" id="eerstMail" type="button">Ja, log in met mijn e-mail</button>` : ""}
         <button class="btn line wk-door" id="eerstNieuw" type="button">Nee, ik ben nieuw</button>
       </div>`;
     document.body.appendChild(el);
     $("eerstNieuw").onclick = () => { el.remove(); klaar(); };
-    $("eerstKoppel").onclick = () => {
+    const verder = open => {
       el.remove();
-      Apparaat.invoer();
+      open();
       /* verder pas als het koppelblad dicht is; is er dan voortgang, dan slaan welkom en uitleg zichzelf over */
       const pop = $("appPop");
       if (!pop) return klaar();
       const mo = new MutationObserver(() => { if (pop.hidden){ mo.disconnect(); setTimeout(klaar, 400); } });
       mo.observe(pop, { attributes: true, attributeFilter: ["hidden"] });
     };
+    $("eerstKoppel").onclick = () => verder(() => Apparaat.invoer());
+    if ($("eerstMail")) $("eerstMail").onclick = () => verder(() => Inlog.login());
     $("eerstKoppel").focus({ preventScroll: true });
   });
 }

@@ -1933,6 +1933,11 @@ html.donker .accweg{color:#ff9a8a}
 .acckeus .btn{width:100%; height:auto; min-height:48px; line-height:1.15}
 .accpop .sheet .acckeus .btn.accrood:not(:disabled), .accpop .sheet .acckeus .btn.accrood:not(:disabled):hover{background:#a8352a; color:#fff}
 @media (min-width:480px){ .apsheet .acckeus{grid-template-columns:1fr 1fr} }
+/* rij 185: inloggen met een code per e-mail */
+.inmail{overflow-wrap:anywhere}
+.linklike#inNog:disabled{color:var(--ink-2); text-decoration:none; border:0; background:none; opacity:1; cursor:default}
+.inknop{display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px}
+.inwie{margin:0; display:grid; gap:8px} .inwie dt{font-size:.86rem; color:var(--ink-2)} .inwie dd{margin:0} .inwie dd small{display:block; color:var(--ink-2)}
 .apkeus{display:grid; gap:10px}
 .apkeusknop{all:unset; box-sizing:border-box; cursor:pointer; display:block; padding:14px 16px; border-radius:12px; border:1.5px solid var(--rule); background:var(--leaf)}
 .apkeusknop:hover{border-color:var(--green)}
