@@ -198,6 +198,7 @@ function progressData(st, withLog){
     if (st.oefen) out.oefen = st.oefen;
     if (st.oefenKlaar) out.oefenKlaar = st.oefenKlaar;
     if (st.herhaal) out.herhaal = st.herhaal;          // rij 65: de herhaalset van vandaag
+    const mee = Verhuis.bagage(); if (mee) out.verhuis = mee;      // rij 188: een halve casus vanuit het verhuisloket
   }
   return out;
 }

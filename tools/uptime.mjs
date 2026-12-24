@@ -6,14 +6,16 @@ import fs from "fs";
 import path from "path";
 import { ROOT } from "./laad.mjs";
 
-const APP = process.env.UPTIME_APP || "https://tomhuijnen.github.io/Vestigia/";
 const cfg = fs.readFileSync(path.join(ROOT, "config.js"), "utf8");
+/* rij 188: tijdens de verhuizing ook het nieuwe adres */
+const APPS = [process.env.UPTIME_APP || "https://tomhuijnen.github.io/Vestigia/"];
+if (!process.env.UPTIME_APP && !/verhuizing:\s*\{\s*stand:\s*"uit"/.test(cfg)) APPS.push(/nieuw:\s*"([^"]+)"/.exec(cfg)[1]);
 const pak = naam => (new RegExp(naam + ':\\s*"([^"]+)"').exec(cfg) || [])[1];
 const DB = pak("supabaseUrl"), SLEUTEL = pak("supabaseKey");
 const PAUZE = Number(process.env.UPTIME_PAUZE || 60000), KEREN = 3;
 
 const haal = (url, opties = {}) => fetch(url, { ...opties, signal: AbortSignal.timeout(20000), cache: "no-store" });
-async function pagina(){
+async function pagina(APP){
   const r = await haal(APP); if (!r.ok) throw new Error(`de app geeft ${r.status}`);
   const html = await r.text(), v = (/js\/app\.js\?v=(\d+)/.exec(html) || [])[1];
   if (!v) throw new Error("de pagina is niet die van Vestigia");
@@ -29,7 +31,7 @@ async function database(){
 }
 
 let mis = 0;
-for (const [naam, f] of [["App", pagina], ["Database", database]]){
+for (const [naam, f] of [...APPS.map((u, i) => [i ? "Nieuw adres" : "App", () => pagina(u)]), ["Database", database]]){
   for (let i = 1; i <= KEREN; i++){
     const t = Date.now();
     try { console.log(`✓ ${naam}: ${await f()} (${Date.now() - t} ms)`); break; }
