@@ -12,6 +12,7 @@
       ["Vitrine van een nieuwe speler (voorbeeld)", "?uiterlijk=nieuw&vitrine=demo&leeg=1&ga=vitrine"]]],
     ["Verhuizen (188)", [["1. Oud adres: maak hier een speler en speel iets", OUD + "?verhuis=uit"], ["2. Oud adres met de balk ‘Verhuis mee’", OUD + "?verhuis=balk"],
       ["3. Oud adres, alleen nog het loket", OUD + "?verhuis=loket"], ["Nieuw adres", "https://vestigia-test.pages.dev/"]]],
+    ["Inloggen met je e-mail (185)", [["Open de app en ga naar Mijn profiel", "./"], ["Een leeg apparaat: log in met je e-mail", leegApparaat]]],
     ["Overig", [["Gewoon spelen", "./"]]]
   ];
   function ga(q){ location.href = q === "./" || /^https:/.test(q) ? q : "./" + q; }
@@ -27,6 +28,8 @@
     ["vestigia:tutorial", "vestigia:nav-b", "vestigia:welcomeLater"].forEach(function(k){ localStorage.setItem(k, "1"); });
     ga("?wrapped=demo&vanzelf=1");
   }
+  /* alsof je Vestigia op een nieuwe telefoon opent; je testspeler komt terug via ‘Terug naar mijn testspeler’ */
+  function leegApparaat(){ opzij(); ga("./"); }
   function terug(){
     var o = JSON.parse(localStorage.getItem(BEWAARD) || "{}");
     localStorage.clear(); sessionStorage.clear(); Object.keys(o).forEach(function(k){ localStorage.setItem(k, o[k]); }); ga("./");

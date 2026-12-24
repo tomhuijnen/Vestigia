@@ -1662,7 +1662,7 @@ const BIEB_TEKST = {
     bronnen:"Vogelbescherming, vogelgids brilduiker" },
   ooievaar: { fam:"Ooievaars",
     maten:[["Lengte","100–115 cm"],["Spanwijdte","180–218 cm"]],
-    intro:"De ooievaar is groot en zwart-wit, met snavel en poten in hetzelfde rood. Hij leeft dicht bij mensen en broedt het liefst op een paal, dak of schoorsteen. Halverwege de jaren zeventig was hij bijna uit Nederland verdwenen; nu broeden er weer bijna tweeduizend paren.",
+    intro:"De ooievaar is groot en zwart-wit, met snavel en poten in hetzelfde rood. Hij leeft dicht bij mensen en broedt het liefst op een paal, dak of schoorsteen. Halverwege de jaren zeventig was hij bijna uit Nederland verdwenen; nu broeden er weer zo'n tweeduizend paren.",
     herkenning:[
       ["In de vlucht","De hals is uitgestrekt, de vleugels zijn breed en de poten steken voorbij de staart."],
       ["Geluid","Klepperen met de snavel op het nest, onder meer bij de balts."],
@@ -1670,7 +1670,7 @@ const BIEB_TEKST = {
     leefgebied:[
       "Hij zoekt voedsel in extensief beheerde weilanden en hooilanden, vooral in veenweidegebieden en uiterwaarden met een hoge waterstand. Hij eet kikkers, muizen, mollen en insecten, maar ook regenwormen, hagedissen, jonge vogels en afval.",
       "Nederlandse ooievaars trekken meestal via Spanje en Gibraltar naar Afrika. Ze komen vanaf februari terug en vertrekken vanaf augustus. Minstens een vijfde blijft hier overwinteren, vaak vogels uit het herintroductieprogramma."],
-    kal:[["Aanwezig (een deel overwintert hier)","0mmmmmmm0000"],["Eieren (meestal in april)","000b00000000"],["Jongen op het nest","0000jj000000"]],
+    kal:[["Aanwezig (een deel overwintert hier)","0mmmmmmm0000"],["Eieren (meestal in april)","000b00000000"],["Jongen op het nest","0000jjj00000"]],
     na:"Het legsel van 3 tot 5 eieren wordt ruim een maand bebroed. Pas na ongeveer acht weken verlaten de jongen het nest, en ook daarna voeren de ouders ze nog een tot drie weken.",
     bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet. Het nest is het hele jaar beschermd, omdat ooievaars elk jaar op dezelfde plek terugkeren. Droogte in de Sahel, sterfte tijdens de trek, intensieve landbouw en zwerfafval zoals elastiekjes zijn bedreigingen."],
     veld:["Voer ooievaars niet bij.",
@@ -1787,7 +1787,7 @@ const BIEB_TEKST = {
     leefgebied:[
       "Hij leeft in open en halfopen land met bosjes, houtwallen en weilanden, en steeds vaker in de stad. Hij jaagt vooral vanaf een zitpost laag boven de grond op muizen en jonge konijnen, maar eet ook regenwormen, kevers, amfibieën, jonge vogels en aas.",
       "Hij is het hele jaar in Nederland, en in de winter komen er veel buizerds uit Scandinavië bij. In Nederland broeden 11.500 tot 20.000 paren. Sinds de jaren zeventig is hij sterk toegenomen."],
-    kal:[["Broeden","000bb0000000"],["Jongen op het nest","0000jj000000"]],
+    kal:[["Broeden","000bb0000000"],["Jongen op het nest","0000jjj00000"]],
     na:"Een paar heeft meerdere nesten (horsten) van ongeveer een meter breed in hun territorium en knapt vaak een oud nest op. Het vrouwtje broedt de 2 tot 4 eieren uit, het mannetje brengt eten. Na het uitvliegen worden de jongen nog zes tot acht weken gevoerd.",
     bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet. Het nest is het hele jaar beschermd, omdat het jaar na jaar wordt gebruikt. Op veel plekken wordt hij nog illegaal vervolgd: geschoten, vergiftigd of verstoord. Ook windparken en loodhagel in aas vormen een risico."],
     veld:["Spaar nesten bij werk in bos en werk niet vlak voor of tijdens de broedtijd.",
@@ -1888,7 +1888,7 @@ const BIEB_TEKST = {
       "De meeste Nederlandse houtduiven blijven het hele jaar; in de winter komen er veel vogels uit Duitsland en Scandinavië bij. Er broeden 290.000 tot 580.000 paren in Nederland, maar sinds de jaren zeventig is hij ongeveer een derde afgenomen, vooral door veranderingen in de landbouw."],
     kal:[["Broedtijd (vooral voorjaar en zomer)","00bbbbbbb000"]],
     na:"Hij kan bijna het hele jaar broeden en maakt tot drie legsels per jaar, meestal met twee eieren. Het nest van takken is zo rommelig dat het soms uit de boom valt. Late legsels slagen vaker, omdat er dan minder nesten worden leeggeroofd.",
-    bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet; het nest is beschermd zolang het in gebruik is. Onder strikte voorwaarden mag hij van half oktober tot eind januari bejaagd worden, en bij schade bestreden."],
+    bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet; het nest is beschermd zolang het in gebruik is. Onder strikte voorwaarden mag hij van half oktober tot eind januari bejaagd worden. Of hij bij schade ook bestreden mag worden, verschilt per provincie."],
     veld:["Strooi wintervoer ook op de grond: houtduiven eten veel zaad van de grond.",
           "Een hoge boom in de tuin is een mogelijke nestplaats; in nestkasten broedt hij niet."],
     bronnen:"Vogelbescherming, vogelgids houtduif" },
@@ -2021,7 +2021,7 @@ const BIEB_TEKST = {
     bronnen:"Vogelbescherming, vogelgids ijsvogel" },
   hop: { fam:"Hoppen", rl:"verdwenen uit Nederland (Rode Lijst)",
     maten:[["Lengte","26–28 cm"],["Spanwijdte","44–48 cm"],["Broedparen in NL","11–13 (2025)"]],
-    intro:"De hop is onmiskenbaar: lichtroze-bruin, met zwart-wit gestreepte vleugels, een grote kuif die hij rechtop kan zetten en een lange, iets gebogen snavel. Hij vliegt fladderend, als een grote vlinder. In de jaren zeventig verdween hij als jaarlijkse broedvogel uit Nederland, maar sinds 2012 broedt hij weer af en toe.",
+    intro:"De hop is onmiskenbaar: lichtroze-bruin, met zwart-wit gestreepte vleugels, een grote kuif die hij rechtop kan zetten en een lange, iets gebogen snavel. Hij vliegt fladderend, als een grote vlinder. In de jaren zeventig verdween hij als jaarlijkse broedvogel uit Nederland, maar sinds 2012 broedt hij hier weer, in kleine aantallen.",
     herkenning:[
       ["Geluid","Een hobo-achtige, ver dragende 'hoep-hoep-hoep' in het broedseizoen."],
       ["Gedrag","Hij zoekt zijn voedsel op de grond."]],
@@ -2098,7 +2098,7 @@ const BIEB_TEKST = {
     bronnen:"Vogelbescherming, vogelgids grote bonte specht" },
   "kleine-bonte-specht": { fam:"Spechten",
     maten:[["Lengte","14–16 cm"],["Spanwijdte","26 cm"],["Broedparen in NL","5.800–7.500"]],
-    intro:"De kleine bonte specht is de kleinste specht van Nederland, ongeveer zo groot als een mus. Zijn rug is zwart-wit gebandeerd, en rood onder de staart ontbreekt. Buiten het voorjaar is hij stil en moeilijk te vinden.",
+    intro:"De kleine bonte specht is de kleinste specht van Nederland, ongeveer zo groot als een mus. Zijn rug is zwart-wit gebandeerd, en rood onder de staart ontbreekt. Buiten het voorjaar en de nazomer is hij stil en moeilijk te vinden.",
     herkenning:[
       ["Man en vrouw","Alleen het mannetje draagt een klein rood kapje."],
       ["Geluid","Een hoog, schel 'kie-kie-ki' in snelle reeks. Zijn roffel duurt langer en is zachter dan die van de grote bonte specht, als een naaimachine."]],
@@ -2171,7 +2171,7 @@ const BIEB_TEKST = {
       "Hij blijft meestal het hele jaar in hetzelfde territorium. Van 1980 tot ongeveer 2005 nam hij toe; de laatste tien jaar neemt hij als broedvogel iets af."],
     kal:[["Broeden","00bbbb000000"],["Jongen","000jjj000000"]],
     na:"Het nest ligt hoog in een boom en is gemaakt van twijgen met een bodem van modder. Het is bekleed met wol, veren en gras, en soms met papier of draad. Na het uitvliegen worden de jongen nog vijf weken gevoerd.",
-    bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet; het nest is beschermd zolang het in gebruik is. Hij is in heel Nederland aangewezen als schadesoort, dus grondgebruikers mogen hem onder strikte voorwaarden bestrijden."],
+    bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet; het nest is beschermd zolang het in gebruik is. Hij is in heel Nederland aangewezen als schadesoort, maar of grondgebruikers hem mogen bestrijden, verschilt per provincie."],
     veld:["Zijn oude nesten zijn belangrijk voor de boomvalk, de torenvalk en de ransuil, die zelf geen nest bouwen.",
           "Hij eet zaaigoed, maar ook veel emelten, die schade doen aan gewassen."],
     bronnen:"Vogelbescherming, vogelgids zwarte kraai" },
@@ -2276,7 +2276,7 @@ const BIEB_TEKST = {
       ["Geluid","Een snelle, kwetterende zang, bij het nest en in de vlucht."]],
     leefgebied:[
       "Hij broedt op boerenerven, vooral in open schuren, loodsen en stallen, en ook onder brede dakranden, bruggen en sluizen bij water. Hij vangt in de vlucht insecten, vooral enorme aantallen muggen.",
-      "Hij is in Nederland van april tot oktober en overwintert in Afrika. In de laatste kwart van de twintigste eeuw ging hij sterk achteruit; sinds ongeveer 2000 is zijn aantal stabiel tot licht herstellend."],
+      "Hij is in Nederland van april tot oktober en overwintert in Afrika. In het laatste kwart van de twintigste eeuw ging hij sterk achteruit; sinds ongeveer 2000 is zijn aantal stabiel tot licht herstellend."],
     kal:[["Aanwezig in Nederland","000mmmmmmm00"],["Broeden (vaak twee legsels)","0000bbbb0000"]],
     na:"Het nest is gemetseld van klei en leem, meestal op een richel in een koeien-, varkens- of paardenstal. Vaak volgt in juni of juli een tweede legsel, soms een derde.",
     bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet; het nest is beschermd zolang het in gebruik is, en in sommige provincies het hele jaar. Hij staat op de Rode Lijst van broedvogels. Schaalvergroting in de landbouw, gif, ontwatering en moderne, dichte stallen kosten hem voedsel en nestplekken."],
@@ -2409,7 +2409,7 @@ const BIEB_TEKST = {
     bronnen:"Vogelbescherming, vogelgids kleine vliegenvanger" },
   "bonte-vliegenvanger": { fam:"Vliegenvangers",
     maten:[["Lengte","ca. 13 cm"],["Broedparen in NL","21.000–26.000"]],
-    intro:"Noord-Europese mannetjes van de bonte vliegenvanger zijn zwart en wit, met wit op de vleugel en een paar witte stipjes op het voorhoofd. In Nederland zijn veel mannetjes grijsbruin en lijken ze op het bruinere vrouwtje. Hij broedt bijna altijd in een nestkast.",
+    intro:"Noord-Europese mannetjes van de bonte vliegenvanger zijn zwart en wit, met wit op de vleugel en een paar witte stipjes op het voorhoofd. In Nederland zijn de mannetjes grijsbruin en lijken ze op het bruinere vrouwtje. Hij broedt bijna altijd in een nestkast.",
     herkenning:[
       ["Geluid","Een helder liedje dat begint met tonen die op en neer gaan, en een oplopend 'wiek, wiek'."],
       ["Gedrag","Vanaf een uitkijkpost vangt hij insecten in de vlucht."]],

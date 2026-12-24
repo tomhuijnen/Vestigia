@@ -319,7 +319,9 @@ const Apparaat = (() => {
       <span class="msg" id="apMsg" aria-live="polite"></span>
       ${p ? `<p class="fine">Op dit apparaat speel je nu als <b>${esc(p.name)}</b>. Is de code van een andere speler, dan speel je hier daarna als die speler.</p>` : ""}
       <details class="aplang"><summary>Ik heb een lange spelerscode (VSP-…)</summary>
-        <div class="row2"><input id="apLang" placeholder="VSP-…" spellcheck="false" autocomplete="off"><button class="btn line" id="apLangGo">Verder spelen</button></div></details>`);
+        <div class="row2"><input id="apLang" placeholder="VSP-…" spellcheck="false" autocomplete="off"><button class="btn line" id="apLangGo">Verder spelen</button></div></details>
+      ${typeof Inlog !== "undefined" && !code ? Inlog.link("apMail", `<p class="fine">Geen code bij de hand, maar wel je e-mailadres toegevoegd? `) + (Inlog.aan ? "</p>" : "") : ""}`);
+    if ($("apMail")) $("apMail").onclick = () => Inlog.login();
     if (vh){ $("apGo").onclick = () => gebruik(); $("apGo").focus({ preventScroll: true }); return; }
     const inp = $("apIn");
     inp.addEventListener("input", () => {
@@ -423,5 +425,5 @@ const Apparaat = (() => {
   }
   const linkWacht = () => { try { return !!sessionStorage.getItem(K.in); } catch(e){ return false; } };
   const blad = (titel, caps, html) => toon(kop(titel, caps) + html);      // voor het verhuisloket (js/verhuis.js)
-  return { blad, sluit, start, meld, sectie, bind, app, koppel, invoer, verwerkLink, linkWacht, nummer, isApp, stand };
+  return { blad, toon, kop, sluit, start, meld, sectie, bind, app, koppel, invoer, verwerkLink, linkWacht, nummer, isApp, stand };
 })();

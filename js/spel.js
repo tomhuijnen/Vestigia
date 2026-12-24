@@ -619,6 +619,7 @@ function renderResult(){
     </div>
     <span class="msg" id="copyMsg"></span>
     ${vd ? `<p class="ut-zin">${vd.zin} <button class="linklike" type="button" id="vdKies">Of kies zelf wat je oefent</button></p>` : ""}
+    ${typeof Inlog !== "undefined" ? Inlog.vraag() : ""}
     ${S.mode === "free" ? `<p class="ut-zin oefenkeuze">Je oefent met ${esc(Spelen.omschrijving({ g: S.groep, nieuw: S.nieuw, ids: S.ids }))}. <button class="linklike" id="oefenWijzig">Wijzig</button></p>` : ""}`;
   card.innerHTML = `
     <span class="verdict caps">${won ? "Goed gedetermineerd" : "Niet gedetermineerd · het was"}</span>
@@ -697,6 +698,7 @@ function renderResult(){
     $("vdKies").onclick = () => Spelen.kiesEerst(vd.keuze);     // update 120: eerst kiezen, dan starten
     if ($("vdNaam")) $("vdNaam").onclick = () => MENU_GO.player();
   }
+  if (typeof Inlog !== "undefined") Inlog.bindVraag();
   if ($("nieuwBoven")) $("nieuwBoven").onclick = () => startFree();
   if ($("oefenWijzig")) $("oefenWijzig").onclick = () => Spelen.wijzig();
   if ($("inviteFromResult")) $("inviteFromResult").onclick = () => League.openUitnodigen();

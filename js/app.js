@@ -84,6 +84,7 @@ function start(){
   Spelerskaart.start();
   Apparaat.start();
   if (Verhuis.start()) return;                                   // rij 188: het verhuisloket staat er, verder start er niets
+  if (typeof Inlog !== "undefined") Inlog.start();
   /* update 179: vraag de browser om de opslag niet zelf op te ruimen (anders ben je zomaar uitgelogd, zoals Lars op 12 dec).
      Chrome op Android geeft dit meestal stil voor een geïnstalleerde app; Safari vanaf iOS 17. Een ‘nee’ verandert niets. */
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(al => al || navigator.storage.persist()).catch(() => {}); } catch(e){}
