@@ -8,7 +8,9 @@
              node tools/test.mjs --beelden       ook schermafbeeldingen in test-uit/ (om zelf na te kijken)
              node tools/test.mjs --lijst         alleen de namen van de tests
              node tools/test.mjs --deel=1/3      alleen het eerste van drie delen (zo verdeelt GitHub de tests, update 229)
-   Nodig: Playwright (npm i -g playwright, en eenmalig npx playwright install chromium).
+             node tools/test.mjs --webkit        alleen de kerntests (kern: true), op de telefoon, in WebKit: de motor van Safari en
+                                                 van elke browser op de iPhone (rij 236). GitHub draait dit bij elke PR als ‘iPhone (WebKit)’.
+   Nodig: Playwright (npm i -g playwright, en eenmalig npx playwright install chromium webkit).
 
    Veilig: de tests praten NOOIT met Supabase. Alle verzoeken naar supabase.co worden geblokkeerd, dus er komt niets
    in de echte database (geen spelers, geen uitslagen, geen meldingen in app_fouten). De app gedraagt zich dan zoals
@@ -22,6 +24,8 @@
      datum     andere vaste datum, bijv. "2026-12-12T10:00:00" (met +01:00 erachter als het uur ertoe doet)
      tijdzone  tijdzone van het toestel, bijv. "Asia/Tokyo" (standaard Europe/Amsterdam)
      speler    true = bekende speler (welkom en uitleg al gezien); standaard true
+     kern      true = draait ook in WebKit (rij 236)
+     offline   true = de service worker mag aan, en t.server(false) zet de webserver uit
      stappen   async (t) => { ... } met de hulpjes van t (zie maakHulp) */
 import fs from "fs";
 import http from "http";
@@ -29,7 +33,9 @@ import path from "path";
 import { createRequire } from "module";
 import { ROOT } from "./laad.mjs";
 
-const VANDAAG = "2026-11-24T12:00:00";          // dag 18; verander alleen als een test dat nodig heeft
+/* rij 236: in januari 2027, zodat de tests het nieuwe uiterlijk zien dat iedereen dan heeft (was 24 november 2026).
+   Een test over het oude uiterlijk of over iets van vóór 1 januari zet zijn eigen datum. */
+const VANDAAG = "2027-01-20T12:00:00";
 const APPARATEN = {
   telefoon: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
   laptop:   { viewport: { width: 1366, height: 850 }, deviceScaleFactor: 1 },
@@ -39,21 +45,24 @@ const args = process.argv.slice(2), filter = args.find(a => !a.startsWith("--"))
 /* update 229: --deel=i/n draait elke n-de ronde (test × apparaat × thema), zodat n machines samen alles doen */
 const DEEL = (args.find(a => a.startsWith("--deel=")) || "--deel=1/1").slice(7).split("/").map(Number);
 if (!(DEEL.length === 2 && DEEL.every(Number.isInteger) && DEEL[0] >= 1 && DEEL[0] <= DEEL[1])){ console.error("--deel hoort als 1/3"); process.exit(1); }
+const WEBKIT = args.includes("--webkit");
 const BEELDEN = args.includes("--beelden"), UIT = path.join(ROOT, "test-uit");
 
 /* ---------- Playwright vinden (zelfde manier als tools/avatarcontrast.mjs) ---------- */
 const require = createRequire(import.meta.url);
-let chromium;
-try { ({ chromium } = require("playwright")); }
-catch(e){ try { ({ chromium } = require(path.join(process.env.NPM_GLOBAL || "/opt/npm-tools/node_modules", "playwright"))); }
+let chromium, webkit, devices;
+try { ({ chromium, webkit, devices } = require("playwright")); }
+catch(e){ try { ({ chromium, webkit, devices } = require(path.join(process.env.NPM_GLOBAL || "/opt/npm-tools/node_modules", "playwright"))); }
   catch(e2){ console.error("Playwright ontbreekt: npm i -g playwright"); process.exit(1); } }
 
 /* ---------- kleine webserver voor de map van de app ---------- */
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".jpg": "image/jpeg" };
+let serverUit = false;                            // rij 236: ‘geen internet’ voor de offline-test
 function server(){
   return new Promise(klaar => {
     const s = http.createServer((q, r) => {
+      if (serverUit){ q.socket.destroy(); return; }
       let p = decodeURIComponent(new URL(q.url, "http://x").pathname);
       if (p.endsWith("/")) p += "index.html";
       const f = path.join(ROOT, path.normalize(p));
@@ -90,6 +99,12 @@ function maakHulp(page, info){
       await page.locator(`#kringBellen [data-bel="${bel}"]`).click(); await page.waitForTimeout(500);
     },
     wacht: ms => page.waitForTimeout(ms),
+    server: aan => { serverUit = !aan; },
+    /* speelde al vóór 23 december 2026 en heeft dus de Expert-knop (js/eerste.js); nieuwe spelers krijgen die na 5 dagcasussen */
+    ervaren: async () => {
+      await page.evaluate(() => { const st = store.get(); st.log = [{ t: Date.parse("2026-12-01T12:00:00Z"), m: "daily", d: 25, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }].concat(st.log || []); store.set(st); render(); });
+      await page.waitForTimeout(200);
+    },
     /* een soort intypen en bevestigen, zoals een speler dat doet */
     gok: async naam => {
       await page.locator("#gInput").fill(naam);
@@ -121,9 +136,13 @@ function maakHulp(page, info){
 /* ---------- één test op één apparaat in één thema ---------- */
 async function draai(browser, base, test, apparaat, thema){
   const ctx = await browser.newContext(Object.assign({ colorScheme: thema === "donker" ? "dark" : "light", locale: "nl-NL",
-    timezoneId: test.tijdzone || "Europe/Amsterdam", serviceWorkers: "block" }, APPARATEN[apparaat]));
+    timezoneId: test.tijdzone || "Europe/Amsterdam", serviceWorkers: test.offline ? "allow" : "block" }, APPARATEN[apparaat],
+    WEBKIT ? { userAgent: devices["iPhone 15"].userAgent } : {}));
+  if (test.offline) base = base.replace("127.0.0.1", "localhost");     // de app zet de service worker alleen aan op https of localhost
   /* nooit naar de echte database */
   await ctx.route(/supabase\.co/, r => r.abort("internetdisconnected"));
+  /* met een service worker ziet Playwright niet elk verzoek: dan houdt de pagina ze zelf ook tegen */
+  if (test.offline) await ctx.addInitScript(() => { const f = window.fetch; window.fetch = (u, o) => /supabase\.co/.test(String(u && u.url || u)) ? Promise.reject(new TypeError("geblokkeerd in de test")) : f(u, o); });
   const fouten = [];
   const page = await ctx.newPage();
   page.setDefaultTimeout(5000);                                // niets in deze app hoort langer dan 5 s te duren
@@ -142,6 +161,10 @@ async function draai(browser, base, test, apparaat, thema){
     sessionStorage.setItem("test:klaar", "1");
     for (const k of ["vestigia:tutorial", "vestigia:nav-b", "vestigia:welcomeLater", "vestigia:welcomeLater:app", "vestigia:eerstegok"]) localStorage.setItem(k, "1");
   });
+  /* in januari kent een bekende speler Vesti al; anders ligt zijn kennismaking (losse pop-up) over elke test heen */
+  if (test.speler !== false && !test.datum) await page.addInitScript(() => {
+    if (!sessionStorage.getItem("test:vesti")){ sessionStorage.setItem("test:vesti", "1"); localStorage.setItem("vestigia:nieuw:vesti", "1"); }
+  });
   const info = { naam: test.naam, apparaat, thema };
   const t = maakHulp(page, info);
   let fout = null;
@@ -156,6 +179,7 @@ async function draai(browser, base, test, apparaat, thema){
     fout = e instanceof Fout ? e.message : (regels.filter(r => /intercepts|waiting for|Timeout/.test(r)).slice(0, 3).join(" · ") || regels[0] || "onbekende fout");
     if (BEELDEN) await page.screenshot({ path: path.join(UIT, `${test.naam}--FOUT--${apparaat}-${thema}.png`) }).catch(() => {});
   }
+  serverUit = false;
   await ctx.close();
   return [fout, ...fouten].filter(Boolean);
 }
@@ -355,13 +379,13 @@ const TESTS = [
       t.klopt(geladen === 1, `de app blijft herladen (${geladen} keer)`);
   } },
 
-  { naam: "opstarten", thema: ["licht", "donker"], stappen: async t => {
+  { naam: "opstarten", kern: true, thema: ["licht", "donker"], stappen: async t => {
       await t.zie("#gameView", "het spelscherm"); await t.zie("#tabbar", "de tabbalk"); await t.zie("#gInput", "het invoerveld");
       const s = await t.stand(); t.klopt(s.mode === "daily" && s.status === "playing", `dagcasus hoort klaar te staan, maar is ${s.mode}/${s.status}`);
       await t.beeld("start");
   } },
 
-  { naam: "nieuwe-speler-welkom-en-uitleg", speler: false, stappen: async t => {
+  { naam: "nieuwe-speler-welkom-en-uitleg", speler: false, datum: "2026-11-24T12:00:00", stappen: async t => {
       /* update 207: in een lege app komt eerst ‘Speel je al Vestigia?’, vóór het welkom */
       await t.zie("#eerstH", "de vraag ‘Speel je al Vestigia?’");
       await t.beeld("speel-je-al");
@@ -432,7 +456,7 @@ const TESTS = [
       }
   } },
   /* 22 december (controle-agent): wie op een nieuw toestel koppelt, is geen nieuwe speler */
-  { naam: "eerste-casus-weg-na-koppelen", url: "?uiterlijk=nieuw", datum: "2027-01-20T12:00:00", stappen: async t => {
+  { naam: "eerste-casus-weg-na-koppelen", kern: true, url: "?uiterlijk=nieuw", datum: "2027-01-20T12:00:00", stappen: async t => {
       await t.sluitPopups(); await t.app(() => { localStorage.removeItem("vestigia:eerstegok"); render(); });
       await t.zie("#raadNu", "‘Ik doe een gok’ in een leeg toestel"); await t.nietZie(".modebar", "de Expert-knop in een leeg toestel");
       const code = "VSP-11111111-1111-1111-1111-111111111111." + "a".repeat(64);
@@ -479,7 +503,7 @@ const TESTS = [
       await t.klik("#modeExpert"); t.klopt((await t.stand()).expert, "expert start niet");
   } },
   /* update 179: op de iPhone gaat je account mee naar de app op het beginscherm (code in het adres én in het manifest) */
-  { naam: "beginscherm-iphone-code-klaar", url: "?apparaat=demo", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+  { naam: "beginscherm-iphone-code-klaar", kern: true, url: "?apparaat=demo", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
       await t.page.addInitScript(() => {
         Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
         localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-1111-1111-111111111111", key: "a".repeat(64), name: "Testspeler" }));
@@ -515,7 +539,7 @@ const TESTS = [
       await t.zie("#eerstNieuw", "de vraag ‘Speel je al Vestigia?’ in de app op het beginscherm");
       t.klopt(await t.app(() => JSON.parse(localStorage.getItem("vestigia:van"))) === "Mart", "de app op het beginscherm kent de uitnodiger niet");
   } },
-  { naam: "beginscherm-app-koppelt-vanzelf", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+  { naam: "beginscherm-app-koppelt-vanzelf", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
       await t.page.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
       await t.page.goto(t.page.url().split("?")[0] + "?koppel=K7M3QP", { waitUntil: "load" }); await t.wacht(2000);
       await t.zie("#apIn", "het koppelblad met de code");
@@ -528,7 +552,7 @@ const TESTS = [
       t.klopt(/koppel=K7M3QP/.test(await t.app(() => location.search)), "Safari haalt de code uit het adres, dan neemt de app hem niet mee");
   } },
 
-  { naam: "dagcasus-klassiek-goed", thema: ["licht", "donker"], stappen: async t => {
+  { naam: "dagcasus-klassiek-goed", kern: true, thema: ["licht", "donker"], stappen: async t => {
       await t.gok(await t.fout(0));
       let s = await t.stand();
       t.klopt(s.revealed === 2 && s.status === "playing", `na één foute gok horen 2 waarnemingen open te staan (nu ${s.revealed})`);
@@ -552,6 +576,24 @@ const TESTS = [
       await t.sluitPopups();
       await t.zie("#resultWrap", "de uitslag");
       await t.beeld("verloren");
+  } },
+
+  /* rij 236: echt zonder internet. Eén keer geopend, daarna is de webserver weg: de app start uit de cache van de service worker,
+     je speelt de dagcasus en de bibliotheek gaat open. */
+  { naam: "offline-na-eerste-bezoek", kern: true, offline: true, op: ["telefoon"], stappen: async t => {
+      let klaar = false;
+      for (let i = 0; i < 30 && !klaar; i++){ klaar = await t.app(() => navigator.serviceWorker.getRegistration().then(r => !!(r && r.active))); if (!klaar) await t.wacht(500); }
+      t.klopt(klaar, "de service worker komt niet klaar"); await t.wacht(500);
+      t.server(false);
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2500); await t.sluitPopups();
+      t.klopt(await t.page.request.get(t.page.url()).then(() => false, () => true), "de webserver is niet echt weg (test klopt niet)");
+      await t.zie("#gInput", "het invoerveld zonder internet");
+      t.klopt(await t.app(async () => { await document.fonts.ready; return [...document.fonts].some(f => f.status === "loaded"); }), "de lettertypen laden niet zonder internet");
+      await t.gok(await t.doel()); t.klopt((await t.stand()).status === "won", "de dagcasus is niet te spelen zonder internet");
+      await t.wacht(600); await t.sluitPopups(); await t.beeld("offline-uitslag");
+      await t.app(() => Bibliotheek.open()); await t.wacht(1500);
+      t.klopt((await t.page.frameLocator(".bieblaag iframe").locator("body").innerText()).trim().length > 20, "de bibliotheek opent niet zonder internet");
+      await t.beeld("offline-bibliotheek");
   } },
 
   /* rij 248: starten zonder internet. De melding kwam niet (‘toast is not a function’) en de app keek daarna niet meer of
@@ -949,7 +991,7 @@ const TESTS = [
   } },
 
   { naam: "dagcasus-expert-vangnet", stappen: async t => {
-      await t.klik("#modeExpert"); await t.sluitPopups();
+      await t.ervaren(); await t.klik("#modeExpert"); await t.sluitPopups();
       let s = await t.stand(); t.klopt(s.expert, "expert staat niet aan");
       await t.gok(await t.fout(0));
       s = await t.stand(); t.klopt(s.status === "playing" && s.revealed === 5, "na een foute expertgok hoort het vangnet open te gaan (alles open, nog één gok)");
@@ -965,7 +1007,7 @@ const TESTS = [
       await t.page.reload(); await t.wacht(800); await t.sluitPopups();
       let s = await t.stand(); t.klopt(s.mode === "daily" && !s.expert, "de dagcasus hoort in klassiek te openen, ook met een oude voorkeur voor expert");
       t.klopt(await t.app(() => localStorage.getItem("vestigia:expert") === null), "de oude voorkeur vestigia:expert is niet opgeruimd");
-      await t.klik("#modeExpert"); await t.sluitPopups();
+      await t.ervaren(); await t.klik("#modeExpert"); await t.sluitPopups();
       s = await t.stand(); t.klopt(s.expert, "wisselen naar expert vóór de eerste stap hoort nog te kunnen");
       await t.speelkring("oefen"); await t.sluitPopups();
       s = await t.stand(); t.klopt(s.mode === "free" && s.expert, "in dezelfde sessie hoort de gekozen modus (expert) mee te gaan naar oefenen");
@@ -1066,8 +1108,8 @@ const TESTS = [
   /* update 187 + 176 (SQL 083): elk gespeeld spel krijgt in het logboek de casusversie (v) en het begin van de casus (b).
      Een dagcasus die je opent, wegklikt en later afmaakt, houdt het begin van de eerste keer (via de bewaarde stand). */
   { naam: "logboek-casusversie-en-begin", op: ["telefoon"], stappen: async t => {
-      t.klopt(await t.app(() => casusVersie("aardmuis", 2) === 2 && casusVersie("aardmuis", 0) === 1 && casusVersie("das", 3) === 1),
-        "casusVersie: aardmuis casus 3 hoort versie 2, de rest versie 1");
+      t.klopt(await t.app(() => casusVersie("aardmuis", 2) === 3 && casusVersie("aardmuis", 0) === 1 && casusVersie("das", 3) === 1),
+        "casusVersie: aardmuis casus 3 hoort versie 3, de casussen zonder wijziging versie 1");
       const b0 = await t.app(() => S.b);
       await t.gok(await t.fout(0)); await t.sluitPopups();
       await t.page.clock.runFor(90 * 1000); await t.wacht(200);
@@ -1078,7 +1120,7 @@ const TESTS = [
       await t.gok(await t.doel()); await t.sluitPopups();
       const log = await t.app(() => store.get().log.map(e => ({ m: e.m, s: e.s, k: e.k, v: e.v, b: e.b, t: e.t })));
       const dag = log.find(e => e.m === "daily"), oef = log.find(e => e.m === "free");
-      t.klopt(dag && dag.b === b0 && dag.t - dag.b >= 90000 && dag.v === (dag.s === "aardmuis" && dag.k === 2 ? 2 : 1),
+      t.klopt(dag && dag.b === b0 && dag.t - dag.b >= 90000 && dag.v === (dag.s === "aardmuis" && dag.k === 2 ? 3 : 1),
         "dagcasus in het logboek zonder goed begin of versie: " + JSON.stringify(dag));
       t.klopt(oef && oef.b > 0 && oef.b <= oef.t && oef.v >= 1, "oefencasus in het logboek zonder begin of versie: " + JSON.stringify(oef));
   } },
@@ -1307,9 +1349,10 @@ const TESTS = [
   /* update 150: ‘In één keer geraden’ in Statistieken. Zonder spelersnaam geen blok (geen XP); met spelersnaam het getal van
      de server (hier nagebootst), en zonder verbinding een telling uit het logboek. */
   { naam: "statistieken-een-keer-geraden", thema: ["licht", "donker"], stappen: async t => {
-      await t.app(() => { const st = store.get(), id = TARGETS[0].id; st.log = [];
-        for (let i = 0; i < 7; i++) st.log.push({ t: Date.now() - i * 864e5, m: i % 2 ? "free" : "daily", d: null, s: id, k: 0, x: i === 6, w: true, p: i < 4 ? 1 : 2, c: 1, tw: 0, f: [] });
-        st.log.push({ t: Date.now(), m: "duel", d: null, s: id, k: 0, x: false, w: true, p: 1, c: 1, tw: 0, f: [] });
+      await t.app(() => { const st = store.get(), id = i => TARGETS[i].id; st.log = [];
+        for (let i = 0; i < 7; i++) st.log.push({ t: Date.now() - i * 864e5, m: i % 2 ? "free" : "daily", d: null, s: id(i), k: 0, x: i === 6, w: true, p: i < 4 ? 1 : 2, c: 1, tw: 0, f: [] });
+        /* deze soort oefende je gisteren al: telt niet mee (één keer per soort per 7 dagen) */
+        st.log.push({ t: Date.now(), m: "duel", d: null, s: id(1), k: 0, x: false, w: true, p: 1, c: 1, tw: 0, f: [] });
         store.set(st); Statistiek.toon(); });
       await t.sluitPopups();
       await t.nietZie("#stBoost", "‘In één keer geraden’ zonder spelersnaam");
@@ -1358,9 +1401,7 @@ const TESTS = [
 
   /* het voorbeeld-duel (nepserver in de browser): via de speelkring naar het duelscherm, uitdaging aannemen, casus spelen */
   { naam: "duel-voorbeeld-spelen", url: "?duel=demo", thema: ["licht", "donker"], stappen: async t => {
-      await t.speelkring("spelersduel"); await t.sluitPopups();       // eerst de uitleg bij het duel
-      await t.zie("#duelView", "het duelscherm"); await t.wacht(500);
-      /* in het voorbeeld daagt Joris je uit: pop-up met ‘Speel nu’ */
+      /* in het voorbeeld daagt Joris je uit: een paar seconden na het openen komt de pop-up met ‘Speel nu’ */
       await t.zie("#duelPop", "de pop-up met de uitdaging"); await t.beeld("uitdaging");
       await t.page.locator("#duelPop button", { hasText: /Speel nu/i }).first().click(); await t.wacht(600); await t.sluitPopups();
       let s = await t.stand(); t.klopt(s.mode === "duel", `de duelcasus is niet geopend (modus ${s.mode})`);
@@ -1589,8 +1630,8 @@ const TESTS = [
       await t.klik('[data-plek="0"]'); await t.wacht(350); await t.klik('[data-zek="gok"]');
       await t.zie(".sck-av", "de rups na de laatste vraag");
   } },
-  { naam: "wrapped-niet-voor-januari", stappen: async t => {
-      await t.nietZie("#wrapped", "de Wrapped in november");
+  { naam: "wrapped-niet-voor-januari", datum: "2026-12-31T20:00:00+01:00", stappen: async t => {
+      await t.nietZie("#wrapped", "de Wrapped op 31 december");
       t.klopt(await t.app(() => document.getElementById("menuWrappedRij").hidden), "‘Wrapped 2026’ staat al in het menu vóór 1 januari");
   } },
   { naam: "wrapped-menu-januari-zonder-internet", datum: "2027-01-20T10:00:00", stappen: async t => {
@@ -1804,7 +1845,7 @@ const TESTS = [
   } },
 
   { naam: "expert-verloren-namen", op: ["telefoon"], stappen: async t => {
-      await t.klik("#modeExpert"); await t.sluitPopups();
+      await t.ervaren(); await t.klik("#modeExpert"); await t.sluitPopups();
       const a = await t.fout(0); await t.gok(a);
       const b = await t.fout(1); await t.gok(b);
       const s = await t.stand(); t.klopt(s.status === "lost", `na twee foute expertgokken hoort de casus verloren te zijn (nu ${s.status})`);
@@ -1849,6 +1890,8 @@ const TESTS = [
           return { vesti: r(".vesti-kijkt"), wolk: r(".vesti-wolk"), kaart: r(".ui-kaart"), spot: r(".ui-spot"), hoog: innerHeight, breed: innerWidth, kop: document.querySelector("#uitlegH").textContent, tekst: document.querySelector(".ui-tekst").textContent }; });
         const raakt = (a, b) => a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1;
         t.klopt(!raakt(m.kaart, m.spot), `stap ${i}: het kaartje bedekt de lichtvlek`);
+        /* het doel van de lichtvlek (style), want hij schuift er in een kwart seconde naartoe */
+        if (i === 1) t.klopt(await t.app(() => { const s = document.querySelector(".ui-spot").style, d = document.querySelector("#clues li").getBoundingClientRect(); return Math.abs(d.top - 8 - parseFloat(s.top)) < 2 && Math.abs(d.height + 16 - parseFloat(s.height)) < 2; }), "stap 1: de lichtvlek ligt niet om de waarneming");
         t.klopt(m.kaart.t >= 0 && m.kaart.b <= m.hoog, `stap ${i}: het kaartje past niet op het scherm`);
         t.klopt(m.vesti || t.info.apparaat === "liggend", `stap ${i}: Vesti ontbreekt`);
         if (m.vesti){
@@ -1880,7 +1923,7 @@ const TESTS = [
         const [d] = await Promise.all([t.page.waitForEvent("download"), t.page.locator("#accBewaar").click()]);
         return [d.suggestedFilename(), fs.readFileSync(await d.path(), "utf8")]; };
       const [n1, html] = await bestand("#accLees"); await t.beeld("klaar");
-      t.klopt(/^mijn-vestigia-gegevens-2026-11-24\.html$/.test(n1) && html.includes("Das") && html.includes("Iets nieuws") && !html.includes("<b>Test") && !/<script/i.test(html), "de leesbare pagina klopt niet");
+      t.klopt(/^mijn-vestigia-gegevens-2027-01-20\.html$/.test(n1) && html.includes("Das") && html.includes("Iets nieuws") && !html.includes("<b>Test") && !/<script/i.test(html), "de leesbare pagina klopt niet");
       await t.klik("#accTerug"); const [n2, json] = await bestand("#accJson");
       t.klopt(/\.json$/.test(n2) && JSON.parse(json).account.spelersnaam === "<b>Test</b>mees", "het json-bestand klopt niet");
       await t.page.keyboard.press("Escape"); await t.nietZie("#accPop", "het venster na Esc");
@@ -2093,7 +2136,7 @@ const TESTS = [
       await t.zie("#uitslagBalk", "de uitslagbalk na een goede gok");
   } },
   { naam: "foute-gok-expert-vangnet", url: "?uiterlijk=nieuw", stappen: async t => {
-      await t.klik("#modeExpert"); await t.sluitPopups();
+      await t.ervaren(); await t.klik("#modeExpert"); await t.sluitPopups();
       await t.gok(await t.fout(0)); await t.wacht(600);
       await t.zie("#misBalk", "de balk bij een foute expertgok");
       t.klopt(/nog één gok/.test(await t.page.locator("#misBalk").innerText()), "de balk noemt het vangnet niet");
@@ -2177,7 +2220,7 @@ const TESTS = [
       await t.page.locator("#meesterPop").click(); await t.wacht(900);
       await t.page.locator("#meesterPop").click(); await t.wacht(500);
       await t.zie("#meesterPop .l2-2 h2", "stap 2 van Laag 2");
-      t.klopt(await t.app(() => /Afgelopen week/.test($("meesterPop").textContent) && !!document.querySelector("#meesterPop .l2-trofee")), "stap 2: tekst voor wie al vol had of de trofee ontbreekt");
+      t.klopt(await t.app(() => /Afgelopen week/.test($("meesterPop").textContent) && !!document.querySelector("#meesterPop .l2-vesti svg:not(.l2-trofee)")), "stap 2: tekst voor wie al vol had, of een juichende Vesti ontbreekt");
       await t.beeld("laag2-stap2");
       await t.klik("#l2Verder"); await t.zie("#meesterPop .l2-avatar", "de lijst in stap 3");
       await t.klik("#l2Verder"); await t.zie("#meesterPop .mlaag", "de tellers in stap 4");
@@ -2237,6 +2280,25 @@ const TESTS = [
   } },
 
   /* rij 273: alles wat je hebt, gekocht of verdiend, staat in de shop onder één kop ‘In bezit’ */
+  /* 23 dec, grote controle in WebKit: Safari brak lange namen midden in een woord af, zonder streepje */
+  { naam: "namen-breken-netjes", op: ["telefoon"], stappen: async t => {
+      const mis = await t.app(() => TARGETS.flatMap(x => x.n.split(/[ -]/)).filter(w => w.length >= 11 && !naamBreuk(w).includes("&shy;")));
+      t.klopt(!mis.length, "geen afbreekplek (NAAM_BREUK in js/kern.js): " + [...new Set(mis)].join(", "));
+      const anders = await t.app(() => TARGETS.filter(x => naamBreuk(x.n).replace(/&shy;/g, "") !== esc(x.n)).map(x => x.n));
+      t.klopt(!anders.length, "de naam verandert door het afbreken: " + anders.join(", "));
+      /* en op de echte plekken: platen, soortenregister en keuzelijst */
+      await t.sluitPopups();
+      await t.app(() => { const st = store.get(); st.dex = {}; for (const x of TARGETS) st.dex[x.id] = { w: 1, f: "2026-11-25" }; store.set(st); });
+      t.klopt(await t.app(() => [...document.querySelectorAll(".splist div span")].some(e => e.textContent === "Huis\u00adspits\u00admuis")), "het soortenregister breekt namen niet netjes");
+      await t.page.locator("#gInput").fill("huisspits"); await t.wacht(300);
+      t.klopt(await t.app(() => /\u00ad/.test(document.querySelector('.opts li[role="option"] span').textContent)), "de keuzelijst breekt namen niet netjes");
+      await t.page.locator("#gInput").fill(""); await t.tab("dex"); await t.sluitPopups();
+      t.klopt(await t.app(() => /\u00ad/.test(document.querySelector('.plate[data-n] .nm') && [...document.querySelectorAll(".plate .nm")].find(e => /^Huis/.test(e.textContent)).textContent)), "de platen in het Vestiarium breken namen niet netjes");
+  } },
+  { naam: "wrapped-klaar-leesbaar", url: "?wrapped=demo", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      const k = await t.app(() => { const w = document.querySelector(".wrapped"), b = document.createElement("button"), d = document.createElement("i"); b.className = "btn ghost"; d.style.color = "var(--wr-ink)"; w.append(b, d); return [getComputedStyle(b).color, getComputedStyle(d).color]; });
+      t.klopt(k[0] === k[1], `de knop ‘Klaar’ hoort de inktkleur van de kaart te hebben: ${k}`);
+  } },
   { naam: "shop-in-bezit", stappen: async t => {
       const w = (item, label, price, for_sale) => ({ item, kind: item.split(":")[0], label, price, for_sale, sort: 0 });
       const DATA = { wallet: [{ saldo: 995 }], my_items: ["lijst:goud", "lijst:sneeuwvlokken", "lijst:kerst", "lijst:dwaalgast", "lijst:meester", "titel:Spoorzoeker", "titel:Dwaalgastjager"],
@@ -2292,13 +2354,13 @@ const TESTS = [
 /* ---------- draaien ---------- */
 if (args.includes("--lijst")){ for (const t of TESTS) console.log(t.naam); process.exit(0); }
 if (BEELDEN) fs.mkdirSync(UIT, { recursive: true });
-const gekozen = TESTS.filter(t => t.naam.includes(filter));
+const gekozen = TESTS.filter(t => t.naam.includes(filter) && (!WEBKIT || t.kern));
 if (!gekozen.length){ console.error(`Geen test met ‘${filter}’ in de naam. Zie node tools/test.mjs --lijst`); process.exit(1); }
 const s = await server(), base = `http://127.0.0.1:${s.address().port}`;
-const browser = await chromium.launch(fs.existsSync("/usr/bin/google-chrome") ? { executablePath: "/usr/bin/google-chrome" } : {});
+const browser = WEBKIT ? await webkit.launch() : await chromium.launch(fs.existsSync("/usr/bin/google-chrome") ? { executablePath: "/usr/bin/google-chrome" } : {});
 let goed = 0; const mis = [];
 const begin = Date.now();
-const rondes = gekozen.flatMap(test => (test.op || ["telefoon", "laptop"]).flatMap(apparaat => (test.thema || ["licht"]).map(thema => [test, apparaat, thema])));
+const rondes = gekozen.flatMap(test => (test.op || ["telefoon", "laptop"]).filter(a => !WEBKIT || a === "telefoon").flatMap(apparaat => (test.thema || ["licht"]).map(thema => [test, apparaat, thema])));
 for (const [test, apparaat, thema] of rondes.filter((r, i) => i % DEEL[1] === DEEL[0] - 1)){
   const fouten = await draai(browser, base, test, apparaat, thema);
   const label = `${test.naam} (${apparaat}, ${thema})`;

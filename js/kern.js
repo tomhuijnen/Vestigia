@@ -43,6 +43,21 @@ const $ = id => document.getElementById(id);
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 /* ook de enkele aanhaling (bugjacht 24 november): spelersnamen mogen een ' bevatten, en een tekst tussen '…' in HTML breekt daar anders af */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Lange soortnamen netjes afbreken. Safari kent hyphenate-limit-chars niet en brak daarom midden in een woord af, zonder streepje
+   (‘Huisspitsmui/s’). Op elke | komt een zacht afbreekstreepje: alleen te zien als de naam niet past. Een nieuwe soort met een
+   woord van 11 letters of meer hoort hier ook in; de test namen-breken-netjes kijkt dat na. */
+const NAAM_BREUK = new Map(("Steen|marter Water|vleer|muis Laat|vlieger Water|spits|muis bos|spits|muis Dwerg|spits|muis Huis|spits|muis dwerg|vleer|muis Meer|vleer|muis Franje|staart " +
+  "Twee|kleurige groot|oor|vleer|muis Zand|hagedis Levend|barende Muur|hagedis Kam|salamander Rug|streep|pad Knoflook|pad Geel|buik|vuur|pad Vroed|meester|pad " +
+  "Vuur|salamander water|salamander Alpen|water|salamander Vin|poot|salamander modder|kruiper Beek|donder|pad Rivier|donder|pad Gestip|pelde Noordzee|houting " +
+  "Oever|zwaluw Boeren|zwaluw baard|vleer|muis Ameri|kaanse Rood|wang|schild|pad Bitter|voorn Bastaard|kikker Rood|borst|tapuit Schol|ekster Goud|plevier " +
+  "Wit|snuit|dolfijn vliegen|vanger Boom|kruiper Taiga|boom|kruiper Ruig|poot|uil Goud|jakhals Pimpernel|blauwtje Teunis|bloem|pijl|staart weer|schijn|vlinder " +
+  "ijs|vogel|vlinder Bos|parelmoer|vlinder Veld|parelmoer|vlinder Geel|spriet|dikkopje Spiegel|dikkopje vuur|vlinder Slee|doorn|page Gentiaan|blauwtje Komma|vlinder " +
+  "wit|snuit|libel glazen|maker Gaffel|libel Rivier|rom|bout Beek|rom|bout Plas|rom|bout Bosbeek|juffer Weide|beek|juffer Vermil|joen|kever geel|gerande " +
+  "water|roof|kever Rood|kop|vuur|kever").split(" ").map(w => [w.replace(/\|/g, "").toLowerCase(), w]));
+const naamBreuk = n => esc(n).replace(/[a-zà-ÿ]{10,}/gi, w => {
+  const b = NAAM_BREUK.get(w.toLowerCase()); if (!b) return w;
+  let i = 0; return [...b].map(c => c === "|" ? "&shy;" : w[i++]).join("");       // hoofdletters blijven zoals in de naam
+});
 /* Een vliegend doel volgt de pagina (update 19). Eikels, XP en adventvakjes vliegen naar het saldo of de levelring
    rechtsboven; scrol je tijdens de vlucht (of schuift de pagina zelf naar de uitslag), dan verschuift dat doel. Deze lus
    meet het doel elke frame opnieuw en zet het spook (de kopie van de knop) erop. zoek() geeft een DOMRect of null,

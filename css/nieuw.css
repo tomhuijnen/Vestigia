@@ -764,6 +764,12 @@ html.nieuw #dexView .dexgrid{margin-bottom:8px}
 /* kleine fixes */
 html.nieuw .combo input::placeholder{font-size:.88rem; font-weight:600}
 html.nieuw .combo input{text-overflow:ellipsis}
+/* koppelcode, spelerscode en spelersnaam: hetzelfde veld als bij het determineren, met de knop ernaast.
+   (input,#x) weegt zwaarder dan de oude regels van .playerbox en .lgform, met hun minimale breedte */
+html.nieuw .row2{display:flex; gap:8px; flex-wrap:nowrap}
+html.nieuw .row2 input:is(input,#x){flex:1 1 0; width:0; min-width:0; height:50px; padding:0 14px; font-family:var(--body); font-weight:700; font-size:1rem; color:var(--ink); background:var(--none); border:2px solid var(--rule); border-radius:var(--r-m); text-overflow:ellipsis}
+html.nieuw .row2 input:is(input,#x):focus{border-color:var(--green); outline:none}
+html.nieuw .row2 .btn{flex:none}
 /* geen afbreking van korte woorden (‘ber-ken’): pas vanaf 8 letters, minstens 4 aan elke kant (Safari kent dit nog niet en breekt dan niet af) */
 html.nieuw :is(.clue p,.plate .nm,.dexgrid.klein .plate .nm,.splist div span,.opts li[role="option"] span,.wr-soort,.wr-rij span){hyphenate-limit-chars:8 4 4}
 @supports not (hyphenate-limit-chars:8 4 4){

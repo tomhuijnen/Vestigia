@@ -52,3 +52,24 @@ jobs:
           name: schermafbeeldingen-${{ matrix.deel }}
           path: test-uit/
           retention-days: 14
+
+  # rij 236: de kerntests nog eens in WebKit, de motor van Safari en van elke browser op de iPhone.
+  # In het kant-en-klare beeld van Playwright: zelf installeren duurde soms een kwartier (trage pakketbron van Ubuntu).
+  # Hoog het nummer van het beeld en van npm altijd samen op.
+  iphone:
+    name: iPhone (WebKit)
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i -g playwright@1.63.0
+      - name: Kerntests in WebKit
+        run: HOME=/root NPM_GLOBAL="$(npm root -g)" node tools/test.mjs --webkit --beelden
+      - name: Schermafbeeldingen bewaren
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: schermafbeeldingen-iphone
+          path: test-uit/
+          retention-days: 14
