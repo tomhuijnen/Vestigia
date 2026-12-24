@@ -98,11 +98,33 @@ const online = (() => {
   async function zelfVerwijderd(e, p){
     if (typeof Account === "undefined" && document.readyState === "loading")
       await new Promise(klaar => document.addEventListener("DOMContentLoaded", klaar, { once: true }));
-    return typeof Account !== "undefined" && Account.onbekend(e) && await Account.elders(p);
+    if (typeof Account === "undefined" || !Account.onbekend(e)) return false;
+    return await Account.elders(p) || (typeof Inlog !== "undefined" && await Inlog.uitgelogd(p));      // rij 185: elders ‘log andere apparaten uit’
+  }
+  /* 24 december 2026 (controle bij rij 185): nooit opslaan vóórdat de voortgang van dit account één keer is opgehaald. Haperde dat
+     ophalen (net gekoppeld, slechte verbinding), dan schreef een bijna leeg apparaat over alles op de server heen. */
+  let opgehaald = null;                              /* het account waarvan de voortgang sinds het openen binnen is */
+  async function haalOp(id, key){
+    const prog = await rpc("get_progress", { p_id: id, p_key: key });
+    return prog && (prog.dex || prog.dexId) ? prog : null;
   }
   async function syncNu(){
     const p = account(); if (!enabled || !p) return;
     clearTimeout(syncT);
+    if (opgehaald !== p.id){
+      if (haalBezig) await haalBezig.catch(() => {});
+      if (opgehaald !== p.id) try {
+        const prog = await haalOp(p.id, p.key);
+        if ((account() || {}).id !== p.id) return;   // intussen een ander account
+        if (prog) mergeProgressData(prog);
+        opgehaald = p.id; if (prog) naSamenvoegen();
+      } catch(e){                                    // niet opslaan; lokaal blijft alles, de volgende keer opnieuw
+        if (!(await zelfVerwijderd(e, p)) && e && e.status >= 400 && e.status < 500 && !opslagGemeld && typeof window.__meldFout === "function"){
+          opslagGemeld = true; window.__meldFout("get_progress " + e.status + ": " + (e.message || ""), "syncNu");
+        }
+        return;
+      }
+    }
     const st = store.get(), dex = st.dex || {};
     const found = TARGETS.filter(t => dex[t.id] && dex[t.id].w > 0).length;
     /* Supabase accepteert tot 1.000.000 tekens (SQL 082, gemeten als tekst, net als hier). Een heel lang logboek gaat
@@ -118,10 +140,11 @@ const online = (() => {
       }
     }
   }
+  const zetSleutel = key => { const p = player(); if (p) setPlayer(Object.assign({}, p, { key })); };      // rij 185: na ‘log andere apparaten uit’
   /* rij 185: alles van dit account op de server zetten en een fout wél laten horen; pas daarna mag dit apparaat leeg */
   async function allesOpgeslagen(){
-    const p = account(), prog = await rpc("get_progress", { p_id: p.id, p_key: p.key });
-    if (prog && (prog.dex || prog.dexId)) mergeProgressData(prog);      // wat je intussen elders speelde niet overschrijven
+    const p = account(), prog = await haalOp(p.id, p.key);
+    if (prog) mergeProgressData(prog);      // wat je intussen elders speelde niet overschrijven
     queueRecentDaily(); await flush();
     for (let i = 0; i < 20 && logBusy; i++) await new Promise(r => setTimeout(r, 250));
     if (logBusy || queue().length || (store.get().log || []).some(e => !e.up && GAME[e.m])) throw new Error("bewaar");
@@ -392,12 +415,21 @@ const online = (() => {
     }
     await welkom(r);
   }
+  /* een koppelcode werkt op de server maar één keer. Lukte het koppelen daarna niet, dan mag je dezelfde code nog eens gebruiken */
+  let vorigeCode = null;
+  async function codeNaarSleutel(code){
+    const c = String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (vorigeCode && vorigeCode.c === c) return vorigeCode.r;
+    const r = await rpc("koppel_gebruik", { p_code: c });
+    vorigeCode = r && r.ok ? { c, r } : null;
+    return r;
+  }
   async function login(){
     const waarde = $("pCode").value.trim();
     /* update 21: ook de korte koppelcode van 6 tekens (Mijn profiel → Koppel je apparaten) */
     if (/^[A-Za-z0-9]{3}[\s-]?[A-Za-z0-9]{3}$/.test(waarde)){
       try {
-        const r = await rpc("koppel_gebruik", { p_code: waarde });
+        const r = await codeNaarSleutel(waarde);
         if (!r || !r.ok){ $("pMsg").textContent = r && r.reden === "druk" ? "Er werd net te vaak een foute code geprobeerd. Wacht een paar minuten." : "Deze koppelcode klopt niet of is verlopen. Maak op je andere apparaat een nieuwe."; return; }
         naKoppel(await koppel("VSP-" + r.id + "." + r.key));
       } catch(e){ $("pMsg").textContent = e.status === 404 ? "Koppelen met een korte code werkt binnenkort. Gebruik tot dan je spelerscode." : foutTekst(e, "Koppelen lukte niet.", false); }
@@ -435,8 +467,11 @@ const online = (() => {
         /* naam gewijzigd op een ander apparaat */
         setPlayer(Object.assign({}, player(), { name: naam })); renderRank(); renderMenu(); if (VIEW === "profiel") prof("naNaam");
       }
-      const prog = await rpc("get_progress", { p_id: p.id, p_key: p.key });
-      if (prog && (prog.dex || prog.dexId)){ mergeProgressData(prog); naSamenvoegen(); syncSoon(); }
+      const prog = await haalOp(p.id, p.key);
+      if ((account() || {}).id !== p.id) return;
+      if (prog) mergeProgressData(prog);
+      opgehaald = p.id;
+      if (prog){ naSamenvoegen(); syncSoon(); }
     } catch(e){
       /* rij 195: op een ander apparaat je account verwijderd? */
       await zelfVerwijderd(e, p);
@@ -475,15 +510,18 @@ const online = (() => {
     const m = String(code || "").trim().match(/^VSP-([0-9a-f-]{36})\.([0-9a-f]{64})$/i);
     if (!m) throw new Error("code");
     const name = await rpc("player_name", { p_id: m[1], p_key: m[2] });
-    if (String(name).startsWith("~")){
-      if (player()) throw new Error("naam");
+    const zonderNaam = String(name).startsWith("~");
+    if (zonderNaam && player()) throw new Error("naam");
+    /* eerst de voortgang binnen, dan pas dit account worden: lukt het niet, dan verandert er niets op dit apparaat */
+    const prog = await haalOp(m[1], m[2]);
+    if (zonderNaam){
       setKoppeling({ id: m[1], key: m[2] });
     } else { setPlayer({ id: m[1], key: m[2], name }); setKoppeling(null); }
-    const prog = await rpc("get_progress", { p_id: m[1], p_key: m[2] });
-    if (prog && (prog.dex || prog.dexId)) mergeProgressData(prog);
+    if (prog) mergeProgressData(prog);
+    opgehaald = m[1];
     laatsteHaal = Date.now();
     queueRecentDaily(); await syncNu(); flush(); naSamenvoegen();
-    return String(name).startsWith("~") ? null : name;
+    return zonderNaam ? null : name;
   }
   /* naam wijzigen (hooguit 3 keer); geeft het aantal resterende wijzigingen terug */
   async function hernoem(naam){
@@ -505,7 +543,7 @@ const online = (() => {
       rpc("lw_bekeken_log", { p_id: p.id, p_key: p.key, p_soort: soort, p_waar: waar }).catch(() => {});
     } catch(e){}
   }
-  return { enabled, rpc, allesOpgeslagen, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
+  return { enabled, rpc, allesOpgeslagen, zetSleutel, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, codeNaarSleutel, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
            setMode: (m, s) => { rankMode = m; if (s !== undefined) setScope(s); else renderRank(); } };
 })();
 

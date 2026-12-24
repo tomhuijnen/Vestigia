@@ -339,7 +339,7 @@ const Apparaat = (() => {
     try {
       let vsp = lang;
       if (!lang){
-        const r = await online.rpc("koppel_gebruik", { p_code: code });
+        const r = await online.codeNaarSleutel(code);
         if (!r || !r.ok){
           knop.disabled = false;
           msg.textContent = r && r.reden === "druk" ? "Er werd net te vaak een foute code geprobeerd. Wacht een paar minuten en probeer het opnieuw."
