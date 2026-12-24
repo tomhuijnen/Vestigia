@@ -7,6 +7,8 @@
   var GROEPEN = [
     ["1 januari naspelen", [["Intro, dan Wrapped, dan pas Vesti", januari]]],
     ["Uiterlijk", [["Nieuw uiterlijk", "?uiterlijk=nieuw"], ["Oud uiterlijk", "?uiterlijk=oud"]]],
+    ["Herhaalset en Vitrine (65)", [["Vandaag herhalen, met maanddoel (voorbeeld)", "?uiterlijk=nieuw&herhaal=demo"], ["Vitrine, goed gevuld (voorbeeld)", "?uiterlijk=nieuw&vitrine=demo"],
+      ["Vitrine van een nieuwe speler (voorbeeld)", "?uiterlijk=nieuw&vitrine=demo&leeg=1"]]],
     ["Overig", [["Gewoon spelen", "./"]]]
   ];
   function ga(q){ location.href = q === "./" ? "./" : "./" + q; }
