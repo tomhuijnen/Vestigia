@@ -562,7 +562,7 @@ const WEETJES = {
   "bonte-vliegenvanger:1": { t:"Hij vliegt in 40 tot 60 uur zonder te stoppen over de Sahara naar West-Afrika.", bron:"Vogelbescherming, vogelgids bonte vliegenvanger" },
   "bonte-vliegenvanger:3": { t:"Over de Sahara vliegt hij ook overdag door, in 40 tot 60 uur.", bron:"Vogelbescherming, vogelgids bonte vliegenvanger" },
   "bonte-vliegenvanger:2": { t:"De koolmees verdrijft soms een bonte vliegenvanger uit zijn nestkast.", bron:"Vogelbescherming, vogelgids bonte vliegenvanger" },
-  "boomkruiper:0": { t:"Op koude nachten kruipen boomkruipers dicht tegen elkaar aan; soms steken er tien staartjes uit één verenbal.", bron:"Vogelbescherming, vogelgids boomkruiper" },
+  "boomkruiper:0": { t:"Vriest het, dan slapen boomkruipers dicht opeen als één verenbal, soms met tien of meer.", bron:"Vogelbescherming, vogelgids boomkruiper" },
   "boomkruiper:1": { t:"Zijn stijve staartveren gebruikt hij als steun bij het klimmen, waardoor de punten vaak flink versleten zijn.", bron:"Vogelbescherming, vogelgids boomkruiper" },
   "boomkruiper:3": { t:"In de jaren zeventig broedden er 30.000 tot 50.000 paren; sindsdien is het aantal verveelvoudigd.", bron:"Vogelbescherming, vogelgids boomkruiper" },
   "boomkruiper:2": { t:"Hij is te schuw voor de voedertafel; in strenge winters helpt zaad onder struiken en bomen.", bron:"Vogelbescherming, vogelgids boomkruiper" },
