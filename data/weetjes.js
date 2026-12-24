@@ -583,7 +583,7 @@ const WEETJES = {
   "eidereend:3": { t:"Een hoornachtige 'tand' aan de snavelpunt helpt de eider bij het bewerken van schelpdieren.", bron:"Vogelbescherming, vogelgids eider" },
   "eidereend:2": { t:"Vrouwtjes leggen soms eieren in de nesten van andere eiders.", bron:"Vogelbescherming, vogelgids eider" },
   "ekster:0": { t:"Jonge eksters leven tot hun derde jaar in jeugdbendes, waar ze de ervaring opdoen die ze later nodig hebben.", bron:"Vogelbescherming, vogelgids ekster" },
-  "ekster:1": { t:"Het verhaal dat eksters sieraden stelen klopt niet: ze zijn vooral nieuwsgierig naar alles wat afwijkt.", bron:"Vogelbescherming, vogelgids ekster" },
+  "ekster:1": { t:"Eksters staan bekend als sieradendieven, maar ze zijn vooral nieuwsgierig: alles wat afwijkt, willen ze onderzoeken.", bron:"Vogelbescherming, vogelgids ekster" },
   "ekster:3": { t:"Jonge eksters leven tot hun derde jaar in 'jeugdbendes', waarin ze ervaring opdoen.", bron:"Vogelbescherming, vogelgids ekster" },
   "ekster:2": { t:"Eksters worden zelden verder dan 30 kilometer van hun ringplek teruggevonden.", bron:"Vogelbescherming, vogelgids ekster" },
   "gekraagde-roodstaart:0": { t:"Hij nestelt meestal maar een paar meter boven de grond, en soms zelfs óp de grond.", bron:"Vogelbescherming, vogelgids gekraagde roodstaart" },
