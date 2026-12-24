@@ -344,7 +344,7 @@ const online = (() => {
     nap(() => prof("naNaam"));
     if (typeof Duel !== "undefined") nap(() => Duel.naNaam());
     nap(queueRecentDaily); nap(syncSoon); nap(() => flush().then(() => refreshWeek()));
-    nap(renderRank); nap(renderMenu);
+    nap(renderRank); nap(renderMenu); nap(() => Org.haal(true));
     toast(`Welkom, ${r.name}! Je doet nu mee aan de ranglijst.${extra}`);
   }
   /* 'Speel je al als …?': koppelen met de code van 6 tekens, of (alleen bij 'lijkt') toch deze naam */
@@ -424,7 +424,7 @@ const online = (() => {
   }
   /* na het koppelen met een code: welkom, en alles wat op een naam wacht */
   async function naKoppel(name){
-    if (name){ $("welcome").hidden = true; $("koppelregel").hidden = true; renderRank(); renderMenu(); const extra = await League.naNaam(false); prof("naNaam"); if (typeof Duel !== "undefined") Duel.naNaam(); toast(`Welkom terug, ${name}! Je ${NAAM.vestiarium} is bijgewerkt.${extra}`); }
+    if (name){ $("welcome").hidden = true; $("koppelregel").hidden = true; renderRank(); renderMenu(); const extra = await League.naNaam(false); prof("naNaam"); if (typeof Duel !== "undefined") Duel.naNaam(); Org.haal(true); toast(`Welkom terug, ${name}! Je ${NAAM.vestiarium} is bijgewerkt.${extra}`); }
     else { renderRank(); toast("Gekoppeld. Dit apparaat blijft nu gelijk met je andere apparaat."); }
   }
 
@@ -578,6 +578,7 @@ function podium(list){
   });
 }
 function showRank(mode, scopeId){
+  if (!orgAan("ranglijst")) return goDaily();                      // rij 190
   setView("rank");
   if (mode) online.setMode(mode, scopeId); else online.renderRank();
   window.scrollTo({ top:0, behavior:"auto" });

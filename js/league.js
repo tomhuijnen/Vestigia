@@ -308,6 +308,7 @@ const League = (() => {
 })();
 
 function showLeague(){
+  if (!orgAan("ranglijst")) return goDaily();                       // rij 190
   setView("league");
   League.render();
   window.scrollTo({ top:0, behavior:"auto" });

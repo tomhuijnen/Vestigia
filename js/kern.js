@@ -173,6 +173,8 @@ const inOefengroep = (t, og) => !og || !!(OEFENGROEPEN[og] && OEFENGROEPEN[og].g
 /* Een oefencasus komt altijd uit minstens MIN_KEUZE soorten. Zijn er met ‘alleen nog niet in je Vestiarium’ minder over,
    dan komen die tussen de rest van de groep door; een korte lijst (je verwarde soorten) krijgt er lijkers bij. */
 const MIN_KEUZE = 5;
+/* rij 190: staat dit onderdeel aan bij jouw organisatie? Losse spelers hebben altijd alles aan (js/organisatie.js) */
+const orgAan = k => typeof Org === "undefined" || Org.aan(k);
 const _vrijDag = new Map();
 function vrijVanaf(id){
   if (!OEFENEN_NA_DAGCASUS.includes(id)) return 0;

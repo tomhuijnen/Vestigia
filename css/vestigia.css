@@ -3347,3 +3347,46 @@ html.donker .pfopt.n2klaar{box-shadow:0 0 0 2px rgba(127,199,154,.25)}
 .vraagwolk[hidden]{display:none}
 .vraagwolk p{margin:0} .vraagwolk p + p{margin-top:8px}
 html.donker .vraagwolk{background:rgba(255,255,255,.07)}
+
+/* ---------- Mijn organisatie (rij 190, js/organisatie.js) ---------- */
+#orgBody .fine{margin:0}
+#orgBody .pfsec p:not(.fine){margin:0}
+#orgTabs{padding:14px 0 0} #orgTabs ~ .pfsec:not(.pfsec ~ .pfsec){margin-top:14px}
+.orgbalk{display:block; height:10px; border-radius:99px; background:var(--none, #e5ebe6); overflow:hidden}
+.orgbalk i{display:block; height:100%; background:var(--green); border-radius:99px}
+.orgteller{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+.orgteller b{font-family:var(--display); font-size:1.9rem; font-weight:900; line-height:1.1; font-variant-numeric:lining-nums}
+.orgteller span{color:var(--ink-2)}
+.orgweken{list-style:none; margin:4px 0 0; padding:0; display:flex; gap:8px; align-items:flex-end}
+.orgweken li{flex:1 1 0; min-width:0; max-width:64px; display:grid; justify-items:center; gap:3px; font-variant-numeric:tabular-nums}
+.orgweken .ow-n{font-weight:800; font-size:.9rem}
+.orgweken .ow-kolom{position:relative; display:block; width:100%; height:76px}
+.orgweken .ow-kolom i{position:absolute; left:0; right:0; bottom:0; border-radius:6px 6px 0 0; background:var(--green)}
+.orgweken .ow-kolom i.leden{background:color-mix(in srgb, var(--green) 20%, transparent)}
+.orgweken small{font-size:.75rem; color:var(--ink-2); white-space:nowrap}
+.orgweken .nu small{font-weight:800; color:var(--ink)}
+.orggroepen{list-style:none; margin:0; padding:0; display:grid; gap:10px}
+.orggroepen li{display:grid; grid-template-columns:minmax(0, 8.5rem) 1fr 2.8rem; align-items:center; gap:10px}
+.orggroepen .og-n{font-weight:700; line-height:1.2}
+.orggroepen .og-n small{display:block; font-weight:500; font-size:.8rem; color:var(--ink-2)}
+.orggroepen b{text-align:right; font-variant-numeric:tabular-nums}
+.orgeffect{display:flex; align-items:center; gap:18px}
+.orgeffect > i{font-style:normal; font-size:1.5rem; color:var(--ink-2)}
+.orgeffect b{display:block; font-family:var(--display); font-size:1.7rem; font-weight:900; line-height:1.1}
+.orgeffect span{font-size:.85rem; color:var(--ink-2); line-height:1.35; display:block}
+.orgkaart{background:var(--mint); border-radius:14px; padding:14px 16px; display:grid; gap:6px}
+.orgkaart h4{margin:0 0 2px; font-family:var(--display); font-size:1.02rem; font-weight:900; color:var(--ink)}
+.orgstanden{display:grid; gap:8px}
+.orgstand{all:unset; box-sizing:border-box; cursor:pointer; display:grid; grid-template-columns:22px 1fr; column-gap:12px; padding:12px 14px; border:2px solid var(--rule); border-radius:14px}
+.orgstand::before{content:""; grid-row:1 / span 2; width:20px; height:20px; margin-top:2px; box-sizing:border-box; border-radius:50%; border:2px solid var(--ink-2)}
+.orgstand b{font-weight:800} .orgstand span{color:var(--ink-2); font-size:.92rem; line-height:1.35}
+.orgstand[aria-checked="true"]{border-color:var(--green); background:var(--mint)}
+.orgstand[aria-checked="true"]::before{border:6px solid var(--green)}
+.orgstand:focus-visible,.orgknoppen button:focus-visible{outline:3px solid var(--green); outline-offset:2px}
+.orgknoppen{display:grid}
+.orgknoppen button{all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 0; border-top:1px solid var(--rule); font-weight:700}
+.orgknoppen button:first-child{border-top:0}
+.orgknoppen button small{display:block; font-weight:500; font-size:.85rem; line-height:1.35; color:var(--ink-2)}
+.orgknoppen button:disabled{cursor:not-allowed} .orgknoppen button:disabled .schakel{opacity:.45}
+.orgkies{font:inherit; font-weight:700; width:100%; box-sizing:border-box; padding:11px 12px; border:2px solid var(--rule); border-radius:12px; background:var(--leaf, #fff); color:var(--ink)}
+.orgwie{margin:0; display:grid; gap:2px} .orgwie dt{font-weight:800} .orgwie dd{margin:0 0 10px; color:var(--ink-2)}

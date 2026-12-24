@@ -2229,6 +2229,69 @@ const TESTS = [
       const log = await t.app(() => store.get().log.filter(e => e.m === "daily").slice(-1)[0]);
       t.klopt(log && log.b === b, `opgegeven dagcasus hoort zijn eigen begin te houden (log ${log && log.b}, verwacht ${b})`);
   } },
+  /* rij 190: organisaties. In config.js staat het uit; ?org=demo is een verzonnen organisatie */
+  { naam: "organisatie-staat-uit", op: ["telefoon"], stappen: async t => {
+      t.klopt(await t.app(() => Org.data() === null && ["ranglijst", "duels", "weekprijzen", "meldingen_buiten_werktijd"].every(orgAan)), "zonder organisatie hoort alles aan te staan");
+      await t.zie('#tabbar [data-tab="rank"]'); await t.nietZie('#tabbar [data-tab="org"]', "de tab Organisatie");
+      await t.klik("#menuBtn"); await t.nietZie("#menuOrg", "de organisatie in het menu"); await t.zie("#menuLeague");
+  } },
+  { naam: "organisatie-manager", kern: true, url: "?org=demo", thema: ["licht", "donker"], stappen: async t => {
+      await t.klik("#menuBtn"); await t.beeld("menu"); await t.klik("#menuOrg");
+      await t.zie("#orgKennis"); await t.beeld("overzicht");
+      const tekst = await t.app(() => $("orgBody").innerText);
+      t.klopt(/9 van 12/.test(tekst) && /Nog te weinig spelers: libellen, kevers/.test(tekst) && /Onze week in Vestigia, 11 januari t\/m 17 januari/.test(tekst), "overzicht klopt niet: " + tekst.slice(0, 900));
+      t.klopt(!/undefined|NaN|null/.test(tekst), "er staat iets leegs in het overzicht");
+      await t.app(() => $("orgKennis").scrollIntoView()); await t.beeld("overzicht-kennis"); await t.app(() => $("orgEffect").scrollIntoView()); await t.beeld("overzicht-onder");
+      await t.klik('#orgTabs [data-t="instellen"]'); await t.zie("#orgThema"); await t.beeld("instellen");
+      await t.app(() => $("orgThema").scrollIntoView()); await t.beeld("instellen-onder");
+      await t.klik('[data-stand="rustig"]');
+      t.klopt(await t.app(() => document.querySelector('[data-stand="rustig"]').getAttribute("aria-checked") === "true" && document.querySelector('[data-knop="weekprijzen"]').disabled), "Rustig is niet gekozen of prijzen zijn nog te zetten");
+      await t.zie('#tabbar [data-tab="org"]'); await t.nietZie('#tabbar [data-tab="rank"]', "de ranglijst in Rustig");
+      await t.klik('[data-knop="ranglijst"]'); await t.zie('#tabbar [data-tab="rank"]');
+      await t.app(() => { $("orgThema").value = "amfibieen"; $("orgThema").dispatchEvent(new Event("change")); }); await t.wacht(300);
+      await t.klik('#orgTabs [data-t="samen"]'); t.klopt(/Focusthema: amfibieën/.test(await t.app(() => $("orgBody").innerText)), "het nieuwe thema staat er niet"); await t.beeld("samen");
+      t.klopt(await t.app(() => document.documentElement.scrollWidth <= innerWidth), "het scherm schuift opzij");
+  } },
+  { naam: "organisatie-rustig", url: "?org=demo&rol=speler&stand=rustig", thema: ["licht", "donker"], stappen: async t => {
+      await t.nietZie('#tabbar [data-tab="rank"]', "de ranglijst"); await t.beeld("dagcasus");
+      t.klopt(await t.app(() => !document.querySelector('#tiles [data-tile="week"], #tiles [data-tile="league"]')), "een ranglijsttegel staat er nog");
+      await t.klik('#tabbar [data-tab="spelen"]'); await t.nietZie('#kringBellen [data-bel="spelersduel"]', "het duel in de speelkring"); await t.beeld("speelkring");
+      await t.app(() => Spelen.sluit(true)); await t.wacht(300);
+      await t.klik("#menuBtn"); await t.nietZie("#menuLeague", "Leagues in het menu"); await t.klik("#menuClose"); await t.wacht(300);
+      await t.tab("org"); await t.zie("#orgOefen"); await t.nietZie("#orgTabs", "managertabs bij een gewone speler"); await t.beeld("samen");
+      t.klopt(!/%/.test(await t.app(() => $("orgBody").innerText)), "een gewone speler ziet scores");
+      await t.app(() => showRank()); t.klopt(await t.app(() => VIEW) === "game", "de ranglijst is via een omweg te openen");
+      await t.app(() => { Uitleg.start(); }); await t.wacht(500);
+      t.klopt(!/ranglijst|duel|league|shop/i.test(await t.app(() => Array.from(document.querySelectorAll(".ui-kaart")).map(e => e.textContent).join())), "de uitleg noemt iets wat uit staat");
+  } },
+  { naam: "organisatie-klein", url: "?org=demo&klein=1", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Org.toon()); await t.zie("#orgKennis");
+      t.klopt(!/\d+ ?%/.test(await t.app(() => $("orgBody").innerText)), "een score bij drie spelers"); await t.beeld("overzicht");
+  } },
+  { naam: "organisatie-focusthema-oefenen", url: "?org=demo&rol=speler", op: ["telefoon"], stappen: async t => {
+      const r = await t.app(() => { const th = new Set(Org.data().focus.soorten), n = 400; let a = 0, z = 0, dubbel = 0, vorig = null;
+        for (let i = 0; i < n; i++){ const x = randomFree(vorig, {}); if (th.has(x.id)) a++; if (x.id === vorig) dubbel++; vorig = x.id; }
+        for (let i = 0; i < 100; i++) if (th.has(randomFree(null, { g: "B" }).id)) z++;
+        return { deel: a / n, z, dubbel }; });
+      t.klopt(r.deel > .42 && r.deel < .68 && r.z === 0 && r.dubbel === 0, "verdeling klopt niet: " + JSON.stringify(r));
+  } },
+  { naam: "organisatie-server", op: ["telefoon"], stappen: async t => {
+      let antwoord = { status: 200, body: { naam: "Bureau Proef", stand: "rustig", schakelaars: { ranglijst: false, duels: false, weekprijzen: false, meldingen_buiten_werktijd: false }, rechten: [] } };
+      const gevraagd = [];
+      await t.page.route(/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: 'window.VESTIGIA_CONFIG = { supabaseUrl: "https://proef.supabase.co", supabaseKey: "sb_publishable_x", organisatie: true };' }));
+      await t.page.route(/proef\.supabase\.co/, r => { const f = r.request().url().split("/").pop(); gevraagd.push(f);
+        if (f === "mijn_organisatie") return antwoord ? r.fulfill({ status: antwoord.status, contentType: "application/json", body: JSON.stringify(antwoord.body) }) : r.abort("internetdisconnected");
+        return r.abort("internetdisconnected"); });
+      await t.app(() => localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-4111-8111-111111111111", key: "a", name: "Proef" })));
+      const opnieuw = async () => { await t.page.reload(); await t.wacht(1500); await t.sluitPopups(); };
+      await opnieuw();
+      t.klopt(gevraagd.includes("mijn_organisatie") && await t.app(() => !orgAan("duels")), "de stand van de server geldt niet"); await t.nietZie('#tabbar [data-tab="rank"]', "de ranglijst");
+      antwoord = null; await opnieuw(); t.klopt(await t.app(() => !orgAan("duels")), "zonder internet is de laatst bekende stand weg");
+      antwoord = { status: 404, body: { message: "bestaat niet" } }; await opnieuw(); t.klopt(await t.app(() => !orgAan("duels")), "een fout van de server zet alles weer aan");
+      await t.app(() => { const p = JSON.parse(localStorage.getItem("vestigia:player")); p.id = p.id.replace(/^1/, "2"); localStorage.setItem("vestigia:player", JSON.stringify(p)); Org.haal(true); }); await t.wacht(300);
+      t.klopt(await t.app(() => orgAan("duels") && Org.data() === null), "de organisatie van de vorige speler geldt nog"); await t.zie('#tabbar [data-tab="rank"]');
+      antwoord = { status: 200, body: null }; await opnieuw(); await t.zie('#tabbar [data-tab="rank"]');
+  } },
 ];
 
 /* ---------- draaien ---------- */

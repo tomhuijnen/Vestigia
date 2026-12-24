@@ -266,6 +266,12 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
     <div id="statsBody"></div>
   </section>
 
+  <!-- rij 190: jouw organisatie (js/organisatie.js) -->
+  <section id="orgView" hidden aria-labelledby="orgH">
+    <div class="dexhead"><div><h2 id="orgH">Mijn organisatie</h2><p id="orgSub"></p></div></div>
+    <div id="orgBody"></div>
+  </section>
+
   <!-- update 16: spelersduel (js/duel.js) -->
   <section id="duelView" hidden aria-labelledby="duelH">
     <div class="dexhead">
@@ -374,6 +380,7 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
     <button class="menuplayer" id="menuPlayer" data-go="player"></button>
     <ul class="menulist">
       <li><button data-go="league" id="menuLeague"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="3"/><circle cx="15.5" cy="9.5" r="2.5"/><path d="M2.5 18c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M13.5 13.6c.6-.3 1.3-.4 2-.4 2.2 0 3.8 1.5 4.3 4"/></svg><span>Leagues</span><small id="menuLeagueN"></small></button></li>
+      <li id="menuOrgRij" hidden><button data-go="org" id="menuOrg"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18.5V5.5l7-2.5v15.5M11 8.5h7v10M2.5 18.5h17M7 8v.01M7 11v.01M7 14v.01M14.5 12v.01M14.5 15v.01"/></svg><span id="menuOrgNaam">Mijn organisatie</span></button></li>
       <li><button data-go="shop" id="menuShop"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-1.2 10H5.2z"/><path d="M8 8V6.5a3 3 0 0 1 6 0V8"/></svg><span>Shop</span></button></li>
       <li hidden><button data-go="advent" id="menuAdvent"><svg aria-hidden="true" viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="8" width="14" height="9" rx="1.2"/><path d="M2.5 5.2h15v2.8h-15zM10 5.2V17"/><path d="M10 5.2C8.6 2.4 5.6 2.4 6.1 4.3c.3 1 2.4.9 3.9.9ZM10 5.2c1.4-2.8 4.4-2.8 3.9-.9-.3 1-2.4.9-3.9.9Z"/></svg><span>Adventkalender</span></button></li>
       <li id="menuWrappedRij" hidden><button data-go="wrapped" id="menuWrapped"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="15" height="10.5" rx="1.5"/><path d="M2.5 5h17v3h-17zM11 5v13.5"/><path d="M11 5C9.5 2 6.5 2.3 7 4c.3 1 2.5 1 4 1ZM11 5c1.5-3 4.5-2.7 4-1-.3 1-2.5 1-4 1Z"/></svg><span>Wrapped 2026</span></button></li>
@@ -477,6 +484,7 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
 
 <nav class="tabbar" id="tabbar" aria-label="Navigatie">
   <button type="button" data-tab="rank"><span class="ic"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V11M11 19V5M18 19v-6"/></svg></span>Ranglijst</button>
+  <button type="button" data-tab="org" hidden><span class="ic"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18.5V5.5l7-2.5v15.5M11 8.5h7v10M2.5 18.5h17M7 8v.01M7 11v.01M7 14v.01M14.5 12v.01M14.5 15v.01"/></svg></span>Organisatie</button>
   <button type="button" data-tab="spelen" class="mid" aria-haspopup="dialog" aria-expanded="false" aria-controls="speelKring"><span class="ic"><svg class="kruis" aria-hidden="true" width="22" height="22" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg><svg class="poot" aria-hidden="true" width="26" height="26" viewBox="0 0 22 22" fill="currentColor"><ellipse cx="11" cy="14" rx="4.2" ry="3.6"/><ellipse cx="5.5" cy="8.6" rx="1.7" ry="2.2"/><ellipse cx="9" cy="5.6" rx="1.7" ry="2.3"/><ellipse cx="13" cy="5.6" rx="1.7" ry="2.3"/><ellipse cx="16.5" cy="8.6" rx="1.7" ry="2.2"/></svg></span>Spelen</button>
   <button type="button" data-tab="dex"><span class="ic"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4z"/><path d="M18 4h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg></span><span data-naam="vestiarium">Vestiarium</span></button>
 </nav>
@@ -590,6 +598,7 @@ window.__installEvt=null;addEventListener("beforeinstallprompt",function(e){e.pr
 <script src="js/eerste.js?v=202612211419"></script>
 <script src="js/online.js?v=202612211419"></script>
 <script src="js/league.js?v=202612211419"></script>
+<script src="js/organisatie.js?v=202612211419"></script>
 <script src="data/avatars.js?v=202612211419"></script>
 <script src="data/avatars-niveau2.js?v=202612211419"></script>
 <script src="js/vleugels.js?v=202612211419"></script>
