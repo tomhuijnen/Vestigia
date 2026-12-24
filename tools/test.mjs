@@ -1452,6 +1452,32 @@ const TESTS = [
       await t.wacht(350); await t.klik("[data-dicht]"); await t.nietZie("#soortencheck", "de check na afsluiten");
       t.klopt(await t.app(() => ![...document.body.children].some(e => e.inert)), "de app is na de check niet meer te bedienen");
   } },
+  /* controle bij rij 185: hapert het ophalen van de voortgang, dan mag een bijna leeg apparaat de server niet overschrijven */
+  { naam: "koppelen-haperend-internet", kern: true, op: ["telefoon"], stappen: async t => {
+      const B = "22222222-2222-2222-2222-222222222222", opgeslagen = []; let stuk = true, codes = 0;
+      const geef = (r, d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(d) });
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, r => {
+        if (r.request().method() === "OPTIONS") return geef(r, {});
+        const fn = r.request().url().split("/rpc/")[1], a = r.request().postDataJSON() || {};
+        if (fn === "koppel_gebruik") return geef(r, ++codes === 1 ? { ok: true, id: B, key: "b".repeat(64) } : { ok: false, reden: "onbekend" });
+        if (fn === "player_name") return geef(r, "Speler B");
+        if (fn === "get_progress") return stuk ? geef(r, { message: "stuk" }, 500) : geef(r, { v: 2, dexId: { egel: { w: 1, seen: 1 }, otter: { w: 2, seen: 2 } } });
+        if (fn === "save_progress"){ opgeslagen.push(a.p_progress); return geef(r, null); }
+        return geef(r, { message: "bestaat niet" }, 404);
+      });
+      await t.app(() => Apparaat.invoer()); await t.page.fill("#apIn", "ABC234"); await t.klik("#apGo"); await t.wacht(600);
+      t.klopt(await t.app(() => !online.account()) && /lukte niet/.test(await t.page.textContent("#apMsg")), "gekoppeld terwijl de voortgang niet binnen was");
+      stuk = false; await t.klik("#apGo"); await t.page.waitForFunction(() => online.player() && online.player().name === "Speler B" && store.get().dex.egel);
+      t.klopt(codes === 1, "dezelfde code werkte niet nog eens na een mislukte poging");
+      /* al ingelogd, app geopend terwijl ophalen hapert, en dan gespeeld: niet opslaan */
+      stuk = true; opgeslagen.length = 0;
+      await t.app(() => { const st = store.get(); st.dex = { das: { w: 1, seen: 1 } }; store.set(st); });
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(1500); await t.sluitPopups();
+      await t.app(() => online.syncSoon()); await t.wacht(1500);
+      t.klopt(!opgeslagen.length, "opgeslagen zonder eerst op te halen");
+      stuk = false; await t.app(() => online.syncSoon()); await t.wacht(1500);
+      const l = opgeslagen.at(-1); t.klopt(l && l.dexId.egel && l.dexId.otter && l.dexId.das, "niet alles is samengevoegd opgeslagen: " + JSON.stringify(l && l.dexId));
+  } },
   { naam: "soortencheck-met-server", op: ["telefoon"], datum: "2027-01-19T10:00:00", stappen: async t => {
       const log = []; let uit = false, getoond = 0;
       await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
