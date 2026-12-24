@@ -235,6 +235,15 @@ const TESTS = [
       }
       await t.speelkring("dag"); await t.sluitPopups(); await t.speelkring("oefen"); await t.wacht(400); await t.sluitPopups();
       t.klopt(await t.app(() => Herhaal.nog() === 0), "na drie casussen staat er nog iets open");
+      await t.zie("#herhaalKaart", "de kaart ‘Klaar met herhalen’");
+      t.klopt(await t.app(() => $("herhaalKaart").textContent.includes("Klaar met herhalen") && !$("hhStart") && !!$("spStart")), "de kaart na de set klopt niet");
+      await t.app(() => { online.account = () => ({ id: "test", key: "x" }); online.enabled = true;
+        online.rpc = async n => n === "maanddoel" ? { aan: true, maand: "2027-02-01", soort: "niveau", doel: 6, stand: 2, gehaald: false, eikels: 50 } : null;
+        return Herhaal.haal(); });
+      await t.wacht(300); await t.zie(".hh-doel", "het maanddoel onder ‘Klaar met herhalen’"); await t.beeld("klaar");
+      await t.app(() => { online.account = () => null; online.enabled = false; });
+      await t.klik("#spStart"); await t.wacht(300);
+      t.klopt(await t.app(() => S.mode === "free" && !S.herhaal && S.status === "playing" && !Spelen.kiest()), "vrij oefenen start niet na de set");
   } },
   { naam: "herhaalset-na-dagcasus", url: "?uiterlijk=nieuw", datum: "2027-02-10T12:00:00", stappen: async t => {
       await t.app(HISTORIE); await t.page.reload(); await t.wacht(800); await t.sluitPopups();
@@ -251,6 +260,28 @@ const TESTS = [
       const doel = await t.app(() => store.get().oefen.target);
       await t.beeld("open-casus");
       await t.klik("#hhStart"); t.klopt(await t.app(() => !S.herhaal && S.target) === doel, "de knop opent niet de openstaande casus");
+  } },
+  { naam: "herhaalset-doel-vast-bij-openen", url: "?uiterlijk=nieuw", datum: "2027-02-10T12:00:00", op: ["telefoon"], stappen: async t => {
+      await t.app(HISTORIE); await t.page.reload(); await t.wacht(800); await t.sluitPopups();
+      const n = await t.app(async () => { const w = ms => new Promise(r => setTimeout(r, ms)), echt = Date.now; let n = 0;
+        online.account = () => ({ id: "test", key: "x" }); online.enabled = true;
+        online.rpc = async f => { if (f === "maanddoel"){ n++; return { aan: true, maand: "2027-02-01", soort: "niveau", doel: 6, stand: 0, gehaald: false, eikels: 50 }; } return null; };
+        const seintje = () => document.dispatchEvent(new Event("visibilitychange"));
+        Date.now = () => echt() + 120000; seintje(); await w(100); const eerst = n;
+        Date.now = () => echt() + 300000; seintje(); await w(100); Date.now = echt;
+        return [eerst, n, !!Herhaal.doelNu()]; });
+      t.klopt(n[0] === 1 && n[1] === 1 && n[2], `het doel ligt niet (precies één keer) vast bij terugkomst: ${n}`);
+  } },
+  { naam: "herhaalset-terug-naar-dagcasus", url: "?uiterlijk=nieuw", datum: "2027-02-10T12:00:00", stappen: async t => {
+      await t.app(HISTORIE); await t.page.reload(); await t.wacht(800); await t.sluitPopups();
+      for (const af of [false, true]){        // de dagcasus staat nog open, en daarna: al gespeeld
+        if (af){ await t.gok(await t.doel()); await t.wacht(300); await t.sluitPopups(); }
+        await t.speelkring("oefen"); await t.wacht(400); await t.sluitPopups(); await t.zie("#herhaalKaart", "de herhaalkaart");
+        await t.speelkring("dag"); await t.wacht(400); await t.sluitPopups();
+        await t.nietZie("#herhaalKaart", "de herhaalkaart na ‘Dagcasus’");
+        t.klopt(await t.app(() => !Spelen.kiest() && S.mode === "daily" && $("oefenKader").hidden), "Spelen › Dagcasus blijft op het oefenscherm");
+        if (!af) t.klopt(await t.app(() => S._s != null), "de speeltijd van de dagcasus loopt niet door");
+      }
   } },
   { naam: "herhaalset-pas-vanaf-februari", url: "?uiterlijk=nieuw", datum: "2027-01-31T12:00:00", op: ["telefoon"], stappen: async t => {
       await t.app(HISTORIE); await t.page.reload(); await t.wacht(800); await t.sluitPopups();

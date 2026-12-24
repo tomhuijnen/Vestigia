@@ -1055,7 +1055,7 @@ function geefLopendeOp(){
    afmaken (de server neemt gisteren nog aan). */
 const dagVerlopen = () => !!S && S.mode === "daily" && S.caseNo - 1 !== todayIndex();
 const middenInCasus = () => !!S && S.status === "playing" && S.guesses.length > 0;
-function goDaily(){ if (S.mode === "daily" && !(dagVerlopen() && !middenInCasus())) showGame(); else startDaily(); }
+function goDaily(){ if (typeof Spelen !== "undefined") Spelen.klaarMetKiezen(); if (S.mode === "daily" && !(dagVerlopen() && !middenInCasus())) showGame(); else startDaily(); }
 /* terug in de app, of het scherm stond de hele nacht open: de dagcasus van gisteren wordt die van vandaag
    (alleen in het spelscherm, en niet als je net een uitslag leest terwijl het middernacht wordt) */
 function dagBijwerken(terug){

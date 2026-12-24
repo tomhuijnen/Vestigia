@@ -62,6 +62,7 @@ const Herhaal = (() => {
   }
   const gedaan = h => h.s.filter(x => x[0] in h.uit).length;
   const nog = () => { const h = set(); return h ? h.s.length - gedaan(h) : 0; };
+  const kaartKlaar = () => !!set();                      // is er vandaag een kaart om te laten zien (ook ‘Klaar met herhalen’)
   /* een casus uit de set is af (goed, fout of opgegeven): aangeroepen vanuit recordLog */
   function geteld(){
     if (!bezig()) return;
@@ -100,6 +101,15 @@ const Herhaal = (() => {
       if (!vorig || vorig.stand !== r.stand || vorig.gehaald !== r.gehaald) teken();
     } catch(e){}                                  // 104 nog niet gedraaid, of geen internet
   }
+
+  /* het doel telt vanaf het moment dat het vastligt: leg het dus vast bij het openen, vóór de eerste casus van de maand */
+  let vastOm = 0;
+  function vastleggen(){
+    if (document.visibilityState === "hidden" || doelNu() || Date.now() - vastOm < 60000) return;
+    vastOm = Date.now(); haal();
+  }
+  setTimeout(vastleggen, 0);
+  document.addEventListener("visibilitychange", vastleggen);
 
   /* drie vakjes: goed = vinkje, niet gevonden = streepje (geen rood: herhalen mag misgaan), nu = open rand */
   function vakjes(h){
@@ -178,5 +188,5 @@ const Herhaal = (() => {
   function na(){ uitslag(); teken(); }
   const r = render; render = function(){ const u = r.apply(this, arguments); na(); return u; };
   const kop = renderKop; renderKop = function(){ const u = kop.apply(this, arguments); teken(); return u; };
-  return { doelNu, nog, teken, volgende, geteld, samen, haal, START, stand: d => { if (demo){ Object.assign(demo.doel, d.doel || {}); if (d.klaar !== undefined){ const h = set(); h.uit = {}; h.s.slice(0, d.klaar).forEach((x, i) => h.uit[x[0]] = i === 1 ? 0 : 1); } } teken(); } };
+  return { doelNu, nog, kaartKlaar, teken, volgende, geteld, samen, haal, START, stand: d => { if (demo){ Object.assign(demo.doel, d.doel || {}); if (d.klaar !== undefined){ const h = set(); h.uit = {}; h.s.slice(0, d.klaar).forEach((x, i) => h.uit[x[0]] = i === 1 ? 0 : 1); } } teken(); } };
 })();

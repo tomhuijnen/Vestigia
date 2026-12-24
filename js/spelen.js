@@ -38,7 +38,7 @@ const Spelen = (() => {
   /* van links naar rechts over de boog; de dagcasus staat bovenaan in het midden */
   const BELLEN = [
     { id: "raadsel", label: "Raadsel", later: true },
-    { id: "oefen", label: "Oefenen", go: () => { if (typeof Herhaal !== "undefined" && Herhaal.nog() && !openOefen()) kiesEerst(null, true); else startFree(keuze()); } },      // rij 65: staat er een herhaalset klaar, dan eerst die kaart · update 117 (c): je laatste keuze, niet weer alles
+    { id: "oefen", label: "Oefenen", go: () => { if (typeof Herhaal !== "undefined" && Herhaal.kaartKlaar() && !openOefen()) kiesEerst(null, true); else startFree(keuze()); } },      // rij 65: is er vandaag een herhaalset, dan eerst die kaart (ook als hij af is: daar staat het maanddoel) · update 117 (c): je laatste keuze, niet weer alles
     { id: "dag", label: "Dagcasus", go: () => { goDaily(); window.scrollTo({ top: 0, behavior: "auto" }); } },
     /* update 16: aan vanaf 23 november (of eerder voor testers); tot dan grijs met ‘binnenkort’ en (update 34) de datum. Rechts naast de dagcasus. */
     { id: "spelersduel", label: "Spelersduel", datum: "23 nov", later: () => !(typeof Duel !== "undefined" && Duel.zichtbaar()), go: () => Duel.open(),
@@ -160,7 +160,8 @@ const Spelen = (() => {
      oefencasus’ in de uitslag gebruikt hem. */
   let kiesVoor = null, gekozen = null, ookLopend = false;      // ‘Of kies zelf wat je oefent’ na de dagcasus: het kader zonder casus
   const kiest = () => { if (VIEW !== "game") kiesVoor = null; return !!S && kiesVoor === S && (S.status !== "playing" || ookLopend); };      // ookLopend (rij 65): vanuit Spelen › Oefenen ook als de dagcasus nog openstaat
-  function stopKiezen(){ kiesVoor = null; kaderOpen = false; if (S.mode !== "daily") goDaily(); else showGame(); window.scrollTo({ top: 0, behavior: "auto" }); }
+  const klaarMetKiezen = () => { if (kiesVoor){ kiesVoor = null; kaderOpen = false; } };      // rij 65: ‘Dagcasus’ in de speelkring verlaat het keuzescherm
+  function stopKiezen(){ klaarMetKiezen(); if (S.mode !== "daily") goDaily(); else showGame(); window.scrollTo({ top: 0, behavior: "auto" }); }
   function oefenKader(){
     const el = $("oefenKader"), kiesNu = kiest(), oefen = !!S && (S.mode === "free" || kiesNu);
     el.hidden = !oefen;
@@ -241,5 +242,5 @@ const Spelen = (() => {
     TAB[b.dataset.tab]();
   });
 
-  return { keuze, omschrijving, open, sluit, oefenKader, wijzig, kiesEerst, kiest, tweeling, tweelingEersteKeer };
+  return { keuze, omschrijving, open, sluit, oefenKader, wijzig, kiesEerst, kiest, klaarMetKiezen, tweeling, tweelingEersteKeer };
 })();
