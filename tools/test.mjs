@@ -243,6 +243,15 @@ const TESTS = [
       t.klopt(await t.app(() => $("vdOefen").textContent.includes("Vandaag herhalen") && !!$("ubHerhaal")), "geen ‘Vandaag herhalen’ na de dagcasus");
       await t.klik("#vdOefen"); await t.zie("#herhaalKaart", "de herhaalkaart");
   } },
+  { naam: "herhaalset-met-open-oefencasus", url: "?uiterlijk=nieuw", datum: "2027-02-10T12:00:00", op: ["telefoon"], stappen: async t => {
+      await t.app(HISTORIE); await t.page.reload(); await t.wacht(800); await t.sluitPopups();
+      await t.app(() => { startFree({ g: null, nieuw: false }); Spelen.kiesEerst(null, true); }); await t.wacht(300);
+      await t.zie("#herhaalKaart", "de herhaalkaart");
+      t.klopt(await t.app(() => $("hhStart").textContent.includes("Naar je oefencasus") && $("herhaalKaart").textContent.includes("nog een oefencasus openstaan")), "de kaart zegt niet dat er nog een oefencasus openstaat");
+      const doel = await t.app(() => store.get().oefen.target);
+      await t.beeld("open-casus");
+      await t.klik("#hhStart"); t.klopt(await t.app(() => !S.herhaal && S.target) === doel, "de knop opent niet de openstaande casus");
+  } },
   { naam: "herhaalset-pas-vanaf-februari", url: "?uiterlijk=nieuw", datum: "2027-01-31T12:00:00", op: ["telefoon"], stappen: async t => {
       await t.app(HISTORIE); await t.page.reload(); await t.wacht(800); await t.sluitPopups();
       await t.speelkring("oefen"); await t.wacht(400); await t.sluitPopups();

@@ -117,11 +117,11 @@ const Herhaal = (() => {
   }
   function kaart(h){
     const klaar = gedaan(h), af = klaar >= h.s.length, n = h.s.length;
-    const open = openOefen(), lopend = open && open.herhaal;
+    const open = openOefen(), lopend = open && open.herhaal, eerst = !!open && !lopend;     // eerst: er staat nog een gewone oefencasus open
     return `<div class="hh-kaart${af ? " af" : ""}">
       <div class="hh-kop"><h2>${af ? "Klaar met herhalen" : "Vandaag herhalen"}</h2>${vakjes(h)}</div>
-      <p>${af ? "Morgen staat er een nieuwe set klaar. Verder oefenen kan altijd." : klaar ? `Nog ${n - klaar} te gaan.` : `${n === 3 ? "Drie soorten" : n === 2 ? "Twee soorten" : "Eén soort"} die je nog eens mag zien, gekozen uit wat jij eerder speelde.`}</p>
-      ${af ? "" : `<button type="button" class="btn hh-start" id="hhStart">${lopend ? "Verder" : klaar ? "Volgende soort" : "Begin met herhalen"} ${PIJL}</button>`}
+      <p>${af ? "Morgen staat er een nieuwe set klaar. Verder oefenen kan altijd." : eerst ? "Je hebt nog een oefencasus openstaan. Maak die eerst af, dan staat je set klaar." : klaar ? `Nog ${n - klaar} te gaan.` : `${n === 3 ? "Drie soorten" : n === 2 ? "Twee soorten" : "Eén soort"} die je nog eens mag zien, gekozen uit wat jij eerder speelde.`}</p>
+      ${af ? "" : `<button type="button" class="btn hh-start" id="hhStart">${lopend ? "Verder" : eerst ? "Naar je oefencasus" : klaar ? "Volgende soort" : "Begin met herhalen"} ${PIJL}</button>`}
       ${doel()}</div>`;
   }
   let gehaaldOm = 0;

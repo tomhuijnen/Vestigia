@@ -5,7 +5,7 @@
    (nooit reeks, ranglijst, duels of uitnodigingen). Wie nog nergens op de helft is, ziet ‘Je eerste doelen’.
    Aan vanaf dezelfde dag als ‘Vandaag herhalen’ (Herhaal.START), alleen in het nieuwe uiterlijk. Daarvóór blijft alles zoals het was.
    Wat je nog niet kent, staat er niet: dwaalgasten en meesterschap pas als je ze hebt, gemiste maanden en veldweken nooit.
-   De server geeft de gehaalde maanddoelen (RPC maanddoelen, Vestigia-database 113).
+   De server geeft de gehaalde maanddoelen (RPC maanddoelen, Vestigia-database 118).
    Voorbeeld: ?uiterlijk=nieuw&vitrine=demo (&leeg=1 voor een nieuwe speler); niets wordt bewaard. */
 "use strict";
 const Vitrine = (() => {
@@ -49,7 +49,7 @@ const Vitrine = (() => {
       const oud = JSON.stringify(maanden());
       try { localStorage.setItem(CACHE, JSON.stringify({ speler: a.id, lijst: r })); } catch(e){}
       if (oud !== JSON.stringify(maanden())) teken();
-    } catch(e){}                                    // 113 nog niet gedraaid, of geen internet: de laatst bekende stempels blijven staan
+    } catch(e){}                                    // 118 nog niet gedraaid, of geen internet: de laatst bekende stempels blijven staan
   }
 
   /* ---------- tekeningen: gestippeld = nog niet van jou ---------- */
@@ -199,7 +199,7 @@ const Vitrine = (() => {
     if (wat === "groep"){ dexFilter = id; dexOnlyFound = false; kies("platen"); renderDex(); naarBalk(); }
     else if (wat === "platen"){ kies("platen"); naarBalk(); }
     else if (wat === "med") medaillePop(id, b);
-    else if (wat === "herhaal")Spelen.kiesEerst(null, true);
+    else if (wat === "herhaal") Spelen.kiesEerst(null, true);
     else if (wat === "lijst" || wat === "prest"){ terugNaar = window.scrollY; kies("vitrine", true); const h = $("vtLijstH"); if (h) h.focus({ preventScroll: true }); if (id) licht("P:" + id); }
     else if (wat === "terug"){ kies("vitrine"); window.scrollTo(0, terugNaar); const a = document.querySelector("#vt-prest .vt-alles"); if (a) a.focus({ preventScroll: true }); }
     else if (wat === "gast"){
