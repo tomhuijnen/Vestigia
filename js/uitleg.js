@@ -19,7 +19,7 @@ const Uitleg = (() => {
     { id: "raden", doel: () => $("gInput").closest(".det-row"), kop: "Raad de soort",
       tekst: "Typ een naam of een groep, zoals ‘uil’, en kies uit de lijst. Je hebt vijf pogingen." },
     { id: "balk", doel: () => $("tabbar"), kop: "Meer dan de dagcasus",
-      tekst: () => `Elke dag is er een nieuwe casus. Hier vind je ook oefenen, de ranglijst en je ${NAAM.vestiarium}, met een plaat van elke soort die je vindt.` },
+      tekst: () => `Elke dag is er een nieuwe casus. Hier vind je ook oefenen${orgAan("ranglijst") ? ", de ranglijst" : ""} en je ${NAAM.vestiarium}, met een plaat van elke soort die je vindt.` },
     { id: "jij", rond: true, doel: () => $("menuBtn"), kop: "Alles over jou",
       tekst: "Onder je avatar staan je profiel, de bibliotheek en de spelregels. Zie je een vraagteken in een rondje? Tik erop voor meer uitleg." }
   ];

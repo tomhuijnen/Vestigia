@@ -31,6 +31,10 @@ const Push = (() => {
   const stand = () => lees(K.stand) || {};           // { actief, dagen, aan, dag }
   const zichtbaar = () => !!acc() && (stand().actief || demo);
 
+  /* rij 190: mag je organisatie buiten werktijd niets sturen, dan komt het seintje op werkdagen om 16:00 */
+  const uur = () => orgAan("meldingen_buiten_werktijd") ? "19:00" : "16:00";
+  const wanneer = () => uur() === "19:00" ? "om 19:00" : "op werkdagen om 16:00";
+
   async function haalStand(){
     const a = acc(); if (!a) return null;
     try {
@@ -80,7 +84,7 @@ const Push = (() => {
       await meldAan(sub);
       log("aangemeld");
       teken();
-      toast("Top! Speelde je de dagcasus om 19:00 nog niet, dan krijg je een seintje.");
+      toast(`Top! Speelde je de dagcasus ${wanneer()} nog niet, dan krijg je een seintje.`);
       return true;
     } catch(e){
       console.warn("Vestigia push: aanzetten mislukt bij stap", stap, e);
@@ -98,7 +102,7 @@ const Push = (() => {
     } catch(e){}
     zet(K.stand, Object.assign(stand(), { aan: false }));
     teken();
-    toast("Het seintje van 19:00 staat uit op dit apparaat.");
+    toast(`Het seintje van ${uur()} staat uit op dit apparaat.`);
   }
   const staatAan = () => !!stand().aan && kanHier() && Notification.permission === "granted";
 
@@ -108,6 +112,8 @@ const Push = (() => {
     if (!rij) return;
     rij.hidden = !zichtbaar() || !kanHier() && !ios();
     if (b) b.setAttribute("aria-checked", String(staatAan()));
+    /* rij 190: mag je organisatie buiten werktijd geen meldingen sturen, dan komt de herinnering op werkdagen om 16:00 in plaats van om 19:00 (SQL 119) */
+    if (b) b.querySelector("span").textContent = `Seintje om ${uur()}`;
     if (t) t.hidden = !(demo && staatAan());
   }
   let bezig = false;
@@ -144,8 +150,8 @@ const Push = (() => {
          dan komt hij de volgende keer terug (zelfde les als de duel-uitnodiging in update 21) */
       const pop = $("wachtPop");
       $("wachtBody").innerHTML = `
-        <div class="nw-stap pushvraag">${BEL}<h2 id="wachtH">Een seintje om 19:00?</h2>
-          <p>Speelde je de dagcasus van vandaag nog niet, dan krijg je om 19:00 een melding. Hooguit één per dag, en nooit als je al gespeeld hebt.</p></div>
+        <div class="nw-stap pushvraag">${BEL}<h2 id="wachtH">Een seintje om ${uur()}?</h2>
+          <p>Speelde je de dagcasus van vandaag nog niet, dan krijg je ${wanneer()} een melding. Hooguit één per dag, en nooit als je al gespeeld hebt.</p></div>
         <div class="nw-knoppen"><button class="linklike" id="pushNee">Nee, liever niet</button><button class="btn" id="pushJa">Ja, graag</button></div>
         <p class="fine">Aan- of uitzetten kan altijd in het menu, per apparaat.</p>`;
       const dicht = () => { pop.hidden = true; pop.classList.remove("nieuw"); };

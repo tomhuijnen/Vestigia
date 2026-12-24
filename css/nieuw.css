@@ -547,7 +547,7 @@ html.nieuw .stats div b,html.nieuw .st-n{font-weight:900}
 html.nieuw .duelvervolg{border-radius:var(--r-m); border-left:0}
 html.nieuw .duelkaart{border-radius:var(--r-m)}
 html.nieuw .duronde{border-radius:var(--r-m)}
-@media (min-width:900px){ html.nieuw :is(#rankView,#leagueView,#profielView,#statsView,#duelView,#shopView){max-width:860px; margin-left:auto; margin-right:auto} }
+@media (min-width:900px){ html.nieuw :is(#rankView,#leagueView,#profielView,#statsView,#duelView,#shopView,#orgView){max-width:860px; margin-left:auto; margin-right:auto} }
 
 /* ═══ fase 5 · menu, vensters, popups, tutorial, laptopnavigatie ═══ */
 /* menu: op de telefoon een onderblad (zoals de vensters), op de laptop blijft het rechts; bovenste lijst als tegels */
@@ -811,3 +811,8 @@ html.nieuw #gridEmpty{padding:4px 0 2px; margin:0}
 /* na ‘Later’: één regel in plaats van de welkomstbalk */
 .koppelregel{margin:0 0 12px; font-size:.95rem; display:flex; flex-wrap:wrap; gap:4px 16px}
 .koppelregel[hidden]{display:none}
+
+/* ═══ Mijn organisatie (rij 190) ═══ */
+html.nieuw :is(.orgkaart,.orgstand){border-radius:var(--r-m)}
+html.nieuw .orgkies{border-radius:var(--r-s)}
+html.nieuw .orgweken .ow-kolom i{border-radius:var(--r-s) var(--r-s) 0 0}
