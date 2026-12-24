@@ -1046,7 +1046,7 @@ const Profiel = (() => {
   const opVoortgang = (lijst, klaar, frac) => lijst.map((r, i) => ({ r, i, k: klaar(r) ? 1 : 0, f: klaar(r) ? 0 : frac(r) }))
     .sort((a, b) => a.k - b.k || b.f - a.f || a.i - b.i).map(x => x.r);
   /* rij 190: doelen die in jouw organisatie niet te halen zijn, zie je niet. Wat je al behaalde, blijft altijd staan */
-  const haalbaar = id => orgAan("duels") && orgAan("ranglijst") || !(/^(spelersduel|duelgespeeld|duelperfect|duelspelers|duelreeks|duelwinst)/.test(id) && !orgAan("duels") || /^(podium|winst)/.test(id) && !orgAan("ranglijst"));
+  const haalbaar = id => orgAan("duels") && orgAan("ranglijst") || !(/^(spelersduel|duelgespeeld|duelperfect|duelspelers|duelreeks|duelwinst|revanche)/.test(id) && !orgAan("duels") || /^(podium|winst|maandwinst)/.test(id) && !orgAan("ranglijst"));
   function prestatieLijst(){
     const pr = (lees(K.prest) || []).filter(r => r.niveau > 0 || haalbaar(r.id));
     if (!pr.length) return `<p class="fine">Nog geen prestaties geladen.</p>`;
