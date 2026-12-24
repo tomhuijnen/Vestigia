@@ -119,11 +119,14 @@ const online = (() => {
     }
   }
   /* rij 185: alles van dit account op de server zetten en een fout wél laten horen; pas daarna mag dit apparaat leeg */
-  async function bewaarZeker(){
-    const p = account(), st = store.get(), dex = st.dex || {};
+  async function allesOpgeslagen(){
+    const p = account(), prog = await rpc("get_progress", { p_id: p.id, p_key: p.key });
+    if (prog && (prog.dex || prog.dexId)) mergeProgressData(prog);      // wat je intussen elders speelde niet overschrijven
     queueRecentDaily(); await flush();
     for (let i = 0; i < 20 && logBusy; i++) await new Promise(r => setTimeout(r, 250));
     if (logBusy || queue().length || (store.get().log || []).some(e => !e.up && GAME[e.m])) throw new Error("bewaar");
+    const st = store.get(), dex = st.dex || {};
+    clearTimeout(syncT);
     await rpc("save_progress", { p_id: p.id, p_key: p.key, p_progress: voortgangVoorServer(progressData(st, true)),
       p_found: TARGETS.filter(t => dex[t.id] && dex[t.id].w > 0).length, p_trophies: earned(st).length });
   }
@@ -502,7 +505,7 @@ const online = (() => {
       rpc("lw_bekeken_log", { p_id: p.id, p_key: p.key, p_soort: soort, p_waar: waar }).catch(() => {});
     } catch(e){}
   }
-  return { enabled, rpc, bewaarZeker, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
+  return { enabled, rpc, allesOpgeslagen, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
            setMode: (m, s) => { rankMode = m; if (s !== undefined) setScope(s); else renderRank(); } };
 })();
 

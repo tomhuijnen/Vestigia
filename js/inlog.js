@@ -207,7 +207,7 @@ const Inlog = (() => {
 
   /* Van account A naar B op dit apparaat. Volgorde: A helemaal op de server, controleren of B echt werkt, dan pas wissen. */
   async function wissel(a, b){
-    try { await online.bewaarZeker(); } catch(e){ throw new Error("bewaar"); }
+    try { await online.allesOpgeslagen(); } catch(e){ throw new Error("bewaar"); }
     await online.rpc("player_name", { p_id: b.id, p_key: b.key });
     if (typeof Push !== "undefined") await online.rpc("push_uit", { p_id: a.id, p_key: a.key, p_apparaat: Apparaat.nummer() }).catch(() => {});
     wisLokaal(["vestigia:tutorial", "vestigia:nav-b", "vestigia:apparaat"], [
