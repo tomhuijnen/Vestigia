@@ -1662,7 +1662,7 @@ const BIEB_TEKST = {
     bronnen:"Vogelbescherming, vogelgids brilduiker" },
   ooievaar: { fam:"Ooievaars",
     maten:[["Lengte","100–115 cm"],["Spanwijdte","180–218 cm"]],
-    intro:"De ooievaar is groot en zwart-wit, met snavel en poten in hetzelfde rood. Hij leeft dicht bij mensen en broedt het liefst op een paal, dak of schoorsteen. Halverwege de jaren zeventig was hij bijna uit Nederland verdwenen; nu broeden er weer bijna tweeduizend paren.",
+    intro:"De ooievaar is groot en zwart-wit, met snavel en poten in hetzelfde rood. Hij leeft dicht bij mensen en broedt het liefst op een paal, dak of schoorsteen. Halverwege de jaren zeventig was hij bijna uit Nederland verdwenen; nu broeden er weer zo'n tweeduizend paren.",
     herkenning:[
       ["In de vlucht","De hals is uitgestrekt, de vleugels zijn breed en de poten steken voorbij de staart."],
       ["Geluid","Klepperen met de snavel op het nest, onder meer bij de balts."],
@@ -1670,7 +1670,7 @@ const BIEB_TEKST = {
     leefgebied:[
       "Hij zoekt voedsel in extensief beheerde weilanden en hooilanden, vooral in veenweidegebieden en uiterwaarden met een hoge waterstand. Hij eet kikkers, muizen, mollen en insecten, maar ook regenwormen, hagedissen, jonge vogels en afval.",
       "Nederlandse ooievaars trekken meestal via Spanje en Gibraltar naar Afrika. Ze komen vanaf februari terug en vertrekken vanaf augustus. Minstens een vijfde blijft hier overwinteren, vaak vogels uit het herintroductieprogramma."],
-    kal:[["Aanwezig (een deel overwintert hier)","0mmmmmmm0000"],["Eieren (meestal in april)","000b00000000"],["Jongen op het nest","0000jj000000"]],
+    kal:[["Aanwezig (een deel overwintert hier)","0mmmmmmm0000"],["Eieren (meestal in april)","000b00000000"],["Jongen op het nest","0000jjj00000"]],
     na:"Het legsel van 3 tot 5 eieren wordt ruim een maand bebroed. Pas na ongeveer acht weken verlaten de jongen het nest, en ook daarna voeren de ouders ze nog een tot drie weken.",
     bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet. Het nest is het hele jaar beschermd, omdat ooievaars elk jaar op dezelfde plek terugkeren. Droogte in de Sahel, sterfte tijdens de trek, intensieve landbouw en zwerfafval zoals elastiekjes zijn bedreigingen."],
     veld:["Voer ooievaars niet bij.",
@@ -2021,7 +2021,7 @@ const BIEB_TEKST = {
     bronnen:"Vogelbescherming, vogelgids ijsvogel" },
   hop: { fam:"Hoppen", rl:"verdwenen uit Nederland (Rode Lijst)",
     maten:[["Lengte","26–28 cm"],["Spanwijdte","44–48 cm"],["Broedparen in NL","11–13 (2025)"]],
-    intro:"De hop is onmiskenbaar: lichtroze-bruin, met zwart-wit gestreepte vleugels, een grote kuif die hij rechtop kan zetten en een lange, iets gebogen snavel. Hij vliegt fladderend, als een grote vlinder. In de jaren zeventig verdween hij als jaarlijkse broedvogel uit Nederland, maar sinds 2012 broedt hij weer af en toe.",
+    intro:"De hop is onmiskenbaar: lichtroze-bruin, met zwart-wit gestreepte vleugels, een grote kuif die hij rechtop kan zetten en een lange, iets gebogen snavel. Hij vliegt fladderend, als een grote vlinder. In de jaren zeventig verdween hij als jaarlijkse broedvogel uit Nederland, maar sinds 2012 broedt hij hier weer, in kleine aantallen.",
     herkenning:[
       ["Geluid","Een hobo-achtige, ver dragende 'hoep-hoep-hoep' in het broedseizoen."],
       ["Gedrag","Hij zoekt zijn voedsel op de grond."]],
@@ -2098,7 +2098,7 @@ const BIEB_TEKST = {
     bronnen:"Vogelbescherming, vogelgids grote bonte specht" },
   "kleine-bonte-specht": { fam:"Spechten",
     maten:[["Lengte","14–16 cm"],["Spanwijdte","26 cm"],["Broedparen in NL","5.800–7.500"]],
-    intro:"De kleine bonte specht is de kleinste specht van Nederland, ongeveer zo groot als een mus. Zijn rug is zwart-wit gebandeerd, en rood onder de staart ontbreekt. Buiten het voorjaar is hij stil en moeilijk te vinden.",
+    intro:"De kleine bonte specht is de kleinste specht van Nederland, ongeveer zo groot als een mus. Zijn rug is zwart-wit gebandeerd, en rood onder de staart ontbreekt. Buiten het voorjaar en de nazomer is hij stil en moeilijk te vinden.",
     herkenning:[
       ["Man en vrouw","Alleen het mannetje draagt een klein rood kapje."],
       ["Geluid","Een hoog, schel 'kie-kie-ki' in snelle reeks. Zijn roffel duurt langer en is zachter dan die van de grote bonte specht, als een naaimachine."]],
