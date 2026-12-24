@@ -7,7 +7,7 @@
   var GROEPEN = [
     ["1 januari naspelen", [["Intro, dan Wrapped, dan pas Vesti", januari]]],
     ["Uiterlijk", [["Nieuw uiterlijk", "?uiterlijk=nieuw"], ["Oud uiterlijk", "?uiterlijk=oud"]]],
-    ["Inloggen met je e-mail (185)", [["Open de app en ga naar Mijn profiel", "./"], ["Een leeg apparaat: log in met je e-mail", leegApparaat]]],
+    ["Inloggen met je e-mail (185)", [["1. Voeg een adres toe: Mijn profiel → Inloggen", "./"], ["2. Leeg apparaat: log in met dat adres", leegApparaat]]],
     ["Overig", [["Gewoon spelen", "./"]]]
   ];
   function ga(q){ location.href = q === "./" ? "./" : "./" + q; }
