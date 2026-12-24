@@ -2133,7 +2133,7 @@ const SPECIES = [
       "Lichtbruine larven met donkerbruine stippen op lijf en staart."
     ] }
   ] },
-{ id:"heikikker", no:313, g:"A", n:"Heikikker", s:"Rana arvalis", r:"HR", l:6.5, zz:"MA", twin:null,
+{ id:"heikikker", no:313, g:"A", n:"Heikikker", s:"Rana arvalis", r:"HR", l:5, zz:"MA", twin:null,
   h:["HEI","MOER"], a:["DAG","NACHT"], v:["ONG"], b:["WATER","GROND"], w:["SLAAP"],
   x:"bruine-kikker",
   t:"De bruine kikker heeft een stompere snuit, een kleine, zachte knobbel aan de achterpoot en vaak een gevlekte buik, en kleurt niet blauw.",
@@ -2371,7 +2371,7 @@ const SPECIES = [
       "Klein, hooguit 9 cm, met een ongevlekte keel."
     ] }
   ] },
-{ id:"poelkikker", no:314, g:"A", n:"Poelkikker", s:"Pelophylax lessonae", r:"HR", l:7, zz:"MA", twin:"middelste-groene-kikker",
+{ id:"poelkikker", no:314, g:"A", n:"Poelkikker", s:"Pelophylax lessonae", r:"HR", l:6, zz:"MA", twin:"middelste-groene-kikker",
   h:["STIL","HEI"], a:["DAG"], v:["ONG"], b:["WATER"], w:["SLAAP"],
   x:"meerkikker",
   t:"De meerkikker is veel groter, heeft grijze kwaakblazen en een kleine knobbel aan de achterpoot, en overwintert in het water.",
@@ -2405,7 +2405,7 @@ const SPECIES = [
       "Het volwassen dier aan de rand is klein en grasgroen, met een lichte streep over het midden van de rug en een witte, hooguit zwak gevlekte buik."
     ] }
   ] },
-{ id:"meerkikker", no:316, g:"A", n:"Meerkikker", s:"Pelophylax ridibundus", r:"BAL", l:11, zz:"MA", twin:null,
+{ id:"meerkikker", no:316, g:"A", n:"Meerkikker", s:"Pelophylax ridibundus", r:"BAL", l:9, zz:"MA", twin:null,
   h:["STIL","STROOM"], a:["DAG"], v:["ONG","GEW"], b:["WATER"], w:["SLAAP"],
   x:"poelkikker",
   t:"De poelkikker is kleiner, heeft witte kwaakblazen en een grote, halvemaanvormige knobbel aan de achterpoot, en overwintert op het land.",
@@ -2486,7 +2486,7 @@ const SPECIES = [
       "Geen kaken, maar een zuigmond."
     ] },
     { bron:"RAVON, soortpagina beekprik", sl:{ i:4, t:"Zeven kieuwopeningen op een rij achter het oog en een zuigmond zonder kaken. Volwassen dieren eten niet meer." }, wn:[
-      "Twente, oktober. Een koele, heldere dag.",
+      "Twente, september. Een koele, heldere dag.",
       "Een kleine laaglandbeek met houtige oevers en bladpakketten.",
       "Een slibbank in de binnenbocht van een meander.",
       "In het gezeefde slib dunne, slijmerige larfjes, en een paar zilverige dieren die net van larve naar volwassen veranderen.",
@@ -2507,7 +2507,7 @@ const SPECIES = [
       "De larfjes hebben een spleetvormige bek en geen zwarte pigmentvlekjes op de staart."
     ] }
   ] },
-{ id:"kwabaal", no:407, g:"F", n:"Kwabaal", s:"Lota lota", r:"BAL", l:45, zz:"Z", twin:null,
+{ id:"kwabaal", no:407, g:"F", n:"Kwabaal", s:"Lota lota", r:"BAL", l:70, zz:"Z", twin:null,
   h:["STROOM","STIL"], a:["NACHT"], v:["VIS","ONG"], b:["WATER"], w:["ACT"],
   x:"aal",
   t:"De aal heeft geen baarddraad en geen afzonderlijke rugvinnen: rug-, staart- en aarsvin lopen in één zoom door.",
@@ -2609,7 +2609,7 @@ const SPECIES = [
       "Tot 12 cm, met een brede, afgeplatte kop, een grote bek en grote borstvinnen."
     ] }
   ] },
-{ id:"gestippelde-alver", no:405, g:"F", n:"Gestippelde alver", s:"Alburnoides bipunctatus", r:"BAL", l:12, zz:"ZZ", twin:null,
+{ id:"gestippelde-alver", no:405, g:"F", n:"Gestippelde alver", s:"Alburnoides bipunctatus", r:"BAL", l:15, zz:"ZZ", twin:null,
   h:["STROOM"], a:["DAG"], v:["ONG"], b:["WATER"], w:["ACT"],
   x:"elrits",
   t:"De elrits is ronder en kleiner, heeft zeer fijne schubben en een donkere lengteband, maar geen dubbele stippenrij langs de zijlijn.",
@@ -2847,7 +2847,7 @@ const SPECIES = [
       "Een vrouwtje: een oranjerode onderkant van de snavel; bij het mannetje is de snavel zwart."
     ] }
   ] },
-{ id:"roek", no:534, g:"B", n:"Roek", s:"Corvus frugilegus", r:"VRJ", l:46, zz:"A", twin:null,
+{ id:"roek", no:534, g:"B", n:"Roek", s:"Corvus frugilegus", r:"VRJ", l:47, zz:"A", twin:null,
   h:["OPEN","BEB"], a:["DAG"], v:["ONG","PLANT"], b:["BOOM"], w:["ACT"],
   x:"zwarte-kraai",
   t:"De zwarte kraai heeft een volledig bevederde snavelbasis, broedt solitair en heeft geen ‘broekje’.",
@@ -3051,7 +3051,7 @@ const SPECIES = [
       "Groot en roestbruin met donkere vlekken, met oorpluimen en grote oranje ogen."
     ] }
   ] },
-{ id:"buizerd", no:511, g:"B", n:"Buizerd", s:"Buteo buteo", r:"VRJ", l:53, zz:"MA", twin:null,
+{ id:"buizerd", no:511, g:"B", n:"Buizerd", s:"Buteo buteo", r:"VRJ", l:46, zz:"MA", twin:null,
   h:["HALF","BOS"], a:["DAG"], v:["GEW"], b:["BOOM"], w:["ACT"],
   x:"wespendief",
   t:"De wespendief heeft een smallere, duifachtige kop, een langere staart met twee smalle banden bij de basis en één brede aan het eind, en is een zomergast die wespennesten uitgraaft.",
@@ -3255,7 +3255,7 @@ const SPECIES = [
       "Zwarte vleugels, een grijze rug, een groenige stuit en een witte baardstreep."
     ] }
   ] },
-{ id:"bosuil", no:521, g:"B", n:"Bosuil", s:"Strix aluco", r:"VR", l:38, zz:"MA", twin:null,
+{ id:"bosuil", no:521, g:"B", n:"Bosuil", s:"Strix aluco", r:"VR", l:41, zz:"MA", twin:null,
   h:["BOS","BEB"], a:["NACHT"], v:["GEW"], b:["BOOM"], w:["ACT"],
   x:"ransuil",
   t:"De ransuil heeft lange oorpluimen en oranje ogen, broedt in oude kraaiennesten en roest ’s winters in groepen in coniferen.",
@@ -3357,7 +3357,7 @@ const SPECIES = [
       "Blauwzwart van boven en roomwit van onder, met een rood voorhoofd en lange punten aan de staart."
     ] }
   ] },
-{ id:"huiszwaluw", no:543, g:"B", n:"Huiszwaluw", s:"Delichon urbicum", r:"VR", l:13, zz:"A", twin:null,
+{ id:"huiszwaluw", no:543, g:"B", n:"Huiszwaluw", s:"Delichon urbicum", r:"VR", l:14, zz:"A", twin:null,
   h:["BEB","OPEN"], a:["DAG"], v:["ONG"], b:["GEB"], w:["TREK"],
   x:"boerenzwaluw",
   t:"De boerenzwaluw heeft lange staartpennen en een roodbruine keel, en bouwt open nesten binnen in stallen en schuren.",
@@ -3925,7 +3925,7 @@ const SPECIES = [
   h:["BEB","HALF"], a:["NACHT","SCHEMER"], v:["GEW"], b:["GEB"], w:["ACT"] },
 { id:"beverrat", no:null, g:"Z", n:"Beverrat", s:"Myocastor coypus", r:"NB", l:90, zz:null, twin:null,
   h:["STIL","MOER"], a:["SCHEMER","NACHT"], v:["PLANT"], b:["HOL"], w:["ACT"] },
-{ id:"middelste-groene-kikker", no:315, g:"A", n:"Bastaardkikker", s:"Pelophylax kl. esculentus", r:"BAL", l:9, zz:"A", twin:"poelkikker",
+{ id:"middelste-groene-kikker", no:315, g:"A", n:"Bastaardkikker", s:"Pelophylax kl. esculentus", r:"BAL", l:7, zz:"A", twin:"poelkikker",
   h:["STIL","MOER"], a:["DAG"], v:["ONG"], b:["WATER"], w:["SLAAP"],
   x:"meerkikker",
   t:"De meerkikker is groter, vaak olijfbruiner, heeft grijze tot donkere kwaakblazen en zit vooral in grote, voedselrijke wateren. Het tweelingsoortverschil met de poelkikker zit in de hielknobbel: bij de poelkikker groot en halfrond.",
@@ -4414,7 +4414,7 @@ const SPECIES = [
       "Een opvallend kleine snavel en een zang die hoog begint en twee keer daalt."
     ] }
   ] },
-{ id:"brilduiker", no:503, g:"B", n:"Brilduiker", s:"Bucephala clangula", r:"VR", l:45, zz:"ZZ", twin:null,
+{ id:"brilduiker", no:503, g:"B", n:"Brilduiker", s:"Bucephala clangula", r:"VR", l:42, zz:"ZZ", twin:null,
   h:["STIL","ZEE"], a:["DAG"], v:["ONG"], b:["BOOM"], w:["ACT","TREK"],
   x:"eidereend",
   t:"De eidereend is groter, heeft een wigvormige kop zonder ronde wangvlek en zit vooral op zee en in de Waddenzee. Deze soort heeft een driehoekige kop en (bij de man) een ronde witte vlek voor het oog.",
@@ -4516,7 +4516,7 @@ const SPECIES = [
       "Een man: zwart-wit met een olijfgroene nekvlek en een roze voorkant."
     ] }
   ] },
-{ id:"ekster", no:532, g:"B", n:"Ekster", s:"Pica pica", r:"VR", l:45, zz:"A", twin:null,
+{ id:"ekster", no:532, g:"B", n:"Ekster", s:"Pica pica", r:"VR", l:48, zz:"A", twin:null,
   h:["HALF","BEB","OPEN"], a:["DAG"], v:["ONG","PLANT","GEW"], b:["BOOM"], w:["ACT"],
   x:"kauw",
   t:"De kauw is helemaal zwart met een grijze nek en een korte staart. Deze soort is zwart-wit met een lange, groenglanzende staart en bouwt een overkapt takkennest.",
@@ -5955,8 +5955,8 @@ const CASUS_VERSIE = {
   // rij 241 (23 december 2026): vleermuizen naast Zodion en amfibieën naast RAVON gelegd; ook in casus_versies (SQL 109)
   "adder#1": 2, "adder#2": 2, "ringslang#2": 2, "muurhagedis#3": 2, "levendbarende-hagedis#1": 2, "levendbarende-hagedis#2": 2,  // reptielen (SQL 110)
   "boomkikker#3": 2, "boomkikker#4": 2,  // SQL 110
-  "beekprik#3": 2, "kwabaal#1": 2, "kwabaal#2": 2, "kwabaal#4": 2, "elrits#2": 2, "elrits#3": 2, "elrits#4": 2, "beekdonderpad#2": 2,  // vissen (SQL 110)
-  "gestippelde-alver#2": 2, "gestippelde-alver#3": 2, "gestippelde-alver#4": 2, "noordzeehouting#2": 2, "noordzeehouting#4": 2,  // SQL 110
+  "beekprik#3": 2, "kwabaal#1": 3, "kwabaal#2": 3, "kwabaal#4": 3, "elrits#2": 2, "elrits#3": 2, "elrits#4": 2, "beekdonderpad#2": 2,  // vissen (SQL 110)
+  "gestippelde-alver#2": 3, "gestippelde-alver#3": 3, "gestippelde-alver#4": 3, "noordzeehouting#2": 2, "noordzeehouting#4": 2,  // SQL 110
   "vinpootsalamander#2": 2, "geelbuikvuurpad#1": 2, "geelbuikvuurpad#2": 2, "bruine-kikker#3": 2, "kamsalamander#2": 2, "knoflookpad#2": 2,
   // vlinders, libellen en kevers (rij 241, SQL 111)
   "beekrombout#1": 2, "beekrombout#3": 2, "beekrombout#4": 2, "bosbeekjuffer#1": 2, "donker-pimpernelblauwtje#1": 2,
@@ -5981,20 +5981,20 @@ const CASUS_VERSIE = {
   // tuimelaar (rij 241, SQL 111)
   "tuimelaar#1": 2, "tuimelaar#2": 2, "tuimelaar#4": 2,
   // vogels, ronde 1 (rij 241, SQL 112)
-  "boomkruiper#1": 2, "boomkruiper#2": 2, "boomkruiper#3": 2, "bosuil#3": 2, "brilduiker#1": 2,
-  "brilduiker#4": 2, "glanskop#1": 2, "glanskop#2": 2, "glanskop#4": 2, "groene-specht#1": 2,
+  "boomkruiper#1": 2, "boomkruiper#2": 2, "boomkruiper#3": 2, "bosuil#3": 3, "brilduiker#1": 3,
+  "brilduiker#4": 3, "glanskop#1": 2, "glanskop#2": 2, "glanskop#4": 2, "groene-specht#1": 2,
   "groene-specht#2": 2, "groene-specht#4": 2, "grote-bonte-specht#1": 2, "kerkuil#2": 2, "kerkuil#3": 2,
   "kerkuil#4": 2, "oehoe#2": 2, "patrijs#1": 2, "patrijs#4": 2, "pimpelmees#3": 2,
   "ransuil#3": 2, "sperwer#3": 2, "torenvalk#4": 2,
   // vogels, ronde 2 (rij 241, SQL 113)
-  "boomvalk#1": 2, "eidereend#3": 2, "eidereend#4": 2, "ekster#1": 2, "ekster#2": 2,
+  "boomvalk#1": 2, "eidereend#3": 2, "eidereend#4": 2, "ekster#1": 3, "ekster#2": 3,
   "hop#3": 2, "kauw#3": 2, "kauw#4": 2, "kievit#3": 2, "kievit#4": 2,
   "koolmees#3": 2, "merel#4": 2, "ooievaar#4": 2, "raaf#4": 2, "spreeuw#1": 2,
   "spreeuw#2": 2, "steenuil#3": 2, "tapuit#4": 2, "zwarte-specht#3": 2, "zwarte-specht#4": 2,
   // vogels, ronde 3 (rij 241, SQL 114); zwarte-wouw#2 staat hierboven
-  "bonte-vliegenvanger#1": 2, "bonte-vliegenvanger#3": 2, "bonte-vliegenvanger#4": 2, "buizerd#3": 2, "buizerd#4": 2,
+  "bonte-vliegenvanger#1": 2, "bonte-vliegenvanger#3": 2, "bonte-vliegenvanger#4": 2, "buizerd#3": 3, "buizerd#4": 3,
   "draaihals#3": 2, "gierzwaluw#1": 2, "grauwe-gans#2": 2, "grauwe-gans#3": 2, "houtduif#1": 2,
-  "huismus#3": 2, "huismus#4": 2, "huiszwaluw#1": 2, "huiszwaluw#4": 2, "kleine-vliegenvanger#1": 2,
+  "huismus#3": 2, "huismus#4": 2, "huiszwaluw#1": 3, "huiszwaluw#4": 3, "kleine-vliegenvanger#1": 2,
   "kleine-vliegenvanger#2": 2, "kleine-vliegenvanger#3": 2, "kortsnavelboomkruiper#1": 2, "kortsnavelboomkruiper#3": 2, "kortsnavelboomkruiper#4": 2,
   "roodborsttapuit#3": 2, "witte-kwikstaart#1": 2, "witte-kwikstaart#3": 2, "zwarte-kraai#3": 2, "zwarte-kraai#4": 2,
   "zwarte-roodstaart#2": 2, "zwarte-roodstaart#4": 2, "zwarte-wouw#1": 2,
@@ -6007,5 +6007,13 @@ const CASUS_VERSIE = {
   "ruige-dwergvleermuis#3": 2, "ruige-dwergvleermuis#4": 2,
   "tweekleurige-vleermuis#1": 2, "tweekleurige-vleermuis#2": 2, "tweekleurige-vleermuis#4": 2,
   "vale-vleermuis#1": 2,
-  "watervleermuis#1": 2, "watervleermuis#2": 2
+  "watervleermuis#1": 2, "watervleermuis#2": 2,
+  // rij 278 (24 december 2026, SQL 115): lengte van twaalf soorten binnen de maten van de bibliotheek, dus alle vier de casussen een nieuwe versie; beekprik 2 speelt in september
+  "buizerd#1": 2, "buizerd#2": 2, "bosuil#1": 2, "bosuil#2": 2, "bosuil#4": 2,
+  "brilduiker#2": 2, "brilduiker#3": 2, "ekster#3": 2, "ekster#4": 2, "roek#1": 2,
+  "roek#2": 2, "roek#3": 2, "roek#4": 2, "huiszwaluw#2": 2, "huiszwaluw#3": 2,
+  "kwabaal#3": 2, "gestippelde-alver#1": 2, "meerkikker#1": 2, "meerkikker#2": 2, "meerkikker#3": 2,
+  "meerkikker#4": 2, "middelste-groene-kikker#1": 2, "middelste-groene-kikker#2": 2, "middelste-groene-kikker#3": 2, "middelste-groene-kikker#4": 2,
+  "poelkikker#1": 2, "poelkikker#2": 2, "poelkikker#3": 2, "poelkikker#4": 2, "heikikker#1": 2,
+  "heikikker#2": 2, "heikikker#3": 2, "heikikker#4": 2, "beekprik#2": 2
 };
