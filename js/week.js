@@ -59,7 +59,9 @@ const Week = (() => {
     met.forEach((r, i) => { if (pl[i].pos <= 3) uit[r.name] = pl[i].pos; });
     return uit;
   }
-  const algemeen = ws => online.rpc("leaderboard_range", { p_from: ws, p_to: ws + 6 });
+  /* rij 190: sta je niet op de openbare ranglijst, dan gaat ‘je week’ over je eigen organisatie (zonder weekprijs) */
+  const eigen = () => !Org.openbaar();
+  const algemeen = ws => eigen() ? Org.ranglijst("week", Math.round((huidigeWeek() - ws) / 7)) : online.rpc("leaderboard_range", { p_from: ws, p_to: ws + 6 });
   const league = (l, ws) => online.rpc("league_board", { p_id: p().id, p_key: p().key, p_league: l.id, p_from: ws, p_to: ws + 6 });
 
   /* de uitslag van vorige week, met het verschil ten opzichte van de week ervoor */
@@ -69,7 +71,7 @@ const Week = (() => {
     const ik = plaatsVan(nu, naam);
     if (!ik) return null;                                        // vorige week geen punten: geen pop-up
     const t = await prijzen();
-    ik.prijs = t ? prijsVoor(t, ik.pos) : 0;
+    ik.prijs = t && !eigen() && orgAan("weekprijzen") ? prijsVoor(t, ik.pos) : 0;
     ik.vorig = plaatsVan(toen, naam);
     let ls = [];
     try { ls = await League.vernieuw(); } catch(e){ ls = League.cached(); }
@@ -145,7 +147,7 @@ const Week = (() => {
       <div class="wkbadge${u.ik.pos <= 3 ? " p" + u.ik.pos : ""}">${u.ik.pos <= 10 ? `<span class="caps">Plaats</span><b>${u.ik.pos}</b>` : ICOON.alle.replace('class="wkic"', 'class="wkic groot"')}</div>
       <div class="lvtekst"><h2 id="wachtH">${h}</h2><p>${p_}</p><p class="wkperiode">Week van ${periode(u.ws)}</p></div>
       <div class="lvbuitlijst">
-        ${rij(ICOON.alle, "Weekranglijst", u.ik)}
+        ${rij(ICOON.alle, !demo && eigen() ? Org.data().naam : "Weekranglijst", u.ik)}
         ${u.ik.prijs ? `<div class="lvbuit belrij" data-eik="${u.ik.prijs}">${BEKER.replace('class="wpbeker"', 'class="wkic wpbeker"')}<span><b>Weekprijs</b><small>${u.ik.gedeeld ? "Gedeelde " : ""}${u.ik.pos}e plaats in de weekranglijst</small></span><span class="beleik">${EIKEL}+${u.ik.prijs}</span></div>` : ""}
         ${toon.map(l => rij(ICOON.league, l.league.name, l, "kroontje")).join("")}
         ${rest > 0 ? `<button class="linklike wkmeer" id="wkMeer">en nog ${rest} ${rest === 1 ? "league" : "leagues"}</button>` : ""}

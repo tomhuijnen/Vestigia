@@ -5,6 +5,8 @@
 //                                       push_instellingen (supabase-020). Niemand hoeft dus een sleutel over te typen.
 //   { soort: "avond" }                → door pg_cron om 17:00 en 18:00 UTC; verstuurt alleen als het in Amsterdam
 //                                       19:00 is, alleen met het juiste geheim, en alleen als push aan staat.
+//   { soort: "middag" }               → door pg_cron op werkdagen (SQL 119): wie in een organisatie zonder avondmeldingen zit,
+//                                       krijgt de herinnering om 16:00. Wie en wanneer beslist _vestigia_push_ontvangers_werk.
 //   { soort: "test", p_id, p_key }    → testmelding naar je eigen apparaten (met ?push=demo in de app).
 //   { soort: "duel", duel }           → door de trigger op duels (supabase-046) bij een uitdaging op naam; alleen met het
 //                                       juiste geheim. Wie wanneer een seintje krijgt, beslist _vestigia_push_duel (update 70).
@@ -114,6 +116,14 @@ Deno.serve(async (req) => {
       if (goed !== true) return antwoord({ fout: "Geen toegang" }, 403);
       if (amsterdamUur() !== 19 && !body.nu) return antwoord({ overgeslagen: "het is geen 19:00 in Amsterdam" });
       const { data, error } = await db.rpc("_vestigia_push_ontvangers");
+      if (error) throw error;
+      return antwoord(await verstuur(data || [], (o, i) => tekst(o.reeks || 0, i), true));
+    }
+
+    if (body.soort === "middag") {
+      const { data: goed } = await db.rpc("_vestigia_push_geheim_ok", { p_geheim: req.headers.get("x-vestigia-geheim") || "" });
+      if (goed !== true) return antwoord({ fout: "Geen toegang" }, 403);
+      const { data, error } = await db.rpc("_vestigia_push_ontvangers_werk");
       if (error) throw error;
       return antwoord(await verstuur(data || [], (o, i) => tekst(o.reeks || 0, i), true));
     }
