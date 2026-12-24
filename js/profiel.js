@@ -601,7 +601,7 @@ const Profiel = (() => {
         <span class="msg" id="pfMsg"></span>
       </section>
       <section class="pfsec" aria-labelledby="pfEikH"><h3 id="pfEikH">Eikels</h3>
-        <p class="fine">Eikels verdien je met de dagcasus, reeksen, veldweken, platen, trofeeën, prestaties${eenmaligHeet() ? "" : ", mijlpalen"}${Levels.zichtbaar() ? ", levels" : ""}, weekprijzen (top 10 van de weekranglijst)${maandAan() ? ", maandprijzen (top 10 van de maandranglijst)" : ""} en uitgenodigde spelers. Je saldo wordt steeds opnieuw uitgerekend uit wat je gespeeld hebt, dus het raakt nooit kwijt.</p>
+        <p class="fine">Eikels verdien je met de dagcasus, reeksen, veldweken, platen, trofeeën, prestaties${eenmaligHeet() ? "" : ", mijlpalen"}${Levels.zichtbaar() ? ", levels" : ""}${orgAan("weekprijzen") ? `, weekprijzen (top 10 van de weekranglijst)${maandAan() ? ", maandprijzen (top 10 van de maandranglijst)" : ""}` : ""} en uitgenodigde spelers. Je saldo wordt steeds opnieuw uitgerekend uit wat je gespeeld hebt, dus het raakt nooit kwijt.</p>
         <div class="actions"><button class="btn line" id="pfNaarShop">Naar de shop</button></div>
       </section>
       ${eenmaligHeet() ? `<section class="pfsec" aria-labelledby="pfPrH"><h3 id="pfPrH">Prestaties en trofeeën</h3>
@@ -1053,8 +1053,10 @@ const Profiel = (() => {
   const prFrac = r => { const doel = [r.brons, r.zilver, r.goud][Math.min(r.niveau, 2)]; return doel > 0 ? Math.min(1, r.waarde / doel) : 0; };
   const opVoortgang = (lijst, klaar, frac) => lijst.map((r, i) => ({ r, i, k: klaar(r) ? 1 : 0, f: klaar(r) ? 0 : frac(r) }))
     .sort((a, b) => a.k - b.k || b.f - a.f || a.i - b.i).map(x => x.r);
+  /* rij 190: doelen die in jouw organisatie niet te halen zijn, zie je niet. Wat je al behaalde, blijft altijd staan */
+  const haalbaar = id => orgAan("duels") && orgAan("ranglijst") || !(/^(spelersduel|duelgespeeld|duelperfect|duelspelers|duelreeks|duelwinst|revanche)/.test(id) && !orgAan("duels") || /^(podium|winst|maandwinst)/.test(id) && !orgAan("ranglijst"));
   function prestatieLijst(){
-    const pr = lees(K.prest) || [];
+    const pr = (lees(K.prest) || []).filter(r => r.niveau > 0 || haalbaar(r.id));
     if (!pr.length) return `<p class="fine">Nog geen prestaties geladen.</p>`;
     const groep = {};
     for (const r of pr) (groep[categorie(r.id)] = groep[categorie(r.id)] || []).push(r);
@@ -1073,8 +1075,8 @@ const Profiel = (() => {
     <circle cx="16" cy="15" r="12" fill="${on ? "#a3341f" : "none"}" stroke="${on ? "#7a2414" : "#b9c0b1"}" stroke-width="1.6" ${on ? "" : 'stroke-dasharray="2.5 2.5"'}/>
     ${on ? `<path d="M10.5 15.5l3.6 3.4 7.4-7.6" fill="none" stroke="#fbf4e2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` : ""}</svg>`;
   function mijlpalenHtml(klap){
-    const ms = lees(K.mijl);
-    if (!ms || !ms.length) return "";
+    const ms = (lees(K.mijl) || []).filter(m => m.behaald || haalbaar(m.id));
+    if (!ms.length) return "";
     const n = ms.filter(m => m.behaald).length, kop = `Mijlpalen <small>${n} van ${ms.length}</small>`;
     const inhoud = `<p class="fine">Eenmalige doelen voor de lange adem. Een behaalde mijlpaal blijft altijd van jou. Weken in de ranglijst tellen zodra de week voorbij is.</p>
       <div class="mplist">${opVoortgang(ms, m => m.behaald, m => m.drempel > 0 ? Math.min(1, m.waarde / m.drempel) : 0).map(m => `<div class="mp${m.behaald ? " on" : ""}">${LINT(m.behaald)}
@@ -1126,7 +1128,7 @@ const Profiel = (() => {
 
   return { kiesTitel: t => kies("titel", t, null), kiesAvatar: a => kies("avatar", a, null), kiesLijst: l => kies("lijst", l, null), titelZet, bindTitelZet, mijlRij, mijlToast, vliegUit, mijlpalenKlaar: () => mijlBelofte || Promise.resolve(null), render, renderShop, naSpel, toonWinst, versier, saldoInKop, codeTip, start, mijn, inVestiarium, haalAlles, herteken: () => teken(),
            /* rij 65 stap 2: wat de Vitrine (js/vitrine.js) nodig heeft */
-           vitrine: { data: () => p() ? { pr: lees(K.prest) || [], ml: lees(K.mijl) || [] } : null, beloning, categorie, eikel: EIKEL },
+           vitrine: { data: () => p() ? { pr: (lees(K.prest) || []).filter(r => r.niveau > 0 || haalbaar(r.id)), ml: (lees(K.mijl) || []).filter(m => m.behaald || haalbaar(m.id)) } : null, beloning, categorie, eikel: EIKEL },
            naNaam(){ codeTip(); haalAlles(); } };
 })();
 

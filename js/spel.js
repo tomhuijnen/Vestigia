@@ -147,6 +147,8 @@ function randomFree(exclude, f){
   const og = oefengroep(f.g);
   const st = store.get(), recent = st.recent || [], dex = st.dex || {};
   const upcoming = new Set(Array.from({length:8}, (_, k) => daily(todayIndex() + k).id));
+  /* rij 190: focusthema van je organisatie. Alleen bij ‘Alle’, en om en om met de rest, zodat je het antwoord niet al half weet */
+  const thema = !og && !f.ids && !f.nieuw && !f.niet && typeof Org !== "undefined" && Math.random() < .5 ? Org.focus() : null;
   const ids = f.ids ? aanvullen(f.ids) : null;      // ids: alleen deze soorten (je verwarringen), aangevuld tot MIN_KEUZE
   const niet = new Set(f.niet || []);              // update 110: deze soorten niet als eerste casus (net aangekondigde nieuwe soort)
   const groep = TARGETS.filter(t => oefenbaar(t.id) && inOefengroep(t, og) && (!ids || ids.includes(t.id)) && !niet.has(t.id));
@@ -162,7 +164,10 @@ function randomFree(exclude, f){
      en zei de app ten onrechte ‘Je hebt alle kevers al’. Dat verraadde bovendien dat die soort binnenkort dagcasus is. */
   /* update 121: in de gemengde keuze geen stap ‘niet binnenkort dagcasus’: anders valt een van de vijf weg en wordt de keuze
      kleiner (of komt een open soort die binnenkort dagcasus is nooit), en dat verraadt weer iets */
-  const stappen = (f.nieuw ? [[open, vers]].concat(open === mix ? [] : [[open, nietBinnenkort]], [[open, t => t.id !== exclude], [open, () => true]]) : [])
+  /* thema: geen stap ‘niet binnenkort dagcasus’, want in een klein thema zou opvallen welke soort er dan ontbreekt (zie update 121) */
+  const net = thema ? new Set(recent.filter(id => thema.includes(id)).slice(0, Math.floor(thema.length / 2))) : null;
+  const uitThema = thema ? [[groep, t => thema.includes(t.id) && t.id !== exclude && !net.has(t.id)]] : [];
+  const stappen = uitThema.concat(f.nieuw ? [[open, vers]].concat(open === mix ? [] : [[open, nietBinnenkort]], [[open, t => t.id !== exclude], [open, () => true]]) : [])
     .concat([[groep, vers], [groep, nietBinnenkort], [groep, t => t.id !== exclude], [groep, () => true], [TARGETS.filter(t => oefenbaar(t.id) && !niet.has(t.id)), () => true]]);
   let pool = [], stap = 0;
   for (; stap < stappen.length; stap++){ pool = stappen[stap][0].filter(stappen[stap][1]); if (pool.length) break; }
@@ -627,7 +632,7 @@ function renderResult(){
     ${!won && S.mode === "daily" ? `<p class="jammer">Jammer, niet gelukt vandaag. Kom morgen terug voor een nieuwe dagcasus!</p>` : ""}
     <p class="eikelline" id="eikelGain" hidden></p>
     <p>${score}${S.mode === "duel" ? ` <span class="ptsline">${points() ? "+" + points() + " punt" + (points() > 1 ? "en" : "") : "0 punten"} in het duel</span>` : ""}${S.mode === "daily" ? ` <span class="ptsline">${eersteModus(store.get(), S.caseNo - 1) === !!S.expert
-      ? `${points() ? "+" + points() + " punt" + (points() > 1 ? "en" : "") : "0 punten"} voor de ranglijst`
+      ? `${points() ? "+" + points() + " punt" + (points() > 1 ? "en" : "") : "0 punten"}${orgAan("ranglijst") ? " voor de ranglijst" : ""}`
       : `telt niet voor de ranglijst: je speelde deze casus vandaag al in ${S.expert ? "klassiek" : "expert"}`}</span>` : ""}</p>
     ${boostNee() ? `<p class="boostnee">${boostNee()}</p>` : ""}
     ${weetje() ? `<div class="sleutelbox weetje"><span class="caps">Wist je dat?</span><p>${esc(weetje().t)}</p>${weetje().bron ? `<span class="wjbron">Bron: ${esc(weetje().bron)}</span>` : ""}</div>`

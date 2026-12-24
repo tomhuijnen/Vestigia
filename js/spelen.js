@@ -45,6 +45,7 @@ const Spelen = (() => {
       sub: () => { const n = typeof Duel !== "undefined" ? Duel.aantal() : 0; return n ? `${n} voor jou` : ""; } },
     { id: "soortenduel", label: "Soortenduel", later: true }
   ];
+  const heeft = id => id !== "spelersduel" || orgAan("duels") || Duel.zichtbaar();      // rij 190: duels uit bij je organisatie
   const isLater = b => typeof b.later === "function" ? b.later() : !!b.later;
   let terug = null, dicht = null;
   const isOpen = () => !$("speelKring").hidden && $("speelKring").classList.contains("open");
@@ -92,9 +93,11 @@ const Spelen = (() => {
     const plek = los ? { oefen: [-168, -132], dag: [0, -208], spelersduel: [168, -132] }
       : dwars ? { oefen: [-150, -88], dag: [0, -120], spelersduel: [150, -88] }
       : { oefen: [-zij, -128], dag: [0, -206], spelersduel: [zij, -128] };
+    /* rij 190: zonder duels twee bolletjes, dan naast elkaar in het midden */
+    if (!heeft("spelersduel")){ const y = dwars ? -100 : -170; plek.oefen = [-76, y]; plek.dag = [76, y]; }
     const sub = { dag: gespeeld ? "gespeeld" : "nog te spelen", oefen: typeof Herhaal !== "undefined" && Herhaal.nog() ? `${Herhaal.nog()} herhalen` : "onbeperkt", spelersduel: n ? `${n} voor jou` : "tegen elkaar" };
     $("kringBellen").innerHTML = `<div class="heuvel${los ? " los" : ""}${dwars ? " dwars" : ""}" style="left:${midden}px;top:${hoogte}px">
-      <div class="hv-vlak" aria-hidden="true">${heuvelLijnen()}</div>${["oefen", "dag", "spelersduel"].map((id, k) => {
+      <div class="hv-vlak" aria-hidden="true">${heuvelLijnen()}</div>${["oefen", "dag", "spelersduel"].filter(heeft).map((id, k) => {
         const b = BELLEN.find(x => x.id === id), later = isLater(b), [x, y] = plek[id], onder = later ? "binnenkort" : sub[id];
         return `<button type="button" class="hv ${id}${later ? " later" : ""}" data-bel="${id}" style="--x:${x}px;--y:${y}px;--d:${id === "dag" ? 40 : 90}ms"${later ? ' aria-disabled="true"' : ""}>
           <span class="hv-bol">${IC[id]}${id === "dag" && gespeeld ? `<span class="hv-merk vink" aria-hidden="true">✓</span>` : id === "spelersduel" && n && !later ? `<span class="hv-merk" aria-hidden="true">${n}</span>` : ""}</span>
@@ -111,6 +114,7 @@ const Spelen = (() => {
     const R = Math.min(160, innerWidth / 2 - 40), HOEK = [168, 125, 90, 55, 12];   // de buitenste iets lager, zodat geen naam een bolletje raakt
     const i = todayIndex(), gespeeld = dagGespeeld();
     $("kringBellen").innerHTML = BELLEN.map((b, k) => {
+      if (!heeft(b.id) || isLater(b) && Org.data()) return "";                 // rij 190: geen ‘binnenkort’ in een organisatie
       b = Object.assign({}, b, { later: isLater(b) });
       const hoek = HOEK[k] * Math.PI / 180;
       const x = Math.round(R * Math.cos(hoek)), y = Math.round(-R * Math.sin(hoek) * z);
@@ -218,7 +222,7 @@ const Spelen = (() => {
   });
 
   /* ---------- tabbalk ---------- */
-  const TAB = { rank: () => showRank(), spelen: () => isOpen() ? sluit() : open(), dex: () => showDex() };
+  const TAB = { rank: () => showRank(), org: () => Org.toon(), spelen: () => isOpen() ? sluit() : open(), dex: () => showDex() };
   $("tabbar").addEventListener("click", e => {
     const b = e.target.closest("[data-tab]"); if (!b) return;
     if (b.dataset.tab !== "spelen") sluit(true);

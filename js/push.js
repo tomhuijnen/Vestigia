@@ -80,7 +80,7 @@ const Push = (() => {
       await meldAan(sub);
       log("aangemeld");
       teken();
-      toast("Top! Speelde je de dagcasus om 19:00 nog niet, dan krijg je een seintje.");
+      toast(orgAan("meldingen_buiten_werktijd") ? "Top! Speelde je de dagcasus om 19:00 nog niet, dan krijg je een seintje." : "Top! Daagt iemand je op een werkdag uit, dan krijg je een seintje.");
       return true;
     } catch(e){
       console.warn("Vestigia push: aanzetten mislukt bij stap", stap, e);
@@ -98,7 +98,7 @@ const Push = (() => {
     } catch(e){}
     zet(K.stand, Object.assign(stand(), { aan: false }));
     teken();
-    toast("Het seintje van 19:00 staat uit op dit apparaat.");
+    toast(orgAan("meldingen_buiten_werktijd") ? "Het seintje van 19:00 staat uit op dit apparaat." : "Meldingen staan uit op dit apparaat.");
   }
   const staatAan = () => !!stand().aan && kanHier() && Notification.permission === "granted";
 
@@ -108,6 +108,10 @@ const Push = (() => {
     if (!rij) return;
     rij.hidden = !zichtbaar() || !kanHier() && !ios();
     if (b) b.setAttribute("aria-checked", String(staatAan()));
+    /* rij 190: mag je organisatie buiten werktijd geen meldingen sturen, dan komt het seintje van 19:00 niet; een uitdaging op een werkdag wel */
+    const avond = orgAan("meldingen_buiten_werktijd");
+    if (b) b.querySelector("span").textContent = avond ? "Seintje om 19:00" : "Meldingen onder werktijd";
+    if (!avond && !orgAan("duels")) rij.hidden = true;           // dan is er niets om te melden
     if (t) t.hidden = !(demo && staatAan());
   }
   let bezig = false;
@@ -127,7 +131,7 @@ const Push = (() => {
   const BEL = `<span class="nw-ic"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="M12 3v2"/></svg></span>`;
   Wachtrij.voeg({ id: "push", prio: 2.7,
     async kan(){
-      if (!online.enabled || !acc() || !kanHier()) return false;
+      if (!online.enabled || !acc() || !kanHier() || !orgAan("meldingen_buiten_werktijd")) return false;
       /* update 35: iPhone in Safari kan geen meldingen krijgen; één keer per apparaat melden dat de vraag hier niet kon komen */
       if (moetApp()){
         if (!lees(K.alleenApp) && !demo){ const s0 = await haalStand(); if (s0 && s0.actief && !s0.aan && s0.dagen >= 1){ zet(K.alleenApp, todayIndex()); log("alleen_in_app"); } }

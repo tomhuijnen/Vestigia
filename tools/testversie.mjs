@@ -26,7 +26,7 @@ for (const f of APP_BESTANDEN) fs.cpSync(path.join(ROOT, f), uit(f), { recursive
 /* het testmenu krijgt net als de scripts het versienummer mee: anders toont een telefoon het oude menu tot je op ‘Vernieuwen’ tikt */
 const STAMP = fs.readFileSync(uit("sw.js"), "utf8").match(/"vestigia-(\d+)"/)[1];
 fs.writeFileSync(uit("config.js"), `/* TESTVERSIE: praat met de testdatabase, niet met de echte. */
-window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true, inloggen: true,
+window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true, inloggen: true, organisatie: true,
   /* rij 188: dezelfde testversie staat op twee adressen, zodat het verhuizen echt te proberen is (zie testversie.yml) */
   verhuizing: { stand: "balk", oud: ["oud.vestigia-test.pages.dev"], terug: "https://oud.vestigia-test.pages.dev/", nieuw: "https://vestigia-test.pages.dev/" } };
 `);

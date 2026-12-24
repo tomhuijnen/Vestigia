@@ -3,7 +3,7 @@
 
 /* ---------- welk scherm staat open ---------- */
 let VIEW = "game";
-const VIEWS = { game: "gameView", dex: "dexView", rank: "rankView", league: "leagueView", profiel: "profielView", shop: "shopView", stats: "statsView", duel: "duelView" };
+const VIEWS = { game: "gameView", dex: "dexView", rank: "rankView", league: "leagueView", profiel: "profielView", shop: "shopView", stats: "statsView", duel: "duelView", org: "orgView" };
 /* Bij een schermwissel schuift het nieuwe scherm zacht in beeld (niet bij ‘minder beweging’). */
 function inBeeld(el){
   if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -20,7 +20,7 @@ function setView(v){
 }
 /* Regel onder ‘Vestigia’ (update 19): volgt het scherm, niet de spelmodus. Bij een casus staat er alleen bij oefenen iets
    (welk nummer en welke dag het is, zie je al in de tegel); op de andere schermen de naam van het scherm. */
-const SCHERMNAAM = { rank: "Ranglijst", league: "League", dex: () => NAAM.vestiarium, profiel: "Mijn profiel", shop: "Shop", stats: "Statistieken", duel: "Spelersduel" };
+const SCHERMNAAM = { rank: "Ranglijst", league: "League", dex: () => NAAM.vestiarium, profiel: "Mijn profiel", shop: "Shop", stats: "Statistieken", duel: "Spelersduel", org: "Mijn organisatie" };
 function kopLabel(){
   let groot = "", klein = "";
   if (VIEW === "game"){
@@ -122,7 +122,7 @@ const TILES = [
     const s = playStreak(st);
     return { label: "Reeks", icon: s.cur > 0 ? VLAM : "", value: `${s.cur} ${s.cur === 1 ? "dag" : "dagen"}`, sub: s.best > s.cur ? `op rij · record ${s.best}` : "op rij gespeeld" };
   }},
-  { id: "week", go: () => showRank("week"), render(st){
+  { id: "week", show: () => orgAan("ranglijst"), go: () => showRank("week"), render(st){
     const today = todayIndex(), w = weekStartDay(today);
     /* punten op dit apparaat; staat er een nieuwere stand uit de ranglijst (ook van je andere apparaten), dan die */
     let pts = 0; for (let i = w; i <= today; i++) pts += dayPoints(st, i);
@@ -132,7 +132,7 @@ const TILES = [
     return { label: "Deze week", value: `${pts} ${pts === 1 ? "punt" : "punten"}`, sub };
   }},
   /* alleen als je in een league zit: je plaats deze week in de league die je het laatst bekeek */
-  { id: "league", show: () => !!League.tegel(), go: () => { const t = League.tegel(); showRank("week", t && t.league.id); }, render(){
+  { id: "league", show: () => orgAan("ranglijst") && !!League.tegel(), go: () => { const t = League.tegel(); showRank("week", t && t.league.id); }, render(){
     const t = League.tegel(), s = t.stand;
     return { label: t.league.name, value: s && s.pos > 0 ? `${s.pos}e van ${s.n}` : "–", sub: s ? `${s.gedeeld ? "gedeeld · " : ""}deze week · ${s.pts} ${s.pts === 1 ? "punt" : "punten"}` : "deze week" };
   }},
@@ -323,6 +323,7 @@ const MENU_GO = {
   dex: () => showDex(),
   rank: () => showRank(),
   league: () => showLeague(),
+  org: () => Org.toon(),
   invite: () => { closeMenu(true); League.openUitnodigen(); },
   help: () => { closeMenu(true); openHelp(); },
   uitleg: () => { closeMenu(true); Uitleg.start(); },

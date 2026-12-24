@@ -56,10 +56,11 @@ const Duel = (() => {
   function zichtbaar(){
     if (demo) return true;
     const s = status();
+    if (!orgAan("duels")) return !!(s.lopend || s.voor_jou || s.uitslagen);      // rij 190: alleen nog afmaken wat loopt
     if (s.actief || s.lopend || s.voor_jou || s.uitslagen || cache().length || lees(K.link)) return true;
     return vandaagLokaal() >= START_DAG;
   }
-  const actief = () => demo || !!status().actief || vandaagLokaal() >= START_DAG;
+  const actief = () => demo || orgAan("duels") && (!!status().actief || vandaagLokaal() >= START_DAG);
   const aantal = () => { const s = status(); return (s.voor_jou || 0) + (s.uitslagen || 0); };
   async function haalStatus(){
     if (!p()) return null;
@@ -414,6 +415,7 @@ const Duel = (() => {
       ${demo ? `<p class="duelvoorbeeld"><b>Voorbeeld.</b> Niets wordt opgeslagen of verstuurd. De andere spelers zijn nep en spelen hun casussen vanzelf, een paar seconden nadat jij klaar bent.</p>` : ""}
       <div class="duelstart">
         ${kan ? `<button class="btn" id="duUitdagen" aria-expanded="${paneelOpen}">Daag iemand uit</button>`
+              : !orgAan("duels") ? `<p class="fine"><b>Duels staan uit bij jouw organisatie.</b> Wat al loopt, kun je hier afmaken.</p>`
               : `<p class="fine"><b>Het spelersduel begint op maandag 23 november.</b> Word je eerder uitgedaagd door een tester, dan kun je wel al meespelen.</p>`}
       </div>
       <section class="duelpaneel" id="duPaneel"${paneelOpen && kan ? "" : " hidden"}></section>
@@ -795,7 +797,7 @@ const Duel = (() => {
      (Nieuw.vers). Wie de uitleg al via het duelscherm of een uitnodiging kreeg, krijgt hem niet nog eens. */
   Wachtrij.voeg({ id: "duelnieuw", prio: 2.55, combi: true, naam: "Spelersduel",
     kan(){
-      if (demo || !online.enabled || vandaagLokaal() < START_DAG || uitlegGezien()) return false;
+      if (demo || !online.enabled || !orgAan("duels") || vandaagLokaal() < START_DAG || uitlegGezien()) return false;
       return Nieuw.vers("spelersduel") && Nieuw.veteraan("spelersduel");
     },
     toon(){

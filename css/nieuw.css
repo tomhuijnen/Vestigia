@@ -547,7 +547,7 @@ html.nieuw .stats div b,html.nieuw .st-n{font-weight:900}
 html.nieuw .duelvervolg{border-radius:var(--r-m); border-left:0}
 html.nieuw .duelkaart{border-radius:var(--r-m)}
 html.nieuw .duronde{border-radius:var(--r-m)}
-@media (min-width:900px){ html.nieuw :is(#rankView,#leagueView,#profielView,#statsView,#duelView,#shopView){max-width:860px; margin-left:auto; margin-right:auto} }
+@media (min-width:900px){ html.nieuw :is(#rankView,#leagueView,#profielView,#statsView,#duelView,#shopView,#orgView){max-width:860px; margin-left:auto; margin-right:auto} }
 
 /* ═══ fase 5 · menu, vensters, popups, tutorial, laptopnavigatie ═══ */
 /* menu: op de telefoon een onderblad (zoals de vensters), op de laptop blijft het rechts; bovenste lijst als tegels */
@@ -920,3 +920,7 @@ html.nieuw #vitrine .vt-cat ul{background:var(--leaf); border:1px solid var(--ru
 html.nieuw.vt #dexView .dexhead:has(> .nw-blokje){grid-template-areas:"t t" "s s" "n n" "c b"} html.nieuw.vt #dexView.vt-open .dexhead:has(> .nw-blokje){grid-template-areas:"t t" "s s" "n n"}
 html.nieuw.vt #dexView .dexhead > .nw-blokje{grid-area:n; margin:0; max-width:420px} html.nieuw.vt #dexView .dexhead > .nw-blokje p{color:inherit}
 html.nieuw.vt #dexView .dexhead > .nw-blokje .nw-pijl{left:75%}
+/* ═══ Mijn organisatie (rij 190) ═══ */
+html.nieuw :is(.orgkaart,.orgstand){border-radius:var(--r-m)}
+html.nieuw .orgkies{border-radius:var(--r-s)}
+html.nieuw .orgweken .ow-kolom i{border-radius:var(--r-s) var(--r-s) 0 0}

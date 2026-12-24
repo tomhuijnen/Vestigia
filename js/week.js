@@ -170,7 +170,7 @@ const Week = (() => {
     async kan(){
       klaar = null;
       if (demo){ klaar = nepUitslag(+demo || 3); return true; }
-      if (!p() || !opTijd() || !nogNietGezien()) return false;
+      if (!orgAan("ranglijst") || !p() || !opTijd() || !nogNietGezien()) return false;
       /* eerst de mijlpalen van het opstarten afwachten (podium en weekwinst horen in deze pop-up) */
       await Promise.race([Profiel.mijlpalenKlaar(), wacht(4000)]).catch(() => {});
       const u = await uitslag().catch(() => null);
@@ -245,7 +245,7 @@ const Week = (() => {
 
   /* in een getekende weekranglijst (Iedereen, Deze week): bekertje in je eigen rij, naast je punten */
   async function beker(list, soort){
-    if (!p()) return;
+    if (!p() || !orgAan("weekprijzen")) return;
     const t = await tabelVoor(soort).catch(() => null);
     if (!t || !list.isConnected) return;
     const li = list.querySelector(":scope > li.me"), pts = li && li.querySelector(".pts");

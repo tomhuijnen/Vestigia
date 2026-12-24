@@ -13,6 +13,8 @@
     ["Verhuizen (188)", [["1. Oud adres: maak hier een speler en speel iets", OUD + "?verhuis=uit"], ["2. Oud adres met de balk ‘Verhuis mee’", OUD + "?verhuis=balk"],
       ["3. Oud adres, alleen nog het loket", OUD + "?verhuis=loket"], ["Nieuw adres", "https://vestigia-test.pages.dev/"]]],
     ["Inloggen met je e-mail (185)", [["1. Voeg een adres toe: Mijn profiel → Inloggen", "./"], ["2. Leeg apparaat: log in met dat adres", leegApparaat]]],
+    ["Organisaties (190)", [["1. Manager van een adviesbureau (8 spelers)", nep("Nep-Merel")], ["2. Gewone speler bij dat bureau", nep("Nep-Otter")], ["3. Manager van een school, stand Rustig (3 spelers)", nep("Nep-Adder")],
+      ["Gevuld voorbeeld met 12 spelers", "?uiterlijk=nieuw&org=demo&ga=organisatie"]]],
     ["Overig", [["Gewoon spelen", "./"]]]
   ];
   function ga(q){ location.href = q === "./" || /^https:/.test(q) ? q : "./" + q; }
@@ -28,6 +30,18 @@
     ["vestigia:tutorial", "vestigia:nav-b", "vestigia:welcomeLater"].forEach(function(k){ localStorage.setItem(k, "1"); });
     ga("?wrapped=demo&vanzelf=1");
   }
+  /* speel als een nepspeler uit de testdatabase; je eigen testspeler gaat opzij */
+  function nep(naam){ return function(){
+    var c = window.VESTIGIA_CONFIG;
+    fetch(c.supabaseUrl + "/rest/v1/rpc/test_nepspeler", { method: "POST", headers: { apikey: c.supabaseKey, "Content-Type": "application/json" }, body: JSON.stringify({ p_naam: naam }) })
+      .then(function(r){ return r.json(); }).then(function(id){
+        if (typeof id !== "string") throw 0;
+        opzij();
+        ["vestigia:tutorial", "vestigia:nav-b", "vestigia:welcomeLater", "vestigia:wrapped-gezien", "vestigia:nieuw:vesti"].forEach(function(k){ localStorage.setItem(k, "1"); });
+        localStorage.setItem("vestigia:player", JSON.stringify({ id: id, key: naam.toLowerCase(), name: naam }));
+        ga("?uiterlijk=nieuw&ga=organisatie");
+      }).catch(function(){ alert("Deze nepspeler laadt nu niet. Probeer het zo nog eens."); });
+  }; }
   /* alsof je Vestigia op een nieuwe telefoon opent; je testspeler komt terug via ‘Terug naar mijn testspeler’ */
   function leegApparaat(){ opzij(); ga("./"); }
   function terug(){
@@ -52,7 +66,8 @@
   var naar = new URLSearchParams(location.search).get("ga");
   if (naar) var kijk = setInterval(function(){
     if (typeof Wachtrij === "undefined" || typeof Spelen === "undefined" || Wachtrij.ietsOpen()) return;
-    clearInterval(kijk);
+    if (naar !== "organisatie") clearInterval(kijk);
+    if (naar === "organisatie"){ if (!Org.data()) return; clearInterval(kijk); Org.toon(); return; }
     if (naar === "herhalen") Spelen.kiesEerst(null, true);
     if (naar === "vitrine"){ showDex(); var b = document.querySelector('#vtTabs [data-tab="vitrine"]'); if (b) b.click(); }
   }, 400);

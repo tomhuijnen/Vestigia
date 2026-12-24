@@ -88,6 +88,7 @@ function start(){
   /* update 179: vraag de browser om de opslag niet zelf op te ruimen (anders ben je zomaar uitgelogd, zoals Lars op 12 dec).
      Chrome op Android geeft dit meestal stil voor een geïnstalleerde app; Safari vanaf iOS 17. Een ‘nee’ verandert niets. */
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(al => al || navigator.storage.persist()).catch(() => {}); } catch(e){}
+  Org.start();                                                   // rij 190
   Push.start();
   /* update 8: daarna hooguit één pop-up uit de wachtrij (adventkalender, avatar kiezen) en, in de kerstperiode, wat sneeuw */
   /* rij 195: verwijderde je je account op een ander apparaat, dan staat dat venster er en start hier niets meer */
