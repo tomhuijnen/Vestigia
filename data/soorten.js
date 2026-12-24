@@ -3892,33 +3892,33 @@ const SPECIES = [
   x:"bruinvis",
   t:"Een bruinvis is veel kleiner (tot 1,8 m), heeft een lage driehoekige rugvin, geen snavel, en zwemt meestal alleen of met z'n tweeën zonder te springen.",
   cs:[
-    { sl:{ i:4, t:"Een korte, duidelijke snavel en een hoge, sikkelvormige rugvin. Hij springt vaak hoog uit het water." }, bron:"Zodion, soortpagina tuimelaar", wn:[
+    { sl:{ i:4, t:"Een korte, duidelijke snavel en een hoge, sikkelvormige rugvin. Hij springt vaak hoog uit het water." }, bron:"Atlas van de Nederlandse zoogdieren (2016), tuimelaar", wn:[
       "Waddenzee bij Den Helder, augustus. Vanaf de veerboot.",
-      "Een diepe zeegeul tussen twee eilanden met sterke stroming.",
+      "Een zeegat tussen twee eilanden met sterke stroming.",
       "Vlak langs de boeg, waar de boot een golf opstuwt.",
       "Een groepje van zo'n tien dieren dat hoog uit het water springt en op de boeggolf meesurft.",
-      "Grijs, tot drie meter lang, met een korte, duidelijke snavel en een hoge, sikkelvormige rugvin."
+      "Grijs, zo'n drie meter lang, met een korte, duidelijke snavel en een hoge, sikkelvormige rugvin."
     ] },
-    { bron:"Zodion, soortpagina tuimelaar", sl:{ i:4, t:"Groot, tot drie meter, met een korte snavel en een hoge sikkelvin. Groepen jagen samen op scholen vis." }, wn:[
+    { bron:"Atlas van de Nederlandse zoogdieren (2016), tuimelaar", sl:{ i:4, t:"Groot, zo'n drie meter, met een korte snavel en een hoge sikkelvin. Groepen jagen samen op scholen vis." }, wn:[
       "Noordzeekust bij Scheveningen, september. Vanaf de pier.",
-      "Ondiepe kustzee met scholen haring en makreel.",
+      "Ondiepe kustzee met scholen haring en zandspiering.",
       "Een zone net achter de branding, op een paar honderd meter van het strand.",
       "Een groep van een stuk of twintig grote dieren die samen een school vissen opdrijven; ze springen helemaal uit het water.",
-      "Groot en egaal leigekleurd, tot drie meter, met een korte, duidelijke snavel en een hoge, sikkelvormige rugvin."
+      "Groot en egaal leigekleurd, zo'n drie meter, met een korte, duidelijke snavel en een hoge, sikkelvormige rugvin."
     ] },
-    { bron:"Zodion, soortpagina tuimelaar; Zodion, Basisrapport Rode Lijst Zoogdieren 2020", sl:{ i:4, t:"Een korte, duidelijke snavel en een hoge, sikkelvormige rugvin; hij is veel groter dan een bruinvis." }, wn:[
+    { bron:"Atlas van de Nederlandse zoogdieren (2016), tuimelaar; Zodion, Basisrapport Rode Lijst Zoogdieren 2020", sl:{ i:4, t:"Een korte, duidelijke snavel en een hoge, sikkelvormige rugvin; hij is veel groter dan een bruinvis." }, wn:[
       "Kust van Zeeland, november. Na een storm uit het noordwesten.",
       "Een breed zandstrand aan de Noordzee.",
       "De vloedlijn, tussen aangespoeld zeewier en schelpen.",
       "Een groot, glad dier van bijna drie meter dat dood is aangespoeld; strandingsonderzoekers meten het op.",
       "Egaal grijs met een korte, duidelijke snavel en een hoge, sikkelvormige rugvin."
     ] },
-    { bron:"Zodion, soortpagina tuimelaar; Zodion, Zoogdier 20(4) 2009", sl:{ i:4, t:"Een grote, egaal grijze soort met een korte snavel en een hoge sikkelvin, die in groepjes dicht onder de kust zwemt." }, wn:[
+    { bron:"Atlas van de Nederlandse zoogdieren (2016), tuimelaar; Zodion, Zoogdier 20(4) 2009", sl:{ i:4, t:"Een grote, egaal grijze soort met een korte snavel en een hoge sikkelvin, die in groepjes dicht onder de kust zwemt." }, wn:[
       "Noordzeekust bij IJmuiden, juni. Vanaf de pier.",
-      "Diep water bij een havenmond, waar schepen in- en uitvaren.",
+      "Water bij een havenmond, waar schepen in- en uitvaren.",
       "De vaargeul tussen de pieren.",
       "Een groepje van een stuk of tien grote dieren dat met een binnenkomend schip mee de havenmond in zwemt; af en toe springt er een helemaal uit het water.",
-      "Egaal grijs, tot drie meter, met een korte, duidelijke snavel en een hoge, sikkelvormige rugvin."
+      "Egaal grijs, zo'n drie meter, met een korte, duidelijke snavel en een hoge, sikkelvormige rugvin."
     ] }
   ] },
 { id:"huiskat", no:null, g:"Z", n:"Huiskat", s:"Felis catus", r:"NB", l:75, zz:null, twin:null,
@@ -5978,6 +5978,8 @@ const CASUS_VERSIE = {
   "gewone-bosspitsmuis#2": 2, "gewone-bosspitsmuis#3": 2, "gewone-bosspitsmuis#4": 2, "grijze-zeehond#1": 2, "grijze-zeehond#2": 2,
   "grijze-zeehond#3": 2, "noordse-woelmuis#1": 2, "rosse-woelmuis#3": 2, "veldmuis#2": 2, "wilde-kat#1": 2,
   "wilde-kat#4": 2, "witsnuitdolfijn#2": 2, "witsnuitdolfijn#3": 2, "woelrat#1": 2, "woelrat#2": 2,
+  // tuimelaar (rij 241, SQL 111)
+  "tuimelaar#1": 2, "tuimelaar#2": 2, "tuimelaar#4": 2,
   "franjestaart#3": 2,
   "gewone-baardvleermuis#1": 2, "gewone-baardvleermuis#2": 2,
   "gewone-grootoorvleermuis#1": 2, "gewone-grootoorvleermuis#2": 2,
