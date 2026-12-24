@@ -658,11 +658,12 @@ function vraagEerst(){
     } catch(e){ return klaar(); }
     const el = document.createElement("div");
     el.className = "uitleg welkom";
+    const mail = typeof Inlog !== "undefined" && Inlog.aan, uit = mail && Inlog.isUit();      // uit: elders ‘log andere apparaten uit’ gekozen (rij 185)
     el.innerHTML = `<div class="wk-kaart" role="dialog" aria-modal="true" aria-labelledby="eerstH">
-        <h2 id="eerstH">Speel je al Vestigia?</h2>
-        <p>Heb je Vestigia al eerder gespeeld, op een ander apparaat of in je browser, en ben je hier uitgelogd? ${typeof Inlog !== "undefined" && Inlog.aan ? "Gebruik een koppelcode of log in met je e-mail" : "Koppel dan met een koppelcode"}, dan staan je naam en voortgang er meteen weer in.</p>
-        <button class="btn wk-door" id="eerstKoppel" type="button">Ja, ik heb een koppelcode</button>
-        ${typeof Inlog !== "undefined" && Inlog.aan ? `<button class="btn line wk-door" id="eerstMail" type="button">Ja, log in met mijn e-mail</button>` : ""}
+        <h2 id="eerstH">${uit ? "Je bent hier uitgelogd" : "Speel je al Vestigia?"}</h2>
+        <p>${uit ? "Dat gebeurde vanaf een ander apparaat. Log in met een code uit je mail, dan staan je naam en voortgang er meteen weer in." : `Heb je Vestigia al eerder gespeeld, op een ander apparaat of in je browser, en ben je hier uitgelogd? ${typeof Inlog !== "undefined" && Inlog.aan ? "Gebruik een koppelcode of log in met je e-mail" : "Koppel dan met een koppelcode"}, dan staan je naam en voortgang er meteen weer in.`}</p>
+        <button class="btn${uit ? " line" : ""} wk-door" id="eerstKoppel" type="button">Ja, ik heb een koppelcode</button>
+        ${mail ? `<button class="btn${uit ? "" : " line"} wk-door" id="eerstMail" type="button">Ja, log in met mijn e-mail</button>` : ""}
         <button class="btn line wk-door" id="eerstNieuw" type="button">Nee, ik ben nieuw</button>
       </div>`;
     document.body.appendChild(el);
@@ -678,7 +679,7 @@ function vraagEerst(){
     };
     $("eerstKoppel").onclick = () => verder(() => Apparaat.invoer());
     if ($("eerstMail")) $("eerstMail").onclick = () => verder(() => Inlog.login());
-    $("eerstKoppel").focus({ preventScroll: true });
+    $(uit ? "eerstMail" : "eerstKoppel").focus({ preventScroll: true });
   });
 }
 /* De vraag om een spelersnaam komt na de openingsanimatie en de uitleg (zie start() in js/app.js).

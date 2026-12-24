@@ -13,7 +13,7 @@
 
 const Inlog = (() => {
   const CFG = window.VESTIGIA_CONFIG || {}, aan = !!CFG.inloggen && online.enabled, test = !!CFG.test;
-  const K = { stand: "vestigia:mailStand", vraag: "vestigia:mailVraag", later: "vestigia:mailLater", vorige: "vestigia:vorigeSpeler", toast: "vestigia:inlogToast" };
+  const K = { stand: "vestigia:mailStand", vraag: "vestigia:mailVraag", later: "vestigia:mailLater", vorige: "vestigia:vorigeSpeler", toast: "vestigia:inlogToast", uit: "vestigia:inlogUit" };
   const lees = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
   const zet = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
   const sleutel = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), x => x.toString(16).padStart(2, "0")).join("");
@@ -269,9 +269,10 @@ const Inlog = (() => {
     const nu = online.account();
     if (!ja || !nu || nu.key !== p.key) return false;
     uitBezig = true;
-    wisLokaal(["vestigia:apparaat"], [[sessionStorage, K.toast, "Je bent op dit apparaat uitgelogd. Log in met een code uit je mail om verder te spelen."]]);
+    wisLokaal(["vestigia:apparaat"], [[sessionStorage, K.uit, "1"]]);
     location.reload(); return true;
   }
+  const isUit = () => { try { return aan && !!sessionStorage.getItem(K.uit); } catch(e){ return false; } };      // voor het beginscherm (vraagEerst in js/online.js)
   function weghalen(){
     toon(kop("Adres weghalen?") + `<p>Je speelt gewoon verder op al je apparaten. Alleen inloggen met een code uit je mail kan dan niet meer. We wissen het adres meteen.</p>
       <span class="msg" id="inMsg" aria-live="polite"></span>
@@ -308,7 +309,8 @@ const Inlog = (() => {
   function start(){
     if (!aan) return;
     try { const t = sessionStorage.getItem(K.toast); if (t){ sessionStorage.removeItem(K.toast); toast(t); } } catch(e){}
+    if (online.player()) try { sessionStorage.removeItem(K.uit); } catch(e){}
     haalStand();
   }
-  return { aan, uitgelogd, start, sectie, bind, vraag, bindVraag, link, naNaam, login: mail => vraagMail("login", mail) };
+  return { aan, uitgelogd, isUit, start, sectie, bind, vraag, bindVraag, link, naNaam, login: mail => vraagMail("login", mail) };
 })();
