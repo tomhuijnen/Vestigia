@@ -3410,4 +3410,5 @@ html.donker .verhuisbalk{background:#18241d}
 .orgknoppen button small{display:block; font-weight:500; font-size:.85rem; line-height:1.35; color:var(--ink-2)}
 .orgknoppen button:disabled{cursor:not-allowed} .orgknoppen button:disabled .schakel{opacity:.45}
 .orgkies{font:inherit; font-weight:700; width:100%; box-sizing:border-box; padding:11px 12px; border:2px solid var(--rule); border-radius:12px; background:var(--leaf, #fff); color:var(--ink)}
+.orgduur{padding:2px 0 0!important} #orgBody .btn:disabled{opacity:.5; cursor:not-allowed}
 .orgwie{margin:0; display:grid; gap:2px} .orgwie dt{font-weight:800} .orgwie dd{margin:0 0 10px; color:var(--ink-2)}

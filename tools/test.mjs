@@ -2464,13 +2464,20 @@ const TESTS = [
       t.klopt(/9 van 12/.test(tekst) && /Nog te weinig spelers: libellen, kevers/.test(tekst) && /Onze week in Vestigia, 11 januari t\/m 17 januari/.test(tekst), "overzicht klopt niet: " + tekst.slice(0, 900));
       t.klopt(!/undefined|NaN|null/.test(tekst), "er staat iets leegs in het overzicht");
       await t.app(() => $("orgKennis").scrollIntoView()); await t.beeld("overzicht-kennis"); await t.app(() => $("orgEffect").scrollIntoView()); await t.beeld("overzicht-onder");
-      await t.klik('#orgTabs [data-t="instellen"]'); await t.zie("#orgThema"); await t.beeld("instellen");
-      await t.app(() => $("orgThema").scrollIntoView()); await t.beeld("instellen-onder");
-      await t.klik('[data-stand="rustig"]');
+      await t.klik('#orgTabs [data-t="instellen"]'); await t.zie("#orgStop"); await t.beeld("instellen");
+      await t.app(() => document.querySelector(".orgknoppen").scrollIntoView()); await t.beeld("instellen-onder");
+      await t.klik('[data-stand="rustig"]'); await t.zie("#orgToch"); await t.beeld("rustig-vraag");
+      await t.klik("#orgBlijf"); t.klopt(await t.app(() => $("leaguePop").hidden && document.querySelector('[data-stand="standaard"]').getAttribute("aria-checked") === "true"), "‘Houd Standaard’ veranderde toch iets");
+      await t.klik('[data-stand="rustig"]'); await t.klik("#orgToch");
       t.klopt(await t.app(() => document.querySelector('[data-stand="rustig"]').getAttribute("aria-checked") === "true" && document.querySelector('[data-knop="weekprijzen"]').disabled), "Rustig is niet gekozen of prijzen zijn nog te zetten");
       await t.zie('#tabbar [data-tab="org"]'); await t.nietZie('#tabbar [data-tab="rank"]', "de ranglijst in Rustig");
       await t.klik('[data-knop="ranglijst"]'); await t.zie('#tabbar [data-tab="rank"]');
-      await t.app(() => { $("orgThema").value = "amfibieen"; $("orgThema").dispatchEvent(new Event("change")); }); await t.wacht(300);
+      t.klopt(await t.app(() => !document.querySelector("#orgThema")), "er is een thema te kiezen terwijl er een loopt");
+      await t.klik("#orgStop"); await t.zie("#orgThema");
+      t.klopt(await t.app(() => { const o = [...$("orgThema").options].find(o => o.value === "vleermuizen"); return o.disabled && /weer vanaf 17 februari/.test(o.textContent) && $("orgStart").disabled; }), "het vorige thema is meteen weer te kiezen");
+      await t.app(() => { $("orgThema").value = "amfibieen"; $("orgThema").dispatchEvent(new Event("change")); $("orgThema").scrollIntoView({ block: "center" }); });
+      await t.klik('[data-weken="1"]'); await t.beeld("thema-kiezen"); await t.klik("#orgStart"); await t.wacht(300);
+      t.klopt(/Amfibieën, tot en met 26 januari/.test(await t.app(() => $("orgBody").innerText)), "de looptijd van het thema klopt niet");
       await t.klik('#orgTabs [data-t="samen"]'); t.klopt(/Focusthema: amfibieën/.test(await t.app(() => $("orgBody").innerText)), "het nieuwe thema staat er niet"); await t.beeld("samen");
       t.klopt(await t.app(() => document.documentElement.scrollWidth <= innerWidth), "het scherm schuift opzij");
   } },
@@ -2485,6 +2492,21 @@ const TESTS = [
       await t.app(() => showRank()); t.klopt(await t.app(() => VIEW) === "game", "de ranglijst is via een omweg te openen");
       await t.app(() => { Uitleg.start(); }); await t.wacht(500);
       t.klopt(!/ranglijst|duel|league|shop/i.test(await t.app(() => Array.from(document.querySelectorAll(".ui-kaart")).map(e => e.textContent).join())), "de uitleg noemt iets wat uit staat");
+  } },
+  { naam: "organisatie-ranglijst", url: "?org=demo&rol=speler", thema: ["licht", "donker"], stappen: async t => {
+      await t.tab("rank"); await t.wacht(300); await t.beeld("eigen");
+      const kijk = () => t.app(() => ({ scope: $("rankScope").hidden ? "dicht" : $("rankScope").innerText, tabs: $("rankTabs").innerText, lijst: $("rankList").innerText, regel: $("rankRule").innerText }));
+      let k = await kijk();
+      t.klopt(k.scope === "dicht" && !/vandaag|altijd/i.test(k.tabs) && /Dassenburcht/.test(k.lijst) && /Alleen Adviesbureau/.test(k.regel) && !/gespeeld|determineerd/.test(k.lijst), "de eigen ranglijst klopt niet: " + JSON.stringify(k));
+      await t.app(() => Org.toon()); await t.zie("#orgOpenbaar"); t.klopt(await t.app(() => $("orgOpenbaar").disabled), "openbaar is aan te zetten zonder toestemming"); await t.beeld("keuze");
+  } },
+  { naam: "organisatie-openbaar", url: "?org=demo&rol=speler&openbaar=1", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Org.toon()); await t.klik("#orgOpenbaar"); await t.wacht(200);
+      t.klopt(await t.app(() => Org.openbaar()), "aanzetten werkt niet"); await t.beeld("aan");
+      await t.tab("rank"); await t.wacht(300); await t.beeld("ranglijst");
+      t.klopt(/Adviesbureau[\s\S]*Iedereen/i.test(await t.app(() => $("rankScope").innerText)), "de keuze tussen eigen en iedereen ontbreekt");
+      await t.klik('#rankScope [data-s=""]'); t.klopt(/vandaag/i.test(await t.app(() => $("rankTabs").innerText)) && await t.app(() => document.querySelector('#rankScope [data-s=""]').getAttribute("aria-pressed") === "true"), "‘Iedereen’ opent niet");
+      await t.klik('#rankScope [data-s="org"]'); t.klopt(/Dassenburcht/.test(await t.app(() => $("rankList").innerText)), "terug naar de eigen ranglijst lukt niet");
   } },
   { naam: "organisatie-klein", url: "?org=demo&klein=1", op: ["telefoon"], stappen: async t => {
       await t.app(() => Org.toon()); await t.zie("#orgKennis");

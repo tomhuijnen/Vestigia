@@ -186,19 +186,22 @@ const online = (() => {
     setQueue(q);
   }
   /* ranglijst: Iedereen of een van je leagues (scope), en Vandaag / Deze week / Altijd. De Streeplijst is eruit (november 2026). */
-  let rankMode = "week", scope = null;      /* week: vroeg op de dag staat er bij Vandaag nog weinig */
+  let rankMode = "week", scope = null, iedereen = false;      /* iedereen: zelf op ‘Iedereen’ getikt (rij 190) */
+        /* week: vroeg op de dag staat er bij Vandaag nog weinig */
   function renderScope(){
-    const box = $("rankScope"), ls = player() ? League.cached() : [];
-    if (scope && !ls.some(l => l.id === scope)) scope = null;
-    if (!ls.length){ box.hidden = true; box.innerHTML = ""; return; }
+    const box = $("rankScope"), ls = player() ? League.cached() : [], org = Org.data();
+    /* rij 190: in een organisatie begin je bij je eigen ranglijst; ‘Iedereen’ alleen als je daar zelf op staat */
+    if (scope === "org" ? !org : scope && !ls.some(l => l.id === scope)) scope = null;
+    if (org && !scope && (!Org.openbaar() || !iedereen)) scope = "org";
+    if (!ls.length && !(org && Org.openbaar())){ box.hidden = true; box.innerHTML = ""; return; }
     box.hidden = false;
-    box.innerHTML = `<button class="chipbtn" data-s="" aria-pressed="${!scope}">Iedereen</button>` +
+    box.innerHTML = (org ? `<button class="chipbtn" data-s="org" aria-pressed="${scope === "org"}">${esc(org.naam)}</button>` : "") + (Org.openbaar() ? `<button class="chipbtn" data-s="" aria-pressed="${!scope}">Iedereen</button>` : "") +
       ls.map(l => `<button class="chipbtn" data-s="${esc(l.id)}" aria-pressed="${scope === l.id}">${esc(l.name)}</button>`).join("");
     box.querySelectorAll(".chipbtn").forEach(b => b.onclick = () => setScope(b.dataset.s || null));
   }
   function setScope(id){
-    scope = id || null;
-    if (scope){ League.setLast(scope); League.vernieuwTegel().catch(() => {}); }
+    scope = id || null; iedereen = !scope;
+    if (scope && scope !== "org"){ League.setLast(scope); League.vernieuwTegel().catch(() => {}); }
     renderRank();
   }
   function weekStart(i){ const dow = (new Date(START + i * 864e5).getUTCDay() + 6) % 7; return i - dow; }
@@ -207,7 +210,7 @@ const online = (() => {
   async function refreshWeek(){
     const p = player(); if (!enabled || !p) return null;
     const today = todayIndex(), w = weekStart(today);
-    const rows = await rpc("leaderboard_range", { p_from: w, p_to: today });
+    const rows = Org.data() ? await Org.ranglijst("week") : await rpc("leaderboard_range", { p_from: w, p_to: today });
     const pos = rows.findIndex(r => r.name === p.name), pl = plaatsen(rows, STAND_SLEUTEL);
     const info = { w, pos: pos >= 0 ? pl[pos].pos : 0, gedeeld: pos >= 0 && pl[pos].gedeeld, n: rows.length, pts: pos >= 0 ? +rows[pos].points : 0 };
     try { localStorage.setItem("vestigia:week", JSON.stringify(info)); } catch(e){}
@@ -225,7 +228,7 @@ const online = (() => {
      'Altijd' staan (Tom, 28 november), maar alleen in de ranglijst van iedereen; in een league Vandaag · Deze week ·
      Deze maand. Kom je vanaf 'Altijd' in een league, dan zie je 'Deze maand'. */
   const RANK_LABEL = { day: "Vandaag", week: `<span class="rt-deze">Deze </span>week`, month: `<span class="rt-deze">Deze </span>maand`, all: "Altijd" };
-  function rankTabsVoor(lg){ return !maandAan() ? ["day", "week", "all"] : lg ? ["day", "week", "month"] : ["day", "week", "month", "all"]; }
+  function rankTabsVoor(lg){ if (scope === "org") return ["week", "month"]; return !maandAan() ? ["day", "week", "all"] : lg ? ["day", "week", "month"] : ["day", "week", "month", "all"]; }
   function tabDrie(lg){
     const tabs = rankTabsVoor(lg), box = $("rankTabs");
     if (!tabs.includes(rankMode)) rankMode = rankMode === "all" || rankMode === "month" ? (tabs.includes("month") ? "month" : "all") : "week";
@@ -244,12 +247,21 @@ const online = (() => {
     $("rankRule").textContent = lg
       ? `Alleen de ${lg.members} ${+lg.members === 1 ? "lid" : "leden"} van ${lg.name}. Iedereen telt mee vanaf de dag dat hij of zij lid werd. ` + RANK_RULE[rankMode]
       : RANK_RULE[rankMode];
-    if (!enabled){ list.innerHTML = `<li class="rankempty" style="display:block">De ranglijst is nog niet ingesteld voor deze versie van Vestigia.</li>`; return; }
+    const eigen = scope === "org";
+    if (eigen) $("rankRule").textContent = `Alleen ${Org.data().naam}. Punten uit de dagcasussen van deze ${rankMode === "week" ? "week (vanaf maandag)" : "maand (vanaf de 1e)"}. Oefenen telt niet mee.`;
+    if (!enabled && !eigen){ list.innerHTML = `<li class="rankempty" style="display:block">De ranglijst is nog niet ingesteld voor deze versie van Vestigia.</li>`; return; }
     list.innerHTML = `<p class="rankempty">Ranglijst laden…</p>`;
     const me = (player() || {}).name, today = todayIndex();
     try {
       let rows, html;
-      if (lg){
+      if (eigen){
+        rows = await Org.ranglijst(rankMode === "month" ? "maand" : "week");
+        const pl = plaatsen(rows, STAND_SLEUTEL);
+        html = rows.map((r, i) => `<li class="${r.name === me ? "me" : ""}" data-n="${esc(r.name)}" data-pos="${pl[i].pos}">${posHtml(pl[i])}
+          <span class="who"><b>${esc(r.name)}</b></span>
+          <span class="pts">${r.points}<small>punten</small></span></li>`).join("");
+        if (!rows.length) html = `<p class="rankempty">Bij ${esc(Org.data().naam)} heeft deze ${rankMode === "week" ? "week" : "maand"} nog niemand punten. Ben jij de eerste?</p>`;
+      } else if (lg){
         const from = rankMode === "day" ? today : rankMode === "week" ? weekStart(today) : rankMode === "month" ? monthStartDay(today) : 0;
         rows = await rpc("league_board", { p_id: player().id, p_key: player().key, p_league: lg.id, p_from: from, p_to: today });
         const pl = plaatsen(rows, STAND_SLEUTEL);
@@ -279,7 +291,7 @@ const online = (() => {
       if (list.querySelector(".pos.gedeeld")) $("rankRule").textContent += " " + GELIJK_REGEL;
       prof("versier", list);
       if (lg && typeof Week !== "undefined") Week.kroontjes(list, lg);     // update 25: top 3 van vorige week
-      if (!lg && (rankMode === "week" || rankMode === "month") && typeof Week !== "undefined") Week.beker(list, rankMode);   // update 58: weekprijs, update 87: maandprijs
+      if (!lg && !eigen && (rankMode === "week" || rankMode === "month") && typeof Week !== "undefined") Week.beker(list, rankMode);   // update 58: weekprijs, update 87: maandprijs
       if (me){
         const wk = await refreshWeek();
         $("rankMe").innerHTML = `${wk ? wk.pts : 0}<small>jouw punten deze week</small>`;

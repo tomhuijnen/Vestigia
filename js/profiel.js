@@ -601,7 +601,7 @@ const Profiel = (() => {
         <span class="msg" id="pfMsg"></span>
       </section>
       <section class="pfsec" aria-labelledby="pfEikH"><h3 id="pfEikH">Eikels</h3>
-        <p class="fine">Eikels verdien je met de dagcasus, reeksen, veldweken, platen, trofeeën, prestaties${eenmaligHeet() ? "" : ", mijlpalen"}${Levels.zichtbaar() ? ", levels" : ""}${orgAan("weekprijzen") ? `, weekprijzen (top 10 van de weekranglijst)${maandAan() ? ", maandprijzen (top 10 van de maandranglijst)" : ""}` : ""} en uitgenodigde spelers. Je saldo wordt steeds opnieuw uitgerekend uit wat je gespeeld hebt, dus het raakt nooit kwijt.</p>
+        <p class="fine">Eikels verdien je met de dagcasus, reeksen, veldweken, platen, trofeeën, prestaties${eenmaligHeet() ? "" : ", mijlpalen"}${Levels.zichtbaar() ? ", levels" : ""}${orgAan("weekprijzen") && Org.openbaar() ? `, weekprijzen (top 10 van de weekranglijst)${maandAan() ? ", maandprijzen (top 10 van de maandranglijst)" : ""}` : ""} en uitgenodigde spelers. Je saldo wordt steeds opnieuw uitgerekend uit wat je gespeeld hebt, dus het raakt nooit kwijt.</p>
         <div class="actions"><button class="btn line" id="pfNaarShop">Naar de shop</button></div>
       </section>
       ${eenmaligHeet() ? `<section class="pfsec" aria-labelledby="pfPrH"><h3 id="pfPrH">Prestaties en trofeeën</h3>
@@ -1054,7 +1054,7 @@ const Profiel = (() => {
   const opVoortgang = (lijst, klaar, frac) => lijst.map((r, i) => ({ r, i, k: klaar(r) ? 1 : 0, f: klaar(r) ? 0 : frac(r) }))
     .sort((a, b) => a.k - b.k || b.f - a.f || a.i - b.i).map(x => x.r);
   /* rij 190: doelen die in jouw organisatie niet te halen zijn, zie je niet. Wat je al behaalde, blijft altijd staan */
-  const haalbaar = id => orgAan("duels") && orgAan("ranglijst") || !(/^(spelersduel|duelgespeeld|duelperfect|duelspelers|duelreeks|duelwinst|revanche)/.test(id) && !orgAan("duels") || /^(podium|winst|maandwinst)/.test(id) && !orgAan("ranglijst"));
+  const haalbaar = id => orgAan("duels") && Org.openbaar() || !(/^(spelersduel|duelgespeeld|duelperfect|duelspelers|duelreeks|duelwinst|revanche)/.test(id) && !orgAan("duels") || /^(podium|winst|maandwinst)/.test(id) && !Org.openbaar());
   function prestatieLijst(){
     const pr = (lees(K.prest) || []).filter(r => r.niveau > 0 || haalbaar(r.id));
     if (!pr.length) return `<p class="fine">Nog geen prestaties geladen.</p>`;
