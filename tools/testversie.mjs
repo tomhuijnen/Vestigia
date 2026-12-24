@@ -24,7 +24,7 @@ fs.mkdirSync(UIT);
 for (const f of ["index.html", "bibliotheek.html", "app.webmanifest", "sw.js", "css", "data", "fonts", "icons", "js"]) fs.cpSync(path.join(ROOT, f), uit(f), { recursive: true });
 
 fs.writeFileSync(uit("config.js"), `/* TESTVERSIE: praat met de testdatabase, niet met de echte. */
-window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true };
+window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true, inloggen: true };
 `);
 vervang("index.html", "<title>Vestigia</title>", '<title>TEST – Vestigia</title>\n<meta name="robots" content="noindex">');
 vervang("index.html", 'name="apple-mobile-web-app-title" content="Vestigia"', 'name="apple-mobile-web-app-title" content="Vestigia TEST"');

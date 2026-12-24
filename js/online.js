@@ -17,7 +17,7 @@ const online = (() => {
      moet hier zijn spelerscode plakken in plaats van opnieuw een naam te kiezen (anders: 'naam bezet' of een tweede account). */
   const appApart = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && (navigator.standalone === true ||
     (window.matchMedia && matchMedia("(display-mode: standalone)").matches));
-  async function rpc(fn, args){
+  async function rpc(fn, args, pas){                 // pas: het inlogbewijs van js/inlog.js (rij 185)
     if (navigator.onLine === false){ Veld.zet(true); throw Object.assign(new Error("Geen internet"), { status: 0, offline: true }); }
     /* in het veld is het netwerk vaak traag of half: na 10 seconden geven we het op in plaats van te blijven hangen */
     const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -26,7 +26,7 @@ const online = (() => {
     try {
       r = await fetch(CFG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/" + fn, {
         method: "POST", signal: ctl ? ctl.signal : undefined,
-        headers: Object.assign({ apikey: CFG.supabaseKey, "Content-Type": "application/json" }, /^eyJ/.test(CFG.supabaseKey) ? { Authorization: "Bearer " + CFG.supabaseKey } : {}),
+        headers: Object.assign({ apikey: CFG.supabaseKey, "Content-Type": "application/json" }, pas ? { Authorization: "Bearer " + pas } : /^eyJ/.test(CFG.supabaseKey) ? { Authorization: "Bearer " + CFG.supabaseKey } : {}),
         body: JSON.stringify(args || {})
       });
     } catch(e){ Veld.mislukt(); throw Object.assign(new Error("Geen verbinding"), { status: 0, offline: true }); }
@@ -98,11 +98,33 @@ const online = (() => {
   async function zelfVerwijderd(e, p){
     if (typeof Account === "undefined" && document.readyState === "loading")
       await new Promise(klaar => document.addEventListener("DOMContentLoaded", klaar, { once: true }));
-    return typeof Account !== "undefined" && Account.onbekend(e) && await Account.elders(p);
+    if (typeof Account === "undefined" || !Account.onbekend(e)) return false;
+    return await Account.elders(p) || (typeof Inlog !== "undefined" && await Inlog.uitgelogd(p));      // rij 185: elders ‘log andere apparaten uit’
+  }
+  /* 24 december 2026 (controle bij rij 185): nooit opslaan vóórdat de voortgang van dit account één keer is opgehaald. Haperde dat
+     ophalen (net gekoppeld, slechte verbinding), dan schreef een bijna leeg apparaat over alles op de server heen. */
+  let opgehaald = null;                              /* het account waarvan de voortgang sinds het openen binnen is */
+  async function haalOp(id, key){
+    const prog = await rpc("get_progress", { p_id: id, p_key: key });
+    return prog && (prog.dex || prog.dexId) ? prog : null;
   }
   async function syncNu(){
     const p = account(); if (!enabled || !p) return;
     clearTimeout(syncT);
+    if (opgehaald !== p.id){
+      if (haalBezig) await haalBezig.catch(() => {});
+      if (opgehaald !== p.id) try {
+        const prog = await haalOp(p.id, p.key);
+        if ((account() || {}).id !== p.id) return;   // intussen een ander account
+        if (prog) mergeProgressData(prog);
+        opgehaald = p.id; if (prog) naSamenvoegen();
+      } catch(e){                                    // niet opslaan; lokaal blijft alles, de volgende keer opnieuw
+        if (!(await zelfVerwijderd(e, p)) && e && e.status >= 400 && e.status < 500 && !opslagGemeld && typeof window.__meldFout === "function"){
+          opslagGemeld = true; window.__meldFout("get_progress " + e.status + ": " + (e.message || ""), "syncNu");
+        }
+        return;
+      }
+    }
     const st = store.get(), dex = st.dex || {};
     const found = TARGETS.filter(t => dex[t.id] && dex[t.id].w > 0).length;
     /* Supabase accepteert tot 1.000.000 tekens (SQL 082, gemeten als tekst, net als hier). Een heel lang logboek gaat
@@ -117,6 +139,19 @@ const online = (() => {
         opslagGemeld = true; window.__meldFout("save_progress " + e.status + ": " + (e.message || ""), "syncNu");
       }
     }
+  }
+  const zetSleutel = key => { const p = player(); if (p) setPlayer(Object.assign({}, p, { key })); };      // rij 185: na ‘log andere apparaten uit’
+  /* rij 185: alles van dit account op de server zetten en een fout wél laten horen; pas daarna mag dit apparaat leeg */
+  async function allesOpgeslagen(){
+    const p = account(), prog = await haalOp(p.id, p.key);
+    if (prog) mergeProgressData(prog);      // wat je intussen elders speelde niet overschrijven
+    queueRecentDaily(); await flush();
+    for (let i = 0; i < 20 && logBusy; i++) await new Promise(r => setTimeout(r, 250));
+    if (logBusy || queue().length || (store.get().log || []).some(e => !e.up && GAME[e.m])) throw new Error("bewaar");
+    const st = store.get(), dex = st.dex || {};
+    clearTimeout(syncT);
+    await rpc("save_progress", { p_id: p.id, p_key: p.key, p_progress: voortgangVoorServer(progressData(st, true)),
+      p_found: TARGETS.filter(t => dex[t.id] && dex[t.id].w > 0).length, p_trophies: earned(st).length });
   }
   function syncSoon(){
     if (!enabled || !account()) return;
@@ -272,11 +307,13 @@ const online = (() => {
         <div class="pal" id="pAl" hidden aria-live="polite"></div>
         <details id="pCodeBox"${appApart() ? " open" : ""}><summary>Ik speel al op een ander apparaat of in een andere browser</summary>
           <p id="pCodeUitleg" style="margin:8px 0 0;font-size:.9em;opacity:.85">${appApart() ? "Speelde je eerder op de webpagina? De app op je beginscherm heeft een eigen geheugen. Open Vestigia op de webpagina, ga naar Mijn profiel → Koppel je apparaten → Koppel een nieuw apparaat, en typ de code van 6 tekens hier in. Kies dus geen nieuwe naam." : "Maak op je andere apparaat een koppelcode: Mijn profiel → Koppel je apparaten. Typ de 6 tekens hier in, of plak je lange spelerscode."}</p>
+          ${typeof Inlog !== "undefined" ? Inlog.link("pMail") : ""}
           <div class="row2" style="margin-top:8px"><input id="pCode" placeholder="ABC 234 of VSP-…" autocapitalize="characters" spellcheck="false"><button class="btn line" id="pLogin">Verder spelen</button></div>
         </details>`;
       $("pJoin").onclick = join;
       $("pName").addEventListener("keydown", e => { if (e.key === "Enter") join(); });
       $("pLogin").onclick = login;
+      if ($("pMail")) $("pMail").onclick = () => Inlog.login();
     }
   }
   /* update 62: een aanmelding die onderweg is. De app maakt zelf de sleutel en bewaart hem vóór het versturen,
@@ -323,7 +360,7 @@ const online = (() => {
     nap(() => prof("naNaam"));
     if (typeof Duel !== "undefined") nap(() => Duel.naNaam());
     nap(queueRecentDaily); nap(syncSoon); nap(() => flush().then(() => refreshWeek()));
-    nap(renderRank); nap(renderMenu);
+    nap(renderRank); nap(renderMenu); nap(() => typeof Inlog !== "undefined" && Inlog.naNaam());
     toast(`Welkom, ${r.name}! Je doet nu mee aan de ranglijst.${extra}`);
   }
   /* 'Speel je al als …?': koppelen met de code van 6 tekens, of (alleen bij 'lijkt') toch deze naam */
@@ -378,12 +415,21 @@ const online = (() => {
     }
     await welkom(r);
   }
+  /* een koppelcode werkt op de server maar één keer. Lukte het koppelen daarna niet, dan mag je dezelfde code nog eens gebruiken */
+  let vorigeCode = null;
+  async function codeNaarSleutel(code){
+    const c = String(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (vorigeCode && vorigeCode.c === c) return vorigeCode.r;
+    const r = await rpc("koppel_gebruik", { p_code: c });
+    vorigeCode = r && r.ok ? { c, r } : null;
+    return r;
+  }
   async function login(){
     const waarde = $("pCode").value.trim();
     /* update 21: ook de korte koppelcode van 6 tekens (Mijn profiel → Koppel je apparaten) */
     if (/^[A-Za-z0-9]{3}[\s-]?[A-Za-z0-9]{3}$/.test(waarde)){
       try {
-        const r = await rpc("koppel_gebruik", { p_code: waarde });
+        const r = await codeNaarSleutel(waarde);
         if (!r || !r.ok){ $("pMsg").textContent = r && r.reden === "druk" ? "Er werd net te vaak een foute code geprobeerd. Wacht een paar minuten." : "Deze koppelcode klopt niet of is verlopen. Maak op je andere apparaat een nieuwe."; return; }
         naKoppel(await koppel("VSP-" + r.id + "." + r.key));
       } catch(e){ $("pMsg").textContent = e.status === 404 ? "Koppelen met een korte code werkt binnenkort. Gebruik tot dan je spelerscode." : foutTekst(e, "Koppelen lukte niet.", false); }
@@ -421,8 +467,11 @@ const online = (() => {
         /* naam gewijzigd op een ander apparaat */
         setPlayer(Object.assign({}, player(), { name: naam })); renderRank(); renderMenu(); if (VIEW === "profiel") prof("naNaam");
       }
-      const prog = await rpc("get_progress", { p_id: p.id, p_key: p.key });
-      if (prog && (prog.dex || prog.dexId)){ mergeProgressData(prog); naSamenvoegen(); syncSoon(); }
+      const prog = await haalOp(p.id, p.key);
+      if ((account() || {}).id !== p.id) return;
+      if (prog) mergeProgressData(prog);
+      opgehaald = p.id;
+      if (prog){ naSamenvoegen(); syncSoon(); }
     } catch(e){
       /* rij 195: op een ander apparaat je account verwijderd? */
       await zelfVerwijderd(e, p);
@@ -461,15 +510,18 @@ const online = (() => {
     const m = String(code || "").trim().match(/^VSP-([0-9a-f-]{36})\.([0-9a-f]{64})$/i);
     if (!m) throw new Error("code");
     const name = await rpc("player_name", { p_id: m[1], p_key: m[2] });
-    if (String(name).startsWith("~")){
-      if (player()) throw new Error("naam");
+    const zonderNaam = String(name).startsWith("~");
+    if (zonderNaam && player()) throw new Error("naam");
+    /* eerst de voortgang binnen, dan pas dit account worden: lukt het niet, dan verandert er niets op dit apparaat */
+    const prog = await haalOp(m[1], m[2]);
+    if (zonderNaam){
       setKoppeling({ id: m[1], key: m[2] });
     } else { setPlayer({ id: m[1], key: m[2], name }); setKoppeling(null); }
-    const prog = await rpc("get_progress", { p_id: m[1], p_key: m[2] });
-    if (prog && (prog.dex || prog.dexId)) mergeProgressData(prog);
+    if (prog) mergeProgressData(prog);
+    opgehaald = m[1];
     laatsteHaal = Date.now();
     queueRecentDaily(); await syncNu(); flush(); naSamenvoegen();
-    return String(name).startsWith("~") ? null : name;
+    return zonderNaam ? null : name;
   }
   /* naam wijzigen (hooguit 3 keer); geeft het aantal resterende wijzigingen terug */
   async function hernoem(naam){
@@ -491,7 +543,7 @@ const online = (() => {
       rpc("lw_bekeken_log", { p_id: p.id, p_key: p.key, p_soort: soort, p_waar: waar }).catch(() => {});
     } catch(e){}
   }
-  return { enabled, rpc, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
+  return { enabled, rpc, allesOpgeslagen, zetSleutel, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, codeNaarSleutel, koppel, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
            setMode: (m, s) => { rankMode = m; if (s !== undefined) setScope(s); else renderRank(); } };
 })();
 
@@ -577,24 +629,28 @@ function vraagEerst(){
     } catch(e){ return klaar(); }
     const el = document.createElement("div");
     el.className = "uitleg welkom";
+    const mail = typeof Inlog !== "undefined" && Inlog.aan, uit = mail && Inlog.isUit();      // uit: elders ‘log andere apparaten uit’ gekozen (rij 185)
     el.innerHTML = `<div class="wk-kaart" role="dialog" aria-modal="true" aria-labelledby="eerstH">
-        <h2 id="eerstH">Speel je al Vestigia?</h2>
-        <p>Heb je Vestigia al eerder gespeeld, op een ander apparaat of in je browser, en ben je hier uitgelogd? Koppel dan met een koppelcode, dan staan je naam en voortgang er meteen weer in.</p>
-        <button class="btn wk-door" id="eerstKoppel" type="button">Ja, ik heb een koppelcode</button>
+        <h2 id="eerstH">${uit ? "Je bent hier uitgelogd" : "Speel je al Vestigia?"}</h2>
+        <p>${uit ? "Dat gebeurde vanaf een ander apparaat. Log in met een code uit je mail, dan staan je naam en voortgang er meteen weer in." : `Heb je Vestigia al eerder gespeeld, op een ander apparaat of in je browser, en ben je hier uitgelogd? ${typeof Inlog !== "undefined" && Inlog.aan ? "Gebruik een koppelcode of log in met je e-mail" : "Koppel dan met een koppelcode"}, dan staan je naam en voortgang er meteen weer in.`}</p>
+        <button class="btn${uit ? " line" : ""} wk-door" id="eerstKoppel" type="button">Ja, ik heb een koppelcode</button>
+        ${mail ? `<button class="btn${uit ? "" : " line"} wk-door" id="eerstMail" type="button">Ja, log in met mijn e-mail</button>` : ""}
         <button class="btn line wk-door" id="eerstNieuw" type="button">Nee, ik ben nieuw</button>
       </div>`;
     document.body.appendChild(el);
     $("eerstNieuw").onclick = () => { el.remove(); klaar(); };
-    $("eerstKoppel").onclick = () => {
+    const verder = open => {
       el.remove();
-      Apparaat.invoer();
+      open();
       /* verder pas als het koppelblad dicht is; is er dan voortgang, dan slaan welkom en uitleg zichzelf over */
       const pop = $("appPop");
       if (!pop) return klaar();
       const mo = new MutationObserver(() => { if (pop.hidden){ mo.disconnect(); setTimeout(klaar, 400); } });
       mo.observe(pop, { attributes: true, attributeFilter: ["hidden"] });
     };
-    $("eerstKoppel").focus({ preventScroll: true });
+    $("eerstKoppel").onclick = () => verder(() => Apparaat.invoer());
+    if ($("eerstMail")) $("eerstMail").onclick = () => verder(() => Inlog.login());
+    $(uit ? "eerstMail" : "eerstKoppel").focus({ preventScroll: true });
   });
 }
 /* De vraag om een spelersnaam komt na de openingsanimatie en de uitleg (zie start() in js/app.js).

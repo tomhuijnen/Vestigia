@@ -311,7 +311,9 @@ const Apparaat = (() => {
       <span class="msg" id="apMsg" aria-live="polite"></span>
       ${p ? `<p class="fine">Op dit apparaat speel je nu als <b>${esc(p.name)}</b>. Is de code van een andere speler, dan speel je hier daarna als die speler.</p>` : ""}
       <details class="aplang"><summary>Ik heb een lange spelerscode (VSP-…)</summary>
-        <div class="row2"><input id="apLang" placeholder="VSP-…" spellcheck="false" autocomplete="off"><button class="btn line" id="apLangGo">Verder spelen</button></div></details>`);
+        <div class="row2"><input id="apLang" placeholder="VSP-…" spellcheck="false" autocomplete="off"><button class="btn line" id="apLangGo">Verder spelen</button></div></details>
+      ${typeof Inlog !== "undefined" && !code ? Inlog.link("apMail", `<p class="fine">Geen code bij de hand, maar wel je e-mailadres toegevoegd? `) + (Inlog.aan ? "</p>" : "") : ""}`);
+    if ($("apMail")) $("apMail").onclick = () => Inlog.login();
     const inp = $("apIn");
     inp.addEventListener("input", () => {
       const c = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
@@ -337,7 +339,7 @@ const Apparaat = (() => {
     try {
       let vsp = lang;
       if (!lang){
-        const r = await online.rpc("koppel_gebruik", { p_code: code });
+        const r = await online.codeNaarSleutel(code);
         if (!r || !r.ok){
           knop.disabled = false;
           msg.textContent = r && r.reden === "druk" ? "Er werd net te vaak een foute code geprobeerd. Wacht een paar minuten en probeer het opnieuw."
@@ -403,5 +405,5 @@ const Apparaat = (() => {
     if (online.enabled && online.account()) meld().catch(() => {});
   }
   const linkWacht = () => { try { return !!sessionStorage.getItem(K.in); } catch(e){ return false; } };
-  return { start, meld, sectie, bind, app, koppel, invoer, verwerkLink, linkWacht, nummer, isApp, stand };
+  return { toon, sluit, kop, start, meld, sectie, bind, app, koppel, invoer, verwerkLink, linkWacht, nummer, isApp, stand };
 })();

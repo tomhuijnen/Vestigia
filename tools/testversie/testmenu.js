@@ -7,6 +7,7 @@
   var GROEPEN = [
     ["1 januari naspelen", [["Intro, dan Wrapped, dan pas Vesti", januari]]],
     ["Uiterlijk", [["Nieuw uiterlijk", "?uiterlijk=nieuw"], ["Oud uiterlijk", "?uiterlijk=oud"]]],
+    ["Inloggen met je e-mail (185)", [["1. Voeg een adres toe: Mijn profiel → Inloggen", "./"], ["2. Leeg apparaat: log in met dat adres", leegApparaat]]],
     ["Overig", [["Gewoon spelen", "./"]]]
   ];
   function ga(q){ location.href = q === "./" ? "./" : "./" + q; }
@@ -22,6 +23,8 @@
     ["vestigia:tutorial", "vestigia:nav-b", "vestigia:welcomeLater"].forEach(function(k){ localStorage.setItem(k, "1"); });
     ga("?wrapped=demo&vanzelf=1");
   }
+  /* alsof je Vestigia op een nieuwe telefoon opent; je testspeler komt terug via ‘Terug naar mijn testspeler’ */
+  function leegApparaat(){ opzij(); ga("./"); }
   function terug(){
     var o = JSON.parse(localStorage.getItem(BEWAARD) || "{}");
     localStorage.clear(); sessionStorage.clear(); Object.keys(o).forEach(function(k){ localStorage.setItem(k, o[k]); }); ga("./");

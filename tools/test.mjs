@@ -1452,6 +1452,108 @@ const TESTS = [
       await t.wacht(350); await t.klik("[data-dicht]"); await t.nietZie("#soortencheck", "de check na afsluiten");
       t.klopt(await t.app(() => ![...document.body.children].some(e => e.inert)), "de app is na de check niet meer te bedienen");
   } },
+  /* controle bij rij 185: hapert het ophalen van de voortgang, dan mag een bijna leeg apparaat de server niet overschrijven */
+  { naam: "koppelen-haperend-internet", kern: true, op: ["telefoon"], stappen: async t => {
+      const B = "22222222-2222-2222-2222-222222222222", opgeslagen = []; let stuk = true, codes = 0;
+      const geef = (r, d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(d) });
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, r => {
+        if (r.request().method() === "OPTIONS") return geef(r, {});
+        const fn = r.request().url().split("/rpc/")[1], a = r.request().postDataJSON() || {};
+        if (fn === "koppel_gebruik") return geef(r, ++codes === 1 ? { ok: true, id: B, key: "b".repeat(64) } : { ok: false, reden: "onbekend" });
+        if (fn === "player_name") return geef(r, "Speler B");
+        if (fn === "get_progress") return stuk ? geef(r, { message: "stuk" }, 500) : geef(r, { v: 2, dexId: { egel: { w: 1, seen: 1 }, otter: { w: 2, seen: 2 } } });
+        if (fn === "save_progress"){ opgeslagen.push(a.p_progress); return geef(r, null); }
+        return geef(r, { message: "bestaat niet" }, 404);
+      });
+      await t.app(() => Apparaat.invoer()); await t.page.fill("#apIn", "ABC234"); await t.klik("#apGo"); await t.wacht(600);
+      t.klopt(await t.app(() => !online.account()) && /lukte niet/.test(await t.page.textContent("#apMsg")), "gekoppeld terwijl de voortgang niet binnen was");
+      stuk = false; await t.klik("#apGo"); await t.page.waitForFunction(() => online.player() && online.player().name === "Speler B" && store.get().dex.egel);
+      t.klopt(codes === 1, "dezelfde code werkte niet nog eens na een mislukte poging");
+      /* al ingelogd, app geopend terwijl ophalen hapert, en dan gespeeld: niet opslaan */
+      stuk = true; opgeslagen.length = 0;
+      await t.app(() => { const st = store.get(); st.dex = { das: { w: 1, seen: 1 } }; store.set(st); });
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(1500); await t.sluitPopups();
+      await t.app(() => online.syncSoon()); await t.wacht(1500);
+      t.klopt(!opgeslagen.length, "opgeslagen zonder eerst op te halen");
+      stuk = false; await t.app(() => online.syncSoon()); await t.wacht(1500);
+      const l = opgeslagen.at(-1); t.klopt(l && l.dexId.egel && l.dexId.otter && l.dexId.das, "niet alles is samengevoegd opgeslagen: " + JSON.stringify(l && l.dexId));
+  } },
+  /* rij 185: inloggen met een code per e-mail. In config.js staat het uit; de tests zetten het aan met een eigen config */
+  { naam: "inloggen-staat-uit", op: ["telefoon"], stappen: async t => {
+      await t.app(() => localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-1111-1111-111111111111", key: "a".repeat(64), name: "Testspeler" })));
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(1500); await t.sluitPopups(); await t.app(() => showProfiel()); await t.wacht(400);
+      t.klopt(!(await t.app(() => Inlog.aan || !!document.querySelector("#pfMailSec") || Inlog.link("x") || Inlog.vraag())), "inloggen is te zien terwijl het uit staat");
+      await t.app(() => Apparaat.invoer()); await t.nietZie("#apMail", "inloglink bij de koppelcode");
+  } },
+  { naam: "inloggen-met-mail", kern: true, op: ["telefoon"], stappen: async t => {
+      const A = "11111111-1111-1111-1111-111111111111", B = "22222222-2222-2222-2222-222222222222", log = []; let mailVan = null, stuk = false, weigert = false, ingetrokken = false;
+      const H = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, geef = (r, d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: H, body: JSON.stringify(d) });
+      await t.page.route(/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: 'window.VESTIGIA_CONFIG = { supabaseUrl: "https://proef.supabase.co", supabaseKey: "sb_publishable_x", inloggen: true };' }));
+      await t.page.route(/proef\.supabase\.co/, async r => {
+        const u = new URL(r.request().url()), pad = u.pathname, a = r.request().postDataJSON() || {}, bewijs = r.request().headers().authorization;
+        if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: H });
+        log.push([pad.split("/").pop(), a, bewijs]);
+        if (pad.endsWith("/otp") || pad.endsWith("/logout")) return geef(r, {});
+        if (pad.endsWith("/verify")) return a.token === "123456" ? geef(r, { access_token: "eyJproef" }) : geef(r, { msg: "Token has expired or is invalid" }, 403);
+        const fn = pad.split("/rpc/")[1];
+        if (fn === "sleutel_ingetrokken") return geef(r, ingetrokken);
+        if (weigert) return geef(r, { code: "28000", message: "Onbekende speler" }, 403);
+        if (fn === "mail_stand") return geef(r, { mail: mailVan === a.p_id ? "b•••@voorbeeld.nl" : null });
+        if (fn === "mail_koppel") return mailVan && mailVan !== a.p_id ? geef(r, { ok: false, reden: "bezet", ander: { naam: "Speler B", platen: 7, laatst: "2027-01-10T10:00:00Z" }, jij: { naam: "Speler A", platen: 1, laatst: null } }) : (mailVan = a.p_id, geef(r, { ok: true, mail: "b•••@voorbeeld.nl" }));
+        if (fn === "mail_wie") return geef(r, { id: B, naam: "Speler B", platen: 7, laatst: "2027-01-10T10:00:00Z" });
+        if (fn === "mail_alleen_hier") return geef(r, { ok: true });
+        if (fn === "mail_login") return geef(r, { ok: true, id: B, naam: "Speler B" });
+        if (fn === "player_name") return geef(r, a.p_id === B ? "Speler B" : "Speler A");
+        if (fn === "get_progress") return geef(r, { v: 2, dexId: a.p_id === B ? { egel: { w: 1, seen: 1 } } : {} });
+        if (fn === "save_progress") return stuk ? geef(r, { message: "stuk" }, 500) : r.fulfill({ status: 204, headers: H });
+        if (["submit_games", "submit_result", "push_uit", "mail_los"].includes(fn)) return r.fulfill({ status: 204, headers: H });
+        return geef(r, { message: "bestaat niet" }, 404);
+      });
+      await t.app(A => { localStorage.setItem("vestigia:player", JSON.stringify({ id: A, key: "a".repeat(64), name: "Speler A" })); const st = store.get(); st.dex = { das: { w: 1, seen: 1 } }; store.set(st); }, A);
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(1500); await t.sluitPopups();
+      const code = async (mail, c) => { await t.page.fill("#inMail", mail); await t.klik("#inStuur"); await t.zie("#inCijfers"); await t.page.fill("#inCijfers", c); await t.wacht(500); };
+      await t.app(() => showProfiel()); await t.zie("#pfMail", "‘E-mailadres toevoegen’"); await t.klik("#pfMail");
+      await t.page.fill("#inMail", "geen adres"); await t.klik("#inStuur"); t.klopt(!log.some(l => l[0] === "otp"), "een ongeldig adres ging naar de server");
+      await code(" B@Voorbeeld.nl ", "999999"); t.klopt(/klopt niet/.test(await t.page.textContent("#inMsg")), "geen melding bij een foute code");
+      await t.page.fill("#inCijfers", "123 456"); await t.zie("#pfMailWeg", "het toegevoegde adres");
+      t.klopt(log.find(l => l[0] === "otp")[1].email === "b@voorbeeld.nl" && log.find(l => l[0] === "mail_koppel")[2] === "Bearer eyJproef", "adres of inlogbewijs klopt niet");
+      t.klopt(!(await t.app(() => JSON.stringify(localStorage))).includes("eyJproef"), "het inlogbewijs is bewaard");
+      /* het adres is van een ander account: niets samenvoegen, eerst opslaan, terug kan */
+      await t.app(() => { S.guesses.push(KIESBAAR.find(k => k.id !== S.target && !isTwin(k.id)).id); saveDaily(); });
+      mailVan = B; await t.klik("#pfMail"); await code("b@voorbeeld.nl", "123456"); await t.zie("#inAls", "de keuze tussen twee accounts");
+      stuk = true; await t.klik("#inAls"); await t.wacht(600);
+      t.klopt(/niets veranderd/.test(await t.page.textContent("#inMsg")) && await t.app(() => online.player().name === "Speler A" && !!store.get().dex.das), "gewisseld terwijl opslaan mislukte");
+      stuk = false; await t.klik("#inAls"); await t.page.waitForFunction(() => typeof online !== "undefined" && online.player() && online.player().name === "Speler B" && (store.get().dex || {}).egel, null, { timeout: 15000 });
+      t.klopt(await t.app(() => !(store.get().dex || {}).das), "platen van A kwamen bij B terecht");
+      t.klopt(!log.some(l => l[0] === "save_progress" && l[1].p_id === B && l[1].p_progress.dexId.das), "platen van A zijn opgeslagen bij B");
+      await t.wacht(1500); await t.sluitPopups(); await t.app(() => showProfiel()); await t.zie("#pfTerug", "‘Speel weer als Speler A’"); await t.klik("#pfTerug");
+      await t.page.waitForFunction(() => typeof online !== "undefined" && online.player() && online.player().name === "Speler A", null, { timeout: 15000 });
+       t.klopt(await t.app(() => (S.guesses || []).length === 1), "de half gespeelde dagcasus is weg na terugwisselen");
+      /* via ‘Ik heb een koppelcode’: ook dan eerst kiezen */
+      await t.wacht(1200); await t.sluitPopups(); await t.app(() => Apparaat.invoer()); await t.klik("#apMail"); await code("b@voorbeeld.nl", "123456");
+      await t.zie("#inAls", "de keuze vóór het wisselen"); t.klopt(await t.app(() => online.player().name === "Speler A"), "gewisseld zonder te vragen");
+      await t.klik("#inHoud"); t.klopt(await t.app(() => online.player().name === "Speler A"), "toch gewisseld");
+      /* log andere apparaten uit: dit apparaat krijgt een nieuwe sleutel */
+      mailVan = A; await t.app(() => { localStorage.removeItem("vestigia:mailStand"); showProfiel(); }); await t.zie("#pfAlleen"); await t.klik("#pfAlleen"); await code("b@voorbeeld.nl", "123456"); await t.wacht(500);
+      const nw = log.filter(l => l[0] === "mail_alleen_hier").at(-1); t.klopt(nw && await t.app(k => online.player().key === k, nw[1].p_nieuw), "dit apparaat kreeg geen nieuwe sleutel");
+      /* en het andere apparaat: pas leeg als de server het bevestigt */
+      weigert = true; await t.app(() => online.syncSoon()); await t.wacht(1500); t.klopt(await t.app(() => !!online.player()), "leeggemaakt zonder bevestiging van de server");
+      ingetrokken = true; await t.app(() => online.syncSoon()); await t.page.waitForFunction(() => typeof online !== "undefined" && !online.player(), null, { timeout: 15000 });
+  } },
+  { naam: "inloggen-vraag", thema: ["licht", "donker"], stappen: async t => {
+      await t.page.route(/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: 'window.VESTIGIA_CONFIG = { supabaseUrl: "https://proef.supabase.co", supabaseKey: "sb_publishable_x", inloggen: true };' }));
+      await t.app(() => { const A = "11111111-1111-1111-1111-111111111111"; localStorage.setItem("vestigia:player", JSON.stringify({ id: A, key: "a".repeat(64), name: "Speler A" })); localStorage.setItem("vestigia:mailStand", JSON.stringify({ id: A, mail: null })); });
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(1500); await t.sluitPopups();
+      await t.gok(await t.doel()); await t.wacht(1500); await t.sluitPopups();
+      t.klopt(!(await t.page.locator("#utMail").count()), "de vraag kwam al na één dagcasus");
+      /* de regels: vanaf 3 gespeeld, hooguit 3 keer, 14 dagen ertussen */
+      const kan = (n, terug) => t.app(([n, terug]) => { localStorage.removeItem("vestigia:mailLater"); const o = dagStats; dagStats = () => ({ played: 3 }); n === null ? localStorage.removeItem("vestigia:mailVraag") : localStorage.setItem("vestigia:mailVraag", JSON.stringify({ n, dag: todayIndex() - terug })); const r = !!Inlog.vraag(); dagStats = o; return r; }, [n, terug]);
+      t.klopt(await kan(null) && !(await kan(1, 13)) && await kan(1, 14) && !(await kan(3, 40)), "de vraag komt te vaak of te weinig");
+      await t.app(() => { localStorage.removeItem("vestigia:mailVraag"); window.__ds = dagStats; dagStats = () => Object.assign({}, window.__ds(store.get()), { played: 3 }); renderResult(); });
+      await t.zie("#utMail", "de vraag in de uitslag"); await t.page.locator("#utMail").scrollIntoViewIfNeeded(); await t.beeld("vraag");
+      await t.klik("#utMailLater"); await t.app(() => renderResult()); t.klopt(!(await t.page.locator("#utMail").count()), "de vraag kwam terug na ‘Later’");
+      await t.app(() => showProfiel()); await t.wacht(600); await t.sluitPopups(); await t.page.locator("#pfMailSec").scrollIntoViewIfNeeded(); await t.beeld("profiel"); await t.klik("#pfMail"); await t.wacht(400); await t.beeld("adres");
+  } },
   { naam: "soortencheck-met-server", op: ["telefoon"], datum: "2027-01-19T10:00:00", stappen: async t => {
       const log = []; let uit = false, getoond = 0;
       await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
