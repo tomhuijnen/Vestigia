@@ -86,6 +86,7 @@ const Inlog = (() => {
     toon(kop(koppel ? "Je e-mailadres" : "Log in met je e-mail") + `
       <p>${koppel ? "We sturen je een code om te controleren of het adres van jou is. Kies een adres waar je bij blijft kunnen, liever niet je werkmail."
         : "Vul het adres in dat je in Mijn profiel hebt toegevoegd. Je krijgt een code in je mail."}</p>
+      ${test ? `<div class="aplet"><b>Testversie:</b> ${koppel ? "vul een verzonnen adres in, bijvoorbeeld test@test.nl, en tik op ‘Stuur code’. De code staat dan op het volgende scherm." : "vul het adres in dat je eerst bij je testspeler hebt toegevoegd (Mijn profiel → Inloggen) en tik op ‘Stuur code’. De code staat dan op het volgende scherm."}</div>` : ""}
       <form id="inForm" novalidate><label class="flab" for="inMail">E-mailadres</label>
         <div class="row2"><input id="inMail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(mail || "")}"><button class="btn" id="inStuur" type="submit">Stuur code</button></div></form>
       <span class="msg" id="inMsg" aria-live="polite"></span>
