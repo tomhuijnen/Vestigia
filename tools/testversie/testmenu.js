@@ -7,6 +7,8 @@
   var GROEPEN = [
     ["1 januari naspelen", [["Intro, dan Wrapped, dan pas Vesti", januari]]],
     ["Uiterlijk", [["Nieuw uiterlijk", "?uiterlijk=nieuw"], ["Oud uiterlijk", "?uiterlijk=oud"]]],
+    ["Herhaalset en Vitrine (65)", [["Vandaag herhalen, met maanddoel (voorbeeld)", "?uiterlijk=nieuw&herhaal=demo&ga=herhalen"], ["Vitrine, goed gevuld (voorbeeld)", "?uiterlijk=nieuw&vitrine=demo&ga=vitrine"],
+      ["Vitrine van een nieuwe speler (voorbeeld)", "?uiterlijk=nieuw&vitrine=demo&leeg=1&ga=vitrine"]]],
     ["Overig", [["Gewoon spelen", "./"]]]
   ];
   function ga(q){ location.href = q === "./" ? "./" : "./" + q; }
@@ -40,4 +42,12 @@
   }
   function dicht(){ var m = document.getElementById("testmenu"); if (m) m.remove(); }
   document.querySelector(".testbalk").addEventListener("click", menu);
+  /* ?ga=herhalen of ?ga=vitrine: meteen naar het scherm waar het om gaat, zodra de intro en de pop-ups weg zijn */
+  var naar = new URLSearchParams(location.search).get("ga");
+  if (naar) var kijk = setInterval(function(){
+    if (typeof Wachtrij === "undefined" || typeof Spelen === "undefined" || Wachtrij.ietsOpen()) return;
+    clearInterval(kijk);
+    if (naar === "herhalen") Spelen.kiesEerst(null, true);
+    if (naar === "vitrine"){ showDex(); var b = document.querySelector('#vtTabs [data-tab="vitrine"]'); if (b) b.click(); }
+  }, 400);
 })();

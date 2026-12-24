@@ -38,7 +38,7 @@ const Spelen = (() => {
   /* van links naar rechts over de boog; de dagcasus staat bovenaan in het midden */
   const BELLEN = [
     { id: "raadsel", label: "Raadsel", later: true },
-    { id: "oefen", label: "Oefenen", go: () => startFree(keuze()) },      // update 117 (c): je laatste keuze, niet weer alles
+    { id: "oefen", label: "Oefenen", go: () => { if (typeof Herhaal !== "undefined" && Herhaal.kaartKlaar() && !openOefen()) kiesEerst(null, true); else startFree(keuze()); } },      // rij 65: is er vandaag een herhaalset, dan eerst die kaart (ook als hij af is: daar staat het maanddoel) · update 117 (c): je laatste keuze, niet weer alles
     { id: "dag", label: "Dagcasus", go: () => { goDaily(); window.scrollTo({ top: 0, behavior: "auto" }); } },
     /* update 16: aan vanaf 23 november (of eerder voor testers); tot dan grijs met ‘binnenkort’ en (update 34) de datum. Rechts naast de dagcasus. */
     { id: "spelersduel", label: "Spelersduel", datum: "23 nov", later: () => !(typeof Duel !== "undefined" && Duel.zichtbaar()), go: () => Duel.open(),
@@ -92,7 +92,7 @@ const Spelen = (() => {
     const plek = los ? { oefen: [-168, -132], dag: [0, -208], spelersduel: [168, -132] }
       : dwars ? { oefen: [-150, -88], dag: [0, -120], spelersduel: [150, -88] }
       : { oefen: [-zij, -128], dag: [0, -206], spelersduel: [zij, -128] };
-    const sub = { dag: gespeeld ? "gespeeld" : "nog te spelen", oefen: "onbeperkt", spelersduel: n ? `${n} voor jou` : "tegen elkaar" };
+    const sub = { dag: gespeeld ? "gespeeld" : "nog te spelen", oefen: typeof Herhaal !== "undefined" && Herhaal.nog() ? `${Herhaal.nog()} herhalen` : "onbeperkt", spelersduel: n ? `${n} voor jou` : "tegen elkaar" };
     $("kringBellen").innerHTML = `<div class="heuvel${los ? " los" : ""}${dwars ? " dwars" : ""}" style="left:${midden}px;top:${hoogte}px">
       <div class="hv-vlak" aria-hidden="true">${heuvelLijnen()}</div>${["oefen", "dag", "spelersduel"].map((id, k) => {
         const b = BELLEN.find(x => x.id === id), later = isLater(b), [x, y] = plek[id], onder = later ? "binnenkort" : sub[id];
@@ -158,14 +158,15 @@ const Spelen = (() => {
      dan staat het kader op slot (de vaste oefencasus blijft, tegen farmen, update 82 b). Is hij af, dan zet je je keuze
      goed en tik je op ‘Start oefencasus’. De keuze is bewaard (S.volgende en vestigia:oefenen), dus ook ‘Nieuwe
      oefencasus’ in de uitslag gebruikt hem. */
-  let kiesVoor = null, gekozen = null;      // ‘Of kies zelf wat je oefent’ na de dagcasus: het kader zonder casus
-  const kiest = () => { if (VIEW !== "game") kiesVoor = null; return !!S && kiesVoor === S && S.status !== "playing"; };
-  function stopKiezen(){ kiesVoor = null; kaderOpen = false; showGame(); window.scrollTo({ top: 0, behavior: "auto" }); }
+  let kiesVoor = null, gekozen = null, ookLopend = false;      // ‘Of kies zelf wat je oefent’ na de dagcasus: het kader zonder casus
+  const kiest = () => { if (VIEW !== "game") kiesVoor = null; return !!S && kiesVoor === S && (S.status !== "playing" || ookLopend); };      // ookLopend (rij 65): vanuit Spelen › Oefenen ook als de dagcasus nog openstaat
+  const klaarMetKiezen = () => { if (kiesVoor){ kiesVoor = null; kaderOpen = false; } };      // rij 65: ‘Dagcasus’ in de speelkring verlaat het keuzescherm
+  function stopKiezen(){ klaarMetKiezen(); if (S.mode !== "daily") goDaily(); else showGame(); window.scrollTo({ top: 0, behavior: "auto" }); }
   function oefenKader(){
     const el = $("oefenKader"), kiesNu = kiest(), oefen = !!S && (S.mode === "free" || kiesNu);
     el.hidden = !oefen;
     if (!oefen) return;
-    const loopt = S.status === "playing";
+    const loopt = S.status === "playing" && !kiesNu;
     const k = kiesNu ? gekozen : !loopt && S.volgende ? S.volgende : { g: S.groep || null, nieuw: !!S.nieuw, ids: S.ids || null };
     const groepen = [[null, "Alle"]].concat(Object.entries(OEFENGROEPEN).filter(([og]) => TARGETS.some(t => inOefengroep(t, og))).map(([og, o]) => [og, o.naam]));
     const uit = loopt ? " disabled" : "";
@@ -190,7 +191,7 @@ const Spelen = (() => {
   }
   const SLOT = `<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.2" width="9" height="6.3" rx="1.4"/><path d="M4.6 6.2V4.6a2.4 2.4 0 0 1 4.8 0v1.6"/></svg>`;
   /* update 120: na de dagcasus eerst kiezen; er start pas een casus bij ‘Start oefencasus’ */
-  function kiesEerst(k0){ kiesVoor = S; gekozen = k0 || keuze(); bewaar(gekozen); kaderOpen = true; renderKop(); window.scrollTo({ top: 0, behavior: "auto" }); }
+  function kiesEerst(k0, lopend){ ookLopend = !!lopend; if (lopend) showGame(); kiesVoor = S; if (lopend) Actief.pauze(); gekozen = k0 || keuze(); bewaar(gekozen); kaderOpen = true; renderKop(); window.scrollTo({ top: 0, behavior: "auto" }); }
   /* ‘Wijzig’ in de uitslag: naar boven en het kader openen */
   function wijzig(){ kaderOpen = true; $("oefenKader").open = true; window.scrollTo({ top: 0, behavior: reduce() ? "auto" : "smooth" }); setTimeout(() => { const b = $("oefenKader").querySelector('[aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); }, 300); }
 
@@ -241,5 +242,5 @@ const Spelen = (() => {
     TAB[b.dataset.tab]();
   });
 
-  return { keuze, omschrijving, open, sluit, oefenKader, wijzig, kiesEerst, kiest, tweeling, tweelingEersteKeer };
+  return { keuze, omschrijving, open, sluit, oefenKader, wijzig, kiesEerst, kiest, klaarMetKiezen, tweeling, tweelingEersteKeer };
 })();

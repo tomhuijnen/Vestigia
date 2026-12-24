@@ -23,6 +23,8 @@ fs.mkdirSync(UIT);
 /* alleen wat de app zelf nodig heeft */
 for (const f of ["index.html", "bibliotheek.html", "app.webmanifest", "sw.js", "css", "data", "fonts", "icons", "js"]) fs.cpSync(path.join(ROOT, f), uit(f), { recursive: true });
 
+/* het testmenu krijgt net als de scripts het versienummer mee: anders toont een telefoon het oude menu tot je op ‘Vernieuwen’ tikt */
+const STAMP = fs.readFileSync(uit("sw.js"), "utf8").match(/"vestigia-(\d+)"/)[1];
 fs.writeFileSync(uit("config.js"), `/* TESTVERSIE: praat met de testdatabase, niet met de echte. */
 window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true };
 `);
@@ -47,15 +49,17 @@ html.nieuw .mh-in{padding-top:calc(22px + env(safe-area-inset-top))}
 html.nieuw.nw-typt .layout:not(.afgerond){padding-top:calc(26px + env(safe-area-inset-top))}
 </style>
 <div class="testbalk" role="button" aria-label="Testversie, tik voor het testmenu"><span>TEST – tik voor testmenu</span></div>
-<script src="testmenu.js"></script>
+<script src="testmenu.js?v=${STAMP}"></script>
 <script src="config.js"></script>`);
 fs.copyFileSync(path.join(ROOT, "tools/testversie/testmenu.js"), uit("testmenu.js"));
-vervang("sw.js", '"config.js", "app.webmanifest"', '"config.js", "testmenu.js", "app.webmanifest"');
+vervang("sw.js", '"config.js", "app.webmanifest"', '"config.js", "testmenu.js?v=' + STAMP + '", "app.webmanifest"');
 /* vooruitkijken (Tom, 22 dec): wat in januari 2027 vanzelf aangaat, staat hier al aan. De echte datums blijven in de app zelf staan. */
 vervang("index.html", '>="2027-01-01")n=true}', '>="2026-12-01")n=true}');
 /* Vesti niet eerder aanzetten: hij komt na de Wrapped, net als op 1 januari (Tom, 22 dec: anders is de volgorde verkeerd) */
 vervang("js/wrapped.js", "return Date.now() >= VANAF && Date.now() < VANZELF_TOT && !lees(GEZIEN) && speeldeAl();", "return !lees(GEZIEN) && speeldeAl();");
 vervang("js/wrapped.js", "const beschikbaar = () => demo || Date.now() >= VANAF;", "const beschikbaar = () => true;");
+/* rij 65: ‘Vandaag herhalen’, het maanddoel en de Vitrine staan in de testversie al aan (echt: 1 februari 2027) */
+vervang("js/herhaal.js", "const START = Math.round((Date.UTC(2027, 1, 1) - Date.UTC(2026, 10, 6)) / 86400000);", "const START = 1;");
 const m = JSON.parse(fs.readFileSync(uit("app.webmanifest"), "utf8"));
 fs.writeFileSync(uit("app.webmanifest"), JSON.stringify({ ...m, name: "Vestigia TEST", short_name: "Vestigia TEST" }, null, 2));
 /* Cloudflare Pages leest _headers: niet vindbaar in zoekmachines, en alleen verbinding met de testdatabase */
