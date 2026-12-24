@@ -2133,7 +2133,7 @@ const SPECIES = [
       "Lichtbruine larven met donkerbruine stippen op lijf en staart."
     ] }
   ] },
-{ id:"heikikker", no:313, g:"A", n:"Heikikker", s:"Rana arvalis", r:"HR", l:6.5, zz:"MA", twin:null,
+{ id:"heikikker", no:313, g:"A", n:"Heikikker", s:"Rana arvalis", r:"HR", l:5, zz:"MA", twin:null,
   h:["HEI","MOER"], a:["DAG","NACHT"], v:["ONG"], b:["WATER","GROND"], w:["SLAAP"],
   x:"bruine-kikker",
   t:"De bruine kikker heeft een stompere snuit, een kleine, zachte knobbel aan de achterpoot en vaak een gevlekte buik, en kleurt niet blauw.",
@@ -2371,7 +2371,7 @@ const SPECIES = [
       "Klein, hooguit 9 cm, met een ongevlekte keel."
     ] }
   ] },
-{ id:"poelkikker", no:314, g:"A", n:"Poelkikker", s:"Pelophylax lessonae", r:"HR", l:7, zz:"MA", twin:"middelste-groene-kikker",
+{ id:"poelkikker", no:314, g:"A", n:"Poelkikker", s:"Pelophylax lessonae", r:"HR", l:6, zz:"MA", twin:"middelste-groene-kikker",
   h:["STIL","HEI"], a:["DAG"], v:["ONG"], b:["WATER"], w:["SLAAP"],
   x:"meerkikker",
   t:"De meerkikker is veel groter, heeft grijze kwaakblazen en een kleine knobbel aan de achterpoot, en overwintert in het water.",
@@ -2405,7 +2405,7 @@ const SPECIES = [
       "Het volwassen dier aan de rand is klein en grasgroen, met een lichte streep over het midden van de rug en een witte, hooguit zwak gevlekte buik."
     ] }
   ] },
-{ id:"meerkikker", no:316, g:"A", n:"Meerkikker", s:"Pelophylax ridibundus", r:"BAL", l:11, zz:"MA", twin:null,
+{ id:"meerkikker", no:316, g:"A", n:"Meerkikker", s:"Pelophylax ridibundus", r:"BAL", l:9, zz:"MA", twin:null,
   h:["STIL","STROOM"], a:["DAG"], v:["ONG","GEW"], b:["WATER"], w:["SLAAP"],
   x:"poelkikker",
   t:"De poelkikker is kleiner, heeft witte kwaakblazen en een grote, halvemaanvormige knobbel aan de achterpoot, en overwintert op het land.",
@@ -2486,7 +2486,7 @@ const SPECIES = [
       "Geen kaken, maar een zuigmond."
     ] },
     { bron:"RAVON, soortpagina beekprik", sl:{ i:4, t:"Zeven kieuwopeningen op een rij achter het oog en een zuigmond zonder kaken. Volwassen dieren eten niet meer." }, wn:[
-      "Twente, oktober. Een koele, heldere dag.",
+      "Twente, september. Een koele, heldere dag.",
       "Een kleine laaglandbeek met houtige oevers en bladpakketten.",
       "Een slibbank in de binnenbocht van een meander.",
       "In het gezeefde slib dunne, slijmerige larfjes, en een paar zilverige dieren die net van larve naar volwassen veranderen.",
@@ -2507,7 +2507,7 @@ const SPECIES = [
       "De larfjes hebben een spleetvormige bek en geen zwarte pigmentvlekjes op de staart."
     ] }
   ] },
-{ id:"kwabaal", no:407, g:"F", n:"Kwabaal", s:"Lota lota", r:"BAL", l:45, zz:"Z", twin:null,
+{ id:"kwabaal", no:407, g:"F", n:"Kwabaal", s:"Lota lota", r:"BAL", l:70, zz:"Z", twin:null,
   h:["STROOM","STIL"], a:["NACHT"], v:["VIS","ONG"], b:["WATER"], w:["ACT"],
   x:"aal",
   t:"De aal heeft geen baarddraad en geen afzonderlijke rugvinnen: rug-, staart- en aarsvin lopen in één zoom door.",
@@ -2609,7 +2609,7 @@ const SPECIES = [
       "Tot 12 cm, met een brede, afgeplatte kop, een grote bek en grote borstvinnen."
     ] }
   ] },
-{ id:"gestippelde-alver", no:405, g:"F", n:"Gestippelde alver", s:"Alburnoides bipunctatus", r:"BAL", l:12, zz:"ZZ", twin:null,
+{ id:"gestippelde-alver", no:405, g:"F", n:"Gestippelde alver", s:"Alburnoides bipunctatus", r:"BAL", l:15, zz:"ZZ", twin:null,
   h:["STROOM"], a:["DAG"], v:["ONG"], b:["WATER"], w:["ACT"],
   x:"elrits",
   t:"De elrits is ronder en kleiner, heeft zeer fijne schubben en een donkere lengteband, maar geen dubbele stippenrij langs de zijlijn.",
@@ -2696,11 +2696,11 @@ const SPECIES = [
       "Jongen zitten bij de ingang; de ouders lopen over het gras en vangen regenwormen. Bij onraad maken ze knikbewegingen.",
       "Klein en gedrongen, bruin met witte vlekjes en gele ogen."
     ] },
-    { bron:"Vogelbescherming, vogelgids steenuil", sl:{ i:3, t:"De jongen verlaten na een maand het nest, maar kunnen dan nog niet vliegen. Ze worden daarna nog weken gevoerd." }, wn:[
-      "Midden-Limburg, eind mei. Een zachte avond.",
+    { bron:"Vogelbescherming, vogelgids steenuil", sl:{ i:3, t:"De jongen klimmen al uit het nest voordat ze kunnen vliegen. De ouders voeren ze daarna nog weken." }, wn:[
+      "Midden-Limburg, half juni. Een zachte avond.",
       "Een kleinschalig landschap met hagen, weides en een oude hoogstamboomgaard.",
       "Een holte in een knotwilg langs een kort begraasde weide.",
-      "Op de grond onder de wilg zitten drie donzige jongen die nog niet kunnen vliegen; een ouder brengt een meikever.",
+      "Op de grond onder de wilg zitten drie donzige jongen die nog niet kunnen vliegen; een ouder brengt een nachtvlinder.",
       "Klein en gedrongen, bruin met witte druppelvlekken, felgele ogen en lichte 'wenkbrauwen'."
     ] },
     { bron:"Vogelbescherming, vogelgids steenuil", sl:{ i:3, t:"Op heldere dagen zit hij te zonnen, uit de wind en vlak bij zijn holte. Bij onraad rekt hij zich uit." }, wn:[
@@ -2716,7 +2716,7 @@ const SPECIES = [
   x:"huiszwaluw",
   t:"De huiszwaluw heeft een witte stuit en buik, bouwt een zichtbaar modderkommetje onder de dakgoot en gaat wel op draden zitten.",
   cs:[
-    { sl:{ i:3, t:"Gillende groepen scheren door de straten. Hij komt alleen even naar zijn nest; de rest van zijn leven is hij in de lucht." }, bron:null, wn:[
+    { sl:{ i:3, t:"Gillende groepen scheren door de straten. Alleen om te broeden zit hij op een nest; verder leeft hij bijna helemaal in de lucht." }, bron:null, wn:[
       "Haarlem, juni.",
       "Een binnenstad met oude bebouwing.",
       "Huizen van rond 1900 met pannendaken en gootlijsten.",
@@ -2805,11 +2805,11 @@ const SPECIES = [
       "Midden in de winter staan twee grote, zwart-witte dieren op het nest; een van hen gooit zijn kop in de nek en klappert met de snavel.",
       "Groot, wit met zwarte slagpennen, met een rode snavel en rode poten."
     ] },
-    { bron:"Vogelbescherming, vogelgids ooievaar", sl:{ i:3, t:"Jonge vogels hebben een doffere snavel en bruine slagpennen. Ze blijven 55 tot 60 dagen op het nest." }, wn:[
+    { bron:"Vogelbescherming, vogelgids ooievaar", sl:{ i:3, t:"Bij jonge vogels is de snavel nog flets en zijn de slagpennen bruin. Ze blijven 55 tot 60 dagen op het nest." }, wn:[
       "Overijssel, half juli. Een warme dag.",
       "Een uiterwaard met hooilanden en plas-dras.",
       "Een groot nest op een karrenwiel boven op een paal.",
-      "Drie grote jongen staan op het nest; hun snavel is dof en donker in plaats van rood, en hun slagpennen zijn bruin.",
+      "Drie grote jongen staan op het nest; hun snavel is veel fletser dan die van de ouders, en hun slagpennen zijn bruin.",
       "In de vlucht een gestrekte hals, brede vleugels en poten die achter de staart uitsteken."
     ] }
   ] },
@@ -2847,7 +2847,7 @@ const SPECIES = [
       "Een vrouwtje: een oranjerode onderkant van de snavel; bij het mannetje is de snavel zwart."
     ] }
   ] },
-{ id:"roek", no:534, g:"B", n:"Roek", s:"Corvus frugilegus", r:"VRJ", l:46, zz:"A", twin:null,
+{ id:"roek", no:534, g:"B", n:"Roek", s:"Corvus frugilegus", r:"VRJ", l:47, zz:"A", twin:null,
   h:["OPEN","BEB"], a:["DAG"], v:["ONG","PLANT"], b:["BOOM"], w:["ACT"],
   x:"zwarte-kraai",
   t:"De zwarte kraai heeft een volledig bevederde snavelbasis, broedt solitair en heeft geen ‘broekje’.",
@@ -3009,7 +3009,7 @@ const SPECIES = [
       "Drie paartjes vliegen af en aan met stro, veertjes en hondenhaar; ze nestelen vlak naast elkaar.",
       "Een vrouwtje: eenvormig lichtbruin met een duidelijke wenkbrauwstreep achter het oog en een gelige snavel."
     ] },
-    { bron:"Vogelbescherming, vogelgids huismus", sl:{ i:3, t:"Hij houdt van rommelige plekken met schuren, vee en gemorst graan. Dominante mannetjes hebben meer zwart op de borst." }, wn:[
+    { bron:"Vogelbescherming, vogelgids huismus", sl:{ i:3, t:"Op een rommelig erf vindt hij beschutting en altijd wel wat graan. Hoe meer zwart op de borst, hoe hoger het mannetje in rang is." }, wn:[
       "Friesland, augustus.",
       "Een boerenerf met stallen, een paardenwei en struikgewas.",
       "De open stal, waar het vee wordt gevoerd en graan op de grond ligt.",
@@ -3051,7 +3051,7 @@ const SPECIES = [
       "Groot en roestbruin met donkere vlekken, met oorpluimen en grote oranje ogen."
     ] }
   ] },
-{ id:"buizerd", no:511, g:"B", n:"Buizerd", s:"Buteo buteo", r:"VRJ", l:53, zz:"MA", twin:null,
+{ id:"buizerd", no:511, g:"B", n:"Buizerd", s:"Buteo buteo", r:"VRJ", l:46, zz:"MA", twin:null,
   h:["HALF","BOS"], a:["DAG"], v:["GEW"], b:["BOOM"], w:["ACT"],
   x:"wespendief",
   t:"De wespendief heeft een smallere, duifachtige kop, een langere staart met twee smalle banden bij de basis en één brede aan het eind, en is een zomergast die wespennesten uitgraaft.",
@@ -3196,7 +3196,7 @@ const SPECIES = [
       "Overijssel, augustus.",
       "Laagveen met rietlanden en uitgegraven veenplassen.",
       "Elzenbroek en bosranden met oude kraaiennesten.",
-      "Libellen worden in de vlucht gevangen; in september is hij weg.",
+      "Libellen worden in de vlucht gevangen; na september is hij weg.",
       "Een rode ‘broek’."
     ] },
     { bron:"Vogelbescherming, vogelgids boomvalk", sl:{ i:3, t:"Hij is zo snel dat hij zwaluwen en gierzwaluwen in de vlucht vangt." }, wn:[
@@ -3255,7 +3255,7 @@ const SPECIES = [
       "Zwarte vleugels, een grijze rug, een groenige stuit en een witte baardstreep."
     ] }
   ] },
-{ id:"bosuil", no:521, g:"B", n:"Bosuil", s:"Strix aluco", r:"VR", l:38, zz:"MA", twin:null,
+{ id:"bosuil", no:521, g:"B", n:"Bosuil", s:"Strix aluco", r:"VR", l:41, zz:"MA", twin:null,
   h:["BOS","BEB"], a:["NACHT"], v:["GEW"], b:["BOOM"], w:["ACT"],
   x:"ransuil",
   t:"De ransuil heeft lange oorpluimen en oranje ogen, broedt in oude kraaiennesten en roest ’s winters in groepen in coniferen.",
@@ -3357,7 +3357,7 @@ const SPECIES = [
       "Blauwzwart van boven en roomwit van onder, met een rood voorhoofd en lange punten aan de staart."
     ] }
   ] },
-{ id:"huiszwaluw", no:543, g:"B", n:"Huiszwaluw", s:"Delichon urbicum", r:"VR", l:13, zz:"A", twin:null,
+{ id:"huiszwaluw", no:543, g:"B", n:"Huiszwaluw", s:"Delichon urbicum", r:"VR", l:14, zz:"A", twin:null,
   h:["BEB","OPEN"], a:["DAG"], v:["ONG"], b:["GEB"], w:["TREK"],
   x:"boerenzwaluw",
   t:"De boerenzwaluw heeft lange staartpennen en een roodbruine keel, en bouwt open nesten binnen in stallen en schuren.",
@@ -3448,14 +3448,14 @@ const SPECIES = [
       "Utrechtse Heuvelrug, april.",
       "Een groot naaldbos, afgewisseld met oude beuken.",
       "Een oude beuk met een groot, rond gat van een paar jaar oud; uit het gat kijkt een bosuil.",
-      "Een paar honderd meter verderop hakt een groot, donker dier een nieuw gat; als het wegvliegt, gaat het in een rechte lijn, niet golvend.",
+      "Een paar honderd meter verderop hakt een groot, donker dier een nieuw gat; als het wegvliegt, gaat het rechtdoor, zonder op en neer te golven.",
       "Een vrouwtje: alleen rood op het achterste deel van de kruin, en een lichte snavel."
     ] },
-    { bron:"Vogelbescherming, vogelgids zwarte specht", sl:{ i:3, t:"Hij is gespecialiseerd in rode bosmieren, die hij in jonge naaldbossen zoekt." }, wn:[
+    { bron:"Vogelbescherming, vogelgids zwarte specht", sl:{ i:3, t:"Hij eet vooral houtmieren en zoekt die graag tussen jonge naaldbomen." }, wn:[
       "Drenthe, oktober.",
       "Een jonge aanplant van naaldbomen in een groot bosgebied.",
-      "Een grote hoop van rode bosmieren langs een zandpad.",
-      "Een kraaigroot dier hakt een diepe kuil in de mierenhoop; als het opvliegt, roept het luid 'kru-kru-kru'.",
+      "Een omgevallen stam vol mierengangen langs een zandpad.",
+      "Een kraaigroot dier hakt de stam open tot bij de mieren; als het opvliegt, roept het luid 'kru-kru-kru'.",
       "Helemaal donker, met een volledig rode kruin en een lichte snavel."
     ] }
   ] },
@@ -3519,7 +3519,7 @@ const SPECIES = [
       "Een vrouwtje met voer in de snavel duikt het gaatje in; uit de kast klinkt bedelend gepiep.",
       "Een witte stuit met een zwarte omgekeerde 'T' op de staart, en vrij lange poten."
     ] },
-    { bron:"Vogelbescherming, vogelgids tapuit", sl:{ i:3, t:"Hij zoekt voedsel op kale, insectenrijke plekken: een stukje rennen, stoppen en pikken." }, wn:[
+    { bron:"Vogelbescherming, vogelgids tapuit", sl:{ i:3, t:"Hij jaagt lopend op kale grond: een sprintje, stilstaan, kijken en dan een insect pakken." }, wn:[
       "Noord-Holland, eind april.",
       "Duinen met kort gras en kale zandplekken.",
       "Een kaal stuk zand tussen kort gras, waar veel kevertjes lopen.",
@@ -3566,19 +3566,19 @@ const SPECIES = [
   x:"merel",
   t:"De merel is groter, heeft een langere staart, het mannetje is egaal zwart met een oranje snavel, en hij broedt in open nesten in struiken.",
   cs:[
-    { sl:{ i:4, t:"Lichte stippen op een glanzend zwart verenkleed. In de herfst vormen ze enorme, bewegende wolken." }, bron:null, wn:[
+    { sl:{ i:4, t:"Een metaalglans over het zwarte verenkleed, met in de winter lichte stippen. In de herfst vormen ze enorme, bewegende wolken." }, bron:null, wn:[
       "Een wijk naast een polder, mei.",
       "Daken, tuinen en kort gras.",
       "Holtes onder dakpannen en in oude bomen.",
       "Rasperig gebedel onder een dakpan; in de herfst bewegende wolken.",
-      "Lichte stippen op een glanzend zwart verenkleed."
+      "Een zwart verenkleed met metaalglans, een korte staart en een spitse, gele snavel."
     ] },
-    { bron:"Vogelbescherming, vogelgids spreeuw", sl:{ i:4, t:"Lichte stippen en een spitse gele snavel. Hij imiteert allerlei geluiden, zelfs telefoons." }, wn:[
+    { bron:"Vogelbescherming, vogelgids spreeuw", sl:{ i:4, t:"Een spitse snavel, die in de broedtijd geel is. Hij imiteert allerlei geluiden, zelfs telefoons." }, wn:[
       "Zuid-Holland, juni. Een zonnige dag.",
       "Een kort gemaaid weiland.",
       "Een koeienweide.",
       "Groepen grijsbruine jongen en glanzende ouders lopen snel over het gras en prikken; ze imiteren andere geluiden.",
-      "Een spitse, gele snavel en lichte stippen."
+      "De ouders hebben een spitse, gele snavel en een korte staart."
     ] },
     { bron:"Vogelbescherming, vogelgids spreeuw", sl:{ i:3, t:"In zomer, herfst en winter eet hij ook bessen en fruit, zoals appels. Buiten de broedtijd leeft hij in groepen." }, wn:[
       "Betuwe, september.",
@@ -3804,12 +3804,12 @@ const SPECIES = [
       "Paren zitten dicht naast elkaar en poetsen elkaars veren.",
       "Klein en zwart, met een grijze nek en lichte ogen."
     ] },
-    { bron:"Vogelbescherming, vogelgids kauw", sl:{ i:3, t:"Hij broedt ook in open duinen, zelfs in konijnenholen. Zijn roep is een explosief 'ka!'." }, wn:[
+    { bron:"Vogelbescherming, vogelgids kauw", sl:{ i:3, t:"Hij broedt ook in open duinen, zelfs in konijnenholen. Zijn roep is kort en fel." }, wn:[
       "Ameland, mei.",
       "Open duinen met veel konijnen.",
       "Een oud konijnenhol in een duinhelling.",
-      "Een paar kleine, donkere dieren vliegen met voer het hol in en uit en roepen kort en explosief 'ka!'.",
-      "Een lichtgrijze nek en achterhoofd, een lichte iris en een korte, donkere snavel."
+      "Een paar kleine, donkere dieren vliegen met voer het hol in en uit en roepen kort en fel 'ka!'.",
+      "Een grijze nek, bleke ogen en een korte, donkere snavel."
     ] },
     { bron:"Vogelbescherming, vogelgids kauw", sl:{ i:3, t:"Hij is een alleseter die op de grond zoekt, ook naar patatresten. Paren blijven hun leven lang bij elkaar, ook bij het zoeken naar voedsel." }, wn:[
       "Rotterdam, maart.",
@@ -3838,14 +3838,14 @@ const SPECIES = [
       "Iets groots en zwarts rooft een ei uit een merelnest terwijl kleine zangers alarm slaan; het paar blijft het hele jaar in zijn territorium.",
       "Geheel zwart, met een bevederde snavelbasis en een recht afgesneden staart."
     ] },
-    { bron:"Vogelbescherming, vogelgids zwarte kraai", sl:{ i:3, t:"Zijn nest is een platform van twijgen en takken, verstevigd met modder en bekleed met wol, veren of zelfs papier en ijzerdraad. Hij broedt ook in hoogspanningsmasten." }, wn:[
+    { bron:"Vogelbescherming, vogelgids zwarte kraai", sl:{ i:3, t:"Zijn nest is een stevig bouwwerk van takken en modder, met een zachte voering. Soms zit er ook afval in, zoals papier of ijzerdraad. Hij broedt ook in hoogspanningsmasten." }, wn:[
       "Flevoland, april.",
       "Een open akkerland met een rij hoogspanningsmasten.",
-      "Een platform van twijgen en takken hoog in een mast, verstevigd met modder en bekleed met wol, papier en ijzerdraad.",
-      "Een groot, donker dier zit op het nest; als je dichterbij komt, vliegt het weg met een laag, indringend gekras.",
+      "Een groot takkennest hoog in een mast, met modder ertussen en een voering van wol; er steken ook papier en ijzerdraad uit.",
+      "Een groot, donker dier zit op het nest; als je dichterbij komt, vliegt het weg met een laag en schor gekras.",
       "Helemaal donker, ook de snavel en de poten, met een hoekige staart."
     ] },
-    { bron:"Vogelbescherming, vogelgids zwarte kraai", sl:{ i:3, t:"Hij eet aas en profiteert van verkeersslachtoffers langs wegen. Buiten de broedtijd leeft hij graag in groepen." }, wn:[
+    { bron:"Vogelbescherming, vogelgids zwarte kraai", sl:{ i:3, t:"Hij eet aas en profiteert van verkeersslachtoffers langs wegen. Na de broedtijd zoekt hij graag soortgenoten op." }, wn:[
       "Noord-Brabant, oktober.",
       "Een drukke provinciale weg door akkerland.",
       "De berm naast een doodgereden haas.",
@@ -3925,7 +3925,7 @@ const SPECIES = [
   h:["BEB","HALF"], a:["NACHT","SCHEMER"], v:["GEW"], b:["GEB"], w:["ACT"] },
 { id:"beverrat", no:null, g:"Z", n:"Beverrat", s:"Myocastor coypus", r:"NB", l:90, zz:null, twin:null,
   h:["STIL","MOER"], a:["SCHEMER","NACHT"], v:["PLANT"], b:["HOL"], w:["ACT"] },
-{ id:"middelste-groene-kikker", no:315, g:"A", n:"Bastaardkikker", s:"Pelophylax kl. esculentus", r:"BAL", l:9, zz:"A", twin:"poelkikker",
+{ id:"middelste-groene-kikker", no:315, g:"A", n:"Bastaardkikker", s:"Pelophylax kl. esculentus", r:"BAL", l:7, zz:"A", twin:"poelkikker",
   h:["STIL","MOER"], a:["DAG"], v:["ONG"], b:["WATER"], w:["SLAAP"],
   x:"meerkikker",
   t:"De meerkikker is groter, vaak olijfbruiner, heeft grijze tot donkere kwaakblazen en zit vooral in grote, voedselrijke wateren. Het tweelingsoortverschil met de poelkikker zit in de hielknobbel: bij de poelkikker groot en halfrond.",
@@ -3970,7 +3970,7 @@ const SPECIES = [
   x:"grote-gele-kwikstaart",
   t:"De grote gele kwikstaart heeft een gele onderstaartdek en buik, een langere staart en zit bij stromend water. Deze soort is zwart-wit-grijs en zit overal waar kort gras of verharding is.",
   cs:[
-    { sl:{ i:3, t:"In de winter slapen ze met tientallen samen op verlichte, warme plekken, zoals kasdaken en tankstations." }, bron:"Vogelbescherming, soortpagina witte kwikstaart", wn:[
+    { sl:{ i:3, t:"In de herfst en winter slapen ze met tientallen samen op verlichte, warme plekken, zoals kasdaken en tankstations." }, bron:"Vogelbescherming, soortpagina witte kwikstaart", wn:[
       "Westland, oktober. Aan het eind van de middag.",
       "Een kassengebied met erven, parkeerterreinen en sloten.",
       "Een kasdak en de verlichte overkapping van een tankstation.",
@@ -3984,7 +3984,7 @@ const SPECIES = [
       "Iets slanks trippelt snel over het erf, rent achter vliegjes aan en wipt met de staart.",
       "Grijs, zwart en wit, met een zwarte bef en een wit gezicht."
     ] },
-    { bron:"Vogelbescherming, vogelgids witte kwikstaart", sl:{ i:3, t:"Hij loopt achter ploegen en trekkers aan om insecten op te schrikken. In maart keert hij massaal terug, eerst op drassige weilanden." }, wn:[
+    { bron:"Vogelbescherming, vogelgids witte kwikstaart", sl:{ i:3, t:"Hij loopt achter ploegen en trekkers aan om insecten op te schrikken. Rond maart komen er veel tegelijk terug uit het zuiden; dan zoeken ze eerst nat grasland op." }, wn:[
       "Overijssel, maart.",
       "Drassige weilanden langs een rivier.",
       "Een perceel waar een trekker aan het ploegen is.",
@@ -4070,7 +4070,7 @@ const SPECIES = [
 { id:"merel", no:548, g:"B", n:"Merel", s:"Turdus merula", r:"VR", l:25, zz:"A", twin:null,
   h:["BEB","BOS","HALF"], a:["DAG","SCHEMER"], v:["ONG","PLANT"], b:["VEG"], w:["ACT"],
   x:"spreeuw",
-  t:"De spreeuw heeft lichte stippen, een korte staart en loopt kwiek in groepen. Deze soort is effen zwart (man) of donkerbruin (vrouw), wipt alleen over het gazon en woelt bladeren om.",
+  t:"De spreeuw heeft in de winter lichte stippen, het hele jaar een korte staart en loopt kwiek in groepen. Deze soort is effen zwart (man) of donkerbruin (vrouw), wipt alleen over het gazon en woelt bladeren om.",
   cs:[
     { sl:{ i:4, t:"Het mannetje is zwart met een oranjegele snavel en oogring. Bij onraad slaat hij luid alarm." }, bron:"Vogelbescherming, soortpagina merel", wn:[
       "Amsterdam, december. In de schemering.",
@@ -4093,7 +4093,7 @@ const SPECIES = [
       "Bewoners vinden een paar dode zwarte dieren in hun tuin, zonder zichtbare verwonding; er wordt een virusziekte vermoed.",
       "Een mannetje: helemaal zwart met een gele snavel en oogring."
     ] },
-    { bron:"Vogelbescherming, vogelgids merel", sl:{ i:3, t:"Het nest is een grote kom van gras en takjes, met modder aan de binnenkant. De eieren zijn groen met roodbruine spikkels." }, wn:[
+    { bron:"Vogelbescherming, vogelgids merel", sl:{ i:3, t:"Het nest is een stevige kom, vanbinnen afgewerkt met modder. De eieren zijn groen met roodbruine spikkels." }, wn:[
       "Den Haag, mei.",
       "Een stadstuin met een schutting en struiken.",
       "Een komvormig nest van droog gras en takjes in de klimop, aan de binnenkant afgewerkt met modder.",
@@ -4284,7 +4284,7 @@ const SPECIES = [
   t:"De buizerd heeft een korte, ronde staart, een gedrongen bouw en cirkelt met iets opgetrokken vleugels. Deze soort heeft een ondiep gevorkte staart die hij voortdurend draait.",
   cs:[
     { sl:{ i:4, t:"Een ondiep gevorkte staart die hij voortdurend bijdraait. Hij pikt graag dode vis van het water." }, bron:"Sovon, zeldzame broedvogels; Vogelbescherming, soortpagina zwarte wouw", wn:[
-      "Noord-Limburg, mei. Vlak bij de grensmaas.",
+      "Midden-Limburg, mei. Vlak bij de Maas.",
       "Een rivierdal met uiterwaarden, grindplassen en populierenbosjes.",
       "Een oud nest in een populier aan de bosrand, aangekleed met plastic en lappen.",
       "Een jager pikt laag boven het water dode vis op; een hoog, trillend ‘pie-ie-ie’.",
@@ -4292,7 +4292,7 @@ const SPECIES = [
     ] },
     { bron:"Vogelbescherming, vogelgids zwarte wouw", sl:{ i:4, t:"Een licht gevorkte staart die hij voortdurend bijdraait." }, wn:[
       "Rivierengebied bij Nijmegen, juni. Een warme dag.",
-      "Uiterwaarden langs de Rijn.",
+      "Uiterwaarden langs de Waal.",
       "Een oude populier aan een afgesneden rivierarm.",
       "Een jager cirkelt boven een weiland dat gemaaid wordt en draait voortdurend zijn staart.",
       "Donkerbruin, met een lichtere kop en een licht gevorkte staart."
@@ -4315,14 +4315,14 @@ const SPECIES = [
 { id:"bonte-vliegenvanger", no:551, g:"B", n:"Bonte vliegenvanger", s:"Ficedula hypoleuca", r:"VR", l:13, zz:"MA", twin:null,
   h:["BOS"], a:["DAG"], v:["ONG"], b:["BOOM"], w:["TREK"],
   x:"grauwe-vliegenvanger",
-  t:"De grauwe vliegenvanger is grijsbruin met een gestreepte kruin en broedt in een halfopen nis. Deze soort is (bij de man) zwart-wit en broedt in een holte of nestkast met een rond gat.",
+  t:"De grauwe vliegenvanger is grijsbruin met een gestreepte kruin en broedt in een halfopen nis. Deze soort heeft een witte vleugelvlek en broedt in een holte of nestkast met een rond gat.",
   cs:[
-    { sl:{ i:4, t:"Het mannetje is zwart-wit met een witte vleugelvlek en een wit vlekje op het voorhoofd." }, bron:"Vogelbescherming en Sovon, soortpagina bonte vliegenvanger", wn:[
+    { sl:{ i:4, t:"Een witte vleugelvlek, en bij het mannetje twee witte vlekjes op het voorhoofd. In Nederland is het mannetje grijsbruin; in het noorden van Europa is hij zwart-wit." }, bron:"Vogelbescherming en Sovon, soortpagina bonte vliegenvanger", wn:[
       "Veluwe, mei. Een zonnige ochtend in het voorjaar.",
       "Een oud eikenbos met weinig ondergroei.",
       "Een nestkast met een rond invlieggat aan een eik.",
       "Een hoog, ritmisch liedje ‘wie-tie-wie-tie’; vanaf een tak worden insecten in de lucht gevangen.",
-      "Klein; de man zwart-wit met een witte vleugelvlek en een wit vlekje op het voorhoofd."
+      "Klein; de man grijsbruin en wit, met een witte vleugelvlek en twee kleine witte vlekjes op het voorhoofd."
     ] },
     { bron:"Vogelbescherming, vogelgids bonte vliegenvanger", sl:{ i:4, t:"Een witte vleugelvlek, ook bij het bruinere vrouwtje. De grauwe vliegenvanger heeft die niet." }, wn:[
       "Kust bij Castricum, augustus. Na een nacht met oostenwind.",
@@ -4335,10 +4335,10 @@ const SPECIES = [
       "Drenthe, eind april.",
       "Een gemengd bos met eiken en berken.",
       "Een rij nestkasten waarvan de openingen tot half april dicht zaten.",
-      "Een net teruggekeerd, grijsbruin mannetje zingt bij een kast een helder liedje met op- en neergaande tonen; in de kast ernaast broedt al een koolmees.",
+      "Een net teruggekeerd, grijsbruin mannetje zingt bij een kast een helder liedje waarin hoge en lage tonen elkaar afwisselen; in de kast ernaast broedt al een koolmees.",
       "Een heldere witte keel en buik, een witte vleugelvlek en een klein, dubbel wit vlekje boven de snavel."
     ] },
-    { bron:"Vogelbescherming, vogelgids bonte vliegenvanger", sl:{ i:3, t:"De jongen vliegen na ongeveer 16 dagen uit, en het gezin blijft daarna zo'n acht dagen bij het nest. Hij jaagt vanaf een zitpost." }, wn:[
+    { bron:"Vogelbescherming, vogelgids bonte vliegenvanger", sl:{ i:3, t:"Als de jongen ruim twee weken oud zijn, verlaten ze het nest, maar ze blijven nog ongeveer een week in de buurt. Hij jaagt vanaf een zitpost." }, wn:[
       "Veluwe, juni.",
       "Een halfopen loofbos met een gevarieerde structuur.",
       "Een holte in een oude eik.",
@@ -4385,9 +4385,9 @@ const SPECIES = [
   x:"boomklever",
   t:"De boomklever klimt ook kopje-onder, is blauwgrijs met oranje en heeft een rechte snavel. Deze soort klimt alleen spiraalsgewijs omhoog en heeft een dunne, gebogen snavel.",
   cs:[
-    { sl:{ i:3, t:"Een snel, dalend liedje dat eindigt in een triller. Hij leeft vooral in oude naaldbossen." }, bron:"Sovon, soortpagina taigaboomkruiper (voorheen kortsnavelboomkruiper)", wn:[
+    { sl:{ i:3, t:"Een snel, dalend liedje dat eindigt in een triller. Hij leeft in oud bos met dood hout en losse schors." }, bron:"Sovon, soortpagina taigaboomkruiper (voorheen kortsnavelboomkruiper)", wn:[
       "Twente, maart. Vlak bij de Duitse grens.",
-      "Een oud, koel naaldbos met sparren en lariksen, afgewisseld met beuken.",
+      "Een oud, gemengd bos met beuken, eiken en sparren en veel staand dood hout.",
       "Een losgeraakte schorsflap aan een dode spar.",
       "Een snel, dalend liedje dat eindigt in een triller, anders dan bij zijn algemene evenbeeld.",
       "Bruin gestreept van boven, zuiver wit van onder, met een iets kortere snavel en een witte wenkbrauwstreep."
@@ -4414,7 +4414,7 @@ const SPECIES = [
       "Een opvallend kleine snavel en een zang die hoog begint en twee keer daalt."
     ] }
   ] },
-{ id:"brilduiker", no:503, g:"B", n:"Brilduiker", s:"Bucephala clangula", r:"VR", l:45, zz:"ZZ", twin:null,
+{ id:"brilduiker", no:503, g:"B", n:"Brilduiker", s:"Bucephala clangula", r:"VR", l:42, zz:"ZZ", twin:null,
   h:["STIL","ZEE"], a:["DAG"], v:["ONG"], b:["BOOM"], w:["ACT","TREK"],
   x:"eidereend",
   t:"De eidereend is groter, heeft een wigvormige kop zonder ronde wangvlek en zit vooral op zee en in de Waddenzee. Deze soort heeft een driehoekige kop en (bij de man) een ronde witte vlek voor het oog.",
@@ -4501,7 +4501,7 @@ const SPECIES = [
       "Een groep bruine vrouwtjes met tientallen kuikens zwemt samen langs de wadkust.",
       "Een zware bruine eend met een wigvormige kop."
     ] },
-    { bron:"Vogelbescherming, vogelgids eider", sl:{ i:3, t:"Hij broedt op de Waddeneilanden vooral in de duinen, maar steeds vaker ook op landbouwgrond. Het nest is een kuiltje met gras, in losse kolonies." }, wn:[
+    { bron:"Vogelbescherming, vogelgids eider", sl:{ i:3, t:"Op de Waddeneilanden broeden de meeste in het duin, maar je vindt nesten ook steeds meer bij de boer in het weiland. Vaak zitten er meerdere bij elkaar in de buurt." }, wn:[
       "Terschelling, mei.",
       "Een polder met weilanden achter de duinen.",
       "Een kuiltje met gras en dons aan de rand van een weiland.",
@@ -4516,7 +4516,7 @@ const SPECIES = [
       "Een man: zwart-wit met een olijfgroene nekvlek en een roze voorkant."
     ] }
   ] },
-{ id:"ekster", no:532, g:"B", n:"Ekster", s:"Pica pica", r:"VR", l:45, zz:"A", twin:null,
+{ id:"ekster", no:532, g:"B", n:"Ekster", s:"Pica pica", r:"VR", l:48, zz:"A", twin:null,
   h:["HALF","BEB","OPEN"], a:["DAG"], v:["ONG","PLANT","GEW"], b:["BOOM"], w:["ACT"],
   x:"kauw",
   t:"De kauw is helemaal zwart met een grijze nek en een korte staart. Deze soort is zwart-wit met een lange, groenglanzende staart en bouwt een overkapt takkennest.",
@@ -4524,7 +4524,7 @@ const SPECIES = [
     { sl:{ i:4, t:"Zwart-wit met een lange, glanzende staart. Zijn nest heeft een dak van takken." }, bron:"Vogelbescherming, soortpagina ekster", wn:[
       "Bij Den Bosch, februari. Langs een provinciale weg.",
       "Een dorpsrand met erven, weilanden en meidoornhagen.",
-      "Een groot, bolvormig takkennest met een dak, hoog in een meidoorn.",
+      "Een groot, bolvormig takkennest met een dak, hoog in een eik.",
       "Een ratelend ‘tsjak-tsjak-tsjak’; er loopt er één de verkeersslachtoffers af.",
       "Zwart-wit, met een lange staart die in het licht groen en paars glanst."
     ] },
@@ -4621,7 +4621,7 @@ const SPECIES = [
 { id:"grauwe-vliegenvanger", no:549, g:"B", n:"Grauwe vliegenvanger", s:"Muscicapa striata", r:"VR", l:14, zz:"MA", twin:null,
   h:["HALF","BEB","BOS"], a:["DAG"], v:["ONG"], b:["BOOM","GEB"], w:["TREK"],
   x:"bonte-vliegenvanger",
-  t:"De bonte vliegenvanger is (bij de man) zwart-wit en broedt in een gesloten holte of nestkast met rond gat. Deze soort is grijsbruin, gestreept op de kruin en broedt in een half-open nis.",
+  t:"De bonte vliegenvanger heeft een witte vleugelvlek en broedt in een gesloten holte of nestkast met rond gat. Deze soort is grijsbruin, gestreept op de kruin en broedt in een half-open nis.",
   cs:[
     { sl:{ i:3, t:"Hij vliegt steeds vanaf dezelfde tak uit voor een insect en keert dan terug." }, bron:"Vogelbescherming en Sovon, soortpagina grauwe vliegenvanger", wn:[
       "Achterhoek, juni. Rond de middag.",
@@ -4705,11 +4705,11 @@ const SPECIES = [
       "Iets opvallends fladdert met een golvende, vlinderachtige vlucht weg en landt weer, prikkend in de grond.",
       "Roze-oranje, met zwart-witte vleugels en een kuif."
     ] },
-    { bron:"Vogelbescherming, vogelgids hop", sl:{ i:3, t:"Bij gevaar besproeien vrouwtje en kuikens indringers met een stinkende vloeistof. Een broedgeval houd je geheim tot de jongen zijn uitgevlogen." }, wn:[
+    { bron:"Vogelbescherming, vogelgids hop", sl:{ i:3, t:"Wie het nest bedreigt, krijgt van het vrouwtje of de jongen een straal stinkend vocht over zich heen. Een broedgeval houd je geheim tot de jongen zijn uitgevlogen." }, wn:[
       "Noord-Limburg, juni.",
       "Een oud, kleinschalig landschap met schrale weilanden en oude bomen.",
       "Een holte in een vervallen houten schuurtje aan de rand van een weiland.",
-      "Wie te dichtbij komt, wordt vanuit de holte besproeid met een stinkende vloeistof; de vinder houdt de plek geheim tot de jongen zijn uitgevlogen.",
+      "Wie te dichtbij komt, krijgt vanuit de holte een straal stinkend vocht over zich heen; de vinder houdt de plek geheim tot de jongen zijn uitgevlogen.",
       "Een grote kuif, een lichtrozebruin verenkleed en zwart-wit gebandeerde vleugels."
     ] },
     { bron:"Vogelbescherming, vogelgids hop", sl:{ i:3, t:"In de broedtijd laat hij een hobo-achtig, ver dragend 'hoep-hoep-hoep' horen. Hij zoekt op de tast naar grote insecten in de grond." }, wn:[
@@ -4760,20 +4760,20 @@ const SPECIES = [
   t:"De grauwe vliegenvanger is groter, egaal grijsbruin met een gestreepte kruin en heeft geen wit in de staart. Deze soort is klein, met een opvallende witte vlek aan weerszijden van de staartbasis.",
   cs:[
     { sl:{ i:4, t:"Witte vlekken aan de zijkanten van een zwarte staart, die hij steeds even opwipt en spreidt." }, bron:"Sovon en Vogelbescherming, soortpagina kleine vliegenvanger", wn:[
-      "Vlieland, september. Na een paar dagen oostenwind.",
+      "Schiermonnikoog, eind oktober. Na een paar dagen oostenwind.",
       "Een duinvallei met een klein bosje van berk en populier.",
       "Het lage struikgewas in de luwte van het bosje.",
       "Een droog, ratelend ‘zrrrt’; iets kleins wipt zijn staart steeds even op en spreidt hem.",
       "Klein en grijsbruin met een opvallende oogring; witte vlekken aan de zijkanten van een zwarte staart."
     ] },
-    { bron:"Vogelbescherming, vogelgids kleine vliegenvanger", sl:{ i:4, t:"Het mannetje heeft een oranjerode keel, en de staart is zwart met witte zijkanten." }, wn:[
+    { bron:"Vogelbescherming, vogelgids kleine vliegenvanger", sl:{ i:4, t:"Het mannetje heeft een klein oranje vlekje op de keel, en de staart is zwart met witte zijkanten." }, wn:[
       "Westkapelle, eind mei. Na een warme nacht met oostenwind.",
       "Een zeedijk met een klein bosje van populieren en vlier.",
       "Het bladerdak van het bosje, vlak achter de dijk.",
       "Iets kleins en beweeglijks vangt insecten in de kruin en laat af en toe een helder, dalend liedje horen; de volgende dag is het doorgetrokken.",
-      "Een man met een oranjerode keel, grijze kop en zwart-witte staart."
+      "Een man met een klein oranje vlekje op de keel, een grijze kop en een zwart-witte staart."
     ] },
-    { bron:"Vogelbescherming, vogelgids kleine vliegenvanger", sl:{ i:3, t:"De beste kans maak je vanaf half oktober op de Waddeneilanden en de Maasvlakte. Zijn roep is een ratelend 'trrrrett', zoals van een winterkoning." }, wn:[
+    { bron:"Vogelbescherming, vogelgids kleine vliegenvanger", sl:{ i:3, t:"In de tweede helft van oktober duikt hij soms op langs de kust, vooral op de Wadden en de Maasvlakte. Zijn roep is een ratelend 'trrrrett', zoals van een winterkoning." }, wn:[
       "Maasvlakte, half oktober. Na een week met harde oostenwind.",
       "Een industriegebied aan zee met een paar bosjes.",
       "Een beschut bosje met wilgen en populieren.",
@@ -4807,7 +4807,7 @@ const SPECIES = [
       "De ouders brengen om de paar minuten een groene rups naar de kast.",
       "Geel met een zwarte kop en een zwarte streep over de buik."
     ] },
-    { bron:"Vogelbescherming, vogelgids koolmees", sl:{ i:3, t:"Paren broeden alleen, maar nestkasten kunnen dicht bij elkaar hangen, soms 3 à 4 meter uit elkaar in dezelfde boom. De eieren zijn wit met rode vlekjes." }, wn:[
+    { bron:"Vogelbescherming, vogelgids koolmees", sl:{ i:3, t:"Twee paren kunnen vlak bij elkaar broeden, zelfs in kasten aan dezelfde boom. De eieren zijn wit met rode vlekjes." }, wn:[
       "Noord-Brabant, mei.",
       "Een gemengd bos met veel nestkasten.",
       "Twee nestkasten op 3 à 4 meter van elkaar aan dezelfde eik.",
@@ -4887,7 +4887,7 @@ const SPECIES = [
       "Een uitgestrekt bosgebied met open plekken.",
       "Een oude populier met een breed, plat nest hoog in de kruin.",
       "Vier jonge dieren zijn net van het nest; ze bedelen luid en blijven in de buurt van de ouders.",
-      "Groot en helemaal zwart, met een grote kop en een waaiervormige staart in de vlucht."
+      "Groot en helemaal zwart, met een grote kop en in de vlucht een wigvormige staart."
     ] }
   ] },
 { id:"ruigpootuil", no:523, g:"B", n:"Ruigpootuil", s:"Aegolius funereus", r:"VR", l:25, zz:"ZZ", twin:null,
@@ -4902,7 +4902,7 @@ const SPECIES = [
       "Een snelle reeks zachte, fluitende ‘poe-poe-poe-poe’, die aanzwelt en ver draagt.",
       "Klein, met een grote ronde kop, een wit gezicht met donkere rand, gele ogen en dicht bevederde poten."
     ] },
-    { bron:"Vogelbescherming, vogelgids ruigpootuil", sl:{ i:4, t:"Een grote, vierkante kop en een wit gezicht met donkere rand. Zijn roep is een snelle reeks zachte 'poe-poe-poe'." }, wn:[
+    { bron:"Sovon, soortpagina ruigpootuil", sl:{ i:4, t:"Een grote, vierkante kop en een wit gezicht met donkere rand. Zijn roep is een snelle reeks zachte 'poe-poe-poe'." }, wn:[
       "Drenthe, juni. Een warme nacht.",
       "Een groot naaldbos.",
       "Een speciale nestkast hoog in een den.",
@@ -5008,7 +5008,7 @@ const SPECIES = [
       "Zuid-Nederland, april. Vroeg in de ochtend.",
       "Een dorp met oude huizen.",
       "De nok van een dak.",
-      "Bij zonsopkomst een kort, rasperig liedje van het hoogste punt van een dak; een nest op een balk in een schuur.",
+      "Nog vóór zonsopkomst een kort, rasperig liedje van het hoogste punt van een dak; een nest op een balk in een schuur.",
       "Roetgrijs met een roestrode staart."
     ] },
     { bron:"Vogelbescherming, vogelgids zwarte roodstaart", sl:{ i:3, t:"In steden jaagt hij 's nachts op insecten onder kunstlicht. Hij gebruikt hoge uitkijkposten zoals dakranden en antennes." }, wn:[
@@ -5018,7 +5018,7 @@ const SPECIES = [
       "In het licht van de lamp vangt een klein, donker dier insecten en keert telkens terug op de lamp.",
       "Roetgrijs met een witte vleugelvlek en een roestkleurig achtereind dat trilt."
     ] },
-    { bron:"Vogelbescherming, vogelgids zwarte roodstaart", sl:{ i:3, t:"Hij houdt van warme, droge, open plekken en verdwijnt als een plek te groen wordt. Het vrouwtje is dof roetbruingrijs." }, wn:[
+    { bron:"Vogelbescherming, vogelgids zwarte roodstaart", sl:{ i:3, t:"Hij zoekt kale, warme plekken op en vertrekt als die dichtgroeien. Het vrouwtje is dof roetbruingrijs." }, wn:[
       "Almere, juli.",
       "Een nieuwbouwwijk met platte daken en braakliggende kavels.",
       "Een plat dak met grind en wat onkruid, naast een kavel waar nog niet gebouwd is.",
@@ -5950,13 +5950,13 @@ const SPECIES = [
    Zo weten we later welke tekst een speler zag. Gaat mee naar game_results.casus_versie (SQL 083). */
 const CASUS_VERSIE = {
   "aardmuis#3": 3,     // aangepast 1 december 2026 (versie 2) en 23 december 2026 (versie 3, SQL 111)
-  "zwarte-wouw#2": 2,  // aangepast 21 december 2026
+  "zwarte-wouw#2": 3,  // aangepast 21 en 24 december 2026
   "zwarte-wouw#3": 2,  // aangepast 21 december 2026 (toelichting en weetje)
   // rij 241 (23 december 2026): vleermuizen naast Zodion en amfibieën naast RAVON gelegd; ook in casus_versies (SQL 109)
   "adder#1": 2, "adder#2": 2, "ringslang#2": 2, "muurhagedis#3": 2, "levendbarende-hagedis#1": 2, "levendbarende-hagedis#2": 2,  // reptielen (SQL 110)
   "boomkikker#3": 2, "boomkikker#4": 2,  // SQL 110
-  "beekprik#3": 2, "kwabaal#1": 2, "kwabaal#2": 2, "kwabaal#4": 2, "elrits#2": 2, "elrits#3": 2, "elrits#4": 2, "beekdonderpad#2": 2,  // vissen (SQL 110)
-  "gestippelde-alver#2": 2, "gestippelde-alver#3": 2, "gestippelde-alver#4": 2, "noordzeehouting#2": 2, "noordzeehouting#4": 2,  // SQL 110
+  "beekprik#3": 2, "kwabaal#1": 3, "kwabaal#2": 3, "kwabaal#4": 3, "elrits#2": 2, "elrits#3": 2, "elrits#4": 2, "beekdonderpad#2": 2,  // vissen (SQL 110)
+  "gestippelde-alver#2": 3, "gestippelde-alver#3": 3, "gestippelde-alver#4": 3, "noordzeehouting#2": 2, "noordzeehouting#4": 2,  // SQL 110
   "vinpootsalamander#2": 2, "geelbuikvuurpad#1": 2, "geelbuikvuurpad#2": 2, "bruine-kikker#3": 2, "kamsalamander#2": 2, "knoflookpad#2": 2,
   // vlinders, libellen en kevers (rij 241, SQL 111)
   "beekrombout#1": 2, "beekrombout#3": 2, "beekrombout#4": 2, "bosbeekjuffer#1": 2, "donker-pimpernelblauwtje#1": 2,
@@ -5981,11 +5981,23 @@ const CASUS_VERSIE = {
   // tuimelaar (rij 241, SQL 111)
   "tuimelaar#1": 2, "tuimelaar#2": 2, "tuimelaar#4": 2,
   // vogels, ronde 1 (rij 241, SQL 112)
-  "boomkruiper#1": 2, "boomkruiper#2": 2, "boomkruiper#3": 2, "bosuil#3": 2, "brilduiker#1": 2,
-  "brilduiker#4": 2, "glanskop#1": 2, "glanskop#2": 2, "glanskop#4": 2, "groene-specht#1": 2,
+  "boomkruiper#1": 2, "boomkruiper#2": 2, "boomkruiper#3": 2, "bosuil#3": 3, "brilduiker#1": 3,
+  "brilduiker#4": 3, "glanskop#1": 2, "glanskop#2": 2, "glanskop#4": 2, "groene-specht#1": 2,
   "groene-specht#2": 2, "groene-specht#4": 2, "grote-bonte-specht#1": 2, "kerkuil#2": 2, "kerkuil#3": 2,
   "kerkuil#4": 2, "oehoe#2": 2, "patrijs#1": 2, "patrijs#4": 2, "pimpelmees#3": 2,
   "ransuil#3": 2, "sperwer#3": 2, "torenvalk#4": 2,
+  // vogels, ronde 2 (rij 241, SQL 113)
+  "boomvalk#1": 2, "eidereend#3": 2, "eidereend#4": 2, "ekster#1": 3, "ekster#2": 3,
+  "hop#3": 2, "kauw#3": 2, "kauw#4": 2, "kievit#3": 2, "kievit#4": 2,
+  "koolmees#3": 2, "merel#4": 2, "ooievaar#4": 2, "raaf#4": 2, "spreeuw#1": 2,
+  "spreeuw#2": 2, "steenuil#3": 2, "tapuit#4": 2, "zwarte-specht#3": 2, "zwarte-specht#4": 2,
+  // vogels, ronde 3 (rij 241, SQL 114); zwarte-wouw#2 staat hierboven
+  "bonte-vliegenvanger#1": 2, "bonte-vliegenvanger#3": 2, "bonte-vliegenvanger#4": 2, "buizerd#3": 3, "buizerd#4": 3,
+  "draaihals#3": 2, "gierzwaluw#1": 2, "grauwe-gans#2": 2, "grauwe-gans#3": 2, "houtduif#1": 2,
+  "huismus#3": 2, "huismus#4": 2, "huiszwaluw#1": 3, "huiszwaluw#4": 3, "kleine-vliegenvanger#1": 2,
+  "kleine-vliegenvanger#2": 2, "kleine-vliegenvanger#3": 2, "kortsnavelboomkruiper#1": 2, "kortsnavelboomkruiper#3": 2, "kortsnavelboomkruiper#4": 2,
+  "roodborsttapuit#3": 2, "witte-kwikstaart#1": 2, "witte-kwikstaart#3": 2, "zwarte-kraai#3": 2, "zwarte-kraai#4": 2,
+  "zwarte-roodstaart#2": 2, "zwarte-roodstaart#4": 2, "zwarte-wouw#1": 2,
   "franjestaart#3": 2,
   "gewone-baardvleermuis#1": 2, "gewone-baardvleermuis#2": 2,
   "gewone-grootoorvleermuis#1": 2, "gewone-grootoorvleermuis#2": 2,
@@ -5995,5 +6007,13 @@ const CASUS_VERSIE = {
   "ruige-dwergvleermuis#3": 2, "ruige-dwergvleermuis#4": 2,
   "tweekleurige-vleermuis#1": 2, "tweekleurige-vleermuis#2": 2, "tweekleurige-vleermuis#4": 2,
   "vale-vleermuis#1": 2,
-  "watervleermuis#1": 2, "watervleermuis#2": 2
+  "watervleermuis#1": 2, "watervleermuis#2": 2,
+  // rij 278 (24 december 2026, SQL 115): lengte van twaalf soorten binnen de maten van de bibliotheek, dus alle vier de casussen een nieuwe versie; beekprik 2 speelt in september
+  "buizerd#1": 2, "buizerd#2": 2, "bosuil#1": 2, "bosuil#2": 2, "bosuil#4": 2,
+  "brilduiker#2": 2, "brilduiker#3": 2, "ekster#3": 2, "ekster#4": 2, "roek#1": 2,
+  "roek#2": 2, "roek#3": 2, "roek#4": 2, "huiszwaluw#2": 2, "huiszwaluw#3": 2,
+  "kwabaal#3": 2, "gestippelde-alver#1": 2, "meerkikker#1": 2, "meerkikker#2": 2, "meerkikker#3": 2,
+  "meerkikker#4": 2, "middelste-groene-kikker#1": 2, "middelste-groene-kikker#2": 2, "middelste-groene-kikker#3": 2, "middelste-groene-kikker#4": 2,
+  "poelkikker#1": 2, "poelkikker#2": 2, "poelkikker#3": 2, "poelkikker#4": 2, "heikikker#1": 2,
+  "heikikker#2": 2, "heikikker#3": 2, "heikikker#4": 2, "beekprik#2": 2
 };
