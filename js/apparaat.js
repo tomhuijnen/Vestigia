@@ -348,7 +348,7 @@ const Apparaat = (() => {
     try {
       let vsp = lang;
       if (!lang){
-        const r = await online.rpc("koppel_gebruik", { p_code: code });
+        const r = await online.codeNaarSleutel(code);
         if (!r || !r.ok){
           if (Verhuis.aankomst() && !(r && r.reden === "druk")) return Verhuis.verlopen();
           knop.disabled = false;
