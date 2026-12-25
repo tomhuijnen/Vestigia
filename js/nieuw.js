@@ -64,6 +64,7 @@ const Nieuw = (() => {
     uitslagtabs: "2026-11-24", dexweergave: "2026-11-24",   // update 64: uitslag in tabbladen, compact Vestiarium (dag van de livegang)
     bibliotheek: "2026-12-06",         // update 50: de bibliotheek (live op 6 dec)
     vleugels: "2026-12-03",             // update 49: vleugels in de shop; de lanceerdatum (gelijk houden met for_sale in shop_items)
+    avatarniveau: "2026-12-09",       // update 151: avatar-upgrades (live op 9 dec)
     leerwinst2027: "2026-12-22"       // update 176 stap 3: privacy en leerwinst; de dag van de livegang (aanpassen als die later is)
   };
   const WIJZIGING = new Set(["bibliotheek", "vleugels", "zoekgroepen", "bronnen", "statistiek-na-casus", "verward-statistiek", "soorten14", "grotebosmuis", "patrijs", "scholekster", "soorten68", "soorten139", "weetjes", "expert45", "uitslagtabs", "dexweergave"]);
@@ -447,7 +448,8 @@ Wachtrij.voeg({ id: "avatarniveau", prio: 2.62, combi: true, naam: "Avatar-upgra
     try { if (localStorage.getItem("vestigia:nieuw:avatarniveau") || localStorage.getItem("vestigia:n2:actief") !== "1") return false;
           sinds = +localStorage.getItem("vestigia:n2:sinds") || 0; } catch(e){ return false; }
     if (!sinds || Date.now() > sinds + 28 * DAY) return false;
-    return (store.get().log || []).some(e => e && e.m === "daily" && e.t && e.t < sinds);
+    /* rij 280: ‘sinds’ is het moment waarop dít apparaat ervan hoorde; een nieuwe speler kreeg de melding daardoor op dag 2 */
+    return Nieuw.veteraan("avatarniveau") && (store.get().log || []).some(e => e && e.m === "daily" && e.t && e.t < sinds);
   },
   toon(){
     try { localStorage.setItem("vestigia:nieuw:avatarniveau", "1"); } catch(e){}

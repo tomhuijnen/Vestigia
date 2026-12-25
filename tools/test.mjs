@@ -339,8 +339,12 @@ const TESTS = [
       await t.wacht(9000); await geen("vóór de eerste dagcasus"); await t.sluitPopups();
       await t.klik("#raadNu"); await t.gok(await t.doel()); gespeeld = true;
       await t.wacht(9000); await geen("boven op de uitslag");
+      await t.nietZie("#utCheck", "de kaart van de starttest op de allereerste dag");
+      /* rij 280: de eerste dagen vraagt alleen de kaart onder de uitslag erom; vanaf dag 5 opent hij vanzelf */
+      const eerder = n => t.app(n => { const st = store.get(); st.log.forEach(e => { e.t -= n * 864e5; }); store.set(st); }, n);
+      await eerder(3); await t.page.reload({ waitUntil: "load" }); await t.wacht(9000); await geen("op dag 4"); await t.zie("#utCheck", "de kaart van de starttest op dag 4");
       const voor = vragen;
-      await t.page.reload({ waitUntil: "load" }); await t.page.locator("#soortencheck").waitFor({ timeout: 25000 });
+      await eerder(1); await t.page.reload({ waitUntil: "load" }); await t.page.locator("#soortencheck").waitFor({ timeout: 25000 });
       t.klopt(vragen > voor && !(await t.page.locator(".uitleg, #raadNu, .overlay:not([hidden])").filter({ visible: true }).count()), "de starttest ligt over iets anders heen");
       await t.wacht(500); await t.beeld("starttest");
   } },
@@ -1478,7 +1482,7 @@ const TESTS = [
       stuk = false; await t.app(() => online.syncSoon()); await t.wacht(1500);
       const l = opgeslagen.at(-1); t.klopt(l && l.dexId.egel && l.dexId.otter && l.dexId.das, "niet alles is samengevoegd opgeslagen: " + JSON.stringify(l && l.dexId));
   } },
-  { naam: "soortencheck-met-server", op: ["telefoon"], datum: "2027-01-19T10:00:00", stappen: async t => {
+  { naam: "soortencheck-met-server", op: ["telefoon"], datum: "2027-01-22T10:00:00", stappen: async t => {
       const log = []; let uit = false, getoond = 0;
       await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
         const fn = r.request().url().split("/rpc/")[1], a = r.request().postDataJSON();
@@ -1509,6 +1513,50 @@ const TESTS = [
       await t.klik("[data-ga]"); await t.zie(".sck-top span:has-text('Vraag 3 van 3')", "vraag 3 na herladen"); await t.wacht(350);
       await t.klik('[data-plek="0"]'); await t.wacht(350); await t.klik('[data-zek="gok"]');
       await t.zie(".sck-av", "de rups na de laatste vraag");
+  } },
+  /* rij 280: eerst spelen, dan de check als kaart onder de uitslag; na ‘Later’ drie dagen stil, op de laatste dag altijd nog één keer */
+  { naam: "soortencheck-kaart", op: ["telefoon"], url: "?uiterlijk=nieuw", datum: "2027-01-18T10:00:00", thema: ["licht", "donker"], stappen: async t => {
+      let bezig = false, tot = "2027-01-24"; const log = [];
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
+        const fn = r.request().url().split("/rpc/")[1], geef = d => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(d) });
+        log.push(fn);
+        if (fn === "lw_check_status") return geef({ open: true, meetmoment: "jan2027", bezig, aantal: 16, tot });
+        if (fn === "submit_result" || fn === "lw_check_begin") return fn === "submit_result" ? geef(null) : geef({ check: "c1", aantal: 16, volgende: 1, seconden: 20 });
+        return r.abort("internetdisconnected");
+      });
+      await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-1111-1111-111111111111", key: "a".repeat(64), name: "Testspeler" })); localStorage.setItem("vestigia:wrapped-gezien", "1");
+        const st = store.get(); st.log = [{ t: Date.now() - 20 * 864e5, m: "daily", d: todayIndex() - 20, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }]; store.set(st); });
+      const open = async () => { await t.page.reload({ waitUntil: "load" }); await t.wacht(6500); };
+      await open(); await t.nietZie("#soortencheck", "de check vóór de casus van vandaag"); await t.nietZie("#utCheck", "de kaart vóór de uitslag"); await t.sluitPopups();
+      await t.gok(await t.doel()); await t.zie("#utCheck", "de kaart onder de uitslag"); await t.wacht(4500); await t.sluitPopups();
+      await t.app(() => $("utCheck").scrollIntoView({ block: "center", behavior: "instant" })); await t.beeld("kaart");
+      await t.klik("#utCheck [data-mee]"); await t.zie("#soortencheck [data-voorbeeld]", "het startscherm na ‘Doe mee’"); await t.wacht(350);
+      await t.klik("#soortencheck [data-later]"); await t.nietZie("#utCheck", "de kaart na ‘Later deze week’");
+      const later = n => t.app(n => localStorage.setItem("vestigia:check-later", JSON.stringify(todayIndex() - n)), n);
+      for (const [n, wel] of [[0, false], [1, false], [2, false], [3, true]]){ await later(n); await open(); await (wel ? t.zie("#utCheck", `de kaart ${n} dagen na ‘Later’`) : t.nietZie("#utCheck", `de kaart ${n} dagen na ‘Later’`)); await t.nietZie("#soortencheck", "de check vanzelf op maandag"); }
+      /* laatste dag: ook binnen de drie dagen rust */
+      tot = "2027-01-18"; await later(1); await open(); await t.zie("#soortencheck", "de check op de laatste dag");
+  } },
+  /* rij 283: de knop ‘Oefen met reptielen, amfibieën en vissen’ maakte de uitslag breder dan de telefoon */
+  { naam: "uitslag-past-op-telefoon", op: ["telefoon"], stappen: async t => {
+      for (const nieuw of [false, true]) for (const b of [360, 390, 430]){
+        await t.page.setViewportSize({ width: b, height: 844 });
+        const mis = await t.app(n => { document.documentElement.classList.toggle("nieuw", n);
+          return [...new Set(TARGETS.map(x => x.g))].flatMap(g => [true, false].map(w => { const x = TARGETS.find(x => x.g === g); S = newGame("daily", false, x.id, 0, todayIndex() + 1);
+            S.guesses = w ? [x.id] : KIESBAAR.filter(s => s.id !== x.id && !isTwin(s.id)).slice(0, 5).map(s => s.id); S.status = w ? "won" : "lost"; render();
+            const r = $("resultCard").getBoundingClientRect(); return r.right > innerWidth || [...$("resultCard").querySelectorAll(".btn")].some(k => k.getBoundingClientRect().right > r.right || k.scrollWidth > k.clientWidth + 1) ? g + (w ? "+" : "-") : null; })).filter(Boolean); }, nieuw);
+        t.klopt(!mis.length, `${nieuw ? "nieuw" : "oud"} uiterlijk, ${b} px: uitslag past niet bij ${mis}`);
+      }
+  } },
+  /* rij 280: ook bij goed schuift de pagina na de dagcasus naar de uitslag, met de nieuwe plaat bovenaan; bij oefenen niet */
+  { naam: "goed-geraden-naar-uitslag", url: "?uiterlijk=nieuw", datum: "2027-01-20T12:00:00", stappen: async t => {
+      await t.sluitPopups(); await t.gok(await t.fout(0)); await t.gok(await t.doel());
+      await t.zie("#uitslagBalk", "de balk ‘Gedetermineerd’"); await t.wacht(4500); await t.sluitPopups(); await t.wacht(3200);
+      const m = await t.app(() => { const r = $("resultCard"), h = r.querySelector(".verdict").getBoundingClientRect(), p = r.querySelector(".ontdek").getBoundingClientRect(), w = r.querySelector(".sleutelbox"); return { h: h.top, p: p.top, w: w ? w.getBoundingClientRect().top : 1e9, H: innerHeight, stil: $("resultWrap").classList.contains("wachtopbeeld") }; });
+      t.klopt(m.h >= 60 && m.h < m.H * .5 && m.p < m.H && m.p < m.w && !m.stil, "de uitslag of de nieuwe plaat staat niet in beeld: " + JSON.stringify(m));
+      await t.beeld("goed");
+      await t.app(() => startFree()); await t.wacht(600); await t.sluitPopups(); await t.gok(await t.doel()); await t.wacht(3500);
+      t.klopt(await t.app(() => { const b = $("uitslagBalk").getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }), "bij oefenen schoof de balk ‘Gedetermineerd’ uit beeld");
   } },
   { naam: "wrapped-niet-voor-januari", datum: "2026-12-31T20:00:00+01:00", stappen: async t => {
       await t.nietZie("#wrapped", "de Wrapped op 31 december");

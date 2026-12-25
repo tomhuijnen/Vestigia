@@ -516,7 +516,10 @@ const Profiel = (() => {
   }
   function codeTip(){
     const box = $("codeTip"); if (!box) return;
-    box.hidden = !(p() && !lees(K.code));
+    /* rij 280: nooit vóór de casus van vandaag, en pas vanaf je derde gespeelde dagcasus */
+    const st = store.get();
+    let n = 0; for (let i = todayIndex(); i >= 0 && n < 3; i--) if (eersteModus(st, i) !== null) n++;
+    box.hidden = !(p() && !lees(K.code) && n >= 3 && eersteModus(st, todayIndex()) !== null);
   }
   $("codeTipCopy").addEventListener("click", () => { kopieerCode($("codeTipMsg")); setTimeout(() => { $("codeTip").hidden = true; }, 2500); });
   $("codeTipLater").addEventListener("click", () => { zet(K.code, 1); $("codeTip").hidden = true; });
@@ -1117,7 +1120,7 @@ const Profiel = (() => {
   }
 
   return { kiesTitel: t => kies("titel", t, null), kiesAvatar: a => kies("avatar", a, null), kiesLijst: l => kies("lijst", l, null), titelZet, bindTitelZet, mijlRij, mijlToast, vliegUit, mijlpalenKlaar: () => mijlBelofte || Promise.resolve(null), render, renderShop, naSpel, toonWinst, versier, saldoInKop, codeTip, start, mijn, inVestiarium, haalAlles, herteken: () => teken(),
-           naNaam(){ codeTip(); haalAlles(); } };
+           codeTip, naNaam(){ codeTip(); haalAlles(); } };
 })();
 
 function showProfiel(){
