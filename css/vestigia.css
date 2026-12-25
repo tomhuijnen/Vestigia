@@ -2642,7 +2642,16 @@ html.donker .vesti-wolk{background:#f3eee2; color:#1d2620}
 /* ───────── update 64: uitslag in twee lagen (variant B, 23 november 2026) ───────── */
 #resultCard .sleutelbox, #resultCard .confuse{margin:0}
 .ut-acties{display:flex; flex-wrap:wrap; gap:10px; margin-top:2px}
-.ut-acties .btn{flex:1 1 200px; min-height:46px; white-space:nowrap}
+/* rij 283: de tekst mag afbreken; ‘Oefen met reptielen, amfibieën en vissen’ maakte de kaart anders breder dan de telefoon */
+.ut-acties .btn{flex:1 1 200px; min-width:0; min-height:46px; line-height:1.25; text-wrap:balance}
+/* rij 280: de Soortkennischeck als kaart onder de uitslag (js/soortencheck.js) */
+.ut-check{display:grid; gap:4px; padding:14px 16px; border-radius:var(--r-m,8px); background:var(--leaf); box-shadow:0 0 0 1.5px var(--rule) inset}
+.ut-check b{font-size:1.05rem}
+.ut-check p{margin:0; font-size:.95rem; line-height:1.4; text-wrap:pretty}
+.ut-check div{display:flex; flex-wrap:wrap; align-items:center; gap:6px 18px; margin-top:8px}
+.ut-check .linklike{min-height:44px}
+/* rij 280: het stempelen van de nieuwe plaat wacht tot de uitslag in beeld is */
+.wachtopbeeld .ontdekplaat :is(.sluier,.band,.stamp){animation-play-state:paused!important}
 .ut-zin{margin:-4px 0 0; color:var(--ink-2); font-size:var(--fs-s); line-height:1.45}
 .ut-zin .linklike{font-size:var(--fs-s)}
 #resultCard .dexnote{margin:0; font-size:var(--fs-s)}
