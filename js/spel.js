@@ -986,12 +986,14 @@ function startFree(keuze){
   keuze = keuze || (S && S.mode === "free" ? (S.volgende || { g: S.groep || null, nieuw: !!S.nieuw, ids: S.ids || null })
     : (typeof Spelen !== "undefined" ? Spelen.keuze() : { g: null, nieuw: false }));
   const f = randomFree(S && S.target, keuze);
+  /* rij 286: niets meer te vinden in deze keuze, dan gaat ‘alleen nog niet in mijn Vestiarium’ vanzelf uit, ook bewaard */
+  if (f.alles && Spelen.compleet(keuze.g)){ keuze = { g: keuze.g, nieuw: false }; Spelen.bewaar(keuze); }
   S = newGame("free", pref.expert, f.id, f.k, 0);
   S.groep = oefengroep(keuze.g); S.nieuw = !!keuze.nieuw; S.ids = keuze.ids || null;
   S.t = Math.max(Date.now(), (store.get().oefenKlaar || 0) + 1);
   bewaarOefen();
   showGame(); inBeeld($("gameView")); window.scrollTo({ top:0, behavior:"auto" });
-  if (f.alles) {
+  if (f.alles && Spelen.eersteMelding(keuze.g)) {
     /* update 180 (Tom, 13 december): de melding noemt de soortgroep niet meer; die zin verraadde al half het antwoord */
     const og = oefengroep(keuze.g);
     const dex = store.get().dex || {}, wacht = TARGETS.filter(t => !oefenbaar(t.id) && inOefengroep(t, og) && !(dex[t.id] && dex[t.id].w > 0));

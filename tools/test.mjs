@@ -2246,6 +2246,61 @@ const TESTS = [
       t.klopt(!("Verdiend" in n) && n["In bezit"] && n["In bezit"].length === 2 && (n["Nog te verdienen"] || []).length > 0, "ondertitels: " + JSON.stringify(n));
       await t.app(() => [...document.querySelectorAll("#shopOpties h4")].pop().scrollIntoView({ block: "center" })); await t.beeld("ondertitels");
   } },
+  /* rij 286 (Tom, 25 december): alles uit je keuze gevonden = vinkje vanzelf uit, en de melding hooguit één keer */
+  { naam: "oefenen-alles-gevonden", kern: true, thema: ["licht", "donker"], stappen: async t => {
+      await t.gok(await t.doel()); await t.sluitPopups();
+      await t.app(() => {
+        const st = store.get(); st.dex = st.dex || {};
+        TARGETS.filter(x => x.g === "B").forEach(x => { st.dex[x.id] = Object.assign({ seen: 1, ks: [0] }, st.dex[x.id] || {}, { w: 1 }); });
+        store.set(st); localStorage.setItem("vestigia:oefenen", JSON.stringify({ g: "B", nieuw: true }));
+        window.__toasts = []; const oud = toast; toast = function(m){ __toasts.push(m); return oud.apply(this, arguments); };
+      });
+      await t.speelkring("oefen"); await t.wacht(300);
+      const kijk = () => t.app(() => ({ m: __toasts.filter(x => /al in je/.test(x)).length, bewaard: JSON.parse(localStorage.getItem("vestigia:oefenen")), nieuw: S.nieuw, g: S.groep }));
+      let k = await kijk();
+      t.klopt(k.m === 1 && !k.bewaard.nieuw && k.bewaard.g === "B" && !k.nieuw && k.g === "B", "eerste casus: " + JSON.stringify(k));
+      for (let i = 0; i < 3; i++) await t.app(() => { geefOp(); startFree(); });
+      k = await kijk(); t.klopt(k.m === 1, `de melding kwam ${k.m} keer`);
+      await t.app(() => geefOp()); await t.sluitPopups();
+      await t.app(() => { $("oefenKader").open = true; $("toast").hidden = true; scrollTo(0, 0); }); await t.wacht(300);
+      const vink = () => t.app(() => ({ aan: $("spNieuw").checked, dicht: $("spNieuw").disabled, tekst: /Je hebt alles uit deze keuze/.test($("oefenKader").textContent) }));
+      let v = await vink(); t.klopt(!v.aan && v.dicht && v.tekst, "vinkje bij een volle keuze: " + JSON.stringify(v));
+      await t.beeld("kader");
+      /* een groep die nog niet vol is: vinkje gewoon te gebruiken, en het blijft staan als je even langs de volle groep bladert */
+      const groep = g => t.app(g => $("oefenKader").querySelector(`[data-g="${g}"]`).click(), g);
+      await groep("Z"); await t.app(() => $("spNieuw").click()); v = await vink(); t.klopt(v.aan && !v.dicht && !v.tekst, "Zoogdieren: " + JSON.stringify(v));
+      await groep("B"); v = await vink(); t.klopt(!v.aan && v.dicht, "terug naar Vogels: " + JSON.stringify(v));
+      await groep("Z"); v = await vink(); t.klopt(v.aan, "het vinkje ging verloren bij het bladeren");
+      await groep("B"); await t.app(() => $("spStart").click()); await t.wacht(300);
+      k = await kijk(); t.klopt(k.m === 1 && !k.bewaard.nieuw, "opnieuw Vogels: " + JSON.stringify(k));
+      await t.page.reload(); await t.wacht(1500); await t.sluitPopups();
+      t.klopt(await t.app(() => !Spelen.keuze().nieuw && Spelen.keuze().g === "B"), "na opnieuw openen staat het vinkje weer aan");
+  } },
+  /* rij 289 (Tom, 25 december): de pop-up ‘level omhoog’ zegt precies waar de eikels vandaan komen */
+  { naam: "level-omhoog-eikeluitleg", thema: ["licht", "donker"], stappen: async t => {
+      const zin = (a, b) => t.app(([a, b]) => { Levels.levelOmhoog(a, { level: b, tokens: 1 }); const r = document.querySelector("#wachtBody .lvbuit"), uit = [r.querySelector("b").textContent, r.querySelector("small").textContent].join(": "); return uit; }, [a, b]);
+      for (const [a, b, hoort] of [[40, 41, "10 eikels: 10 voor het halen van level 41"], [41, 44, "30 eikels: 3 nieuwe levels × 10"], [38, 41, "80 eikels: 3 nieuwe levels × 10 + 50 extra voor mijlpaal level 40"],
+        [19, 41, "320 eikels: 22 nieuwe levels × 10 + 2 × 50 extra voor de mijlpalen"], [39, 40, "60 eikels: 10 voor level 40 + 50 extra voor de mijlpaal"]]){
+        const z = await zin(a, b); t.klopt(z === hoort, `${a} → ${b}: ‘${z}’`);
+        if (b === 40){ await t.wacht(4500); await t.beeld("mijlpaal"); }
+        if (b === 41 && a === 40){ await t.wacht(3000); await t.beeld("gewoon"); }
+        await t.app(() => $("lvVerder").click());
+      }
+  } },
+  /* rij 290 (Tom, 26 december): in de ranglijst haperden de vleugels. Daar bewegen nu alleen HTML-lagen, geen delen in een svg */
+  { naam: "ranglijst-vleugels-soepel", kern: true, thema: ["licht", "donker"], stappen: async t => {
+      const VL = ["zeearend", "kerkuil", "ijsvogel", "zeearend", null, "kerkuil", null, "ijsvogel"], AV = ["das", "vos", "otter", "wolf", "ree", "egel", "vos", "das"];
+      const naam = i => "Speler " + (i + 1);
+      const DATA = { leaderboard_range: VL.map((_, i) => ({ name: naam(i), points: 40 - 3 * i, won: 6, played: 6, expert: 0 })),
+        player_profiles: VL.map((v, i) => ({ name: naam(i), avatar: AV[i], subtitle: "Spoorzoeker", frame: null, color: "groen", vleugels: v, niveau: 1, level: 10 + 9 * i, pct: 60 })) };
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, r => { const fn = r.request().url().split("/rpc/")[1];
+        return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(DATA[fn] || []) }); });
+      await t.tab("rank"); await t.wacht(1500); await t.sluitPopups();
+      const r = await t.app(() => { const an = document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest("#rankList .vleugels"));
+        return { n: document.querySelectorAll("#rankList .vleugels.klein").length, an: an.filter(a => a.effect.target instanceof HTMLElement).length, svg: an.filter(a => a.effect.target instanceof SVGElement && a.effect.target.closest(".vleugel-laag")).length, breed: document.documentElement.scrollWidth <= innerWidth }; });
+      t.klopt(r.n === 6 && r.an === 24 && r.svg === 0 && r.breed, "vleugels in de ranglijst: " + JSON.stringify(r));
+      await t.beeld("ranglijst");
+  } },
   { naam: "actieve-speeltijd-oefenen-heropenen", op: ["telefoon"], stappen: async t => {
       /* een oefencasus telt door na herladen, en een casus die je opgeeft terwijl hij niet in beeld is telt niets bij */
       await t.app(() => { window.__nu = Date.now(); Date.now = () => window.__nu; startFree(); S._s = window.__nu; });

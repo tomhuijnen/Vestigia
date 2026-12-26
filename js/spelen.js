@@ -22,6 +22,16 @@ const Spelen = (() => {
   }
   const gevonden = id => { const d = (store.get().dex || {})[id]; return !!(d && d.w > 0); };
   const nogOpen = g => TARGETS.filter(t => oefenbaar(t.id) && inOefengroep(t, oefengroep(g)) && !gevonden(t.id)).length;
+  /* rij 286: alles uit deze keuze gevonden, en er wacht ook geen soort meer op zijn eerste dagcasus */
+  const compleet = g => !TARGETS.some(t => inOefengroep(t, oefengroep(g)) && !gevonden(t.id));
+  /* rij 286 (Tom, 25 december): de melding ‘je hebt alles al’ hooguit één keer per keuze; true = nu tonen */
+  const GEMELD = "vestigia:oefenen-gemeld";
+  function eersteMelding(g){
+    let l = []; try { l = JSON.parse(localStorage.getItem(GEMELD)) || []; } catch(e){}
+    const k = oefengroep(g) || "alle"; if (l.includes(k)) return false;
+    try { localStorage.setItem(GEMELD, JSON.stringify(l.concat(k))); } catch(e){}
+    return true;
+  }
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- de speelkring ---------- */
@@ -167,16 +177,19 @@ const Spelen = (() => {
     if (!oefen) return;
     const loopt = S.status === "playing";
     const k = kiesNu ? gekozen : !loopt && S.volgende ? S.volgende : { g: S.groep || null, nieuw: !!S.nieuw, ids: S.ids || null };
+    /* rij 286: valt er niets meer te vinden, dan staat het vinkje uit en grijs. De keuze zelf blijft staan tot je begint,
+       zodat het vinkje terugkomt als je weer een groep kiest die nog niet compleet is. */
+    const af = !k.ids && compleet(k.g), nieuwAan = k.nieuw && !af;
     const groepen = [[null, "Alle"]].concat(Object.entries(OEFENGROEPEN).filter(([og]) => TARGETS.some(t => inOefengroep(t, og))).map(([og, o]) => [og, o.naam]));
     const uit = loopt ? " disabled" : "";
     el.open = kaderOpen;
     el.classList.toggle("opslot", loopt);
     el.innerHTML = `
-      <summary><span class="caps">Oefenen · telt niet voor de ranglijst</span><span class="okeuze">${esc(omschrijving(k).replace(/^./, c => c.toUpperCase()))}</span><span class="onog">${nogRegel(k)}</span></summary>
+      <summary><span class="caps">Oefenen · telt niet voor de ranglijst</span><span class="okeuze">${esc(omschrijving({ g: k.g, ids: k.ids, nieuw: nieuwAan }).replace(/^./, c => c.toUpperCase()))}</span><span class="onog">${nogRegel(k)}</span></summary>
       ${loopt ? `<p class="spslot">${SLOT}<span>Je keuze aanpassen kan zodra deze casus af is: determineer hem of geef hem op.</span></p>` : ""}
       <div class="spgroepen" role="group" aria-label="Diergroep">${groepen.map(([g, naam]) =>
         `<button type="button" class="chipbtn" data-g="${g || ""}" aria-pressed="${!k.ids && k.g === g}"${uit}>${esc(naam)}${k.nieuw ? ` <small>${nogOpen(g)}</small>` : ""}</button>`).join("")}</div>
-      <label class="spnieuw"><input type="checkbox" id="spNieuw"${k.nieuw ? " checked" : ""}${uit}> Alleen soorten die nog niet in mijn ${esc(NAAM.vestiarium)} staan</label>
+      <label class="spnieuw${af ? " af" : ""}"><input type="checkbox" id="spNieuw"${nieuwAan ? " checked" : ""}${af ? " disabled" : uit}> <span>Alleen soorten die nog niet in mijn ${esc(NAAM.vestiarium)} staan${af ? `<small>Je hebt alles uit deze keuze.</small>` : ""}</span></label>
       ${kleinRest(k)}
       ${loopt ? "" : `<button type="button" class="btn spstart" id="spStart">Start oefencasus</button>`}
       ${kiesNu ? `<button type="button" class="linklike spterug" id="spTerug">Terug naar de dagcasus</button>` : ""}`;
@@ -241,5 +254,5 @@ const Spelen = (() => {
     TAB[b.dataset.tab]();
   });
 
-  return { keuze, omschrijving, open, sluit, oefenKader, wijzig, kiesEerst, kiest, tweeling, tweelingEersteKeer };
+  return { keuze, bewaar, compleet, eersteMelding, omschrijving, open, sluit, oefenKader, wijzig, kiesEerst, kiest, tweeling, tweelingEersteKeer };
 })();
