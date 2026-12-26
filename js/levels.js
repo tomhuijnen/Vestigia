@@ -227,6 +227,14 @@ const Levels = (() => {
     let tokens = 0; for (let l = a + 1; l <= b; l++) if (l % 20 === 0) tokens++;
     return { eikels, rangen, tokens };
   }
+  /* rij 287 (Tom, 25 december): een hersteltoken die niet meer past (je had er al 2) wordt 50 eikels. De server zegt bij welke levels. */
+  const TOKEN_EIKELS = 50;
+  const vervallen = (a, s) => (s.tokens_vervallen || []).filter(l => l > a && l <= s.level).length;
+  function tokenRijen(n, weg, sub){
+    const wel = n - weg;
+    return (wel > 0 ? rij(herstelMunt(28), wel === 1 ? "1 hersteltoken" : `${wel} hersteltokens`, sub) : "")
+      + (weg > 0 ? rij(herstelMunt(28), (wel > 0 ? "Nog " : "") + (weg > 1 ? `${weg} hersteltokens` : wel > 0 ? "een hersteltoken" : "Hersteltoken"), `Je had er al 2: ${weg * TOKEN_EIKELS} eikels in plaats daarvan`, weg * TOKEN_EIKELS) : "");
+  }
   /* rij 289 (Tom, 25 december): precies waar deze eikels vandaan komen; ‘10 per level’ klonk op level 40 als 40 × 10 */
   function eikelUitleg(a, b){
     const n = b - a, mijl = []; for (let l = a + 1; l <= b; l++) if (eikelsVoor(l) > 10) mijl.push(l);
@@ -269,7 +277,7 @@ const Levels = (() => {
       <div class="lvbuitlijst">
         ${w.eikels ? rij(eik(), `${w.eikels} eikels`, eikelUitleg(a, b), w.eikels) : ""}
         ${w.rangen.map(r => rij(LINT, `Ondertitel ${r}`, "Niet te koop: alleen via je level")).join("")}
-        ${w.tokens ? rij(herstelMunt(28), `${w.tokens === 1 ? "1 hersteltoken" : w.tokens + " hersteltokens"}`, `Alleen bij level 20, 40, 60 enzovoort. Je hebt er nu ${tok} van maximaal 2.`) : ""}
+        ${tokenRijen(w.tokens, vervallen(a, s), `Alleen bij level 20, 40, 60 enzovoort. Je hebt er nu ${tok} van maximaal 2.`)}
         ${ringRij}
         ${extra || ""}
       </div>
@@ -321,7 +329,7 @@ const Levels = (() => {
       <div class="lvbuitlijst" id="lvBuit">
         ${w.eikels ? rij(eik(), `${w.eikels} eikels`, "voor de levels die je al haalde") : ""}
         ${s.level >= 5 ? rij(LINT, `Ondertitel ${s.rang}`, "staat klaar in Mijn profiel") : ""}
-        ${w.tokens ? rij(herstelMunt(28), `${w.tokens === 1 ? "1 hersteltoken" : w.tokens + " hersteltokens"}`, "bij level 20, 40, 60 enzovoort") : ""}
+        ${tokenRijen(w.tokens, vervallen(1, s), "bij level 20, 40, 60 enzovoort")}
       </div>
       <button class="btn" id="lvVerder">Begrepen</button>`, "lvstart");
     if (typeof Nieuw !== "undefined") Nieuw.blokjes("levels", [
@@ -339,7 +347,7 @@ const Levels = (() => {
     if (!(na.level > gezien)) return null;
     if (Wachtrij.ietsOpen()) return null;             // er staat iets in beeld: bij de volgende start
     zet(K.gezien, na.level);
-    return { a: gezien, s: na, eikels: buit(gezien, na.level).eikels };
+    return { a: gezien, s: na, eikels: buit(gezien, na.level).eikels + TOKEN_EIKELS * vervallen(gezien, na) };
   }
   function naLevelOmhoog(voor, na){
     const j = levelSprong(na);
@@ -387,7 +395,7 @@ const Levels = (() => {
       <details class="lvklap"${rangOpen ? " open" : ""}>
         <summary><span class="lvklapkop"><h4 class="caps">Rangen</h4><span class="lvvolg">${volgendeRang(s)}</span></span></summary>
       <ol class="lvrangen">${RANGEN.map(([n, r]) => `<li class="${s.level >= n ? "ok" : ""}${rangVan(s.level) === r ? " nu" : ""}"><span><span class="lvbol lvt${trede(n)}" aria-hidden="true"></span>${esc(r)}${sterren(n) ? `<span class="lvster" aria-label="Ring ${ringNaam(n)} met ${sterren(n) === 1 ? "1 sterretje" : sterren(n) + " sterretjes"}">${"★".repeat(sterren(n))}</span>` : ""}</span><span>level ${n}${s.level >= n ? " ✓" : ""}</span></li>`).join("")}</ol>
-      <p class="fine">XP krijg je voor determineren, oefenen, het herstellen van eerdere fouten, nieuwe soorten en dwaalgasten. Een casus in één poging goed (klassiek) levert de 1e, 5e, 10e, 15e … keer een XP-boost van 100 op. Elk level levert 10 eikels op. Elke 20 levels is een mijlpaal: een nieuwe rang, een nieuwe ringkleur (na level 100 een sterretje), 50 eikels extra en een hersteltoken.</p>
+      <p class="fine">XP krijg je voor determineren, oefenen, het herstellen van eerdere fouten, nieuwe soorten en dwaalgasten. Een casus in één poging goed (klassiek) levert de 1e, 5e, 10e, 15e … keer een XP-boost van 100 op. Elk level levert 10 eikels op. Elke 20 levels is een mijlpaal: een nieuwe rang, een nieuwe ringkleur (na level 100 een sterretje), 50 eikels extra en een hersteltoken (heb je er al 2, dan 50 eikels in plaats daarvan).</p>
       </details>
     </section>`;
   }
