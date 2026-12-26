@@ -737,6 +737,7 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .oefenkader summary::-webkit-details-marker{display:none}
 .oefenkader summary .caps{color:#8a5e26}
 .okeuze{font-weight:700; font-size:.9rem; color:#6e4a1d; display:inline-flex; align-items:center; gap:6px}
+html.donker .oefenkader :is(summary .caps, .okeuze){color:#d6aa6e}   /* was bruin op donkerbruin (bij rij 286 gezien) */
 .okeuze::after{content:""; width:7px; height:7px; border-right:2px solid currentColor; border-bottom:2px solid currentColor; transform:rotate(45deg) translateY(-2px); transition:transform .2s}
 .oefenkader[open] .okeuze::after{transform:rotate(-135deg) translateY(-1px)}
 .oefenkader[open]{padding-bottom:12px}
@@ -747,6 +748,9 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 .spgroepen .chipbtn[aria-pressed="true"]{background:#8a5e26; border-color:#8a5e26; color:#fff}
 .spgroepen .chipbtn small{color:inherit; font-size:inherit; opacity:.85; margin-left:3px; font-weight:500}
 .spnieuw{display:flex; gap:10px; align-items:flex-start; font-size:.95rem; cursor:pointer; line-height:1.35}
+.spnieuw small{display:block; font-size:.86em; margin-top:2px}
+.spnieuw.af{cursor:default; color:var(--ink-2)}
+.spnieuw.af input{opacity:.5}
 .spnieuw input{width:20px; height:20px; margin:0; flex:0 0 20px; accent-color:#8a5e26}
 /* update 117 (d) en (h) */
 .spklein{margin:10px 0 0; padding:9px 12px; border-radius:8px; background:rgba(138,94,38,.1); border-left:3px solid #8a5e26; font-size:.88rem; line-height:1.45}
@@ -3003,6 +3007,11 @@ html.donker .vleugels > .vleugel-laag{filter:drop-shadow(0 0 .7px rgba(237,251,2
 .vleugels :is(.vl-schouder, .vl-pols){transform-origin:0 0; animation:10s linear infinite; animation-delay:var(--d, 0s)}
 /* update 152 (a): ook in de ranglijst, league en duel bewegen de vleugels (alleen de slag zelf, geen details); de schaduw-filter valt daar weg, want die laat Safari elk beeldje opnieuw tekenen */
 .vleugels.klein > .vleugel-laag{filter:none}
+/* rij 290: in de lijst zijn arm en hand gewone HTML-lagen met een stilstaande tekening erin. De telefoon tekent ze één keer
+   en draait ze op de grafische chip; bewegende delen ín een svg tekent Safari elk beeldje opnieuw, en dat haperde. */
+.vleugels.klein .vleugel-laag :is(.vl-zij, .vl-schouder, .vl-pols){position:absolute; inset:0; display:block}
+.vleugels.klein .vl-zij.vl-r{transform:scaleX(-1)}
+.vleugels.klein .vleugel-laag svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible; display:block}
 .vleugels.pauze :is(.vl-schouder, .vl-pols, .vl-p, .vl-glans, .vl-drup, .vl-dons){animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){ .vleugels :is(.vl-schouder, .vl-pols){animation:none} }
 /* groot (profielkaart, shopvoorbeeld): 72% */

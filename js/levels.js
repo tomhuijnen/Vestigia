@@ -227,6 +227,12 @@ const Levels = (() => {
     let tokens = 0; for (let l = a + 1; l <= b; l++) if (l % 20 === 0) tokens++;
     return { eikels, rangen, tokens };
   }
+  /* rij 289 (Tom, 25 december): precies waar deze eikels vandaan komen; ‘10 per level’ klonk op level 40 als 40 × 10 */
+  function eikelUitleg(a, b){
+    const n = b - a, mijl = []; for (let l = a + 1; l <= b; l++) if (eikelsVoor(l) > 10) mijl.push(l);
+    const basis = n > 1 ? `${n} nieuwe levels × 10` : mijl.length ? `10 voor level ${b}` : `10 voor het halen van level ${b}`;
+    return basis + (!mijl.length ? "" : mijl.length > 1 ? ` + ${mijl.length} × 50 extra voor de mijlpalen` : n > 1 ? ` + 50 extra voor mijlpaal level ${mijl[0]}` : " + 50 extra voor de mijlpaal");
+  }
   /* eik: zoveel eikels vliegen vanuit deze rij naar het saldo (alleen direct na een spel, zie Profiel.naSpel) */
   function rij(ic, kop, sub, eik){ return `<div class="lvbuit"${eik ? ` data-eik="${eik}"` : ""}>${ic}<span><b>${esc(kop)}</b><small>${esc(sub)}</small></span></div>`; }
   function popup(html, cls){
@@ -261,7 +267,7 @@ const Levels = (() => {
       <div class="lvtekst"><h2 id="wachtH">${nieuweRang ? `Je bent nu ${esc(nieuweRang)}` : `Je bent nu level ${b}`}</h2>
         <p>${nieuweRang ? "Een nieuwe rang, met de ondertitel die erbij hoort." : b - a > 1 ? `Je bent ${b - a} levels gestegen.` : `Goed bezig! Op naar level ${b + 1}.`}</p></div>
       <div class="lvbuitlijst">
-        ${w.eikels ? rij(eik(), `${w.eikels} eikels`, "10 per level, en 50 extra bij level 20, 40, 60 enzovoort", w.eikels) : ""}
+        ${w.eikels ? rij(eik(), `${w.eikels} eikels`, eikelUitleg(a, b), w.eikels) : ""}
         ${w.rangen.map(r => rij(LINT, `Ondertitel ${r}`, "Niet te koop: alleen via je level")).join("")}
         ${w.tokens ? rij(herstelMunt(28), `${w.tokens === 1 ? "1 hersteltoken" : w.tokens + " hersteltokens"}`, `Alleen bij level 20, 40, 60 enzovoort. Je hebt er nu ${tok} van maximaal 2.`) : ""}
         ${ringRij}
