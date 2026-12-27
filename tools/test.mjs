@@ -2287,6 +2287,35 @@ const TESTS = [
         await t.app(() => $("lvVerder").click());
       }
   } },
+  /* rij 287 (Tom, 25 december): een hersteltoken die niet meer past, wordt 50 eikels; de server noemt de levels */
+  { naam: "level-omhoog-hersteltoken-eikels", thema: ["licht", "donker"], stappen: async t => {
+      const toon = (a, s) => t.app(([a, s]) => { Levels.levelOmhoog(a, s); return [...document.querySelectorAll("#wachtBody .lvbuit")].map(r => [r.querySelector("b").textContent, r.querySelector("small").textContent, r.dataset.eik || ""].join(" | ")).filter(x => /hersteltoken/i.test(x)); }, [a, s]);
+      const WEG = "Hersteltoken | Je had er al 2: 50 eikels in plaats daarvan | 50", wel = (n, tok) => `${n} | Alleen bij level 20, 40, 60 enzovoort. Je hebt er nu ${tok} van maximaal 2. | `;
+      for (const [naam, a, s, hoort] of [
+        ["vol", 59, { level: 60, tokens: 2, tokens_vervallen: [60] }, [WEG]],
+        ["past", 59, { level: 60, tokens: 2, tokens_vervallen: [] }, [wel("1 hersteltoken", 2)]],
+        ["oude server", 59, { level: 60, tokens: 2 }, [wel("1 hersteltoken", 2)]],
+        ["eerder vervallen telt niet mee", 79, { level: 80, tokens: 1, tokens_vervallen: [60] }, [wel("1 hersteltoken", 1)]],
+        ["één past, één niet", 38, { level: 61, tokens: 2, tokens_vervallen: [60] }, [wel("1 hersteltoken", 2), WEG.replace("Hersteltoken", "Nog een hersteltoken")]],
+        ["twee te veel", 59, { level: 80, tokens: 2, tokens_vervallen: [60, 80] }, ["2 hersteltokens | Je had er al 2: 100 eikels in plaats daarvan | 100"]],
+        ["gewoon level", 60, { level: 61, tokens: 2, tokens_vervallen: [60] }, []]]){
+        const z = await toon(a, s); t.klopt(JSON.stringify(z) === JSON.stringify(hoort), `${naam}: ${JSON.stringify(z)}`);
+        if (naam === "vol" || naam === "één past, één niet"){ await t.wacht(4500); await t.beeld(naam === "vol" ? "vol" : "gemengd"); }
+        await t.app(() => $("lvVerder").click());
+      }
+      /* na een spel: de 50 eikels horen bij de pop-up, anders vliegen ze ook nog los */
+      let level = 59;
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, r => {
+        const kop = { status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" } };
+        const st = { actief: true, vanaf: "2026-11-12", xp: 13850 + (level - 59) * 260, level, in_level: 10, stap: 250, rang: "x", tokens: 2, week: {}, tokens_vervallen: level > 59 ? [60] : [],
+          recent: level > 59 ? [{ t: 1800000000000, s: "dagcasus", xp: 260 }] : [] };
+        return r.fulfill({ ...kop, body: JSON.stringify(/rpc\/xp_status/.test(r.request().url()) ? [st] : null) });
+      });
+      await t.app(async () => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-1111-1111-111111111111", key: "a".repeat(64), name: "Proef" })); await Levels.haal(); localStorage.setItem("vestigia:xpLevelGezien", "59"); });
+      level = 60;
+      const sprong = await t.app(async () => { const s = await Levels.naSpel({ stil: true }); return s && s.eikels; });
+      t.klopt(sprong === 110, `level 59 → 60 met volle voorraad hoort 60 + 50 eikels te tellen (nu ${sprong})`);
+  } },
   /* rij 290 (Tom, 26 december): in de ranglijst haperden de vleugels. Daar bewegen nu alleen HTML-lagen, geen delen in een svg */
   { naam: "ranglijst-vleugels-soepel", kern: true, thema: ["licht", "donker"], stappen: async t => {
       const VL = ["zeearend", "kerkuil", "ijsvogel", "zeearend", null, "kerkuil", null, "ijsvogel"], AV = ["das", "vos", "otter", "wolf", "ree", "egel", "vos", "das"];
