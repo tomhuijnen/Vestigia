@@ -230,6 +230,7 @@ const online = (() => {
     $("rankRule").textContent = lg
       ? `Alleen de ${lg.members} ${+lg.members === 1 ? "lid" : "leden"} van ${lg.name}. Iedereen telt mee vanaf de dag dat hij of zij lid werd. ` + RANK_RULE[rankMode]
       : RANK_RULE[rankMode];
+    list.classList.remove("nw-podium", "met-av", "met-vl");     // anders staat een melding achter de heuvel van de vorige lijst; podium() zet hem terug
     if (!enabled){ list.innerHTML = `<li class="rankempty" style="display:block">De ranglijst is nog niet ingesteld voor deze versie van Vestigia.</li>`; return; }
     list.innerHTML = `<p class="rankempty">Ranglijst laden…</p>`;
     const me = (player() || {}).name, today = todayIndex();

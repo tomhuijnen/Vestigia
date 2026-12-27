@@ -1659,6 +1659,32 @@ const TESTS = [
         if (pos === "1224") t.klopt(r.kop[1] === r.kop[2] && r.kop[0] < r.kop[1], "gedeelde 2e plaats hoort even hoog, en lager dan de 1e");
       }
   } },
+  /* wisselen van tab of een storing: de tekst staat in beeld en niet achter de heuvel van de vorige lijst */
+  { naam: "ranglijst-melding-zonder-heuvel", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
+      let stuk = false, vrij = null;
+      const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+      const rijen = [0, 1, 2, 3].map(i => ({ name: "Speler " + (i + 1), points: 20 - i, won: 5, played: 5, tries: 1, clues: 1, expert: false }));
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
+        const lijst = /leaderboard_/.test(r.request().url());
+        if (lijst && r.request().method() !== "OPTIONS" && vrij) await vrij;
+        if (lijst && stuk) return r.fulfill({ status: 500, contentType: "application/json", headers: kop, body: "{}" });
+        return r.fulfill({ status: 200, contentType: "application/json", headers: kop, body: JSON.stringify(lijst ? rijen : []) }); });
+      const kijk = () => t.app(() => { const l = $("rankList"), p = l.querySelector(".rankempty");
+        return { heuvel: ["nw-podium", "met-av", "met-vl"].filter(k => l.classList.contains(k)).join(" "), tekst: p ? p.textContent : "", rijen: l.querySelectorAll(":scope > li[data-n]").length }; });
+      const tik = r => t.app(r => document.querySelector(`#rankTabs [data-r="${r}"]`).click(), r);
+      await t.tab("rank"); await t.wacht(1200); await t.sluitPopups();
+      let k = await kijk();
+      t.klopt(k.heuvel.includes("nw-podium") && k.rijen === 4, "eerst hoort het podium er te staan: " + JSON.stringify(k));
+      let los; vrij = new Promise(ok => los = ok);
+      await tik("month"); await t.wacht(300); k = await kijk();
+      t.klopt(/laden/.test(k.tekst) && !k.heuvel, "tijdens het laden staat de heuvel er nog: " + JSON.stringify(k));
+      await t.beeld("laden");
+      stuk = true; los(); vrij = null; await t.wacht(800); k = await kijk();
+      t.klopt(k.tekst && !/laden/.test(k.tekst) && !k.rijen && !k.heuvel, "bij een storing staat de heuvel er nog: " + JSON.stringify(k));
+      await t.beeld("storing");
+      stuk = false; await tik("week"); await t.wacht(1000); k = await kijk();
+      t.klopt(k.heuvel.includes("nw-podium") && k.rijen === 4, "na de storing hoort het podium terug te komen: " + JSON.stringify(k));
+  } },
   /* rij 249 (Tom, 22 dec): Vesti nooit in beeld vóór de Wrapped waarin hij zich voorstelt, ook niet tussen 8 en 15 januari */
   { naam: "vesti-wacht-op-wrapped", op: ["telefoon"], datum: "2027-01-09T12:00:00", stappen: async t => {
       const aan = () => t.app(() => Vesti.aan());
