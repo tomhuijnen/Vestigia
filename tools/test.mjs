@@ -2760,13 +2760,13 @@ const TESTS = [
   { naam: "uitnodigen-nieuw", kern: true, url: "?uitnodiging=demo&soort=collega", speler: false, thema: ["licht", "donker"], stappen: async t => {
       await t.page.waitForSelector("#ndNaam", { timeout: 20000 }); await t.beeld("kaart");
       const tekst = await t.app(() => document.querySelector(".nodig").innerText);
-      t.klopt(/Dassenburcht nodigt je uit/.test(tekst) && /Adviesbureau De Voorbeek/.test(tekst) && /werkmail, maar niet welke spelersnaam/.test(tekst) && !(await t.page.locator("#eerstH").count()), "de kaart klopt niet: " + tekst);
+      t.klopt(/Dassenburcht nodigt je uit/.test(tekst) && /Adviesbureau De Voorbeek/.test(tekst) && /collega’s zien je spelersnaam/.test(tekst) && !/manager/i.test(tekst) && !(await t.page.locator("#eerstH").count()), "de kaart klopt niet: " + tekst);
       await t.klik("#ndAl"); await t.zie("#ndKoppel"); await t.beeld("speelt-al"); await t.klik("#ndTerug");
       await t.klik("#ndMee"); t.klopt(/minstens 2 tekens/.test(await t.page.textContent("#ndMsg")), "een lege naam mag");
       await t.page.fill("#ndNaam", "Kikkervisje"); await t.klik("#ndMee"); await t.zie("#ndMail"); await t.beeld("werkmail");
       await t.page.fill("#ndMail", "geen adres"); await t.klik("#ndStuur"); t.klopt(/geldig e-mailadres/.test(await t.page.textContent("#ndMsg")), "een ongeldig adres mag");
       await t.page.fill("#ndMail", "jan@voorbeek.nl"); await t.klik("#ndStuur"); await t.zie("#ndCijfers"); await t.beeld("code"); await t.page.fill("#ndCijfers", "123456"); await t.wacht(300);
-      t.klopt(/aanvraag is verstuurd/.test(await t.app(() => document.querySelector(".nodig").innerText)), "de aanvraag is niet verstuurd"); await t.beeld("wacht");
+      t.klopt(/aanvraag is verstuurd[\s\S]*je aanvraag goedkeurt/.test(await t.app(() => document.querySelector(".nodig").innerText)), "de aanvraag is niet verstuurd"); await t.beeld("wacht");
       await t.klik("#ndDoor"); await t.wacht(700); t.klopt(await t.app(() => /Welkom bij Vestigia/.test(document.querySelector(".uitleg").innerText)), "de uitleg komt niet na de uitnodiging");
       t.klopt(await t.app(() => document.documentElement.scrollWidth <= innerWidth), "het scherm schuift opzij");
   } },
@@ -2809,6 +2809,17 @@ const TESTS = [
       t.klopt(volg.indexOf("register_invite") >= 0 && volg.indexOf("register_invite") < na && (eerste < 0 || eerste > na) && log.find(l => l[0] === "register_invite")[1].p_inviter === "Merel", "de volgorde klopt niet: " + volg.join());
       t.klopt(await t.app(() => !localStorage.getItem("vestigia:uitnodiging") && !/uitnodiging=/.test(location.href)), "de uitnodiging blijft hangen");
       await t.wacht(700); t.klopt(await t.app(() => !!document.querySelector(".uitleg") && $("welcome").hidden && $("koppelregel").hidden), "de uitleg mist, of er staat nog een balk om een naam te kiezen");
+  } },
+  /* de app op het iPhone-beginscherm start steeds met de link erin: een afgehandelde code komt niet terug, een nieuwe wel */
+  { naam: "uitnodigen-startadres", kern: true, op: ["telefoon"], speler: false, stappen: async t => {
+      const basis = t.page.url().split("?")[0], code = () => t.app(() => localStorage.getItem("vestigia:uitnodiging"));
+      const klaar = (ok, app) => t.app(([ok, app]) => { localStorage.removeItem("vestigia:uitnodiging"); localStorage.setItem("vestigia:uitnodigingKlaar", JSON.stringify([{ c: "ABCDEFGHJK", ok }])); localStorage.setItem("proef:app", app ? "1" : ""); }, [ok, app]);
+      await t.page.addInitScript(() => { if (localStorage.getItem("proef:app")) Object.defineProperty(navigator, "standalone", { value: true }); });
+      const open = async c => { await t.page.goto(basis + "?uitnodiging=" + c); await t.wacht(300); return code(); };
+      await klaar(true, true); t.klopt(await open("ABCDE-FGHJK") === null, "een aangenomen uitnodiging komt in de app terug"); t.klopt(await open("BCDEFGHJKL") === '"BCDEFGHJKL"', "een nieuwe uitnodiging komt niet door");
+      await klaar(true, false); t.klopt(await open("ABCDEFGHJK") === null, "een aangenomen uitnodiging komt in de browser terug");
+      await klaar(false, true); t.klopt(await open("ABCDEFGHJK") === null, "een afgewezen uitnodiging komt in de app terug");
+      await klaar(false, false); t.klopt(await open("ABCDEFGHJK") === '"ABCDEFGHJK"', "in de browser kun je een geweigerde link niet opnieuw openen");
   } },
   { naam: "uitnodigen-staat-uit", op: ["telefoon"], stappen: async t => {
       await t.app(() => { localStorage.setItem("vestigia:uitnodiging", '"ABCDEFGHJK"'); localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-4111-8111-111111111111", key: "a", name: "Proef" })); });

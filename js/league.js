@@ -28,7 +28,10 @@ const League = (() => {
     if (!van && !code && !uitn) return;
     if (van.length >= 2 && van.length <= 20) zet(K.van, van);
     if (CODE.test(code)) zet(K.uit, normCode(code));
-    if (uitn){ zet(K.uitn, uitn); zet("vestigia:uitnodigingLater", null); }      // rij 190: js/uitnodigen.js doet de rest
+    if (uitn){                                                 // rij 190: js/uitnodigen.js doet de rest
+      const app = navigator.standalone || matchMedia("(display-mode: standalone)").matches, al = (lees("vestigia:uitnodigingKlaar") || []).find(x => x.c === uitn);
+      if (!al || !al.ok && !app){ if (!app || lees(K.uitn) !== uitn) zet("vestigia:uitnodigingLater", null); zet(K.uitn, uitn); }
+    }
     /* rij 219: heb je nog geen naam, dan blijft de uitnodiging in het adres staan. ‘Open in Safari’ vanuit WhatsApp en de app op
        het iPhone-beginscherm hebben een eigen geheugen; zonder dit raakt de uitnodiging daar kwijt (zo miste Mart zijn beloning). */
     let speler = null; try { speler = localStorage.getItem("vestigia:player"); } catch(e){}

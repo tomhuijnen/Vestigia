@@ -12,7 +12,7 @@
 
 const Nodig = (() => {
   const Q = new URLSearchParams(location.search), demo = Q.get("uitnodiging") === "demo";
-  const K = { code: "vestigia:uitnodiging", later: "vestigia:uitnodigingLater", wacht: "vestigia:uitnodigingWacht", link: "vestigia:collegaLink" };
+  const K = { code: "vestigia:uitnodiging", later: "vestigia:uitnodigingLater", wacht: "vestigia:uitnodigingWacht", link: "vestigia:collegaLink", klaar: "vestigia:uitnodigingKlaar" };
   const lees = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
   const zet = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
   const aan = demo || Org.aanstaan;
@@ -22,7 +22,14 @@ const Nodig = (() => {
   const datum = t => new Date(t).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" });
   let nepSpeler = null, klaarDemo = false, net = false;
   const code = () => demo ? (klaarDemo ? null : "VLEERMU2ZN") : aan ? lees(K.code) : null;
-  const wis = () => { klaarDemo = true; if (!demo){ zet(K.code, null); zet(K.later, null); } };
+  /* klaar met deze code. We onthouden hem, want in de app op het iPhone-beginscherm staat hij voor altijd in het startadres en zou de
+     kaart elke keer terugkomen. gelukt = lid geworden of aanvraag verstuurd: dan telt de link ook in de browser niet meer */
+  const wis = gelukt => {
+    klaarDemo = true; if (demo) return;
+    const c = code(); if (c) zet(K.klaar, [{ c, ok: !!gelukt }].concat((lees(K.klaar) || []).filter(x => x.c !== c)).slice(0, 20));
+    zet(K.code, null); zet(K.later, null);
+  };
+  const weerOpen = () => { const l = lees(K.klaar); if (l && l.some(x => x.ok)) zet(K.klaar, l.map(x => ({ c: x.c, ok: false }))); };
   const args = a => Object.assign({ p_id: (p() || {}).id, p_key: (p() || {}).key }, a);
   const fout = (e, wat) => e && e.offline ? "Daar is internet voor nodig. Probeer het zo nog eens." : e && e.status >= 400 && e.status < 500 && e.status !== 404 && e.message ? e.message : wat;
 
@@ -43,7 +50,7 @@ const Nodig = (() => {
   const dicht = () => { if (el) el.remove(); el = null; const f = sluitKaart; sluitKaart = null; if (f) f(true); };
   const open = f => new Promise(klaar => { sluitKaart = klaar; f(); });
   const zeg = t => { if ($("ndMsg")) $("ndMsg").textContent = t; };
-  const wieZiet = i => `<p class="wk-fijn">${i.ranglijst ? "Je collega’s zien je spelersnaam en je punten." : "Je collega’s zien geen punten of ranglijst."} De manager ziet groepscijfers en je werkmail, maar niet welke spelersnaam daarbij hoort.</p>`;
+  const wieZiet = i => `<p class="wk-fijn">${i.ranglijst ? "Je collega’s zien je spelersnaam en je punten." : "Er is geen ranglijst: je collega’s zien je punten niet."}</p>`;
   const REDEN = i => ({ verlopen: "Deze uitnodiging is verlopen.", gebruikt: "Deze uitnodiging is al gebruikt.", onbekend: "Deze uitnodiging werkt niet meer.",
     andere: `Je hoort al bij ${i.nu || "een andere organisatie"}. Ga daar eerst weg: Mijn organisatie → Samen.`, mail: "Deze werkmail hoort al bij een ander account in deze organisatie. Speel je al? Log dan in met dat account.",
     druk: "Er is al een paar keer een aanvraag van je afgewezen. Overleg even met je manager." }[i.reden] || "Dat lukte niet.");
@@ -109,7 +116,7 @@ const Nodig = (() => {
   /* speelt al op dit apparaat */
   function spelerKaart(i){
     const lid = !demo && Org.data(), zelfde = lid && lid.naam === i.naam;
-    if (zelfde && i.soort === "collega"){ wis(); toast(`Je hoort al bij ${i.naam}.`); return dicht(); }
+    if (zelfde && i.soort === "collega"){ wis(true); toast(`Je hoort al bij ${i.naam}.`); return dicht(); }
     if (lid && !zelfde) return werktNiet({ reden: "andere", nu: lid.naam });
     kaart(zelfde ? `<h2 id="ndH">Voeg je werkmail toe</h2>
       <p>Je hoort al bij <b>${esc(i.naam)}</b>. Neem je de uitnodiging aan, dan staat in de ledenlijst je werkmail in plaats van je spelersnaam.</p>${wieZiet(i)}`
@@ -129,14 +136,14 @@ const Nodig = (() => {
   async function neemAan(){
     if (demo){ wis(); return { ok: true }; }
     const r = await online.rpc("organisatie_aannemen", args({ p_code: code() }));
-    if (r && r.ok){ wis(); zet(K.wacht, null); Org.zetData(r.org); }
+    if (r && r.ok){ wis(true); zet(K.wacht, null); Org.zetData(r.org); }
     return r || { ok: false };
   }
 
   /* voorgedragen door een collega: werkmail bevestigen, dan wacht de aanvraag op de manager */
   function mailKaart(i, nieuw, mail){
     kaart(`<h2 id="ndH">Nog één stap: je werkmail</h2>
-      <p>Daaraan ziet de manager van <b>${esc(i.naam)}</b> dat je een collega bent. We sturen er een code heen om het adres te controleren.</p>
+      <p>Daarmee kan de manager van <b>${esc(i.naam)}</b> je aanvraag goedkeuren. We sturen er een code heen om het adres te controleren.</p>
       <form id="ndForm" novalidate><label class="flab" for="ndMail">Werkmail</label>
         <div class="row2"><input id="ndMail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(mail || "")}"><button class="btn" id="ndStuur" type="submit">Stuur code</button></div></form>
       <span class="msg" id="ndMsg" aria-live="polite"></span>
@@ -174,7 +181,7 @@ const Nodig = (() => {
           const r = demo ? { ok: true, stand: "wacht" } : await Inlog.mail.roep("organisatie_vraag_aan", args({ p_code: code() }), pas);
           if (!r || !r.ok){ Inlog.mail.klaarMet(pas); return werktNiet(r || {}); }
           if (!demo) Inlog.mail.klaarMet(pas);
-          wis();
+          wis(true);
           if (r.stand === "lid"){ Org.zetData(r.org); dicht(); toast(`Je hoort nu bij ${i.naam}.`); }
           else { if (!demo) zet(K.wacht, { id: p().id, naam: i.naam }); wachtKaart(i, nieuw); teken(); }
         }
@@ -186,7 +193,7 @@ const Nodig = (() => {
     setTimeout(() => { if (inp.isConnected) inp.focus({ preventScroll: true }); }, 60);
   }
   function wachtKaart(i, nieuw){
-    kaart(`<h2 id="ndH">Je aanvraag is verstuurd</h2><p>De manager van <b>${esc(i.naam)}</b> kijkt of je erbij hoort. ${nieuw ? "Je kunt nu al spelen" : "Speel gerust door"}: alles wat je verzamelt, houd je.</p>
+    kaart(`<h2 id="ndH">Je aanvraag is verstuurd</h2><p>Zodra de manager van <b>${esc(i.naam)}</b> je aanvraag goedkeurt, speel je mee met je collega’s. ${nieuw ? "Je kunt nu al spelen" : "Speel gerust door"}: alles wat je verzamelt, houd je.</p>
       <button class="btn wk-door" id="ndDoor" type="button">${nieuw ? "Begin met spelen" : "Verder"}</button>`);
     $("ndDoor").onclick = dicht; $("ndDoor").focus({ preventScroll: true });
   }
@@ -217,12 +224,14 @@ const Nodig = (() => {
   }
   /* elke keer dat de stand van de organisatie binnenkomt: is er over mijn aanvraag beslist? */
   async function naHaal(d){
-    const w = lees(K.wacht), ik = online.player(); if (demo || !w || !ik) return;
+    const w = lees(K.wacht), ik = online.player(); if (demo || !ik) return;
+    if (!d){ zet(K.link, null); if (!w) weerOpen(); }        // weg uit de organisatie: je oude link is dood, en een nieuwe uitnodiging mag weer
+    if (!w) return;
     if (w.id !== ik.id) return zet(K.wacht, null);
     if (d){ zet(K.wacht, null); toast(`Je hoort nu bij ${d.naam}.`); return teken(); }
     let r; try { r = await online.rpc("organisatie_aanvraag", args()); } catch(e){ return; }
     if (r && r.stand === "wacht") return;
-    zet(K.wacht, null); teken();
+    zet(K.wacht, null); weerOpen(); teken();
     if (r && r.stand === "nee") toast(`Je aanvraag bij ${r.naam} is niet goedgekeurd. Je speelt gewoon verder, met alles wat je hebt.`, { duur: 8000 });
   }
 
@@ -230,7 +239,7 @@ const Nodig = (() => {
   function binnen(){
     const w = lees(K.wacht), l = lees(K.later);
     return `<h3 id="pfOrgH">Organisatie</h3>
-      ${w ? `<p>Je aanvraag bij <b>${esc(w.naam)}</b> wacht op de manager.</p><div class="actions"><button class="linklike" id="pfOrgIn" type="button">Trek aanvraag in</button></div>`
+      ${w ? `<p>Je aanvraag bij <b>${esc(w.naam)}</b> wacht op goedkeuring.</p><div class="actions"><button class="linklike" id="pfOrgIn" type="button">Annuleer aanvraag</button></div>`
         : code() ? `<p>Er staat een uitnodiging${l ? ` van <b>${esc(l.naam)}</b>` : ""} voor je klaar.</p><div class="actions"><button class="btn" id="pfOrgRond" type="button">${l ? "Rond af" : "Bekijk"}</button></div>`
         : `<p class="fine">Kreeg je een uitnodiging van je werk of school en opende die niet in deze app? Vul dan de code uit het bericht in.</p>
           <form class="row2" id="pfOrgForm" novalidate><input id="pfOrgCode" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="14" placeholder="ABCDE-FGHJK" aria-label="Uitnodigingscode"><button class="btn line">Bekijk</button></form>`}
@@ -240,7 +249,7 @@ const Nodig = (() => {
   function bind(){
     if ($("pfOrgRond")) $("pfOrgRond").onclick = () => verwerk(true);
     if ($("pfOrgIn")) $("pfOrgIn").onclick = async () => {
-      try { await online.rpc("organisatie_aanvraag", args({ p_weg: true })); zet(K.wacht, null); teken(); toast("Je aanvraag is ingetrokken."); } catch(e){ $("pfOrgMsg").textContent = fout(e, "Dat lukte niet. Probeer het zo nog eens."); }
+      try { await online.rpc("organisatie_aanvraag", args({ p_weg: true })); zet(K.wacht, null); teken(); toast("Je aanvraag is geannuleerd."); } catch(e){ $("pfOrgMsg").textContent = fout(e, "Dat lukte niet. Probeer het zo nog eens."); }
     };
     if ($("pfOrgForm")) $("pfOrgForm").onsubmit = e => {
       e.preventDefault(); const c = League.uitnodigCode($("pfOrgCode").value);
@@ -255,7 +264,7 @@ const Nodig = (() => {
     const d = Org.data(); if (!d) return;
     const pop = $("leaguePop"), ik = Org.demo ? { id: "demo" } : online.player();
     $("leaguePopBody").innerHTML = `<div class="top"><h2 id="leaguePopH">Collega uitnodigen</h2><button class="iconbtn" id="lpX" aria-label="Sluiten"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
-      <p>Je collega kan meteen spelen. Hij of zij bevestigt de werkmail, en je manager beslist of dat iemand van ${esc(d.naam)} is.</p>
+      <p>Je collega kan meteen spelen. Hij of zij bevestigt de werkmail en komt bij ${esc(d.naam)} zodra je manager het goedkeurt.</p>
       <p class="fine">Je krijgt de gewone eikels voor uitnodigen, ook als je manager nee zegt.</p>
       <div class="actions" id="ndDeel"><span class="msg" id="lpMsg" aria-live="polite">Link maken…</span></div>`;
     pop.hidden = false; $("lpX").onclick = () => { pop.hidden = true; }; $("lpX").focus({ preventScroll: true });
@@ -291,11 +300,11 @@ const Nodig = (() => {
           <p class="fine">Je krijgt per persoon een link, die je zelf doorstuurt. Hij werkt één keer en is 7 dagen geldig.</p>`, "ndNieuw")
       + (u.length ? sec(`Uitgenodigd (${u.length})`, `<ul class="ndlijst">${u.slice().sort((x, y) => !!codes[y.mail] - !!codes[x.mail]).map(x => rij(x.mail, x.verlopen ? "Verlopen" : `Geldig tot en met ${datum(x.tot)}`,
           (codes[x.mail] ? `<a class="btn klein" href="${esc(mailto(x.mail))}">Open mail</a><button class="btn line klein" type="button" data-deel="${esc(x.mail)}">${kanDelen() ? "Deel" : "Kopieer"}</button>` : `<button class="btn line klein" type="button" data-opnieuw="${esc(x.mail)}">Nieuwe link</button>`)
-          + `<button class="linklike" type="button" data-intrek="${x.nr}" aria-label="Trek de uitnodiging van ${esc(x.mail)} in">Trek in</button>`)).join("")}</ul>
+          + `<button class="linklike" type="button" data-intrek="${x.nr}" aria-label="Annuleer de uitnodiging van ${esc(x.mail)}">Annuleer</button>`)).join("")}</ul>
           <p class="fine">Een nieuwe link maakt de vorige ongeldig.</p>`, "ndOpen") : "")
       + sec(`Leden (${l.length})`, `<ul class="ndlijst">${l.map(x => rij(x.mail || x.naam, [x.jij && "Jij", (x.rechten || []).includes("instellingen") ? "Manager" : (x.rechten || []).includes("uitnodigen") && "Mag uitnodigen"].filter(Boolean).join(" · "),
-          x.weg ? `<button class="linklike" type="button" data-weg="${x.nr}" aria-label="Haal ${esc(x.mail || x.naam)} eruit">Haal eruit</button>` : "")).join("")}</ul>
-          <p class="fine">Wie via een uitnodiging kwam, staat er met de werkmail. Welke spelersnaam daarbij hoort, zie je bewust niet.</p>`, "ndLeden");
+          x.weg ? `<button class="linklike" type="button" data-weg="${x.nr}" aria-label="Verwijder ${esc(x.mail || x.naam)}">Verwijder</button>` : "")).join("")}</ul>
+          <p class="fine">Wie via een uitnodiging kwam, staat er met de werkmail. Wie er al was, met de spelersnaam.</p>`, "ndLeden");
   }
   function bericht(mail){
     const c = codes[mail], org = Org.data().naam;
@@ -335,12 +344,12 @@ const Nodig = (() => {
       if (kanDelen()) return navigator.share({ text: `${x.tekst}\n\n${x.url}\n\n${x.onder}` }).catch(() => {});
       try { await navigator.clipboard.writeText(`${x.tekst}\n\n${x.url}\n\n${x.onder}`); toast("Gekopieerd. Plak het in een bericht."); } catch(e){ toast("Kopiëren lukte niet. Gebruik ‘Open mail’."); }
     });
-    alle("intrek", nr => doe(() => Org.rpc("organisatie_uitnodiging_weg", { p_nr: +nr }), r => { bij(r); toast("De uitnodiging is ingetrokken."); }));
+    alle("intrek", nr => doe(() => Org.rpc("organisatie_uitnodiging_weg", { p_nr: +nr }), r => { bij(r); toast("De uitnodiging is geannuleerd."); }));
     const besluit = (nr, ja) => doe(() => Org.rpc("organisatie_besluit", { p_nr: +nr, p_ja: ja }), r => { bij(r);
       toast({ al: "Hierover is al beslist.", andere: "Deze speler hoort intussen bij een andere organisatie.", mail: "Dit adres hoort al bij een ander lid." }[r.uitkomst] || (ja ? "Goedgekeurd. Je collega hoort er nu bij." : "Afgewezen. Diegene speelt verder als losse speler.")); });
     alle("ja", nr => besluit(nr, true)); alle("nee", nr => besluit(nr, false));
     alle("weg", (nr, b) => { const x = lijst.leden.find(l => String(l.nr) === nr);
-      zeker(`Haal ${x.mail || x.naam} eruit?`, `<p>Diegene speelt verder als losse speler en houdt naam, platen en eikels. Alleen jullie eigen ranglijst en het focusthema vallen weg.</p>`, "Haal eruit",
+      zeker(`${x.mail || x.naam} verwijderen?`, `<p>Diegene speelt verder als losse speler en houdt naam, platen en eikels. Alleen jullie eigen ranglijst en het focusthema vallen weg.</p>`, "Verwijder",
         () => doe(() => Org.rpc("organisatie_lid_weg", { p_nr: +nr }), r => { bij(r); toast("Verwijderd uit de organisatie."); }), b); });
   }
   /* bevestigen in hetzelfde venster als ‘Toch Rustig’ */

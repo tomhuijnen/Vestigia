@@ -122,9 +122,9 @@ const Org = (() => {
     const wel = [aan("duels") && "tegenstanders in een duel", aan("ranglijst") && "leden van je leagues"].filter(Boolean).join(" en ").replace(/^./, c => c.toUpperCase());
     return sec("Wie ziet wat?", `<dl class="orgwie">
       <dt>In het overzicht van je manager</dt><dd>Alleen groepscijfers: hoeveel mensen er speelden, en scores per soortgroep vanaf 5 spelers. In dat overzicht staan geen namen.</dd>
-      <dt>In de ledenlijst van je manager</dt><dd>${d.werkmail ? `Je werkmail (<span class="inmail">${esc(d.werkmail)}</span>), zonder je spelersnaam erbij.` : "Je spelersnaam. Neem je later een uitnodiging op je werkmail aan, dan staat alleen die er."}</dd>
-      ${aan("ranglijst") ? `<dt>Je collega’s, ook je manager</dt><dd>Je spelersnaam, je profielkaart en je punten per week en per maand. Niet of je vandaag speelde.</dd>` : ""}
-      <dt>Spelers daarbuiten</dt><dd>${openbaar() ? "Je spelersnaam, punten en profielkaart, via de openbare ranglijst. Daar staat niet bij waar je werkt." : `Je staat niet op de openbare ranglijst.${wel ? ` ${wel} zien wel je spelersnaam en profielkaart.` : ""}`}</dd>
+      <dt>In de ledenlijst van je manager</dt><dd>${d.werkmail ? `Je werkmail (<span class="inmail">${esc(d.werkmail)}</span>).` : "Je spelersnaam. Neem je later een uitnodiging op je werkmail aan, dan staat alleen die er."}</dd>
+      ${aan("ranglijst") ? `<dt>Je collega’s, ook je manager</dt><dd>Je spelersnaam, je profielkaart en je punten per week en per maand.${openbaar() ? "" : " Niet of je vandaag speelde."}</dd>` : ""}
+      <dt>Spelers daarbuiten</dt><dd>${openbaar() ? "Je spelersnaam, punten en profielkaart, via de openbare ranglijst. Daar is ook te zien of je vandaag speelde, maar niet waar je werkt." : `Je staat niet op de openbare ranglijst.${wel ? ` ${wel} zien wel je spelersnaam en profielkaart.` : ""}`}</dd>
       <dt>Alleen jij</dt><dd>Je foute antwoorden en je eigen statistieken.</dd></dl>`);
   }
   /* je eigen keuze; uit kan altijd, aan alleen als de manager het toestaat */
@@ -134,7 +134,7 @@ const Org = (() => {
     return sec("Openbare ranglijst", `<div class="orgknoppen"><button type="button" role="switch" id="orgOpenbaar" aria-checked="${op}"${!op && !mag ? " disabled" : ""}>
       <span>Ik doe ook mee op de openbare ranglijst<small>${!op && !mag ? "Je manager staat dit nu niet toe." : op && !mag ? "Zet je dit uit, dan kun je het pas weer aanzetten als je manager het toestaat." : "Je ziet dan ook hoe je het doet tussen alle spelers van Vestigia."}</small></span><i class="schakel" aria-hidden="true"><b></b></i></button></div>`);
   }
-  const nodigBlok = d => mag("uitnodigen") || Nodig.kanMail() ? sec("Collega’s erbij", `<p class="fine">${mag("uitnodigen") ? "Nodig ze uit op hun werkmail." : "Deel een link. Je collega kan meteen spelen; je manager beslist wie erbij komt."}</p>
+  const nodigBlok = d => mag("uitnodigen") || Nodig.kanMail() ? sec("Collega’s erbij", `<p class="fine">${mag("uitnodigen") ? "Nodig ze uit op hun werkmail." : "Deel een link. Je collega kan meteen spelen en komt erbij zodra je manager het goedkeurt."}</p>
       <div class="actions"><button class="btn line" type="button" id="orgNodig">Nodig een collega uit</button></div>`) : "";
   const wegBlok = d => `<p class="orgweg"><button class="linklike" type="button" id="orgWeg">Ga weg bij ${esc(d.naam)}</button></p>`;
   function overzichtBlok(c){
