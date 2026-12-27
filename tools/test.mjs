@@ -338,9 +338,9 @@ const TESTS = [
       t.klopt(await t.app(() => $("vt-bijna-h").textContent === "Je eerste doelen" && !$("vt-dwaal") && !$("vt-meester") && !$("vt-week") && !$("vt-maand")), "een nieuwe speler ziet te veel of geen eerste doelen");
       await t.beeld("nieuw");
   } },
-  { naam: "vitrine-uitleg-een-keer", url: "?uiterlijk=nieuw", datum: "2027-02-10T12:00:00", op: ["telefoon"], stappen: async t => {
-      await t.app(HISTORIE); await t.app(() => { const st = store.get(); st.log.push({ t: Date.parse("2027-01-10T12:00:00Z"), m: "daily", d: 65, s: st.log[0].s, k: 0, x: false, w: true, p: 1, c: 1 }); store.set(st);
-        for (const k of ["wrapped-gezien", "nieuw:dexweergave"]) localStorage.setItem("vestigia:" + k, "1"); });
+  { naam: "vitrine-uitleg-een-keer", url: "?uiterlijk=nieuw", datum: "2027-01-08T12:00:00", op: ["telefoon"], stappen: async t => {
+      await t.app(HISTORIE); await t.app(() => { const st = store.get(); st.log.push({ t: Date.parse("2026-12-10T12:00:00Z"), m: "daily", d: 34, s: st.log[0].s, k: 0, x: false, w: true, p: 1, c: 1 }); store.set(st);
+        for (const k of ["wrapped-gezien", "nieuw:dexweergave", "nieuw:leerwinst2027"]) localStorage.setItem("vestigia:" + k, "1"); });
       await t.page.reload(); await t.wacht(1500); await t.sluitPopups(); await t.tab("dex"); await t.wacht(1800);
       await t.zie(".nw-blokje", "de uitleg over de Vitrine"); await t.beeld("uitleg");
       await t.klik(".nw-blokje .nw-volg"); await t.tab("rank"); await t.tab("dex"); await t.wacht(1800); await t.nietZie(".nw-blokje", "de uitleg een tweede keer");
