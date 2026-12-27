@@ -10,7 +10,7 @@
    - Ranglijst: een lid ziet eerst zijn eigen organisatie (naam en punten, per week en maand). ‘Iedereen’ staat er alleen bij als hij zelf
      op de openbare ranglijst staat: eigen keuze, als de manager het toestaat (openbaar()).
    - Focusthema: loopt 1 of 2 weken, daarna 4 weken rust voor hetzelfde thema. Bij oefenen met ‘Alle’ komt ongeveer de helft van de casussen uit het thema (focus() in randomFree, js/spel.js).
-   - Onder de dagcasus: een kaart met de naam, wie er deze week meededen (alleen een aantal) en het focusthema (dagkaart()).
+   - Onder de dagcasus: een kaart met het groepsdoel van het focusthema, zolang er een loopt (dagkaart()).
    Voorbeeld: ?org=demo (manager), met &rol=speler, &stand=rustig, &klein=1 (drie spelers, onder de drempel), &zonder=thema. */
 "use strict";
 
@@ -91,22 +91,18 @@ const Org = (() => {
     if (typeof Duel !== "undefined") Duel.badge();
   }
 
-  /* ---------- kaart onder de dagcasus (rij 280, SQL 122) ----------
-     Elk lid ziet zijn organisatie, hoeveel spelers er deze week meededen en het focusthema. Een aantal komt pas vanaf vijf leden van de
-     server. Losse spelers zien niets. ‘week’ hoort bij één maandag: zonder verbinding staat er dus nooit het aantal van vorige week. */
-  function weekTekst(d){
-    const w = d.week; if (!w || w.van !== new Date(START + weekStartDay(todayIndex()) * DAY).toISOString().slice(0, 10)) return "";
-    return !w.actief ? "Nog niemand speelde deze week. Begin jij?" : w.actief >= w.leden ? "Iedereen speelde deze week" : `<b>${w.actief}</b> van ${w.leden} speelden deze week`;
-  }
+  /* ---------- kaart onder de dagcasus (rij 280) ----------
+     Het groepsdoel van het focusthema, voor elk lid. Loopt er geen thema, dan is er geen kaart; losse spelers zien nooit iets.
+     Een tik start het oefenen met ‘Alle’: het thema komt dan vaker langs, niet altijd (js/spel.js, randomFree). */
   function dagkaart(){
-    const held = $("nwHeld"), d = held && typeof S !== "undefined" && S && S.mode === "daily" ? data() : null;
+    const held = $("nwHeld"), f = held && typeof S !== "undefined" && S && S.mode === "daily" ? thema() : null;
     let k = $("orgDag");
-    if (!d){ if (k) k.remove(); return; }
-    if (!k){ k = document.createElement("button"); k.type = "button"; k.id = "orgDag"; k.className = "orgdag"; k.onclick = () => { tabNu = "samen"; toon(); }; held.after(k); }
-    const f = thema(), week = weekTekst(d);
+    if (!f){ if (k) k.remove(); return; }
+    if (!k){ k = document.createElement("button"); k.type = "button"; k.id = "orgDag"; k.className = "orgdag"; k.onclick = () => startFree({ g: null, nieuw: false }); held.after(k); }
+    const klaar = f.teller >= f.doel;
     const html = `<span class="od-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18.5V5.5l7-2.5v15.5M11 8.5h7v10M2.5 18.5h17M7 8v.01M7 11v.01M7 14v.01M14.5 12v.01M14.5 15v.01"/></svg></span>
-      <span class="od-in"><span class="od-deel"><b class="od-naam">${esc(d.naam)}</b>${week ? `<span>${week}</span>` : f ? "" : "<span>Bekijk wat jullie samen doen</span>"}</span>
-      ${f ? `<span class="od-deel"><span class="od-thema">Focusthema ${esc(f.naam.toLowerCase())}<i>${f.teller >= f.doel ? "gehaald!" : `<span aria-hidden="true">${f.teller}/${f.doel}</span><span class="sr">, ${f.teller} van ${f.doel} geoefend</span>`}</i></span><span class="orgbalk" aria-hidden="true"><i style="width:${Math.round(100 * Math.min(1, f.doel ? f.teller / f.doel : 0))}%"></i></span></span>` : ""}</span>
+      <span class="od-in"><span class="od-deel"><small>${esc(data().naam)}</small><b class="od-naam">Samen ${esc(f.naam.toLowerCase())} oefenen</b></span>
+      <span class="od-deel"><span class="od-thema">${klaar ? "Gehaald, met z’n allen!" : "Nu vaker bij het oefenen"}<i><span aria-hidden="true">${f.teller}/${f.doel}</span><span class="sr">, ${f.teller} van ${f.doel} geoefend</span></i></span><span class="orgbalk" aria-hidden="true"><i style="width:${Math.round(100 * Math.min(1, f.doel ? f.teller / f.doel : 0))}%"></i></span></span></span>
       <svg class="od-pijl" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>`;
     if (k.dataset.html !== html){ k.dataset.html = html; k.innerHTML = html; }
   }
@@ -288,7 +284,6 @@ const Org = (() => {
     const lijst = [["vleermuizen", "Vleermuizen"], ["marterachtigen", "Marterachtigen"], ["amfibieen", "Amfibieën"], ["roofvogels", "Roofvogels"]].map(([thema, naam]) => ({ thema, naam }));
     const maakThema = (t, w) => t && { thema: t.thema, naam: t.naam, soorten: ZOEKGROEPEN.find(z => z.naam === t.naam).ids || TARGETS.filter(x => x.g === ZOEKGROEPEN.find(z => z.naam === t.naam).g).map(x => x.id), van: dag(ma - 7), eind: new Date(START + (ma + 7) * DAY - 36e5).toISOString(), doel: 5 * n * w, teller: klein ? 11 : 74 };
     nep = { org: { naam: "Adviesbureau De Voorbeek", stand, schakelaars: sch(stand), rechten: Q.get("rol") === "speler" ? [] : ["uitnodigen", "cijfers_zien", "instellingen"], focus: Q.get("zonder") === "thema" ? undefined : maakThema(lijst[0], 2), openbaar: { aan: false, mag: false } } };
-    if (!klein) nep.org.week = { van: dag(ma), actief: 9, leden: n };
     const mag = o => { o.openbaar.mag = !!(o.schakelaars.openbaar && o.schakelaars.ranglijst); if (!o.openbaar.mag) o.openbaar.aan = false; return o; };
     if (Q.get("openbaar") === "1"){ nep.org.schakelaars.openbaar = true; mag(nep.org); }
     /* de ledenlijst van het voorbeeld */

@@ -80,7 +80,7 @@ const online = (() => {
         store.set(st);
       }
     } catch(e){} finally { logBusy = false; }
-    if (verstuurd && typeof Org !== "undefined" && Org.data()) Org.haal();      // rij 190: je eigen casus telt meteen mee op de kaart
+    if (verstuurd && typeof Org !== "undefined" && Org.data()) Org.haal();      // rij 190: je eigen casus telt meteen mee in het groepsdoel
   }
   let syncT, opslagGemeld = false;
   /* bugcheck 15 december (C3): online.js laadt vóór profiel.js; een snel RPC-antwoord bij de eerste keer laden van een

@@ -356,7 +356,9 @@ const Nodig = (() => {
     alle("intrek", nr => doe(() => Org.rpc("organisatie_uitnodiging_weg", { p_nr: +nr }), r => { bij(r); toast("De uitnodiging is geannuleerd."); }));
     const besluit = (nr, ja) => doe(() => Org.rpc("organisatie_besluit", { p_nr: +nr, p_ja: ja }), r => { bij(r);
       toast({ al: "Hierover is al beslist.", andere: "Deze speler hoort intussen bij een andere organisatie.", mail: "Dit adres hoort al bij een ander lid." }[r.uitkomst] || (ja ? "Goedgekeurd. Je collega hoort er nu bij." : "Afgewezen. Diegene speelt verder als losse speler.")); });
-    alle("ja", nr => besluit(nr, true)); alle("nee", nr => besluit(nr, false));
+    alle("ja", nr => besluit(nr, true)); 
+    alle("nee", (nr, b) => { const x = lijst.aanvragen.find(a => String(a.nr) === nr);
+      zeker(`${x.mail} afwijzen?`, `<p>Diegene speelt verder als losse speler. Toch erbij? Nodig dit adres dan later zelf uit.</p>`, "Wijs af", () => besluit(nr, false), b); });
     alle("weg", (nr, b) => { const x = lijst.leden.find(l => String(l.nr) === nr);
       zeker(`${x.mail || x.naam} verwijderen?`, `<p>Diegene speelt verder als losse speler en houdt naam, platen en eikels. Alleen jullie eigen ranglijst en het focusthema vallen weg.</p>`, "Verwijder",
         () => doe(() => Org.rpc("organisatie_lid_weg", { p_nr: +nr }), r => { bij(r); toast("Verwijderd uit de organisatie."); }), b); });

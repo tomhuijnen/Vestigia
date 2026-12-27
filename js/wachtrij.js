@@ -53,7 +53,10 @@ const Wachtrij = (() => {
     /* Wie via een duellink binnenkomt, ziet die uitdaging meteen (er staat dan al iets open) en krijgt geen vervolg-pop-up. */
     /* update 86: wat verloopt en los blijft (dwaalgast, advent, duel) eerst, dan de rest op prio */
     const los = k => !k.combi && k.prio < 2;
-    const lijst = kandidaten.slice().sort((a, b) => (los(b) - los(a)) || (a.prio - b.prio));
+    /* wie hier net begint, speelt eerst een dagcasus: tot dan geen dwaalgast en geen meldingen uit de combi-pop-up. De rode knop van
+       de dwaalgast staat er wel. ‘beginner’ zet js/uitleg.js, dus wie al speelde of zijn account ophaalde, merkt hier niets van */
+    const eerst = beginner(), mag = k => !eerst || !(k.combi || k.id === "dwaalgast");
+    const lijst = kandidaten.filter(mag).sort((a, b) => (los(b) - los(a)) || (a.prio - b.prio));
     /* update 160 (Tom, 14 december 2026): hooguit twee pop-ups per keer openen, en nooit meer wachten tot de volgende keer.
        Eerst één losse pop-up (dwaalgast, advent, duel, …); na wegklikken en een korte pauze meteen de combi-pop-up
        (‘2 van 3’). Een tweede losse pop-up komt de volgende keer (kan() wordt dan niet eens aangeroepen, want sommige
@@ -200,6 +203,12 @@ const Wachtrij = (() => {
     const st = store.get(); let n = 0;
     for (let i = 0; i <= todayIndex(); i++) if (finished(st, i, false) || finished(st, i, true)) n++;
     return n;
+  }
+  function beginner(){
+    try { if (!localStorage.getItem("vestigia:beginner")) return false; } catch(e){ return false; }
+    if (!gespeeldeDagen()) return true;
+    try { localStorage.removeItem("vestigia:beginner"); } catch(e){}
+    return false;
   }
   voeg({ id: "avatar", prio: 3,
     kan(){
