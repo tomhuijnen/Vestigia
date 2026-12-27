@@ -102,7 +102,7 @@ const Org = (() => {
     const klaar = f.teller >= f.doel;
     const html = `<span class="od-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18.5V5.5l7-2.5v15.5M11 8.5h7v10M2.5 18.5h17M7 8v.01M7 11v.01M7 14v.01M14.5 12v.01M14.5 15v.01"/></svg></span>
       <span class="od-in"><span class="od-deel"><small>${esc(data().naam)}</small><b class="od-naam">Samen ${esc(f.naam.toLowerCase())} oefenen</b></span>
-      <span class="od-deel"><span class="od-thema">${klaar ? "Gehaald, met z’n allen!" : "Nu vaker bij het oefenen"}<i><span aria-hidden="true">${f.teller}/${f.doel}</span><span class="sr">, ${f.teller} van ${f.doel} geoefend</span></i></span><span class="orgbalk" aria-hidden="true"><i style="width:${Math.round(100 * Math.min(1, f.doel ? f.teller / f.doel : 0))}%"></i></span></span></span>
+      <span class="od-deel"><span>${klaar ? "Gehaald, met z’n allen!" : "Deze casussen komen vaker voorbij"}</span><span class="od-stand"><span class="orgbalk" aria-hidden="true"><i style="width:${Math.round(100 * Math.min(1, f.doel ? f.teller / f.doel : 0))}%"></i></span><span aria-hidden="true">${f.teller}/${f.doel}</span><span class="sr">, ${f.teller} van ${f.doel} geoefend</span></span></span></span>
       <svg class="od-pijl" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>`;
     if (k.dataset.html !== html){ k.dataset.html = html; k.innerHTML = html; }
   }

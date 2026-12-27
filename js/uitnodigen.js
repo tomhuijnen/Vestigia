@@ -302,7 +302,7 @@ const Nodig = (() => {
     const sec = (kop, html, id) => `<section class="pfsec"${id ? ` id="${id}"` : ""}><h3>${kop}</h3>${html}</section>`, { aanvragen: a, uitgenodigd: u, leden: l } = lijst;
     return (a.length ? sec("Wacht op jou", `<ul class="ndlijst">${a.map(x => rij(x.mail, x.door ? `Voorgedragen door ${esc(x.door)}` : "Voorgedragen door een collega",
           `<button class="btn klein" type="button" data-ja="${x.nr}">Goedkeuren</button><button class="btn line klein" type="button" data-nee="${x.nr}">Afwijzen</button>`)).join("")}</ul>
-          <p class="fine">Het adres is gecontroleerd met een code. Bij ‘Afwijzen’ speelt diegene verder als losse speler.</p>`, "ndWacht") : "")
+          <p class="fine">Het adres is gecontroleerd met een code. Wijs je iemand af, dan kan die persoon Vestigia gewoon blijven spelen.</p>`, "ndWacht") : "")
       + sec("Uitnodigen", `<label class="fine" for="ndMails">Werkmail, één adres per regel</label>
           <textarea id="ndMails" rows="3" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="naam@bedrijf.nl">${esc(concept)}</textarea>
           <div class="actions"><button class="btn" type="button" id="ndMaak">Maak uitnodiging</button></div><span class="msg" id="ndLMsg" aria-live="polite">${esc(melding)}</span>
@@ -355,12 +355,12 @@ const Nodig = (() => {
     });
     alle("intrek", nr => doe(() => Org.rpc("organisatie_uitnodiging_weg", { p_nr: +nr }), r => { bij(r); toast("De uitnodiging is geannuleerd."); }));
     const besluit = (nr, ja) => doe(() => Org.rpc("organisatie_besluit", { p_nr: +nr, p_ja: ja }), r => { bij(r);
-      toast({ al: "Hierover is al beslist.", andere: "Deze speler hoort intussen bij een andere organisatie.", mail: "Dit adres hoort al bij een ander lid." }[r.uitkomst] || (ja ? "Goedgekeurd. Je collega hoort er nu bij." : "Afgewezen. Diegene speelt verder als losse speler.")); });
+      toast({ al: "Hierover is al beslist.", andere: "Deze speler hoort intussen bij een andere organisatie.", mail: "Dit adres hoort al bij een ander lid." }[r.uitkomst] || (ja ? "Goedgekeurd. Je collega hoort er nu bij." : `Afgewezen. Deze persoon komt niet bij ${Org.data().naam}.`)); });
     alle("ja", nr => besluit(nr, true)); 
     alle("nee", (nr, b) => { const x = lijst.aanvragen.find(a => String(a.nr) === nr);
-      zeker(`${x.mail} afwijzen?`, `<p>Diegene speelt verder als losse speler. Toch erbij? Nodig dit adres dan later zelf uit.</p>`, "Wijs af", () => besluit(nr, false), b); });
+      zeker(`${x.mail} afwijzen?`, `<p>Deze persoon komt dan niet bij ${esc(Org.data().naam)}, maar kan Vestigia wel gewoon blijven spelen.</p><p class="fine">Bedenk je je later? Dan kun je dit adres alsnog zelf uitnodigen.</p>`, "Wijs af", () => besluit(nr, false), b); });
     alle("weg", (nr, b) => { const x = lijst.leden.find(l => String(l.nr) === nr);
-      zeker(`${x.mail || x.naam} verwijderen?`, `<p>Diegene speelt verder als losse speler en houdt naam, platen en eikels. Alleen jullie eigen ranglijst en het focusthema vallen weg.</p>`, "Verwijder",
+      zeker(`${x.mail || x.naam} verwijderen?`, `<p>Deze persoon hoort dan niet meer bij ${esc(Org.data().naam)} en ziet jullie ranglijst en focusthema niet meer. Vestigia blijven spelen kan gewoon, met dezelfde naam, platen en eikels.</p>`, "Verwijder",
         () => doe(() => Org.rpc("organisatie_lid_weg", { p_nr: +nr }), r => { bij(r); toast("Verwijderd uit de organisatie."); }), b); });
   }
   /* bevestigen in hetzelfde venster als ‘Toch Rustig’ */
@@ -372,8 +372,8 @@ const Nodig = (() => {
   }
   function verlaten(terug){
     const d = Org.data();
-    zeker(`Weg bij ${d.naam}?`, `<p>Je speelt verder als losse speler en houdt je naam, platen en eikels. Je werkmail wissen we meteen.</p>
-      <p class="fine">Je staat daarna op de openbare ranglijst, zoals elke losse speler. Terugkomen kan alleen met een nieuwe uitnodiging.</p>`, "Ga weg", async () => {
+    zeker(`Weg bij ${d.naam}?`, `<p>Je kunt Vestigia gewoon blijven spelen en houdt je naam, platen en eikels. Je werkmail wissen we meteen.</p>
+      <p class="fine">Je staat daarna op de openbare ranglijst, tussen alle spelers van Vestigia. Terugkomen kan alleen met een nieuwe uitnodiging.</p>`, "Ga weg", async () => {
       try { await Org.rpc("organisatie_verlaten"); if (!Org.demo) zet(K.link, null); vergeet(); Org.zetData(null); toast(`Je hoort niet meer bij ${d.naam}.`); }
       catch(e){ toast(fout(e, "Dat lukte niet. Probeer het zo nog eens."), { duur: 7000 }); }
     }, terug);

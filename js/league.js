@@ -178,7 +178,7 @@ const League = (() => {
     const box = $("leaguePop"), me = p(), org = me && Org.data();      // rij 190: een collega gaat via de manager, een ander wordt losse speler
     $("leaguePopBody").innerHTML = `
       <div class="top"><h2 id="leaguePopH">Speler uitnodigen</h2><button class="iconbtn" id="lpX" aria-label="Sluiten"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
-      ${org && Nodig.kanMail() ? `<div class="ndkeus"><p><b>Iemand van ${esc(org.naam)}?</b> Die komt bij jullie organisatie.</p><button class="btn" id="lpCollega" type="button">Collega uitnodigen</button></div><p><b>Iemand anders?</b> Die wordt een losse speler.</p>` : ""}
+      ${org && Nodig.kanMail() ? `<div class="ndkeus"><p><b>Iemand van ${esc(org.naam)}?</b> Die komt bij jullie organisatie.</p><button class="btn" id="lpCollega" type="button">Collega uitnodigen</button></div><p><b>Iemand anders?</b> Die speelt Vestigia voor zichzelf, buiten jullie organisatie.</p>` : ""}
       ${me
         ? (dubbel()
           ? `<p class="dubbelnoot"><b>Tot en met zondag 13 december levert uitnodigen dubbel op.</b></p><p>De speler die je uitnodigt, krijgt een link met jouw naam erin. Kiest die speler een spelersnaam en determineert hij of zij een eerste casus, dan krijg jij 20 eikels. Speelt die speler daarna drie dagcasussen, dan komen er nog 20 bij.</p>`

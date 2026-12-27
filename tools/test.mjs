@@ -2719,9 +2719,9 @@ const TESTS = [
   { naam: "organisatie-dagkaart", kern: true, url: "?org=demo&rol=speler&uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
       const tekst = () => t.app(() => $("orgDag") ? $("orgDag").innerText.replace(/\s+/g, " ") : null);
       await t.zie("#orgDag", "het groepsdoel onder de dagcasus"); await t.beeld("kaart");
-      let k = await tekst(); t.klopt(/De Voorbeek Samen vleermuizen oefenen Nu vaker bij het oefenen 74\/120/.test(k), "de kaart klopt niet: " + k);
+      let k = await tekst(); t.klopt(/De Voorbeek Samen vleermuizen oefenen Deze casussen komen vaker voorbij 74\/120/.test(k), "de kaart klopt niet: " + k);
       t.klopt(await t.app(() => $("nwHeld").nextElementSibling === $("orgDag") && document.documentElement.scrollWidth <= innerWidth), "de kaart staat niet onder de dagcasuskaart, of het scherm schuift opzij");
-      t.klopt(await t.app(() => [...document.querySelectorAll("#orgDag .od-deel > :not(.orgbalk)")].every(x => x.offsetHeight < 30)), "een regel op de kaart breekt af");
+      t.klopt(await t.app(() => [...document.querySelectorAll("#orgDag .od-deel > *")].every(x => x.offsetHeight < 30)), "een regel op de kaart breekt af");
       await t.app(() => { Org.data().focus.teller = 120; Org.dagkaart(); }); k = await tekst(); t.klopt(/Gehaald, met z’n allen! 120\/120/.test(k), "gehaald klopt niet: " + k);
       await t.klik("#orgDag"); await t.wacht(300); t.klopt(await t.app(() => S.mode === "free" && S.status === "playing" && !S.ids && !S.groep), "een tik start het oefenen niet"); await t.nietZie("#orgDag", "de kaart bij het oefenen");
       await t.app(() => goDaily()); await t.wacht(300); await t.zie("#orgDag", "de kaart terug bij de dagcasus");
@@ -2802,7 +2802,7 @@ const TESTS = [
   } },
   { naam: "uitnodigen-ledenlijst", url: "?org=demo", thema: ["licht", "donker"], stappen: async t => {
       await t.app(() => Org.toon()); await t.klik('#orgTabs [data-t="leden"]'); await t.zie("#ndWacht"); await t.beeld("leden");
-      await t.klik("[data-nee]"); await t.zie("#ndWel", "de bevestiging bij Afwijzen"); await t.beeld("afwijzen"); await t.klik("#ndNiet"); await t.zie("#ndWacht", "de aanvraag na Annuleer");
+      await t.klik("[data-nee]"); await t.zie("#ndWel", "de bevestiging bij Afwijzen"); t.klopt(/komt dan niet bij Adviesbureau De Voorbeek[\s\S]*alsnog zelf uitnodigen/.test(await t.page.innerText("#leaguePopBody")), "de uitleg bij Afwijzen klopt niet"); await t.beeld("afwijzen"); await t.klik("#ndNiet"); await t.zie("#ndWacht", "de aanvraag na Annuleer");
       await t.klik("[data-ja]"); await t.nietZie("#ndWacht", "een afgehandelde aanvraag"); t.klopt(!/\(1\)/.test(await t.page.innerText("#orgTabs")) && /k\.mulder@/.test(await t.page.innerText("#ndLeden")), "goedkeuren werkt niet door");
       await t.page.fill("#ndMails", "Piet de Jong <P.deJong@voorbeek.nl>; fout@x; m.bakker@voorbeek.nl"); await t.klik("#ndMaak"); await t.wacht(200);
       const m = await t.page.textContent("#ndLMsg"); t.klopt(/staat hieronder klaar/.test(m) && /fout@x is geen geldig adres/.test(m) && /m\.bakker@voorbeek\.nl is al lid/.test(m) && !/Piet/.test(m) && await t.page.inputValue("#ndMails") === "fout@x", "de melding klopt niet: " + m);

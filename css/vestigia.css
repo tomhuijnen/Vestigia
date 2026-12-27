@@ -3403,8 +3403,8 @@ html.donker .verhuisbalk{background:#18241d}
 .orgdag .od-deel{display:grid; gap:2px; min-width:0; align-content:center}
 .orgdag .od-in{flex:1; min-width:0; display:grid; gap:2px; font-size:.92rem; line-height:1.35; color:var(--ink-2)}
 .orgdag .od-naam{font-size:1rem; font-weight:800; color:var(--ink); overflow-wrap:anywhere} .orgdag small{font-size:.82rem; font-weight:700}
-.orgdag .od-thema{display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 10px} .orgdag .od-thema i{font-style:normal; font-variant-numeric:tabular-nums}
-.orgdag .orgbalk{height:6px; margin-top:3px} .orgdag .od-pijl{flex:none; color:var(--ink-2)}
+.orgdag .od-stand{display:flex; align-items:center; gap:10px; font-variant-numeric:tabular-nums}
+.orgdag .orgbalk{flex:1; height:6px} .orgdag .od-pijl{flex:none; color:var(--ink-2)}
 @media (min-width:881px){ .orgdag{padding:14px 20px} .orgdag .od-in{grid-template-columns:1fr 1fr; gap:0 32px} }
 .orgweken{list-style:none; margin:4px 0 0; padding:0; display:flex; gap:8px; align-items:flex-end}
 .orgweken li{flex:1 1 0; min-width:0; max-width:64px; display:grid; justify-items:center; gap:3px; font-variant-numeric:tabular-nums}
