@@ -324,7 +324,7 @@ const Apparaat = (() => {
     if (vh) toon(kop("Welkom op het nieuwe adres", "Vestigia is verhuisd") + `
       <p>Tik op <b>Speel verder</b>, dan staat je voortgang er weer in.</p>
       <input id="apIn" type="hidden" value="${esc(code)}">
-      ${p ? `<p class="fine">Je speelt hier nu als <b>${esc(p.name)}</b>. Je voortgang van het oude adres komt daarbij.</p>` : ""}
+      ${p ? `<p class="fine">Je speelt hier nu als <b>${esc(p.name)}</b>. Is de link van een andere speler, dan kies je eerst als wie je verder speelt.</p>` : ""}
       <div class="actions"><button class="btn groot" id="apGo">Speel verder</button></div>
       <p class="msg" id="apMsg" role="status"></p>`);
     else toon(kop("Ik heb een koppelcode", "Koppel je apparaten") + `
