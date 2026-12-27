@@ -201,6 +201,33 @@ const HISTORIE = () => {
   st.log.sort((a, b) => a.t - b.t); store.set(st);
 };
 
+/* een kleine server met twee spelers, elk met een eigen voortgang. Een koppelcode is hier altijd van speler B */
+const SP = { A: { id: "11111111-1111-4111-8111-111111111111", key: "a".repeat(64), name: "Speler A" }, B: { id: "22222222-2222-4222-8222-222222222222", key: "b".repeat(64), name: "Speler B" } };
+async function tweeSpelers(t, opties = {}){
+  const plaat = { w: 1, seen: 1, f: "2026-12-01", b: 1, ks: [0] };
+  const db = { [SP.A.id]: { prog: null, dagen: [], spellen: [] }, [SP.B.id]: { prog: { v: 2, dexId: { egel: plaat } }, dagen: [], spellen: [] }, codes: 0, weiger: false };
+  await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, r => {
+    const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, geef = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: kop, body: JSON.stringify(d) });
+    if (r.request().method() === "OPTIONS") return geef({});
+    const fn = r.request().url().split("/rpc/")[1], p = r.request().postDataJSON() || {}, wie = db[p.p_id];
+    if (fn === "koppel_gebruik"){ db.codes++; return geef(opties.verlopen || db.codes > 1 ? { ok: false, reden: "onbekend" } : { ok: true, id: SP.B.id, key: SP.B.key }); }
+    if (fn === "player_name" && wie) return geef(p.p_id === SP.A.id ? SP.A.name : SP.B.name);
+    if (fn === "get_progress") return geef(wie.prog);
+    if (fn === "save_progress"){ if (db.weiger) return geef({ message: "vol" }, 500); wie.prog = p.p_progress; return geef(null); }
+    if (fn === "submit_result"){ if (db.weiger) return geef({ message: "vol" }, 500); wie.dagen.push(p.p_day); return geef(5); }
+    if (fn === "submit_games"){ if (db.weiger) return geef({ message: "vol" }, 500); wie.spellen.push(...p.p_games.map(g => g.s)); return geef(p.p_games.length); }
+    if (fn === "apparaat_meld") return geef({ apparaten: 1, app: true });
+    return geef({ message: "niet nagebootst" }, 404);
+  });
+  db.speelAls = (wie, dex) => t.app(([s, dex, plaat]) => { localStorage.setItem("vestigia:player", JSON.stringify(s)); localStorage.setItem("vestigia:codeBewaard", "1");
+    const st = store.get(); st.dex = Object.fromEntries(dex.map(d => [d, plaat])); store.set(st); }, [wie, dex, plaat]);
+  db.nu = () => t.app(() => ({ naam: (online.player() || {}).name, dex: Object.keys(store.get().dex || {}).sort().join(), eerder: (online.vorigeSpeler && online.vorigeSpeler() || {}).name }));
+  return db;
+}
+const alsIphoneApp = t => t.page.addInitScript(() => {
+  Object.defineProperty(navigator, "userAgent", { get: () => "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
+  Object.defineProperty(navigator, "standalone", { get: () => true });
+});
 const TESTS = [
   /* rij 65: ‘Vandaag herhalen’ en het maanddoel (vanaf 1 februari 2027, nieuw uiterlijk) */
   { naam: "herhaalset-spelen", url: "?uiterlijk=nieuw", datum: "2027-02-10T12:00:00", op: ["telefoon", "laptop"], thema: ["licht", "donker"], stappen: async t => {
@@ -1689,6 +1716,48 @@ const TESTS = [
       await t.zie(".sck-av", "de rups"); await t.beeld("9-bedankt");
       await t.wacht(350); await t.klik("[data-dicht]"); await t.nietZie("#soortencheck", "de check na afsluiten");
       t.klopt(await t.app(() => ![...document.body.children].some(e => e.inert)), "de app is na de check niet meer te bedienen");
+  } },
+  /* twee apparaten staan tegelijk open: opslaan mag nooit over de nieuwere voortgang van het andere heen schrijven */
+  { naam: "opslaan-twee-apparaten", kern: true, op: ["telefoon"], stappen: async t => {
+      const db = await tweeSpelers(t); db[SP.A.id].prog = { v: 2, dexId: {} }; await db.speelAls(SP.A, ["das"]); await t.page.reload({ waitUntil: "load" }); await t.wacht(2500); await t.sluitPopups();
+      const op = db[SP.A.id]; t.klopt(op.prog && op.prog.dexId.das, "de eerste keer is niet opgeslagen");
+      const plaat = op.prog.dexId.das; op.prog = { ...op.prog, dexId: { das: plaat, otter: plaat, bever: plaat } };      // het andere apparaat speelt
+      await t.app(p => { const st = store.get(); st.dex.egel = p; store.set(st); online.syncSoon(); }, plaat); await t.wacht(1800);
+      t.klopt(Object.keys(op.prog.dexId).sort().join() === "bever,das,egel,otter", "voortgang van het andere apparaat overschreven: " + Object.keys(op.prog.dexId));
+      t.klopt((await db.nu()).dex === "bever,das,egel,otter", "de platen van het andere apparaat staan hier niet");
+  } },
+  /* een code van een andere speler: schoon verder als die speler, niets gemengd, en je kunt terug */
+  { naam: "koppelen-andere-speler", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      const db = await tweeSpelers(t); await db.speelAls(SP.A, ["das"]); await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups();
+      await t.gok(await t.doel()); await t.wacht(1500); await t.sluitPopups(); const soort = await t.app(() => S.target), A = db[SP.A.id], B = db[SP.B.id];
+      await t.app(() => Apparaat.invoer()); await t.page.fill("#apIn", "ABC234"); await t.klik("#apGo"); await t.wacht(300);
+      db.weiger = true; await t.klik("#apGo"); await t.wacht(1500);
+      t.klopt((await db.nu()).naam === "Speler A" && /niets veranderd/.test(await t.page.textContent("#apMsg")), "gewisseld terwijl de voortgang niet opgeslagen kon worden");
+      db.weiger = false; await t.klik("#apGo"); await t.wacht(300); await t.klik("#apGo"); await t.page.waitForFunction(() => (online.player() || {}).name === "Speler B"); await t.wacht(3500); await t.sluitPopups();
+      const n = await db.nu();
+      t.klopt(n.dex === "egel" && n.eerder === "Speler A", "de spelers zijn gemengd: " + JSON.stringify(n));
+      t.klopt(!B.dagen.length && !B.spellen.length && Object.keys(B.prog.dexId).join() === "egel", "speler B kreeg spellen of platen van speler A");
+      t.klopt(A.dagen.length && A.spellen.includes(soort) && A.prog.dexId.das && A.prog.dexId[soort], "de voortgang van speler A staat niet op de server");
+      await t.app(() => showProfiel()); await t.wacht(600); await t.sluitPopups(); await t.zie("#pfTerug", "‘Speel weer als Speler A’"); await t.beeld("terugknop");
+      await t.klik("#pfTerug"); await t.page.waitForFunction(() => (online.player() || {}).name === "Speler A"); await t.wacht(3500);
+      const w = await db.nu(); t.klopt(w.dex.split(",").includes("das") && !w.dex.includes("egel"), "terugwisselen klopt niet: " + JSON.stringify(w));
+  } },
+  /* de app op het iPhone-beginscherm start elke keer op hetzelfde adres, met dezelfde code */
+  { naam: "beginscherm-code-komt-niet-terug", kern: true, op: ["telefoon"], stappen: async t => {
+      const adres = t.page.url().split("?")[0] + "?koppel=ABC234"; await tweeSpelers(t); await alsIphoneApp(t); await t.app(() => localStorage.clear());
+      const open = async () => { await t.app(() => sessionStorage.clear()); await t.page.goto(adres, { waitUntil: "load" }); await t.wacht(2500); };
+      await open(); await t.zie("#apGo", "het koppelblad bij de eerste keer"); await t.klik("#apGo"); await t.page.waitForFunction(() => (online.player() || {}).name === "Speler B"); await t.wacht(800);
+      await open(); await t.wacht(5000); await t.nietZie("#apGo", "het koppelblad bij de tweede keer openen");
+      t.klopt(!/koppel=/.test(await t.app(() => location.search)), "de code blijft in het adres staan");
+  } },
+  { naam: "beginscherm-code-verlopen", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      const adres = t.page.url().split("?")[0] + "?koppel=ABC234"; await tweeSpelers(t, { verlopen: true }); await alsIphoneApp(t); await t.app(() => localStorage.clear());
+      const open = async () => { await t.app(() => sessionStorage.clear()); await t.page.goto(adres, { waitUntil: "load" }); };
+      await open(); await t.zie("#apGo", "het koppelblad"); await t.wacht(500); await t.klik("#apGo"); await t.wacht(600);
+      t.klopt(/Open Vestigia in Safari/.test(await t.page.textContent("#apMsg")), "geen uitleg bij een verlopen code"); await t.beeld("verlopen");
+      await t.klik("#apX"); await t.zie("#eerstKoppel", "‘Speel je al Vestigia?’ na het sluiten");
+      await open(); await t.zie("#eerstKoppel", "‘Speel je al Vestigia?’ bij de volgende keer openen"); await t.nietZie("#apGo", "het koppelblad met de verlopen code");
+      await t.klik("#eerstNieuw"); await t.zie(".uitleg", "de uitleg voor wie toch nieuw is");
   } },
   /* controle bij rij 185: hapert het ophalen van de voortgang, dan mag een bijna leeg apparaat de server niet overschrijven */
   { naam: "koppelen-haperend-internet", kern: true, op: ["telefoon"], stappen: async t => {
