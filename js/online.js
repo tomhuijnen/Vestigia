@@ -726,7 +726,7 @@ function vraagEerst(){
     el.innerHTML = `<div class="wk-kaart" role="dialog" aria-modal="true" aria-labelledby="eerstH">
         <h2 id="eerstH">${uit ? "Je bent hier uitgelogd" : "Speel je al Vestigia?"}</h2>
         <p>${uit ? "Dat gebeurde vanaf een ander apparaat. Log in met een code uit je mail, dan staan je naam en voortgang er meteen weer in." : oudAdres ? `Vestigia is verhuisd naar <b>${esc(Verhuis.adres())}</b>. Speelde je op het oude adres? Haal dan eerst je naam en voortgang op.` : `Heb je Vestigia al eerder gespeeld, op een ander apparaat of in je browser, en ben je hier uitgelogd? ${typeof Inlog !== "undefined" && Inlog.aan ? "Gebruik een koppelcode of log in met je e-mail" : "Koppel dan met een koppelcode"}, dan staan je naam en voortgang er meteen weer in.`}</p>
-        ${oudAdres && !uit ? `<button class="btn wk-door" id="eerstOud" type="button">Ja, haal mijn voortgang op</button>` : ""}
+        ${oudAdres && !uit ? `<button class="btn wk-door" id="eerstOud" type="button">Ja, haal alles op</button>` : ""}
         <button class="btn${uit || oudAdres ? " line" : ""} wk-door" id="eerstKoppel" type="button">Ja, ik heb een koppelcode</button>
         ${mail ? `<button class="btn${uit ? "" : " line"} wk-door" id="eerstMail" type="button">Ja, log in met mijn e-mail</button>` : ""}
         <button class="btn line wk-door" id="eerstNieuw" type="button">Nee, ik ben nieuw</button>

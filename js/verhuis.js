@@ -258,7 +258,7 @@ const Verhuis = (() => {
     $("vhH").textContent = haal && niets ? "Hier staat geen voortgang" : "Vestigia is verhuisd";
     $("vhBody").innerHTML = haal && niets
       ? `<p>In deze browser is nog niet gespeeld. Er is niets kwijt: je voortgang staat waar je eerder speelde.</p>
-         <p>${ios() ? "Speelde je in de app op je beginscherm? Open die en tik daar op <b>Verhuis mee</b>." : "Speelde je in een andere browser of op een ander apparaat? Open Vestigia daar en tik op <b>Verhuis mee</b>."}</p>
+         <p style="margin-top:10px">${ios() ? "Speelde je in de app op je beginscherm? Open die en tik daar op <b>Verhuis mee</b>." : "Speelde je in een andere browser of op een ander apparaat? Open Vestigia daar en tik op <b>Verhuis mee</b>."}</p>
          <div class="actions"><a class="btn" href="${esc(naar())}">Terug naar ${esc(adres)}</a></div>`
       : niets || al
       ? `<p>Je speelt nu op <b>${esc(adres)}</b>.${iosApp() ? " Open dat adres in Safari en zet Vestigia daar op je beginscherm." : ""}</p>${iosApp() ? "" : `<div class="actions"><a class="btn" href="${esc(naar())}">Openen</a></div>`}
