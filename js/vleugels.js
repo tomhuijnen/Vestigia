@@ -242,7 +242,7 @@ const Vleugels = (() => {
 
       const naam = { kerkuil: "Ku", ijsvogel: "Ij", zeearend: "Za" };
       let sprite = "";
-      const INSTANTIE = {};
+      const INSTANTIE = {}, KLEIN = {};
       for (const [soort, S] of Object.entries(SOORTEN)){
         const { pennen, hand, arm } = bouw(S), n = naam[soort];
         sprite += pennen.map((p, i) => `<g id="vl${n}P${i}">${p.veer}</g>`).join("") + `<g id="vl${n}H">${hand}</g><g id="vl${n}A">${arm}</g>`;
@@ -251,11 +251,17 @@ const Vleugels = (() => {
         const een = `<g transform="translate(${sx} ${sy}) scale(${k})"><g class="vl-schouder"><g transform="translate(${-sx} ${-sy})">`
           + `<g transform="translate(${px} ${py})"><g class="vl-pols"><g transform="translate(${-px} ${-py})">${pen}<use href="#vl${n}H"/></g></g></g>`
           + `<use href="#vl${n}A"/></g></g></g>`;
+        /* rij 290: klein (ranglijst, league, duel) als HTML-lagen, zonder losse vingers, druppels of dons. Zelfde maten: de schaal k
+           om de schouder zit al in de tekening, dus de pols schuift mee. Draaipunten in % van de laag (viewBox −95 −25 290 150). */
+        const oor = (x, y) => `transform-origin:${((x + 95) / 2.9).toFixed(3)}% ${((y + 25) / 1.5).toFixed(3)}%`;
+        const laag = inhoud => `<svg viewBox="-95 -25 290 150" aria-hidden="true" focusable="false"><g transform="translate(${sx} ${sy}) scale(${k}) translate(${-sx} ${-sy})">${inhoud}</g></svg>`;
+        const zij = kant => `<span class="vl-zij vl-${kant}"><span class="vl-schouder" style="${oor(sx, sy)}"><span class="vl-pols" style="${oor(sx + k * (px - sx), sy + k * (py - sy))}">${laag(pen + `<use href="#vl${n}H"/>`)}</span>${laag(`<use href="#vl${n}A"/>`)}</span></span>`;
+        KLEIN[soort] = zij("l") + zij("r");
         const ex = S.extra || {};
         INSTANTIE[soort] = `<g class="vl-l"><g class="vl-glans">${een}</g>${ex.l || ""}</g><g class="vl-r" transform="translate(100 0) scale(-1 1)"><g class="vl-glans">${een}</g>${ex.r || ""}</g>`;
       }
       sprite = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>${verloopDefs.join("")}${sprite}</defs></svg>`;
-      return { sprite, INSTANTIE };
+      return { sprite, INSTANTIE, KLEIN };
 
   }
 
@@ -384,7 +390,7 @@ const Vleugels = (() => {
     document.body.insertAdjacentHTML("afterbegin", t.sprite);
     const st = document.createElement("style"); st.id = "vleugelBeweging"; st.textContent = beweging();
     document.head.appendChild(st);
-    return (klaar = t.INSTANTIE);
+    return (klaar = t);
   }
   /* html (avatar met of zonder levelring) met vleugels erachter; onbekende of lege soort: html ongewijzigd */
   function om(html, soort, maat){
@@ -393,8 +399,8 @@ const Vleugels = (() => {
        slag liet soms ±10 s op zich wachten. Nu start elke vleugel 0,3–2 s vóór een slag (de slag begint op SLAG_START);
        de spreiding houdt een ranglijst vol vleugels ongelijk, daarna blijft het een rustige slag af en toe. */
     const fase = SLAG_START[soort] - (.3 + Math.random() * 1.7);
-    const inst = maak(), d = (-fase).toFixed(2);
-    return `<span class="vleugels ${maat || "groot"}" data-vl="${soort}" style="--d:${d}s"><svg class="vleugel-laag" viewBox="-95 -25 290 150" aria-hidden="true" focusable="false">${inst[soort]}</svg>${html}</span>`;
+    const t = maak(), d = (-fase).toFixed(2);
+    return `<span class="vleugels ${maat || "groot"}" data-vl="${soort}" style="--d:${d}s">${maat === "klein" ? `<span class="vleugel-laag" aria-hidden="true">${t.KLEIN[soort]}</span>` : `<svg class="vleugel-laag" viewBox="-95 -25 290 150" aria-hidden="true" focusable="false">${t.INSTANTIE[soort]}</svg>`}${html}</span>`;
   }
   /* update 152 (a): vleugels buiten beeld staan stil (scheelt tekenwerk op de iPhone, vooral in lange ranglijsten) */
   if (typeof IntersectionObserver !== "undefined" && typeof document !== "undefined"){

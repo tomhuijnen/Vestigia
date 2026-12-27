@@ -252,6 +252,12 @@ let menuOpen = false;
 /* zonder spelersnaam: een poppetje in plaats van een avatar */
 const POPPETJE = `<svg class="avatar kop" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#edfbe2"/><circle cx="50" cy="40" r="15" fill="#4b7a5e"/><path d="M22 84c4-16 15-24 28-24s24 8 28 24" fill="#4b7a5e"/></svg>`;
 function renderMenu(){
+  /* een snel antwoord van de server kan er eerder zijn dan js/profiel.js en js/league.js; dan tekenen we het menu zodra alles er is
+     (gezien op een iPhone op 2 december en in de repetitie van 27 december) */
+  if (typeof Profiel === "undefined" || typeof League === "undefined"){
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderMenu, { once: true });
+    return;
+  }
   const cur = VIEW;
   const nl = online.enabled && online.player() ? League.cached().length : 0;
   $("menuLeagueN").textContent = nl ? String(nl) : "";

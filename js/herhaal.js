@@ -62,6 +62,7 @@ const Herhaal = (() => {
   }
   const gedaan = h => h.s.filter(x => x[0] in h.uit).length;
   const nog = () => { const h = set(); return h ? h.s.length - gedaan(h) : 0; };
+  const kaartKlaar = () => !!set();                      // is er vandaag een kaart om te laten zien (ook ‘Klaar met herhalen’)
   /* een casus uit de set is af (goed, fout of opgegeven): aangeroepen vanuit recordLog */
   function geteld(){
     if (!bezig()) return;
@@ -101,6 +102,15 @@ const Herhaal = (() => {
     } catch(e){}                                  // 104 nog niet gedraaid, of geen internet
   }
 
+  /* het doel telt vanaf het moment dat het vastligt: leg het dus vast bij het openen, vóór de eerste casus van de maand */
+  let vastOm = 0;
+  function vastleggen(){
+    if (document.visibilityState === "hidden" || doelNu() || Date.now() - vastOm < 60000) return;
+    vastOm = Date.now(); haal();
+  }
+  setTimeout(vastleggen, 0);
+  document.addEventListener("visibilitychange", vastleggen);
+
   /* drie vakjes: goed = vinkje, niet gevonden = streepje (geen rood: herhalen mag misgaan), nu = open rand */
   function vakjes(h){
     const klaar = gedaan(h), nu = bezig() && S.status === "playing" ? klaar : -1, uit = h.s.filter(x => x[0] in h.uit).map(x => h.uit[x[0]]);
@@ -117,11 +127,11 @@ const Herhaal = (() => {
   }
   function kaart(h){
     const klaar = gedaan(h), af = klaar >= h.s.length, n = h.s.length;
-    const open = openOefen(), lopend = open && open.herhaal;
+    const open = openOefen(), lopend = open && open.herhaal, eerst = !!open && !lopend;     // eerst: er staat nog een gewone oefencasus open
     return `<div class="hh-kaart${af ? " af" : ""}">
       <div class="hh-kop"><h2>${af ? "Klaar met herhalen" : "Vandaag herhalen"}</h2>${vakjes(h)}</div>
-      <p>${af ? "Morgen staat er een nieuwe set klaar. Verder oefenen kan altijd." : klaar ? `Nog ${n - klaar} te gaan.` : `${n === 3 ? "Drie soorten" : n === 2 ? "Twee soorten" : "Eén soort"} die je nog eens mag zien, gekozen uit wat jij eerder speelde.`}</p>
-      ${af ? "" : `<button type="button" class="btn hh-start" id="hhStart">${lopend ? "Verder" : klaar ? "Volgende soort" : "Begin met herhalen"} ${PIJL}</button>`}
+      <p>${af ? "Morgen staat er een nieuwe set klaar. Verder oefenen kan altijd." : eerst ? "Je hebt nog een oefencasus openstaan. Maak die eerst af, dan staat je set klaar." : klaar ? `Nog ${n - klaar} te gaan.` : `${n === 3 ? "Drie soorten" : n === 2 ? "Twee soorten" : "Eén soort"} die je nog eens mag zien, gekozen uit wat jij eerder speelde.`}</p>
+      ${af ? "" : `<button type="button" class="btn hh-start" id="hhStart">${lopend ? "Verder" : eerst ? "Naar je oefencasus" : klaar ? "Volgende soort" : "Begin met herhalen"} ${PIJL}</button>`}
       ${doel()}</div>`;
   }
   let gehaaldOm = 0;
@@ -178,5 +188,5 @@ const Herhaal = (() => {
   function na(){ uitslag(); teken(); }
   const r = render; render = function(){ const u = r.apply(this, arguments); na(); return u; };
   const kop = renderKop; renderKop = function(){ const u = kop.apply(this, arguments); teken(); return u; };
-  return { doelNu, nog, teken, volgende, geteld, samen, haal, START, stand: d => { if (demo){ Object.assign(demo.doel, d.doel || {}); if (d.klaar !== undefined){ const h = set(); h.uit = {}; h.s.slice(0, d.klaar).forEach((x, i) => h.uit[x[0]] = i === 1 ? 0 : 1); } } teken(); } };
+  return { doelNu, nog, kaartKlaar, teken, volgende, geteld, samen, haal, START, stand: d => { if (demo){ Object.assign(demo.doel, d.doel || {}); if (d.klaar !== undefined){ const h = set(); h.uit = {}; h.s.slice(0, d.klaar).forEach((x, i) => h.uit[x[0]] = i === 1 ? 0 : 1); } } teken(); } };
 })();

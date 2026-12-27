@@ -518,7 +518,10 @@ const Profiel = (() => {
   }
   function codeTip(){
     const box = $("codeTip"); if (!box) return;
-    box.hidden = !(p() && !lees(K.code));
+    /* rij 280: nooit vóór de casus van vandaag, en pas vanaf je derde gespeelde dagcasus */
+    const st = store.get();
+    let n = 0; for (let i = todayIndex(); i >= 0 && n < 3; i--) if (eersteModus(st, i) !== null) n++;
+    box.hidden = !(p() && !lees(K.code) && n >= 3 && eersteModus(st, todayIndex()) !== null);
   }
   $("codeTipCopy").addEventListener("click", () => { kopieerCode($("codeTipMsg")); setTimeout(() => { $("codeTip").hidden = true; }, 2500); });
   $("codeTipLater").addEventListener("click", () => { zet(K.code, 1); $("codeTip").hidden = true; });
@@ -546,7 +549,7 @@ const Profiel = (() => {
     const n = Levels.tokens();
     if (n === null) return "";
     return `<details class="pftoken"${tokenOpen ? " open" : ""}><summary>${herstelMunt(22)}<span><b>${n}</b> / 2 <small>${n === 1 ? "hersteltoken" : "hersteltokens"}</small></span></summary>
-      <p>Met een hersteltoken mag je bij de dwaalgast een foute vraag nog één keer beantwoorden. Je krijgt er een bij level 20, 40, 60 enzovoort, en heel soms als cadeau. Je kunt er hooguit 2 tegelijk hebben.</p></details>`;
+      <p>Met een hersteltoken mag je bij de dwaalgast een foute vraag nog één keer beantwoorden. Je krijgt er een bij level 20, 40, 60 enzovoort, en heel soms als cadeau. Je kunt er hooguit 2 tegelijk hebben. Krijg je er nog een, dan worden dat 50 eikels.</p></details>`;
   }
   document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("pftoken")) tokenOpen = e.target.open; }, true);
   async function render(){
