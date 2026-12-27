@@ -158,6 +158,8 @@ const Uiterlijk = (() => {
         list.classList.toggle("nw-podium", ja);
         const plek = ja && list.querySelectorAll(":scope > li.podium.p1").length === 1 ? [2, 1, 3] : [1, 2, 3];
         top.forEach((li, i) => { for (const k of [1, 2, 3]) li.classList.toggle("nw-k" + k, ja && plek[i] === k); });
+        /* in de smalle podiumkaart past ‘6 van 7 dagcasussen gedetermineerd’ niet; daar kort (repetitie 27 dec) */
+        if (ja) top.forEach(li => li.querySelectorAll(".who > span").forEach(x => { const m = /^(\d+ van \d+) dagcasus(sen)? gedetermineerd$/.exec(x.textContent.trim()); if (m){ x.title = x.textContent.trim(); x.textContent = m[1] + " goed"; } }));
       } catch(e){}
       return r;
     };

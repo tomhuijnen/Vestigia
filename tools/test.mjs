@@ -413,6 +413,25 @@ const TESTS = [
       const r = await t.app(async () => { localStorage.setItem("vestigia:wrapped-gezien", "1"); const voor = Wrapped.netGezien(); await Wrapped.open(); const na = Wrapped.netGezien(); Wrapped.sluit(); return { voor, na }; });
       t.klopt(!r.voor && r.na, "netGezien: " + JSON.stringify(r));
   } },
+  /* repetitie 27 december: na ‘Je week’ gaf Vesti een JavaScript-fout zodra de melding dichtging */
+  { naam: "januari-vesti-na-weekmelding", url: "?uiterlijk=nieuw&vesti=demo&week=demo", datum: "2027-01-04T10:00:00+01:00", op: ["telefoon", "laptop"], stappen: async t => {
+      await t.app(() => { document.body.insertAdjacentHTML("beforeend", '<div id="proefPop" class="overlay pop" style="display:grid"><div class="sheet">Proef</div></div>'); Vesti.melding("week", $("proefPop")); });
+      await t.wacht(500); await t.zie(".vesti-plek", "Vesti bij de melding");
+      await t.app(() => $("proefPop").remove()); await t.wacht(500); await t.nietZie(".vesti-kijkt, .vesti-opzij", "Vesti na het sluiten");
+  } },
+  { naam: "januari-wrapped-terug-na-geen-internet", op: ["telefoon"], datum: "2027-01-01T10:00:00+01:00", stappen: async t => {
+      const komt = async () => { await t.page.reload(); await t.wacht(9000); return t.app(() => { const w = document.querySelector("#wrapped"); return !!w && !w.hidden; }); };
+      await t.app(() => { const s = store.get(); s.log = [{ m: "daily", s: "das", k: 0, w: true, p: 1, n: 1, t: Date.parse("2026-12-10T12:00:00+01:00"), d: 34, up: 1 }]; store.set(s); });
+      t.klopt(await komt(), "de Wrapped komt niet vanzelf");
+      await t.klik("#wrUitpakken"); await t.wacht(1800); await t.klik("#wrDicht");      // de server is geblokkeerd: ophalen mislukt
+      t.klopt(await komt(), "na een mislukte poging komt de Wrapped dezelfde dag niet terug");
+  } },
+  { naam: "januari-podium-tekst-past", datum: "2027-01-04T10:00:00+01:00", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.tab("rank"); await t.sluitPopups();
+      const r = await t.app(() => { const l = $("rankList"); l.innerHTML = ["Boommarter", "Ringslang", "Kwartel", "Das"].map((n, i) => `<li data-n="${n}" data-pos="${i + 1}"><span class="pos">${i + 1}</span><span class="who"><b>${n}</b><span>${27 - i} van 31 dagcasussen gedetermineerd</span></span><span class="pts">${90 - i}<small>punten</small></span></li>`).join(""); podium(l);
+        const s = [...l.querySelectorAll(".who > span")]; return { tekst: s.map(x => x.textContent), past: s.slice(0, 3).every(x => x.scrollWidth <= x.clientWidth + 1) }; });
+      t.klopt(r.past && r.tekst[0] === "27 van 31 goed" && /dagcasussen gedetermineerd/.test(r.tekst[3]), JSON.stringify(r)); await t.beeld("podium");
+  } },
   { naam: "januari-spelregels-maandranglijst", datum: "2027-01-04T10:00:00+01:00", op: ["telefoon"], stappen: async t => {
       t.klopt(await t.app(() => !$("helpMaand").hidden), "de maandranglijst ontbreekt in de Spelregels");
   } },
