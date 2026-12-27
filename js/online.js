@@ -60,7 +60,7 @@ const online = (() => {
   let logBusy = false;
   async function uploadLog(p){
     if (logBusy || !p) return;
-    logBusy = true;
+    logBusy = true; let verstuurd = false;
     try {
       for (let ronde = 0; ronde < 10; ronde++){
         const open = (store.get().log || []).filter(e => !e.up && GAME[e.m]).slice(0, 200);
@@ -75,11 +75,12 @@ const online = (() => {
                    /* update 29a (SQL 024): de foute gokken, voor Vestigia Wrapped (‘je nemesis’, ‘meest verwarde soorten’) */
                    ...(Array.isArray(e.f) ? { f: e.f.slice(0, 10) } : {}) }; });
         await rpc("submit_games", { p_id: p.id, p_key: p.key, p_games: games });
-        const sent = new Set(open.map(logKey)), st = store.get();
+        verstuurd = true; const sent = new Set(open.map(logKey)), st = store.get();
         st.log = (st.log || []).map(e => sent.has(logKey(e)) ? Object.assign({}, e, { up: 1 }) : e);
         store.set(st);
       }
     } catch(e){} finally { logBusy = false; }
+    if (verstuurd && typeof Org !== "undefined" && Org.data()) Org.haal();      // rij 190: je eigen casus telt meteen mee op de kaart
   }
   let syncT, opslagGemeld = false;
   /* bugcheck 15 december (C3): online.js laadt vóór profiel.js; een snel RPC-antwoord bij de eerste keer laden van een
