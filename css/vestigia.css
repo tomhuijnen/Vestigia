@@ -2027,7 +2027,7 @@ html.donker .bel.spelersduel:not(.later) .bol{box-shadow:0 6px 18px rgba(0,0,0,.
 .wkdelta.op{background:#e3f3e6; color:#2e6b43}
 .wkdelta.af{background:#f6e6df; color:#9a4a2c}
 .wkdelta.gelijk{background:var(--none); color:var(--ink-2)}
-.wkdelta .sr, .wkmeer .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.orgdag .sr, .wkdelta .sr, .wkmeer .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 .wkmeer{justify-self:start; margin:-2px 0 0 4px; font-size:.9rem}
 .wkkroonnoot, .wkuitleg{margin:0; text-align:left; width:100%}
 .wkkroonnoot .lgkroon{display:inline-block; width:18px; height:12px; vertical-align:-1px; margin-right:4px}
@@ -3396,6 +3396,16 @@ html.donker .verhuisbalk{background:#18241d}
 .orgteller{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
 .orgteller b{font-family:var(--display); font-size:1.9rem; font-weight:900; line-height:1.1; font-variant-numeric:lining-nums}
 .orgteller span{color:var(--ink-2)}
+/* de kaart onder de dagcasus */
+.orgdag{all:unset; position:relative; box-sizing:border-box; width:100%; display:flex; align-items:center; gap:12px; margin:0 0 16px; padding:12px 14px; cursor:pointer; background:var(--leaf, #fff); color:var(--ink); border:1px solid var(--rule); border-radius:var(--r-l, 16px); box-shadow:var(--schaduw, none)}
+.orgdag:focus-visible{outline:3px solid var(--green); outline-offset:2px}
+.orgdag .od-ic{flex:none; display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:var(--mint); color:var(--green)}
+.orgdag .od-deel{display:grid; gap:2px; min-width:0; align-content:center}
+.orgdag .od-in{flex:1; min-width:0; display:grid; gap:2px; font-size:.92rem; line-height:1.35; color:var(--ink-2)}
+.orgdag .od-naam{font-size:1rem; font-weight:800; color:var(--ink); overflow-wrap:anywhere} .orgdag .od-in span b{color:var(--ink)}
+.orgdag .od-thema{display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 10px} .orgdag .od-thema i{font-style:normal; font-variant-numeric:tabular-nums}
+.orgdag .orgbalk{height:6px; margin-top:3px} .orgdag .od-pijl{flex:none; color:var(--ink-2)}
+@media (min-width:881px){ .orgdag{padding:14px 20px} .orgdag .od-in:has(.od-thema){grid-template-columns:1fr 1fr; gap:0 32px} }
 .orgweken{list-style:none; margin:4px 0 0; padding:0; display:flex; gap:8px; align-items:flex-end}
 .orgweken li{flex:1 1 0; min-width:0; max-width:64px; display:grid; justify-items:center; gap:3px; font-variant-numeric:tabular-nums}
 .orgweken .ow-n{font-weight:800; font-size:.9rem}
@@ -3437,6 +3447,7 @@ html.donker .verhuisbalk{background:#18241d}
 .nodig .row2,#pfOrgForm{display:flex; gap:8px}
 :is(.nodig .row2,#pfOrgForm) input{flex:1 1 0; min-width:0; box-sizing:border-box; padding:11px 12px; font:inherit; font-size:1rem; color:var(--ink); background:var(--leaf); border:1.5px solid var(--rule); border-radius:10px}
 :is(.nodig .row2,#pfOrgForm) .btn{flex:none}
+.nodig .ndmail{flex-direction:column} .uitleg.nodig .row2.ndmail #ndMail{flex:none; width:100%}      /* een heel adres moet erin passen */
 #pfOrgForm input{text-transform:uppercase} #pfOrgForm input::placeholder{text-transform:none}
 .nodig .msg:empty{display:none} .nodig .msg{line-height:1.4}
 .nodig .aplet{text-align:left; margin:0; max-width:none} .ndcode{font-family:var(--display); letter-spacing:.06em; white-space:nowrap}

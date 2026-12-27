@@ -2701,6 +2701,26 @@ const TESTS = [
       await t.klik('#orgTabs [data-t="samen"]'); t.klopt(/Focusthema: amfibieën/.test(await t.app(() => $("orgBody").innerText)), "het nieuwe thema staat er niet"); await t.beeld("samen");
       t.klopt(await t.app(() => document.documentElement.scrollWidth <= innerWidth), "het scherm schuift opzij");
   } },
+  /* rij 280: de kaart onder de dagcasus, alleen voor een lid */
+  { naam: "organisatie-dagkaart", kern: true, url: "?org=demo&rol=speler&uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
+      const tekst = () => t.app(() => $("orgDag") ? $("orgDag").innerText.replace(/\s+/g, " ") : null);
+      await t.zie("#orgDag", "de kaart van je organisatie onder de dagcasus"); await t.beeld("kaart");
+      let k = await tekst(); t.klopt(/De Voorbeek 9 van 12 speelden deze week Focusthema vleermuizen 74\/120/.test(k), "de kaart klopt niet: " + k);
+      t.klopt(await t.app(() => [...document.querySelectorAll("#orgDag .od-deel > span:not(.orgbalk)")].every(x => x.offsetHeight < 30)), "een regel op de kaart breekt af");
+      t.klopt(await t.app(() => $("nwHeld").nextElementSibling === $("orgDag") && document.documentElement.scrollWidth <= innerWidth), "de kaart staat niet onder de dagcasuskaart, of het scherm schuift opzij");
+      const zet = (f, a) => t.app(([f, a]) => { const d = Org.data(); new Function("d", "a", f)(d, a); Org.dagkaart(); }, [f, a]);
+      await zet("d.week.actief = 0"); k = await tekst(); t.klopt(/Nog niemand speelde deze week/.test(k), "maandagochtend klopt niet: " + k);
+      await zet("d.week.actief = 12"); k = await tekst(); t.klopt(/Iedereen speelde deze week/.test(k), "iedereen klopt niet: " + k);
+      await zet("d.week.van = '2020-01-06'"); k = await tekst(); t.klopt(!/deze week/.test(k), "het aantal van een oude week blijft staan: " + k);
+      await zet("delete d.focus"); k = await tekst(); t.klopt(/Bekijk wat jullie samen doen/.test(k) && !/undefined|null/.test(k), "zonder thema en aantal klopt de kaart niet: " + k);
+      await t.klik("#orgDag"); await t.zie("#orgBody"); t.klopt(await t.app(() => VIEW === "org" && scrollY === 0 && !!$("orgWeg")), "de kaart opent ‘Mijn organisatie’ niet");
+      await t.app(() => { goDaily(); startFree({ g: null, nieuw: false }); }); await t.wacht(300); await t.nietZie("#orgDag", "de kaart bij het oefenen");
+      await t.app(() => goDaily()); await t.wacht(300); await t.zie("#orgDag", "de kaart terug bij de dagcasus");
+  } },
+  { naam: "organisatie-dagkaart-klein", url: "?org=demo&klein=1&uiterlijk=nieuw", op: ["telefoon"], stappen: async t => {
+      await t.zie("#orgDag"); const k = await t.page.innerText("#orgDag"); t.klopt(!/deze week|3 spelers/.test(k) && /Focusthema/.test(k), "onder vijf leden staat er toch een aantal: " + k); await t.beeld("kaart");
+  } },
+  { naam: "organisatie-dagkaart-losse-speler", url: "?uiterlijk=nieuw", op: ["telefoon"], stappen: async t => { await t.nietZie("#orgDag", "de organisatiekaart bij een losse speler"); } },
   { naam: "organisatie-rustig", url: "?org=demo&rol=speler&stand=rustig", thema: ["licht", "donker"], stappen: async t => {
       await t.nietZie('#tabbar [data-tab="rank"]', "de ranglijst"); await t.beeld("dagcasus");
       t.klopt(await t.app(() => !document.querySelector('#tiles [data-tile="week"], #tiles [data-tile="league"]')), "een ranglijsttegel staat er nog");
@@ -2763,11 +2783,11 @@ const TESTS = [
       t.klopt(/Dassenburcht nodigt je uit/.test(tekst) && /Adviesbureau De Voorbeek/.test(tekst) && /collega’s zien je spelersnaam/.test(tekst) && !/manager/i.test(tekst) && !(await t.page.locator("#eerstH").count()), "de kaart klopt niet: " + tekst);
       await t.klik("#ndAl"); await t.zie("#ndKoppel"); await t.beeld("speelt-al"); await t.klik("#ndTerug");
       await t.klik("#ndMee"); t.klopt(/minstens 2 tekens/.test(await t.page.textContent("#ndMsg")), "een lege naam mag");
-      await t.page.fill("#ndNaam", "Kikkervisje"); await t.klik("#ndMee"); await t.zie("#ndMail"); await t.beeld("werkmail");
+      await t.page.fill("#ndNaam", "Kikkervisje"); await t.klik("#ndMee"); await t.zie("#ndMail"); t.klopt(await t.app(() => $("ndMail").offsetWidth) > 230, "in het vak voor de werkmail past geen heel adres"); await t.beeld("werkmail");
       await t.page.fill("#ndMail", "geen adres"); await t.klik("#ndStuur"); t.klopt(/geldig e-mailadres/.test(await t.page.textContent("#ndMsg")), "een ongeldig adres mag");
       await t.page.fill("#ndMail", "jan@voorbeek.nl"); await t.klik("#ndStuur"); await t.zie("#ndCijfers"); await t.beeld("code"); await t.page.fill("#ndCijfers", "123456"); await t.wacht(300);
       t.klopt(/aanvraag is verstuurd[\s\S]*je aanvraag goedkeurt/.test(await t.app(() => document.querySelector(".nodig").innerText)), "de aanvraag is niet verstuurd"); await t.beeld("wacht");
-      await t.klik("#ndDoor"); await t.wacht(700); t.klopt(await t.app(() => /Welkom bij Vestigia/.test(document.querySelector(".uitleg").innerText)), "de uitleg komt niet na de uitnodiging");
+      await t.klik("#ndDoor"); await t.wacht(700); t.klopt(await t.app(() => /Stap 1 van 4/i.test(document.querySelector(".uitleg").innerText)), "na de uitnodiging hoort meteen stap 1 van de uitleg te komen, zonder tweede welkom");
       t.klopt(await t.app(() => document.documentElement.scrollWidth <= innerWidth), "het scherm schuift opzij");
   } },
   { naam: "uitnodigen-verlopen", url: "?uitnodiging=demo&werkt=niet", speler: false, op: ["telefoon"], stappen: async t => {
@@ -2820,6 +2840,31 @@ const TESTS = [
       await klaar(true, false); t.klopt(await open("ABCDEFGHJK") === null, "een aangenomen uitnodiging komt in de browser terug");
       await klaar(false, true); t.klopt(await open("ABCDEFGHJK") === null, "een afgewezen uitnodiging komt in de app terug");
       await klaar(false, false); t.klopt(await open("ABCDEFGHJK") === '"ABCDEFGHJK"', "in de browser kun je een geweigerde link niet opnieuw openen");
+  } },
+  /* 27 dec, zelf doorgelopen: afgebroken inloggen, een verkeerd getypte code, afronden na ‘Later’ en weggaan */
+  { naam: "uitnodigen-haperingen", kern: true, op: ["telefoon"], speler: false, stappen: async t => {
+      const org = { naam: "Bureau Proef", stand: "standaard", schakelaars: { ranglijst: true, duels: true }, rechten: [], openbaar: { aan: false, mag: false } }; let bij = null;
+      await t.page.route(/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: 'window.VESTIGIA_CONFIG = { supabaseUrl: "https://proef.supabase.co", supabaseKey: "sb_publishable_x", inloggen: true, organisatie: true };' }));
+      await t.page.route(/proef\.supabase\.co/, r => { const f = r.request().url().split("/").pop(), a = r.request().postDataJSON() || {}, H = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+        if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: H });
+        const geef = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: H, body: JSON.stringify(d) });
+        if (f === "organisatie_uitnodiging") return geef(a.p_code === "ABCDEFGHJK" ? { ok: true, soort: "collega", van: "Otter", naam: org.naam, ranglijst: true } : { ok: false, reden: "onbekend" });
+        if (f === "register_player2") return geef({ ok: true, id: "11111111-1111-4111-8111-111111111111", name: a.p_name });
+        if (f === "register_invite") return geef(true);
+        if (f === "organisatie_verlaten"){ bij = null; return r.fulfill({ status: 204, headers: H }); }
+        if (f === "mijn_organisatie") return geef(bij);
+        return geef({ message: "bestaat niet" }, 404); });
+      await t.page.goto(t.page.url().split("?")[0] + "?uitnodiging=abcde-fghjk"); await t.page.waitForSelector("#ndNaam", { timeout: 20000 });
+      await t.klik("#ndAl"); await t.klik("#ndLogin"); await t.zie("#appPop"); await t.app(() => { $("appPop").hidden = true; }); await t.wacht(700);
+      await t.zie("#ndLogin", "de kaart ‘Je speelt al’ na het sluiten van het inlogscherm"); await t.klik("#ndTerug"); await t.zie("#ndNaam");
+      await t.page.fill("#ndNaam", "Nieuweling"); await t.klik("#ndMee"); await t.zie("#ndMail"); await t.klik("#ndLater"); await t.wacht(500);
+      await t.klik(".uitleg button:has-text('Overslaan')"); await t.wacht(500); await t.sluitPopups(); await t.app(() => showProfiel()); await t.wacht(300); await t.klik("#pfOrgRond");
+      await t.zie("#ndMail", "meteen de werkmail na ‘Rond af’"); await t.klik("#ndNiet2"); await t.nietZie(".nodig"); await t.zie("#pfOrgCode", "het vak voor een code na ‘Nee, bedankt’");
+      await t.page.fill("#pfOrgCode", "ZZZZZ-ZZZZZ"); await t.klik("#pfOrgForm button"); await t.wacht(300);
+      t.klopt(/code klopt niet/.test(await t.page.textContent("#pfOrgMsg")) && !(await t.page.locator(".nodig").count()), "een verkeerd getypte code hoort bij het vak zelf een melding te geven");
+      bij = org; await t.app(async () => { await Org.haal(); Org.toon(); }); await t.wacht(300);
+      await t.app(() => { document.body.style.minHeight = "3000px"; window.scrollTo(0, 500); $("orgWeg").click(); }); await t.klik("#ndWel"); await t.wacht(500);
+      t.klopt(await t.app(() => VIEW === "game" && scrollY === 0), "na weggaan staat het scherm niet bovenaan de dagcasus");
   } },
   { naam: "uitnodigen-staat-uit", op: ["telefoon"], stappen: async t => {
       await t.app(() => { localStorage.setItem("vestigia:uitnodiging", '"ABCDEFGHJK"'); localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-4111-8111-111111111111", key: "a", name: "Proef" })); });

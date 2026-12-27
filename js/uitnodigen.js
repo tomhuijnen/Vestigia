@@ -105,7 +105,9 @@ const Nodig = (() => {
       if (demo) return;
       if (el) el.remove(); el = null; f();
       const pop = $("appPop"), door = sluitKaart; sluitKaart = null;
-      const mo = new MutationObserver(() => { if (pop.hidden){ mo.disconnect(); setTimeout(() => door(true), 400); } });
+      /* dicht zonder in te loggen: terug naar de uitnodiging, anders begint iemand die al speelt opnieuw als nieuwe speler */
+      const klaar = () => { if (!pop.hidden) return; mo.disconnect(); if (p()) return door(true); sluitKaart = door; alKaart(i); };
+      const mo = new MutationObserver(() => { if (pop.hidden) setTimeout(klaar, 400); });
       mo.observe(pop, { attributes: true, attributeFilter: ["hidden"] });
     };
     if ($("ndLogin")) $("ndLogin").onclick = verder(() => Inlog.login());
@@ -141,25 +143,26 @@ const Nodig = (() => {
   }
 
   /* voorgedragen door een collega: werkmail bevestigen, dan wacht de aanvraag op de manager */
-  function mailKaart(i, nieuw, mail){
+  function mailKaart(i, nieuw, mail, afronden){      // afronden: na ‘Later’ terug via Mijn profiel, dan mag je ook nog nee zeggen
     kaart(`<h2 id="ndH">Nog één stap: je werkmail</h2>
       <p>Daarmee kan de manager van <b>${esc(i.naam)}</b> je aanvraag goedkeuren. We sturen er een code heen om het adres te controleren.</p>
       <form id="ndForm" novalidate><label class="flab" for="ndMail">Werkmail</label>
-        <div class="row2"><input id="ndMail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(mail || "")}"><button class="btn" id="ndStuur" type="submit">Stuur code</button></div></form>
+        <div class="row2 ndmail"><input id="ndMail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(mail || "")}"><button class="btn" id="ndStuur" type="submit">Stuur code</button></div></form>
       <span class="msg" id="ndMsg" aria-live="polite"></span>
-      <button class="linklike" id="ndLater" type="button">Later</button>`);
+      <div class="ndlinks"><button class="linklike" id="ndLater" type="button">Later</button>${afronden ? `<button class="linklike" id="ndNiet2" type="button">Nee, bedankt</button>` : ""}</div>`);
+    if (afronden) $("ndNiet2").onclick = () => { wis(); dicht(); teken(); };
     $("ndLater").onclick = () => { if (demo) wis(); else zet(K.later, { naam: i.naam }); dicht(); toast("Je speelt nu zonder organisatie. Afronden kan in Mijn profiel."); };
     $("ndForm").onsubmit = async e => {
       e.preventDefault();
       const m = $("ndMail").value.trim().toLowerCase(), k = $("ndStuur");
       if (!Inlog.mail.GELDIG.test(m)){ zeg("Vul een geldig e-mailadres in, bijvoorbeeld naam@bedrijf.nl."); $("ndMail").focus(); return; }
       k.disabled = true; zeg("Even geduld…");
-      try { const c = demo ? "123456" : await Inlog.mail.stuur(m); if (k.isConnected) codeKaart(i, nieuw, m, c); }
+      try { const c = demo ? "123456" : await Inlog.mail.stuur(m); if (k.isConnected) codeKaart(i, nieuw, m, c, afronden); }
       catch(x){ if (k.isConnected){ k.disabled = false; zeg(Inlog.mail.fout(x, "De code versturen lukte niet. Probeer het opnieuw.")); } }
     };
     setTimeout(() => { if ($("ndMail")) $("ndMail").focus({ preventScroll: true }); }, 60);
   }
-  function codeKaart(i, nieuw, mail, testcode){
+  function codeKaart(i, nieuw, mail, testcode, afronden){
     kaart(`<h2 id="ndH">Vul je code in</h2>
       <p>${testcode ? "In de echte app gaat er nu een code van 6 cijfers naar" : "We stuurden een code van 6 cijfers naar"} <b class="inmail">${esc(mail)}</b>.</p>
       ${testcode ? `<p class="aplet"><b>Testversie, geen mail.</b> Je code is <b>${esc(testcode)}</b>.</p>` : ""}
@@ -167,7 +170,7 @@ const Nodig = (() => {
         <div class="row2"><input id="ndCijfers" class="apin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456"><button class="btn" id="ndGo" type="submit">Verstuur</button></div></form>
       <span class="msg" id="ndMsg" aria-live="polite"></span>
       <p class="wk-fijn">Geen mail? Kijk ook bij ongewenste e-mail.</p><button class="linklike" id="ndAnder" type="button">Ander adres of nieuwe code</button>`);
-    $("ndAnder").onclick = () => mailKaart(i, nieuw, mail);
+    $("ndAnder").onclick = () => mailKaart(i, nieuw, mail, afronden);
     const inp = $("ndCijfers"); let bezig = false, pas = null;      // de code werkt één keer; mislukt de aanvraag daarna, dan proberen we het met hetzelfde bewijs
     const ga = async () => {
       const c = inp.value.replace(/\D/g, ""), k = $("ndGo");
@@ -210,7 +213,8 @@ const Nodig = (() => {
     if (!aan || !code() || !p() || el || net && !zelf || !zelf && lees(K.later)) return;
     let i; try { i = await info(); } catch(e){ if (zelf) toast("Daar is internet voor nodig."); return; }
     if (!demo) await Org.haal();
-    return open(() => i.ok ? spelerKaart(i) : werktNiet(i));
+    const verder = lees(K.later) && i.soort === "collega" && kanMail() && !Org.data();      // al ‘Doe mee’ gekozen: meteen door naar de werkmail
+    return open(() => !i.ok ? werktNiet(i) : verder ? mailKaart(i, false, "", true) : spelerKaart(i));
   }
   /* net een naam gekozen, vóór de eerste uitslag naar de server gaat (js/online.js): de uitnodiging van een manager meteen aannemen */
   async function naNaam(){
@@ -251,9 +255,14 @@ const Nodig = (() => {
     if ($("pfOrgIn")) $("pfOrgIn").onclick = async () => {
       try { await online.rpc("organisatie_aanvraag", args({ p_weg: true })); zet(K.wacht, null); teken(); toast("Je aanvraag is geannuleerd."); } catch(e){ $("pfOrgMsg").textContent = fout(e, "Dat lukte niet. Probeer het zo nog eens."); }
     };
-    if ($("pfOrgForm")) $("pfOrgForm").onsubmit = e => {
-      e.preventDefault(); const c = League.uitnodigCode($("pfOrgCode").value);
+    if ($("pfOrgForm")) $("pfOrgForm").onsubmit = async e => {
+      e.preventDefault(); const c = League.uitnodigCode($("pfOrgCode").value), k = e.target.querySelector("button");
       if (!c){ $("pfOrgMsg").textContent = "Een code heeft 10 tekens, bijvoorbeeld ABCDE-FGHJK."; return; }
+      if (k.disabled) return; k.disabled = true; $("pfOrgMsg").textContent = "Even geduld…";
+      let i = null; try { i = await online.rpc("organisatie_uitnodiging", { p_code: c }); } catch(x){}
+      if (!k.isConnected) return;
+      k.disabled = false; $("pfOrgMsg").textContent = !i ? "Daar is internet voor nodig. Probeer het zo nog eens." : i.reden === "onbekend" ? "Deze code klopt niet of werkt niet meer. Kijk hem nog eens na." : "";
+      if (!i || i.reden === "onbekend") return $("pfOrgCode").focus();
       zet(K.code, c); zet(K.later, null); verwerk(true).then(teken);
     };
   }

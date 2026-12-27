@@ -203,7 +203,7 @@ const Uitleg = (() => {
     }
     if (nieuweSpeler()){
       if (VIEW !== "game" || S.mode !== "daily") startDaily();
-      return welkom().then(intro => start(intro));
+      return (Nodig.netNieuw() ? Promise.resolve() : welkom()).then(intro => start(intro));      // rij 190: de uitnodiging wás het welkom
     }
     markeer();
     toast("Nieuw: een korte uitleg van het spel staat in het menu (tik op je avatar rechtsboven).");
