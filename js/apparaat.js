@@ -337,7 +337,7 @@ const Apparaat = (() => {
     try {
       let vsp = lang;
       if (!lang){
-        const r = await online.rpc("koppel_gebruik", { p_code: code });
+        const r = await online.codeNaarSleutel(code);
         if (!r || !r.ok){
           knop.disabled = false;
           msg.textContent = r && r.reden === "druk" ? "Er werd net te vaak een foute code geprobeerd. Wacht een paar minuten en probeer het opnieuw."
@@ -372,7 +372,7 @@ const Apparaat = (() => {
 
   /* ---------- uitleg voor iedereen, één keer (via de wachtrij) ----------
      Niet als je de app al gebruikt (op dit of een ander apparaat) en al op twee apparaten speelt;
-     staat één van de twee al goed, dan alleen het andere stuk. Pas na je eerste gespeelde dagcasus. */
+     staat één van de twee al goed, dan alleen het andere stuk. Pas na je tweede gespeelde dagcasus (rij 280). */
   let uitlegStappen = null;
   function stappen(s){
     const o = Nieuw.ONDERDELEN.find(x => x.id === "apparaten"); if (!o) return [];
@@ -385,8 +385,8 @@ const Apparaat = (() => {
       if (!online.enabled || !online.player()) return false;
       try { if (localStorage.getItem(K.nieuw)) return false; } catch(e){ return false; }
       const st = store.get();
-      let n = 0; for (let i = 0; i <= todayIndex() && n < 1; i++) if (finished(st, i, false) || finished(st, i, true)) n++;
-      if (!n && !demo) return false;
+      let n = 0; for (let i = 0; i <= todayIndex() && n < 2; i++) if (finished(st, i, false) || finished(st, i, true)) n++;
+      if (n < 2 && !demo) return false;             // rij 280: op je tweede dag eerst spelen
       const s = await meld();
       const ls = stappen(s);
       if (!ls.length){ try { localStorage.setItem(K.nieuw, "1"); } catch(e){} return false; }

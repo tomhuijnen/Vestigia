@@ -3,16 +3,18 @@
    zijwaarts veegt: trofeeën, medailles, prestaties (met de vroegere mijlpalen als ‘eenmalig’), meesterschap, dwaalgasten,
    veldweken en gehaalde maanddoelen. Bovenaan ‘Bijna behaald’: hooguit drie, vanaf de helft, en alleen wat léren beloont
    (nooit reeks, ranglijst, duels of uitnodigingen). Wie nog nergens op de helft is, ziet ‘Je eerste doelen’.
-   Aan vanaf dezelfde dag als ‘Vandaag herhalen’ (Herhaal.START), alleen in het nieuwe uiterlijk. Daarvóór blijft alles zoals het was.
+   Aan vanaf 1 januari 2027, samen met het nieuwe uiterlijk en alleen daarin (Tom, 27 december 2026). ‘Vandaag herhalen’ en het maanddoel
+   volgen op 1 februari (Herhaal.START); tot dan staat er niets over maanddoelen in de Vitrine. Vóór 1 januari blijft alles zoals het was.
    Wat je nog niet kent, staat er niet: dwaalgasten en meesterschap pas als je ze hebt, gemiste maanden en veldweken nooit.
    De server geeft de gehaalde maanddoelen (RPC maanddoelen, Vestigia-database 118).
    Voorbeeld: ?uiterlijk=nieuw&vitrine=demo (&leeg=1 voor een nieuwe speler); niets wordt bewaard. */
 "use strict";
 const Vitrine = (() => {
+  const VANAF = Math.round((Date.UTC(2027, 0, 1) - Date.UTC(2026, 10, 6)) / 86400000);   // dagnummer; gelijk houden met VANAF.vitrine in js/nieuw.js
   const CACHE = "vestigia:maanddoelen";
   let demo = null;
   try { const q = new URLSearchParams(location.search); if (q.get("vitrine") === "demo") demo = q.get("leeg") ? "leeg" : "vol"; } catch(e){}
-  const aan = () => document.documentElement.classList.contains("nieuw") && (!!demo || todayIndex() >= Herhaal.START);
+  const aan = () => document.documentElement.classList.contains("nieuw") && (!!demo || todayIndex() >= VANAF);
   let tab = "platen", lijstOpen = false;
 
   /* ---------- gegevens ---------- */

@@ -6,7 +6,9 @@
      · 20 seconden per vraag; de klok loopt door in een ander tabblad, en na herladen ga je verder bij de volgende vraag
      · elk antwoord gaat meteen naar de server; lukt dat niet, dan blijft het bewaard en gaat het later alsnog
      · na een nieuw scherm tellen tikken 300 ms niet (dubbeltik)
-   Komt via de wachtrij (los, één keer per dag). Voorbeeld zonder server: ?check=demo */
+   Rij 280 (25 december 2026): eerst spelen. De check staat als kaart onder de uitslag van de dagcasus. Alleen in de laatste
+   drie dagen, of als je al begonnen was, opent hij vanzelf (wachtrij, los). Na ‘Later’ is het drie dagen stil; op de laatste
+   dag vragen we het altijd nog één keer. Voorbeeld zonder server: ?check=demo */
 "use strict";
 const Soortencheck = (() => {
   const LATER = "vestigia:check-later", OPEN = "vestigia:check-open";
@@ -76,8 +78,7 @@ const Soortencheck = (() => {
 
   /* ---------- 1. start ---------- */
   function start(st){
-    const vandaag = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Amsterdam" }).format(new Date());
-    const laatste = st.tot && st.tot <= vandaag, later = laatste ? "Later vandaag" : "Later deze week";
+    const laatste = over(st) <= 0, later = laatste ? "Later vandaag" : "Later deze week";
     S0 = { st };
     if (st.bezig) teken(`<h1 data-kop>Maak je check af</h1>
       <p class="sck-p">Je was al begonnen met de Soortkennischeck. Je gaat verder bij de volgende vraag.</p>
@@ -93,7 +94,7 @@ const Soortencheck = (() => {
       <button class="sck-link" data-later>${later}</button><button class="sck-link" data-niet>Ik doe deze keer niet mee</button>`);
     op("[data-voorbeeld]", voorbeeld);
     op("[data-ga]", begin);
-    op("[data-later]", () => { if (!laatste) zet(LATER, todayIndex()); sluit(); });
+    op("[data-later]", () => { uitstel(st); sluit(); });
     op("[data-niet]", () => { bewaar("lw_check_afslaan", {}); verstuur().catch(() => {}); sluit(); });
   }
 
@@ -132,7 +133,8 @@ const Soortencheck = (() => {
   async function begin(){
     laden();
     try {
-      const b = await volhouden(async () => { await verstuur(); return rpc("lw_check_begin"); });
+      /* eerst de casus van net versturen: de server kiest soorten op wat je al speelde */
+      const b = await volhouden(async () => { await verstuur(); if (!DEMO) await online.flush().catch(() => {}); return rpc("lw_check_begin"); });
       if (!b) return;
       Object.assign(S0, { voorbeeld: false, check: b.check, aantal: b.aantal, nr: b.volgende });
       await haalVraag();
@@ -255,20 +257,58 @@ const Soortencheck = (() => {
     });
   }
 
-  /* ---------- via de wachtrij ---------- */
-  let klaarStaat = null;
-  const toon = st => new Promise(res => { klaarCb = res; open(); start(st); });
+  /* ---------- wanneer vragen we het? ---------- */
+  const RUST = 3, DRINGEND = 2;                    // dagen stil na ‘Later’; vanaf zoveel dagen vóór het einde opent hij vanzelf
+  const dagVan = t => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Amsterdam" }).format(new Date(t));
+  const eersteDagcasus = () => (store.get().log || []).reduce((a, e) => e && e.m === "daily" && e.t && (!a || e.t < a) ? e.t : a, 0);
+  /* hoeveel dagen nog na vandaag. De starttest is persoonlijk: tot zeven dagen na je eerste dagcasus (de server bewaakt dat) */
+  function over(st){
+    let tot = st.tot || null;
+    const e = st.meetmoment === "start" ? eersteDagcasus() : 0;
+    if (e){ const eigen = dagVan(e + 6 * DAY); if (!tot || eigen < tot) tot = eigen; }
+    return tot ? Math.round((Date.parse(tot) - Date.parse(dagVan(Date.now()))) / DAY) : 99;
+  }
+  const uitstel = st => { if (!DEMO && over(st) > 0) zet(LATER, todayIndex()); };
+  function stilNu(st){
+    if (over(st) < 0 && !st.bezig) return true;               // starttest: de laatste dag was gisteren, dan niet nóg een keer
+    const l = lees(LATER); if (!Number.isInteger(l)) return false;
+    const d = todayIndex() - l; if (d < 0) return false;
+    return d === 0 || (d < RUST && !st.bezig && over(st) > 0);
+  }
+  /* wat de server zegt, hooguit één keer per dag opnieuw gevraagd zolang de app open blijft */
+  let klaarStaat = null, gevraagd = null;
+  async function haal(opnieuw){
+    if (DEMO) return klaarStaat = demoServer.lw_check_status();
+    if (!speler() || Date.now() < Date.parse("2027-01-18T00:00:00+01:00")) return null;
+    if (!opnieuw && gevraagd === todayIndex()) return klaarStaat;
+    if ((lees(OPEN) || []).length) await verstuur();             // geen verbinding: dan ook geen check
+    const st = await rpc("lw_check_status");
+    gevraagd = todayIndex(); return klaarStaat = st && st.open ? st : null;
+  }
+  const toon = st => new Promise(res => { klaarCb = () => { gevraagd = null; klaarStaat = null; res(); }; open(); start(st); });
+
   Wachtrij.voeg({ id: "soortencheck", prio: 1.3,
     async kan(){
-      if (DEMO){ klaarStaat = demoServer.lw_check_status(); return true; }
-      if (!speler() || Date.now() < Date.parse("2027-01-18T00:00:00+01:00")) return false;
-      if ((lees(OPEN) || []).length) await verstuur();             // geen verbinding: dan ook geen check
-      if (lees(LATER) === todayIndex()) return false;
-      const st = await rpc("lw_check_status");
-      klaarStaat = st && st.open ? st : null;
-      return !!klaarStaat;
+      const st = await haal(true);
+      if (DEMO) return true;
+      return !!st && !stilNu(st) && (!!st.bezig || over(st) <= DRINGEND);
     },
     toon: () => toon(klaarStaat) });
 
-  return { toon };
+  /* ---------- de kaart onder de uitslag van de dagcasus van vandaag ---------- */
+  async function kaart(el, dag){
+    if (!el || DEMO || dag !== todayIndex() || !speler()) return;
+    const eerste = eersteDagcasus();
+    if (!eerste || dagVan(eerste) === dagVan(Date.now())) return;          // niet op je allereerste dag (besluit 19)
+    let st = null; try { st = await haal(); } catch(e){ return; }
+    if (!st || stilNu(st) || !el.isConnected) return;
+    el.innerHTML = `<b>${st.bezig ? "Maak je Soortkennischeck af" : "Doe mee aan de Soortkennischeck"}</b>
+      <p>${st.bezig ? "Je gaat verder bij de volgende vraag." : `${st.aantal} korte vragen, ongeveer 5 minuten. Daarna krijg je een avatar die niet te koop is.`}</p>
+      <div><button class="btn" type="button" data-mee>${st.bezig ? "Ga verder" : "Doe mee"}</button><button class="linklike" type="button" data-straks>Later</button></div>`;
+    el.hidden = false;
+    el.querySelector("[data-mee]").onclick = async () => { el.hidden = true; await toon(st); kaart(el, dag); };
+    el.querySelector("[data-straks]").onclick = () => { uitstel(st); el.hidden = true; };
+  }
+
+  return { toon, kaart };
 })();
