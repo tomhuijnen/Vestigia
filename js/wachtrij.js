@@ -22,7 +22,7 @@
 const Wachtrij = (() => {
   const kandidaten = [];
   let gedaan = false;
-  /** k = { id, prio, kan: () => boolean | Promise<boolean>, toon: () => void | Promise, doorgaan?: true, combi?: true, naam?: string,
+  /** k = { id, prio, kan: () => boolean | Promise<boolean>, toon: () => void | Promise, begin?: () => void | Promise, doorgaan?: true, combi?: true, naam?: string,
       rest?: () => string | null | Promise (zin voor een korte melding als dit vandaag verloopt en niet aan bod kwam; geen bijwerkingen) } */
   const voeg = k => { kandidaten.push(k); };
   const ietsOpen = () => !!document.querySelector(".uitleg") || !!document.querySelector("#opening")
@@ -55,7 +55,9 @@ const Wachtrij = (() => {
     const los = k => !k.combi && k.prio < 2;
     /* wie hier net begint, speelt eerst een dagcasus: tot dan geen dwaalgast en geen meldingen uit de combi-pop-up. De rode knop van
        de dwaalgast staat er wel. ‘beginner’ zet js/uitleg.js, dus wie al speelde of zijn account ophaalde, merkt hier niets van */
-    const eerst = beginner(), mag = k => !eerst || !(k.combi || k.id === "dwaalgast");
+    const eerst = beginner(), mag = k => !eerst || !(k.combi || k.id === "dwaalgast" || k.id === "vestivoorstellen");
+    /* begin(): een melding die een beginstand nodig heeft (je level), legt die nu vast zonder iets te tonen */
+    if (eerst) for (const k of kandidaten) if (k.begin){ try { await k.begin(); } catch(e){} }
     const lijst = kandidaten.filter(mag).sort((a, b) => (los(b) - los(a)) || (a.prio - b.prio));
     /* update 160 (Tom, 14 december 2026): hooguit twee pop-ups per keer openen, en nooit meer wachten tot de volgende keer.
        Eerst één losse pop-up (dwaalgast, advent, duel, …); na wegklikken en een korte pauze meteen de combi-pop-up
@@ -206,7 +208,8 @@ const Wachtrij = (() => {
   }
   function beginner(){
     try { if (!localStorage.getItem("vestigia:beginner")) return false; } catch(e){ return false; }
-    if (!gespeeldeDagen()) return true;
+    /* ook in het logboek kijken: van een ander apparaat komen alleen de dagcasussen van gisteren en vandaag als spel mee */
+    if (!gespeeldeDagen() && !(store.get().log || []).some(e => e && e.m === "daily")) return true;
     try { localStorage.removeItem("vestigia:beginner"); } catch(e){}
     return false;
   }

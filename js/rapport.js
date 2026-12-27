@@ -19,15 +19,15 @@ const Rapport = (() => {
   const naamVan = van => `${RANG[Math.floor((+van.slice(5, 7) - 1) / 3)]} kwartaal ${van.slice(0, 4)}`;
   const spelers = n => `${n} ${n === 1 ? "speler" : "spelers"}`;
   const hoofd = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const en = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " en " + l[l.length - 1];
 
   /* ---------- logo en naam in de kop ---------- */
   const SMAL = matchMedia("(max-width:620px)");
+  const GEBOUW = `<i class="ok-gebouw" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18.5V5.5l7-2.5v15.5M11 8.5h7v10M2.5 18.5h17M7 8v.01M7 11v.01M7 14v.01M14.5 12v.01M14.5 15v.01"/></svg></i>`;      // alleen te zien waar de naam niet past (css)
   function kop(){
     const d = Org.data(); let k = $("orgKop");
     if (!d){ if (k) k.remove(); sluit(); return; }
     if (!k){ k = document.createElement("button"); k.type = "button"; k.id = "orgKop"; k.className = "orgkop"; k.onclick = () => Org.toon(); }
-    const html = `${logo(d) ? `<img src="${logo(d)}" alt="">` : ""}<span>${esc(d.naam)}</span>`;
+    const html = `${logo(d) ? `<img src="${logo(d)}" alt="">` : GEBOUW}<span>${esc(d.naam)}</span>`;
     if (k.dataset.html !== html){ k.dataset.html = html; k.innerHTML = html; k.title = d.naam; k.setAttribute("aria-label", `${d.naam}: open Mijn organisatie`); }
     /* op de telefoon een eigen regel onder de kop, die bij het scrollen meegaat en dus geen ruimte kost; anders naast ‘Vestigia’ */
     if (SMAL.matches){ if (k.previousElementSibling !== $("masthead")) $("masthead").after(k); }
@@ -54,11 +54,11 @@ const Rapport = (() => {
       <p class="rp-klein">Aantal actieve spelers per week, met de datum van de maandag. De lichte balk is het aantal leden.</p></section>`;
   }
   function kennis(r){
-    const z = r.groepen.filter(g => g.goed !== undefined).slice().sort((a, b) => b.goed - a.goed), weinig = r.groepen.filter(g => g.goed === undefined).map(g => GROUPS[g.g].toLowerCase());
+    const z = r.groepen.filter(g => g.goed !== undefined).slice().sort((a, b) => b.goed - a.goed);
     return `<section><h2>Welke soortgroepen gaan goed?</h2>
       ${z.length ? `${z.length > 2 ? `<p>Het sterkst in <b>${GROUPS[z[0].g].toLowerCase()}</b>. Het meest te winnen bij <b>${GROUPS[z[z.length - 1].g].toLowerCase()}</b>.</p>` : ""}
       <ul class="rp-groepen">${z.map(g => `<li><span>${GROUPS[g.g]}</span>${balk(g.goed)}<b>${g.goed}%</b><small>${spelers(g.spelers)}</small></li>`).join("")}</ul>
-      <p class="rp-klein">Deel van de casussen dat goed werd opgelost.${weinig.length ? ` Te weinig spelers voor een score: ${en(weinig)}.` : ""}</p>`
+      <p class="rp-klein">Deel van de casussen dat goed werd opgelost.${z.length < Object.keys(GROUPS).length ? ` Een groep staat erbij vanaf ${r.drempel} spelers.` : ""}</p>`
       : `<p>Er waren te weinig spelers voor scores. Een score verschijnt pas vanaf ${r.drempel} spelers, zodat niemand te herkennen is.</p>`}</section>`;
   }
   function themas(r){
@@ -67,7 +67,7 @@ const Rapport = (() => {
     return `<section><h2>Focusthema’s</h2>
       <p>Een focusthema is een groep soorten die een of twee weken vaker langskomt bij het oefenen.</p>
       <table class="rp-themas"><thead><tr><th>Thema</th><th>Geoefend</th><th>Goed ervoor</th><th>Goed tijdens</th></tr></thead><tbody>${laatste.map(t => `<tr><td><b>${esc(t.naam)}</b><small>${lang(t.van)} t/m ${lang(t.tot)}</small></td>
-        <td>${t.teller} ${t.teller === 1 ? "casus" : "casussen"}</td>${t.na !== undefined ? `<td>${t.voor}%<small>${spelers(t.spelers_voor)}</small></td><td><b>${t.na}%</b><small>${spelers(t.spelers_na)}</small></td>` : `<td colspan="2" class="rp-weinig">te weinig spelers voor een score</td>`}</tr>`).join("")}</tbody></table>
+        ${t.teller === undefined ? `<td colspan="3" class="rp-weinig">te weinig spelers voor cijfers</td>` : `<td>${t.teller} ${t.teller === 1 ? "casus" : "casussen"}</td>`}${t.teller === undefined ? "" : t.na !== undefined ? `<td>${t.voor}%<small>${spelers(t.spelers_voor)}</small></td><td><b>${t.na}%</b><small>${spelers(t.spelers_na)}</small></td>` : `<td colspan="2" class="rp-weinig">te weinig spelers voor een score</td>`}</tr>`).join("")}</tbody></table>
       <p class="rp-klein">${meer ? `Dit zijn de laatste drie van ${r.themas.length}. ` : ""}${laatste.some(t => t.na !== undefined) ? "Een aanwijzing, want het zijn niet precies dezelfde spelers en casussen." : ""}</p></section>`;
   }
   function leerwinst(r){
@@ -76,10 +76,14 @@ const Rapport = (() => {
       <div><p class="rp-van"><b>${l.voor}%</b><span>goed op dag 1</span></p><i aria-hidden="true">→</i><p class="rp-van"><b>${l.na}%</b><span>goed op dag 30</span></p>
       <p class="rp-uitleg">Dezelfde ${spelers(l.spelers)} deden aan het begin en na 30 dagen een korte kennischeck (n = ${l.spelers}). Dit is een eerste aanwijzing: de groep is klein, en ook ander werk of een cursus kan meespelen.</p></div></section>`;
   }
+  /* welke focusthema’s er per soortgroep zijn (tabel organisatie_themas); true = het thema heet net als de groep, kevers hebben er geen */
+  const THEMAS = { Z: "vleermuizen, marterachtigen of knaagdieren", B: "roofvogels, uilen of zangvogels", V: true, L: true, A: true, R: true, F: true };
   function tip(r){
     const z = r.groepen.filter(g => g.goed !== undefined).sort((a, b) => a.goed - b.goed);
     const t = [];
-    if (z.length > 2) t.push(`Kies ${GROUPS[z[0].g].toLowerCase()} als focusthema: daar is het meest te winnen.`);
+    if (z.length > 2){ const g = GROUPS[z[0].g].toLowerCase(), th = THEMAS[z[0].g];
+      t.push(!th ? `Bij ${g} is het meest te winnen. Daar is geen focusthema voor, maar je kunt ze wel als groep oefenen.`
+        : th === true ? `Kies ${g} als focusthema: daar is het meest te winnen.` : `Bij ${g} is het meest te winnen. Kies daarvoor een focusthema, zoals ${th}.`); }
     if (r.leden && r.gemiddeld < r.leden / 2) t.push("Speel samen een dagcasus aan het begin van een teamoverleg. Dan doen er meestal weer meer mensen mee.");
     else t.push("Bespreek elke week kort de lastigste casus in het teamoverleg.");
     return `<section class="rp-tip"><h2>Voor het komende kwartaal</h2><ul>${t.map(x => `<li>${x}</li>`).join("")}</ul></section>`;
@@ -90,10 +94,10 @@ const Rapport = (() => {
       <h1 id="rpH" tabindex="-1">${naamVan(r.van)}</h1>
       <p class="rp-in">${hoofd(lang(r.van))} t/m ${lang(r.tot, true)}. Vestigia is een spel waarin je beschermde diersoorten leert herkennen aan hun leefgebied, sporen en gedrag. Elke dag is er één nieuwe casus, en oefenen kan altijd.</p>
       ${Org.demo ? `<p class="rp-voorbeeld">Voorbeeld met verzonnen cijfers</p>` : ""}
-      <ul class="rp-kern"><li><b>${r.gemiddeld}<small> van ${r.leden}</small></b><span>spelers per week</span></li><li><b>${r.casussen.toLocaleString("nl-NL")}</b><span>casussen samen gespeeld</span></li><li>${r.goed !== undefined && r.goed !== null ? `<b>${r.goed}%</b><span>van de dagcasussen goed</span>` : `<b>–</b><span>te weinig spelers voor een score</span>`}</li></ul>
+      <ul class="rp-kern"><li><b>${r.gemiddeld}<small> van ${r.leden}</small></b><span>spelers per week</span></li><li>${r.casussen !== undefined && r.casussen !== null ? `<b>${r.casussen.toLocaleString("nl-NL")}</b><span>casussen samen gespeeld</span>` : `<b>–</b><span>te weinig spelers voor een aantal</span>`}</li><li>${r.goed !== undefined && r.goed !== null ? `<b>${r.goed}%</b><span>van de dagcasussen goed</span>` : `<b>–</b><span>te weinig spelers voor een score</span>`}</li></ul>
       <div class="rp-twee">${meedoen(r)}${kennis(r)}</div>
       ${themas(r)}${leerwinst(r)}${tip(r)}
-      <footer><p>Dit rapport gaat over de groep en noemt geen namen. Scores verschijnen vanaf ${r.drempel} spelers. Het is niet bedoeld om iemand te beoordelen.</p><p>Gemaakt op ${lang(r.gemaakt, true)}</p></footer></article>`;
+      <footer><p>Dit rapport gaat over de groep en noemt geen namen. Scores en aantallen verschijnen vanaf ${r.drempel} spelers. Het is niet bedoeld om iemand te beoordelen.</p><p>Gemaakt op ${lang(r.gemaakt, true)}</p></footer></article>`;
   }
 
   /* ---------- openen, bewaren, sluiten ---------- */

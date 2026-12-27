@@ -3406,13 +3406,13 @@ html.donker .verhuisbalk{background:#18241d}
 .orgdag .od-stand{display:flex; align-items:center; gap:10px; font-variant-numeric:tabular-nums}
 .orgdag .orgbalk{flex:1; height:6px} .orgdag .od-pijl{flex:none; color:var(--ink-2)}
 @media (min-width:881px){ .orgdag{padding:14px 20px} .orgdag .od-in{grid-template-columns:1fr 1fr; gap:0 32px} }
-.orgweken{list-style:none; margin:4px 0 0; padding:0; display:flex; gap:8px; align-items:flex-end}
-.orgweken li{flex:1 1 0; min-width:0; max-width:64px; display:grid; justify-items:center; gap:3px; font-variant-numeric:tabular-nums}
+.orgweken{list-style:none; margin:4px 0 0; padding:0; display:flex; gap:clamp(4px, 2vw, 8px); align-items:flex-end}
+.orgweken li{flex:1 1 0; min-width:0; max-width:64px; display:grid; grid-template-columns:minmax(0, 1fr); justify-items:center; gap:3px; font-variant-numeric:tabular-nums}
 .orgweken .ow-n{font-weight:800; font-size:.9rem}
 .orgweken .ow-kolom{position:relative; display:block; width:100%; height:76px}
 .orgweken .ow-kolom i{position:absolute; left:0; right:0; bottom:0; border-radius:6px 6px 0 0; background:var(--green)}
 .orgweken .ow-kolom i.leden{background:color-mix(in srgb, var(--green) 20%, transparent)}
-.orgweken small{font-size:.75rem; color:var(--ink-2); white-space:nowrap}
+.orgweken small{font-size:clamp(.62rem, 2.9vw, .75rem); color:var(--ink-2); white-space:nowrap}
 .orgweken .nu small{font-weight:800; color:var(--ink)}
 .orggroepen{list-style:none; margin:0; padding:0; display:grid; gap:10px}
 .orggroepen li{display:grid; grid-template-columns:minmax(0, 8.5rem) 1fr 2.8rem; align-items:center; gap:10px}
@@ -3473,13 +3473,14 @@ html.donker{--logo-vlak:#fff; --rp-tafel:#0b110e}
 .orgkop:focus-visible{outline:3px solid var(--green); outline-offset:2px}
 .orgkop img,.orglogo{flex:none; width:auto; object-fit:contain; background:var(--logo-vlak); border-radius:7px}
 .orgkop img{height:26px; max-width:84px} .orglogo{height:44px; max-width:150px; border-radius:var(--r-s, 10px)}
+.ok-gebouw{display:none; place-items:center; width:28px; height:28px; border-radius:var(--r-s, 10px); background:var(--mint); color:var(--green)}
 .orgkop span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .masthead + .orgkop{display:flex; width:fit-content; max-width:calc(100% - 36px); min-height:36px; margin:0 18px -6px} body:has(#orgView:not([hidden])) .masthead + .orgkop{display:none}
-.mh-bar > .orgkop{margin:0 auto 0 4px; padding-left:12px; border-left:2px solid var(--rule); border-radius:0; max-width:250px}
+.mh-bar > .orgkop{min-height:32px; margin:0 auto 0 4px; padding-left:12px; border-left:2px solid var(--rule); border-radius:0; max-width:250px}
 html.nieuw .mh-bar > .orgkop{margin:0 auto 0 4px !important}
 html:not(.nieuw) .mh-bar > .orgkop{color:inherit}
 html.nieuw .mh-bar:has(> .orgkop) .mh-title{margin-right:0 !important}
-@media (min-width:881px) and (max-width:1180px){ html.nieuw .mh-bar > .orgkop span{position:absolute; width:1px; height:1px; clip:rect(0 0 0 0)} }
+@media (min-width:881px) and (max-width:1180px){ html.nieuw .mh-bar > .orgkop .ok-gebouw{display:grid} html.nieuw .mh-bar > .orgkop span{position:absolute; width:1px; height:1px; clip:rect(0 0 0 0)} }
 #orgH:has(.orglogo){display:flex; align-items:center; gap:14px} #orgH span{min-width:0; overflow-wrap:anywhere}
 .orgrapporten{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:10px}
 
@@ -3505,7 +3506,7 @@ html.nieuw .mh-bar:has(> .orgkop) .mh-title{margin-right:0 !important}
 .rp-blad section{margin-top:22px; break-inside:avoid} .rp-blad h2{font-size:1.12rem; font-weight:900; line-height:1.25; margin-bottom:4px; color:var(--rp-groen-d)}
 .rp-klein{font-size:.82rem; line-height:1.4; margin-top:8px!important}
 .rp-weken{display:flex; gap:4px; margin-top:12px!important}
-.rp-weken li{flex:1 1 0; min-width:0; display:grid; justify-items:center; gap:2px; font-size:.8rem; font-variant-numeric:tabular-nums} .rp-weken b{font-weight:800}
+.rp-weken li{flex:1 1 0; min-width:0; display:grid; grid-template-columns:minmax(0, 1fr); justify-items:center; gap:2px; font-size:.8rem; font-variant-numeric:tabular-nums} .rp-weken b{font-weight:800}
 .rp-weken span{position:relative; width:100%; height:74px} .rp-weken i{position:absolute; inset:auto 0 0; background:var(--rp-groen); border-radius:4px 4px 0 0} .rp-weken i.leden{background:color-mix(in srgb, var(--rp-groen) 22%, var(--rp-papier))}
 .rp-weken small{font-size:.66rem; letter-spacing:-.02em}
 .rp-groepen{display:grid; gap:7px; margin-top:12px!important}
@@ -3516,7 +3517,8 @@ html.nieuw .mh-bar:has(> .orgkop) .mh-title{margin-right:0 !important}
 .rp-winst i{font-style:normal; font-size:1.4rem; color:var(--rp-inkt-2)} .rp-van b{display:block; font-size:1.6rem; font-weight:900; line-height:1.1; color:var(--rp-groen-d)} .rp-van span{font-size:.84rem} .rp-uitleg{flex:1 1 240px; font-size:.88rem}
 .rp-tip li{position:relative; padding-left:18px; margin-top:3px} .rp-tip li::before{content:""; position:absolute; left:2px; top:.55em; width:7px; height:7px; border-radius:50%; background:var(--rp-groen)}
 .rp-blad footer{display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-top:22px; padding-top:10px; border-top:1px solid var(--rp-lijn); font-size:.8rem; line-height:1.4; color:var(--rp-inkt-2)} .rp-blad footer p:first-child{flex:1 1 300px}
-@media (max-width:360px){ .rp-kern{gap:6px} .rp-kern li{padding:10px 7px} .rp-kern b{font-size:1.3rem} .rp-kern b small{font-size:.8rem} .rp-kern span{font-size:.76rem} .rp-weken{gap:3px} .rp-weken li:nth-child(even) small{visibility:hidden} .rp-weken small{white-space:nowrap} }
+@media (max-width:360px){ .rp-kern{gap:6px} .rp-kern li{padding:10px 7px} .rp-kern b{font-size:1.3rem} .rp-kern b small{font-size:.8rem} .rp-kern span{font-size:.76rem} .rp-weken{gap:3px} }
+@media screen and (max-width:480px), screen and (min-width:700px) and (max-width:820px){ .rp-weken li:nth-child(even) small{visibility:hidden} .rp-weken small{white-space:nowrap} }
 @media (min-width:700px){ .rp-blad{padding:40px 44px} .rp-twee{display:grid; grid-template-columns:1fr 1fr; gap:32px} .rapport{padding-bottom:40px} }
 @page{size:A4; margin:11mm 14mm}
 @media print{

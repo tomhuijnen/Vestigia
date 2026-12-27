@@ -123,12 +123,16 @@ const Vesti = (() => {
   const tutorialHoogte = () => aan() ? Math.ceil(tutorialBreed() * KIJK_H * RAND) : 0;   // zoveel steekt hij boven de rand uit
   /* onderwerp: de id van de stap, zodat een opmerking bij zijn onderwerp blijft als de stappen veranderen.
      kaart: op een breed scherm staat Vesti boven het kaartje in plaats van helemaal rechts op een breed kader. */
+  let kennismaken = false;                     // na een uitnodiging is er geen welkom: dan zegt hij hoi bij de eerste stap (js/uitleg.js)
+  const HOI = { tekst: "Hoi! Ik ben Vesti, je veldgids. Ik kijk af en toe met je mee.", soort: "spraak", gezicht: "lacht" };
   function tutorial(onderwerp, doel, kaart){
     if (!aan()) return;
     if (!doel){ weg(); return; }
     const sleutel = "t" + onderwerp + doel.className.split(" ")[0];
     if (actief && actief.sleutel === sleutel) return;
-    bij(() => doel.isConnected ? doel : null, kies("tutorial-" + onderwerp), { breed: tutorialBreed(),
+    const hoi = kennismaken; kennismaken = false;
+    if (hoi) try { localStorage.setItem(INTRO, "1"); } catch(e){}
+    bij(() => doel.isConnected ? doel : null, hoi ? HOI : kies("tutorial-" + onderwerp), { breed: tutorialBreed(),
       rechts: 18, boven: kaart });
     if (actief) actief.sleutel = sleutel;
   }
@@ -200,5 +204,5 @@ const Vesti = (() => {
   }
   if (typeof Wachtrij !== "undefined") Wachtrij.voeg({ id: "vestivoorstellen", prio: 0.9, kan: voorstellenNodig, toon: voorstellen });
 
-  return { aan, welkom, tutorial, tutorialHoogte, melding, uitslag, prestatie, slaapt, weg, voorstellen };
+  return { aan, welkom, tutorial, tutorialHoogte, melding, uitslag, prestatie, slaapt, weg, voorstellen, maakKennis: () => { kennismaken = true; } };
 })();

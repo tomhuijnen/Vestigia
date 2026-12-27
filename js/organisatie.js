@@ -303,10 +303,10 @@ const Org = (() => {
     const kwartalen = aantal => { const nu = dag(todayIndex()), uit = []; let j = +nu.slice(0, 4), k = Math.floor((+nu.slice(5, 7) - 1) / 3); if (eersteMa(j, k) > nu) k--; while (uit.length < aantal){ k--; if (k < 0){ k += 4; j--; } uit.push(eersteMa(j, k)); } return uit; };
     const nepRapport = van => {
       const act = klein ? [3, 3, 2, 3, 3, 2, 2, 3, 1, 2, 3, 2, 3] : [12, 11, 11, 10, 8, 9, 7, 9, 10, 9, 11, 10, 9], som = act.reduce((x, y) => x + y, 0);
-      return { van, tot: plusDag(van, 90), leden: n, drempel: 5, gemiddeld: Math.round(som / 13), casussen: klein ? 164 : 1286, goed: klein ? null : 79, gemaakt: dag(todayIndex()),
+      return { van, tot: plusDag(van, 90), leden: n, drempel: 5, gemiddeld: Math.round(som / 13), casussen: klein ? null : 1286, goed: klein ? null : 79, gemaakt: dag(todayIndex()),
         weken: act.map((x, i) => ({ van: plusDag(van, 7 * i), actief: x, leden: n })),
-        groepen: klein ? [{ g: "Z" }, { g: "B" }, { g: "A" }] : [{ g: "V", spelers: 9, goed: 54 }, { g: "Z", spelers: 12, goed: 66 }, { g: "A", spelers: 10, goed: 70 }, { g: "B", spelers: 12, goed: 79 }, { g: "R", spelers: 8, goed: 82 }, { g: "L" }, { g: "K" }],
-        themas: klein ? [{ naam: "Vleermuizen", van: plusDag(van, 21), tot: plusDag(van, 34), teller: 31 }] : [{ naam: "Vleermuizen", van: plusDag(van, 21), tot: plusDag(van, 34), teller: 143, voor: 58, na: 71, spelers_voor: 9, spelers_na: 10 }, { naam: "Amfibieën", van: plusDag(van, 56), tot: plusDag(van, 69), teller: 118, voor: 66, na: 73, spelers_voor: 8, spelers_na: 9 }],
+        groepen: klein ? [] : [{ g: "V", spelers: 9, goed: 54 }, { g: "Z", spelers: 12, goed: 66 }, { g: "A", spelers: 10, goed: 70 }, { g: "B", spelers: 12, goed: 79 }, { g: "R", spelers: 8, goed: 82 }],
+        themas: klein ? [{ naam: "Vleermuizen", van: plusDag(van, 21), tot: plusDag(van, 34) }] : [{ naam: "Vleermuizen", van: plusDag(van, 21), tot: plusDag(van, 34), teller: 143, voor: 58, na: 71, spelers_voor: 9, spelers_na: 10 }, { naam: "Amfibieën", van: plusDag(van, 56), tot: plusDag(van, 69), teller: 118, voor: 66, na: 73, spelers_voor: 8, spelers_na: 9 }],
         leerwinst: klein ? null : { voor: 54, na: 66, spelers: 9 } };
     };
     nep.rpc = async (f, a) => {
@@ -327,7 +327,7 @@ const Org = (() => {
       if (f === "organisatie_focus_zet"){ if (o.focus && !a.p_thema) lijst.find(t => t.thema === o.focus.thema).vanaf = dag(todayIndex() + 28); delete o.focus; const t = lijst.find(t => t.thema === a.p_thema); if (t) o.focus = Object.assign(maakThema(t, a.p_weken), { teller: 0, eind: new Date(START + (todayIndex() + 7 * a.p_weken) * DAY - 36e5).toISOString() }); }
       if (f === "organisatie_rapport") return nepRapport(a.p_van);
       if (f !== "organisatie_overzicht") return o;
-      const act = klein ? [2, 3, 3, 2] : [12, 11, 8, 9, 7, 10, 11, 9];
+      const act = klein ? [2, 3, 3, 2] : [11, 12, 11, 8, 9, 7, 10, 11, 9];
       return { leden: n, drempel: 5, rapporten: Q.get("zonder") === "rapport" ? [] : kwartalen(2), rapport_vanaf: "2027-04-05", tot: dag(ma - 1), weken: act.map((x, i) => ({ van: dag(ma - 7 * (act.length - 1 - i)), actief: x, leden: n })),
         groepen: klein ? [{ g: "Z" }, { g: "B" }, { g: "A" }] : [{ g: "V", spelers: 8, goed: 52 }, { g: "Z", spelers: 12, goed: 64 }, { g: "A", spelers: 9, goed: 71 }, { g: "B", spelers: 12, goed: 78 }, { g: "R", spelers: 7, goed: 81 }, { g: "L" }, { g: "K" }],
         kaart: { van: dag(ma - 7), actief: klein ? 3 : 11, leden: n, lastig: klein ? null : { g: "V", goed: 48 }, focus: { naam: "Vleermuizen", teller: klein ? 6 : 51 }, soort: daily(todayIndex() - 7).id },

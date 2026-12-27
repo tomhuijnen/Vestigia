@@ -360,7 +360,7 @@ const Nodig = (() => {
     alle("nee", (nr, b) => { const x = lijst.aanvragen.find(a => String(a.nr) === nr);
       zeker(`${x.mail} afwijzen?`, `<p>Deze persoon komt dan niet bij ${esc(Org.data().naam)}, maar kan Vestigia wel gewoon blijven spelen.</p><p class="fine">Bedenk je je later? Dan kun je dit adres alsnog zelf uitnodigen.</p>`, "Wijs af", () => besluit(nr, false), b); });
     alle("weg", (nr, b) => { const x = lijst.leden.find(l => String(l.nr) === nr);
-      zeker(`${x.mail || x.naam} verwijderen?`, `<p>Deze persoon hoort dan niet meer bij ${esc(Org.data().naam)} en ziet jullie ranglijst en focusthema niet meer. Vestigia blijven spelen kan gewoon, met dezelfde naam, platen en eikels.</p>`, "Verwijder",
+      zeker(`${x.mail || x.naam} verwijderen?`, `<p>Deze persoon hoort dan niet meer bij ${esc(Org.data().naam)} en ziet jullie ranglijst en focusthema niet meer. Uitnodigingen die deze persoon maakte en die nog openstaan, vervallen ook. Vestigia blijven spelen kan gewoon, met dezelfde naam, platen en eikels.</p>`, "Verwijder",
         () => doe(() => Org.rpc("organisatie_lid_weg", { p_nr: +nr }), r => { bij(r); toast("Verwijderd uit de organisatie."); }), b); });
   }
   /* bevestigen in hetzelfde venster als ‘Toch Rustig’ */

@@ -1899,6 +1899,30 @@ const TESTS = [
       await t.app(() => { if ($("raadNu")) $("raadNu").click(); }); await t.gok(await t.doel()); await t.wacht(3500); await t.sluitPopups();
       l = await proef(); t.klopt(l === "dwaalgast,nieuw", "na de eerste dagcasus horen ze weer te komen: " + l);
   } },
+  /* wie eerst ‘ik ben nieuw’ kiest en daarna zijn oude account koppelt: de dagcasussen staan dan alleen in het logboek */
+  { naam: "wachtrij-gekoppeld-is-geen-beginner", op: ["telefoon"], datum: "2027-01-20T12:00:00", stappen: async t => {
+      const proef = () => t.app(async () => { const log = []; window.__nr = (window.__nr || 0) + 1; const nr = window.__nr;
+        Wachtrij.voeg({ id: "dwaalgast", prio: 0.001, kan: () => window.__nr === nr, toon: () => { log.push("nieuw"); } });
+        Wachtrij.opnieuw(); await new Promise(r => setTimeout(r, 3500)); return log.join(); });
+      const zet = log => t.app(log => { localStorage.setItem("vestigia:beginner", "1"); const st = store.get(); st.games = {}; st.log = log; store.set(st); }, log);
+      await zet([{ t: Date.parse("2026-12-01T12:00:00Z"), m: "free", s: "das", k: 0, w: true, p: 1, c: 1 }]); t.klopt(await proef() === "", "wie alleen oefende, krijgt al nieuws vóór de eerste dagcasus");
+      await zet([{ t: Date.parse("2026-12-01T12:00:00Z"), m: "daily", d: 25, s: "das", k: 0, w: true, p: 1, c: 1 }]); t.klopt(await proef() === "nieuw", "een gekoppelde speler met dagcasussen in het logboek blijft beginner");
+      t.klopt(await t.app(() => localStorage.getItem("vestigia:beginner")) === null, "het merkteken blijft staan");
+  } },
+  /* de eerste levels van een nieuwe speler: het beginlevel ligt vast vóór de eerste dagcasus, zonder dat er iets in beeld komt */
+  { naam: "levels-nieuwe-speler", kern: true, op: ["telefoon"], datum: "2027-01-20T12:00:00", stappen: async t => {
+      let level = 1;
+      await t.page.route(/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: 'window.VESTIGIA_CONFIG = { supabaseUrl: "https://proef.supabase.co", supabaseKey: "sb_publishable_x" };' }));
+      await t.page.route(/proef\.supabase\.co/, r => { const H = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }; if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: H });
+        const xp = /xp_status/.test(r.request().url()); return r.fulfill({ status: xp ? 200 : 404, headers: H, contentType: "application/json", body: JSON.stringify(xp ? { level, xp: 40 * level, in_level: 5, stap: 50, rang: "Beginner", tokens: 0, week: {}, actief: true } : { message: "bestaat niet" }) }); });
+      await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-4111-8111-111111111111", key: "a", name: "Proef" })); localStorage.setItem("vestigia:beginner", "1"); });
+      await t.page.reload(); await t.wacht(4500);
+      t.klopt(await t.app(() => localStorage.getItem("vestigia:xpLevelGezien")) === "1", "het beginlevel ligt niet vast"); await t.nietZie("#lvVerder", "een level-pop-up vóór de eerste casus");
+      level = 2; await t.app(() => { const st = store.get(); st.log = [{ t: Date.now(), m: "daily", d: 75, s: "das", k: 0, w: true, p: 1, c: 1 }]; store.set(st); });
+      await t.page.reload(); await t.wacht(6000); let gezien = false;
+      for (let i = 0; i < 8 && !gezien; i++){ gezien = await t.app(() => localStorage.getItem("vestigia:xpLevelGezien") === "2"); if (!gezien){ await t.app(() => { const b = [...document.querySelectorAll("#wachtPop:not([hidden]) .btn")].pop(); if (b) b.click(); }); await t.wacht(1200); } }
+      t.klopt(gezien, "‘Level omhoog’ komt niet na de eerste dagcasus");
+  } },
   { naam: "wachtrij-los-en-combi-na-elkaar", op: ["telefoon"], stappen: async t => {
       await t.app(() => {
         window.__wlog = [];
@@ -2767,8 +2791,14 @@ const TESTS = [
       await t.klik("#orgKop"); await t.zie("#orgH .orglogo", "het logo bij Mijn organisatie");
       if (k.smal) await t.nietZie("#orgKop", "de naam twee keer boven elkaar");
       /* een logo van een ander adres, of iets anders dan een plaatje, komt er niet in; de naam gaat door esc() */
-      const vals = await t.app(() => { const d = Org.data(); return ["https://elders.nl/x.png", "data:text/html;base64,PHA+", 'data:image/png;base64,"><img src=x>'].map(l => Rapport.logo({ logo: l })).join("") + (() => { d.logo = null; d.naam = "<b>x</b> & zn"; Rapport.kop(); return $("orgKop").innerHTML; })(); });
+      const vals = await t.app(() => { const d = Org.data(); return ["https://elders.nl/x.png", "data:text/html;base64,PHA+", 'data:image/png;base64,"><img src=x>'].map(l => Rapport.logo({ logo: l })).join("") + (() => { d.logo = null; d.naam = "<b>x</b> & zn"; Rapport.kop(); return $("orgKop").querySelector("img") ? "plaatje" : $("orgKop").querySelector("span").outerHTML; })(); });
       t.klopt(vals === "<span>&lt;b&gt;x&lt;/b&gt; &amp; zn</span>", "logo of naam wordt niet gecontroleerd: " + vals);
+  } },
+  /* op een smalle laptop of liggende tablet is er naast de tabs alleen plek voor het logo; zonder logo een gebouwtje, nooit niets */
+  { naam: "organisatie-kop-smal-zonder-logo", url: "?org=demo&rol=speler&zonder=logo&uiterlijk=nieuw", op: ["laptop"], stappen: async t => {
+      for (const w of [900, 1024, 1180, 1300]){ await t.page.setViewportSize({ width: w, height: 700 }); await t.wacht(150);
+        const k = await t.app(() => { const b = $("orgKop").getBoundingClientRect(), n = $("tabbar").getBoundingClientRect(); return { h: b.height, w: b.width, vrij: b.right <= n.left || n.top > b.bottom, zicht: [...$("orgKop").children].some(e => e.getBoundingClientRect().width > 15) }; });
+        t.klopt(k.h >= 24 && k.w >= 24 && k.vrij && k.zicht, `op ${w} px klopt de kop niet: ` + JSON.stringify(k)); if (w === 1024) await t.beeld("kop-1024"); }
   } },
   { naam: "organisatie-kop-losse-speler", url: "?uiterlijk=nieuw", op: ["telefoon"], stappen: async t => { await t.nietZie("#orgKop", "een organisatie bij een speler zonder organisatie"); } },
   /* het kwartaalrapport: lezen, licht papier, terug, en als pdf op één A4 */
@@ -2778,7 +2808,7 @@ const TESTS = [
       await t.klik("[data-rapport]"); await t.zie(".rp-blad"); await t.beeld("rapport");
       const r = await t.app(() => ({ tekst: document.querySelector(".rp-blad").innerText, papier: getComputedStyle(document.querySelector(".rp-blad")).backgroundColor, th: getComputedStyle(document.querySelector(".rp-themas th")).color,
         breed: $("orgRapport").scrollWidth <= innerWidth && [...document.querySelectorAll(".rp-blad *")].every(e => e.getBoundingClientRect().right <= document.querySelector(".rp-blad").getBoundingClientRect().right + 1), focus: document.activeElement.id }));
-      t.klopt(/Vierde kwartaal 2026/.test(r.tekst) && /5 oktober t\/m 3 januari 2027/.test(r.tekst) && /10 van 12/.test(r.tekst) && /1\.286/.test(r.tekst) && /Het sterkst in reptielen/.test(r.tekst) && /\(n = 9\)/.test(r.tekst) && /Te weinig spelers voor een score: libellen en kevers/.test(r.tekst), "het rapport klopt niet: " + r.tekst);
+      t.klopt(/Vierde kwartaal 2026/.test(r.tekst) && /5 oktober t\/m 3 januari 2027/.test(r.tekst) && /10 van 12/.test(r.tekst) && /1\.286/.test(r.tekst) && /Het sterkst in reptielen/.test(r.tekst) && /\(n = 9\)/.test(r.tekst) && /Een groep staat erbij vanaf 5 spelers/.test(r.tekst) && !/libellen|kevers/i.test(r.tekst), "het rapport klopt niet: " + r.tekst);
       t.klopt(!/undefined|NaN|null|bewezen|losse speler/i.test(r.tekst), "er staat iets in het rapport dat er niet hoort");
       t.klopt(r.papier === "rgb(255, 255, 255)" && r.th === "rgb(86, 99, 91)" && r.breed && r.focus === "rpH", "papier, breedte of focus klopt niet: " + JSON.stringify([r.papier, r.th, r.breed, r.focus]));
       if (t.info.apparaat === "telefoon"){ await t.page.setViewportSize({ width: 320, height: 640 }); await t.wacht(100);
@@ -2805,7 +2835,22 @@ const TESTS = [
   { naam: "organisatie-rapport-klein", url: "?org=demo&klein=1&zonder=logo&uiterlijk=nieuw", op: ["telefoon"], stappen: async t => {
       await t.app(() => Org.toon()); await t.klik("[data-rapport]"); await t.zie(".rp-blad"); await t.beeld("rapport");
       const tekst = await t.app(() => document.querySelector(".rp-blad").innerText);
+      t.klopt(!/164|31 casussen|zoogdieren|vogels/i.test(tekst), "bij drie spelers staat er toch een aantal of soortgroep: " + tekst);
       t.klopt(!/\d ?%/.test(tekst) && /Er waren te weinig spelers voor scores/.test(tekst) && !/leerwinst/i.test(tekst) && !/undefined|NaN|null/.test(tekst) && !await t.app(() => document.querySelector(".rp-blad img")), "een score, leeg vak of logo bij drie spelers: " + tekst);
+  } },
+  /* het advies noemt alleen thema's die een manager echt kan kiezen */
+  { naam: "organisatie-rapport-advies", url: "?org=demo&uiterlijk=nieuw", op: ["telefoon"], stappen: async t => {
+      const zin = laag => t.app(async laag => { await Rapport.open("2026-10-05", null, r => { r.groepen = ["Z", "B", "V", "L", "K", "R", "A", "F"].map(g => ({ g, spelers: 9, goed: g === laag ? 40 : 80 })); return r; }); const x = document.querySelector(".rp-tip li").textContent; Rapport.sluit(); return x; }, laag);
+      for (const [g, hoort] of [["Z", /zoogdieren.*vleermuizen, marterachtigen of knaagdieren/], ["B", /vogels.*roofvogels, uilen of zangvogels/], ["V", /^Kies vlinders als focusthema/], ["F", /^Kies vissen als focusthema/], ["K", /kevers.*geen focusthema.*oefenen/i]]){ const z = await zin(g); t.klopt(hoort.test(z), `advies bij ${g}: ${z}`); }
+  } },
+  /* alle breedtes van een telefoon: de weken blijven binnen de kaart, even breed, en de datums raken elkaar niet */
+  { naam: "organisatie-weekgrafiek-smal", url: "?org=demo&uiterlijk=nieuw", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Org.toon()); await t.zie(".orgweken");
+      const meet = sel => t.app(sel => { const ol = document.querySelector(sel), b = ol.parentElement.getBoundingClientRect(), li = [...ol.children].map(x => x.getBoundingClientRect()), sm = [...ol.querySelectorAll("small")].filter(x => getComputedStyle(x).visibility !== "hidden").map(x => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect(); });
+        return { n: li.length, binnen: li[li.length - 1].right <= b.right + 1, gelijk: Math.max(...li.map(x => x.width)) - Math.min(...li.map(x => x.width)) < 1.5, los: sm.every((x, i) => !i || x.left >= sm[i - 1].right + 1) }; }, sel);
+      for (const w of [320, 340, 361, 375, 390, 430]){ await t.page.setViewportSize({ width: w, height: 800 }); await t.wacht(100); const m = await meet(".orgweken"); t.klopt(m.n === 9 && m.binnen && m.gelijk && m.los, `overzicht op ${w} px: ` + JSON.stringify(m)); }
+      await t.klik("[data-rapport]"); await t.zie(".rp-blad");
+      for (const w of [320, 340, 361, 375, 390, 430, 700]){ await t.page.setViewportSize({ width: w, height: 800 }); await t.wacht(100); const m = await meet(".rp-weken"); t.klopt(m.binnen && m.gelijk && m.los, `rapport op ${w} px: ` + JSON.stringify(m)); }
   } },
   { naam: "organisatie-rapport-nog-niet", url: "?org=demo&zonder=rapport&uiterlijk=nieuw", op: ["telefoon"], stappen: async t => {
       await t.app(() => Org.toon()); await t.zie("#orgRapportSec"); t.klopt(/Het eerste komt op 5 april 2027/.test(await t.app(() => $("orgRapportSec").innerText)) && !await t.app(() => document.querySelector("[data-rapport]")), "de dag van het eerste rapport klopt niet");
@@ -2847,6 +2892,12 @@ const TESTS = [
       t.klopt(/aanvraag is verstuurd[\s\S]*je aanvraag goedkeurt/.test(await t.app(() => document.querySelector(".nodig").innerText)), "de aanvraag is niet verstuurd"); await t.beeld("wacht");
       await t.klik("#ndDoor"); await t.wacht(700); t.klopt(await t.app(() => /Stap 1 van 4/i.test(document.querySelector(".uitleg").innerText)), "na de uitnodiging hoort meteen stap 1 van de uitleg te komen, zonder tweede welkom");
       t.klopt(await t.app(() => document.documentElement.scrollWidth <= innerWidth), "het scherm schuift opzij");
+  } },
+  /* het welkom vervalt bij een uitnodiging; Vesti stelt zich dan voor bij de eerste stap van de uitleg */
+  { naam: "uitnodigen-vesti-stelt-zich-voor", kern: true, url: "?uitnodiging=demo&soort=collega&vesti=demo&uiterlijk=nieuw", speler: false, op: ["telefoon"], datum: "2027-01-20T12:00:00", stappen: async t => {
+      await t.page.waitForSelector("#ndNaam", { timeout: 20000 }); await t.page.fill("#ndNaam", "Kikkervisje"); await t.klik("#ndMee"); await t.zie("#ndMail"); await t.klik("#ndLater"); await t.zie(".uitleg .ui-kaart"); await t.wacht(1200);
+      const w = await t.app(() => (document.querySelector(".vesti-wolk") || {}).textContent || ""); t.klopt(/Ik ben Vesti/.test(w), "Vesti stelt zich niet voor: " + w); await t.beeld("vesti");
+      t.klopt(await t.app(() => localStorage.getItem("vestigia:nieuw:vesti")) === "1", "Vesti stelt zich later nog eens voor");
   } },
   { naam: "uitnodigen-verlopen", url: "?uitnodiging=demo&werkt=niet", speler: false, op: ["telefoon"], stappen: async t => {
       await t.page.waitForSelector("#ndDoor", { timeout: 20000 }); t.klopt(/verlopen[\s\S]*Vraag Dassenburcht om een nieuwe/.test(await t.app(() => document.querySelector(".nodig").innerText)), "geen uitleg bij een verlopen link"); await t.beeld("kaart");

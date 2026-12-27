@@ -204,6 +204,7 @@ const Uitleg = (() => {
     if (nieuweSpeler()){
       try { localStorage.setItem("vestigia:beginner", "1"); } catch(e){}      // js/wachtrij.js: eerst een dagcasus, dan pas het nieuws
       if (VIEW !== "game" || S.mode !== "daily") startDaily();
+      if (Nodig.netNieuw() && typeof Vesti !== "undefined") Vesti.maakKennis();
       return (Nodig.netNieuw() ? Promise.resolve() : welkom()).then(intro => start(intro));      // rij 190: de uitnodiging wás het welkom
     }
     markeer();
