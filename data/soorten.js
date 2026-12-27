@@ -992,7 +992,7 @@ const SPECIES = [
     { bron:"Zodion, soortpagina grote bosmuis", sl:{ i:3, t:"Een achtervoet van meer dan 23 mm. Bij een vangst is dat het betrouwbaarste kenmerk, want lang niet elk dier heeft een duidelijke gele halsband." }, wn:[
       "Een beekdal vlak bij de Duitse grens, juni.",
       "Een houtwal met els en hazelaar langs de beek, met hoge brandnetels en ruigte.",
-      "In één inloopval een fors dier dat luid piept en van zich af bijt.",
+      "Eén dier van zo'n 40 gram in een kleine inloopval, luid piepend en bijtend.",
       "Gemeten: een achtervoet van 25 mm en een staart die iets langer is dan kop en romp samen.",
       "Kastanjebruin met grote oren en ogen, een witte buik en een gele halsband van de keel tot bijna in de nek."
     ] },
@@ -1102,7 +1102,7 @@ const SPECIES = [
       "Drenthe, november.",
       "Een vochtige heide met ruige graslanden aan de bosrand.",
       "Een schuur waar een kerkuil zit.",
-      "In de braakballen zitten veel kleine schedeltjes van dieren.",
+      "In de braakballen: schedeltjes van een prooi uit ruig, vochtig gras, dag en nacht actief.",
       "Een ruige vacht, oren die onder lange haren verborgen zitten en een staart van minder dan een derde van de kop-romplengte."
     ] },
     { bron:"Zodion, soortpagina aardmuis", sl:{ i:3, t:"Een rond nest van fijn gesnipperd gras boven de grond, en afgeknaagde stengelstukjes van zo'n 5 cm." }, wn:[
@@ -1205,7 +1205,7 @@ const SPECIES = [
       "Een heideveld met verspreide berken en vliegdennen.",
       "Een gangetje onder een pol pijpenstrootje, met een balletje van droog gras ernaast.",
       "Een diertje zo groot als een walnoot rent bovengronds tussen de heidestruikjes door, rust even en jaagt dan verder op spinnen.",
-      "Een smalle snuit, oren die wegvallen in de vacht, en een staart die aan de basis duidelijk ingesnoerd is."
+      "Rode tandpunten, verborgen oren, lage kleurgrens op de flank en een ingesnoerde staartbasis."
     ] },
     { bron:"Zodion, soortpagina dwergspitsmuis", sl:{ i:2, t:"Hij graaft zelf geen gangen, maar gebruikt de gangen van andere kleine zoogdieren. Zijn nest is een balletje van gras of mos, meestal boven de grond." }, wn:[
       "Noord-Holland, september.",
@@ -1225,7 +1225,7 @@ const SPECIES = [
       "Een boerenerf met moestuin en schuren.",
       "Warme composthopen en stapels hout.",
       "Jongen lopen in een treintje; in kerkuilbraakballen zitten schedeltjes met witte tanden.",
-      "Grote oren en losse haren op de staart."
+      "Insectenjager met witte tanden, uitstekende oren en lange witte haren op de staart."
     ] },
     { bron:"Zodion, soortpagina huisspitsmuis", sl:{ i:4, t:"Witte tanden en losse, lange haren op de staart. Hij zoekt de warmte van composthopen en schuren." }, wn:[
       "Zeeland, juli. Een warme avond op een oud boerenerf.",
@@ -2689,11 +2689,11 @@ const SPECIES = [
       "Kleine braakballen met keverschildjes; in de schemering een klagend ‘kiew’.",
       "Gele ogen in een platte kop."
     ] },
-    { bron:"Vogelbescherming, vogelgids steenuil", sl:{ i:3, t:"Hij loopt vaak over de grond en vangt regenwormen, als een kleine, gedrongen uil met gele ogen." }, wn:[
+    { bron:"Vogelbescherming, vogelgids steenuil", sl:{ i:3, t:"Vanaf een lage uitkijkpost, zoals een weidepaal, speurt hij naar muizen, insecten en regenwormen." }, wn:[
       "Bij Den Bosch, juni. Een zachte avond.",
       "Een boerenerf met schuren en een weide met paarden.",
       "Een lange nestbuis in een oude perenboom.",
-      "Jongen zitten bij de ingang; de ouders lopen over het gras en vangen regenwormen. Bij onraad maken ze knikbewegingen.",
+      "Bij de ingang zitten jongen die nog niet kunnen vliegen; een ouder loert vanaf een weidepaal naar regenwormen en nachtvlinders.",
       "Klein en gedrongen, bruin met witte vlekjes en gele ogen."
     ] },
     { bron:"Vogelbescherming, vogelgids steenuil", sl:{ i:3, t:"De jongen klimmen al uit het nest voordat ze kunnen vliegen. De ouders voeren ze daarna nog weken." }, wn:[
@@ -2863,7 +2863,7 @@ const SPECIES = [
       "Groningen, november. Een grauwe dag.",
       "Een uitgestrekt akkerland.",
       "Een pas gescheurd grasland.",
-      "Een groep van honderd zwarte dieren prikt diep in de grond naar larven; 's avonds vliegen ze met kauwen naar een slaapbos.",
+      "Een groep van honderd zwarte dieren stapt stijf over het gras en steekt af en toe de snavel in de grond, op zoek naar larven.",
       "Zwart met paarse glans, een puntige snavel met een kale, lichte basis en een 'broek' van losse veren."
     ] },
     { bron:"Vogelbescherming, vogelgids roek", sl:{ i:3, t:"Grote kolonies vallen bij verstoring vaak uiteen over meerdere plekken. Nesten verplaatsen mag alleen met vergunning." }, wn:[
@@ -3490,7 +3490,7 @@ const SPECIES = [
       "Een recreatiebos in een polder.",
       "Een hoge nestkast waarvan de ronde opening aan de rand is vergroot, met verse spaanders eronder.",
       "Een mannetje met een rode baardstreep onder het oog roept een lange, lachende roep; even later kruipt het de kast in.",
-      "Een rode kruin, een zwart masker en een diep golvende vlucht."
+      "Een forse vogel van 30 tot 36 cm met een rode kruin en een zwart masker, die bijna nooit roffelt."
     ] }
   ] },
 { id:"tapuit", no:555, g:"B", n:"Tapuit", s:"Oenanthe oenanthe", r:"VR", l:15, zz:"Z", twin:null,
@@ -5397,7 +5397,7 @@ const SPECIES = [
       "Een moerasgebied op veen met rietland en veenmos, tegen een hooiland aan.",
       "De voet van een verwelkte, forse zuring aan de waterkant.",
       "Tussen de afgestorven bladeren aan de voet zit een halfvolgroeid, behaard rupsje met een roodbruine kleur.",
-      "In de zomer heeft de onderkant van de achtervleugel een lichtblauwe grondkleur, wat geen enkele verwant heeft."
+      "Mannetje fel oranje met twee zwarte stippen; achtervleugel van onder lichtblauw."
     ] },
     { bron:"De Vlinderstichting, soortpagina grote vuurvlinder", sl:{ i:3, t:"Mannetjes verdedigen een territorium van 100 tot 400 m² rond één bloemstengel en vliegen patrouilles van zo'n 50 meter. Ze slepen hun achterlijf over bladeren, waarschijnlijk als geurmerk." }, wn:[
       "Noordwest-Overijssel, half juli. Een zonnige middag.",
@@ -5705,7 +5705,7 @@ const SPECIES = [
       "Een bosgebied op zandgrond met een paar hoogveenplasjes.",
       "Oeverbegroeiing van een hoogveenplas, tot een paar decimeter hoog.",
       "Aan de stengels hangen kleine, lege larvenhuidjes met lange zijdoorns op segment 9.",
-      "Larve 15 tot 22 mm met dwarsbanden op de buik; volwassen dieren met donkere vleugelvlekjes en witte achterlijfsaanhangsels."
+      "Larve zonder zijdoorn op segment 7; volwassen: witte aanhangsels, donkere vleugelvlekjes."
     ] },
     { bron:"De Vlinderstichting, soortpagina oostelijke witsnuitlibel", sl:{ i:3, t:"Na het uitsluipen leeft hij een tijd tussen de bladeren, een eind van het water, en daar zie je hem nauwelijks. Een jong mannetje heeft nog geen blauwgrijze waas en lijkt op een vrouwtje." }, wn:[
       "Drenthe, half juni. Een warme middag.",
@@ -5764,8 +5764,8 @@ const SPECIES = [
     { bron:"De Vlinderstichting, soortpagina beekrombout", sl:{ i:4, t:"De poten zijn vrijwel helemaal zwart en de gele rugstreep stopt bij segment 7. Andere rombouten hebben meer geel op de poten en het achterlijf." }, wn:[
       "Langs de Overijsselse Vecht, half mei. Een zonnige ochtend, een van de eerste warme dagen.",
       "Een kleine, meanderende rivier met zandige bochten, holle oevers en bomen langs de kant.",
-      "Een holle oever waar boomwortels uit het zand steken, vlak boven de waterlijn.",
-      "Op de boomwortels, op stenen en tussen de oeverplanten zitten lege larvenhuidjes, allemaal binnen een paar meter van het water.",
+      "Een leeg larvenhuidje op een boomwortel in een holle oever.",
+      "Er zitten er meer, ook op stenen en planten: ongeveer 3 cm, breed gebouwd, zonder knobbels op de rug.",
       "Plomp en donker getekend, zo'n 4,7 cm; de poten bijna helemaal zwart, de gele rugstreep houdt halverwege op en de laatste drie segmenten zijn in het midden zwart."
     ] },
     { bron:"De Vlinderstichting, soortpagina beekrombout", sl:{ i:3, t:"Na het uitsluipen verspreiden de jonge dieren zich en jagen ze boven ruigte en langs bosranden, soms kilometers van het water. Pas als ze geslachtsrijp zijn, keren de mannetjes terug naar de beek." }, wn:[
@@ -5949,7 +5949,7 @@ const SPECIES = [
    én zet in de database een rij in casus_versies (soort, casus_no, versie, vanaf) met het tijdstip waarop het live gaat.
    Zo weten we later welke tekst een speler zag. Gaat mee naar game_results.casus_versie (SQL 083). */
 const CASUS_VERSIE = {
-  "aardmuis#3": 3,     // aangepast 1 december 2026 (versie 2) en 23 december 2026 (versie 3, SQL 111)
+  "aardmuis#3": 4,     // aangepast 1 december (versie 2), 23 december (versie 3, SQL 111) en 27 december 2026 (versie 4)
   "zwarte-wouw#2": 3,  // aangepast 21 en 24 december 2026
   "zwarte-wouw#3": 2,  // aangepast 21 december 2026 (toelichting en weetje)
   // rij 241 (23 december 2026): vleermuizen naast Zodion en amfibieën naast RAVON gelegd; ook in casus_versies (SQL 109)
@@ -5959,11 +5959,11 @@ const CASUS_VERSIE = {
   "gestippelde-alver#2": 3, "gestippelde-alver#3": 3, "gestippelde-alver#4": 3, "noordzeehouting#2": 2, "noordzeehouting#4": 2,  // SQL 110
   "vinpootsalamander#2": 2, "geelbuikvuurpad#1": 2, "geelbuikvuurpad#2": 2, "bruine-kikker#3": 2, "kamsalamander#2": 2, "knoflookpad#2": 2,
   // vlinders, libellen en kevers (rij 241, SQL 111)
-  "beekrombout#1": 2, "beekrombout#3": 2, "beekrombout#4": 2, "bosbeekjuffer#1": 2, "donker-pimpernelblauwtje#1": 2,
+  "beekrombout#1": 3, "beekrombout#3": 2, "beekrombout#4": 2, "bosbeekjuffer#1": 2, "donker-pimpernelblauwtje#1": 2,
   "donker-pimpernelblauwtje#3": 2, "donker-pimpernelblauwtje#4": 2, "gaffellibel#1": 2, "gaffellibel#2": 2, "gaffellibel#3": 2,
   "gaffellibel#4": 2, "gestreepte-waterroofkever#4": 2, "groene-glazenmaker#1": 2, "groene-glazenmaker#2": 2, "groene-glazenmaker#3": 2,
   "groene-glazenmaker#4": 2, "grote-vos#3": 2, "grote-weerschijnvlinder#3": 2, "iepenpage#1": 2, "iepenpage#4": 2,
-  "kleine-ijsvogelvlinder#1": 2, "kleine-ijsvogelvlinder#2": 2, "kleine-ijsvogelvlinder#3": 2, "oostelijke-witsnuitlibel#1": 2, "oostelijke-witsnuitlibel#2": 2,
+  "kleine-ijsvogelvlinder#1": 2, "kleine-ijsvogelvlinder#2": 2, "kleine-ijsvogelvlinder#3": 2, "oostelijke-witsnuitlibel#1": 2, "oostelijke-witsnuitlibel#2": 3,
   "oostelijke-witsnuitlibel#3": 2, "oostelijke-witsnuitlibel#4": 2, "pimpernelblauwtje#3": 2, "rivierrombout#1": 2, "rivierrombout#2": 2,
   "rivierrombout#3": 2, "rivierrombout#4": 2, "sierlijke-witsnuitlibel#1": 2, "sierlijke-witsnuitlibel#3": 2, "sierlijke-witsnuitlibel#4": 2,
   "sleedoornpage#1": 2, "spiegeldikkopje#2": 2, "teunisbloempijlstaart#1": 2, "teunisbloempijlstaart#2": 2, "teunisbloempijlstaart#3": 2,
@@ -5983,7 +5983,7 @@ const CASUS_VERSIE = {
   // vogels, ronde 1 (rij 241, SQL 112)
   "boomkruiper#1": 2, "boomkruiper#2": 2, "boomkruiper#3": 2, "bosuil#3": 3, "brilduiker#1": 3,
   "brilduiker#4": 3, "glanskop#1": 2, "glanskop#2": 2, "glanskop#4": 2, "groene-specht#1": 2,
-  "groene-specht#2": 2, "groene-specht#4": 2, "grote-bonte-specht#1": 2, "kerkuil#2": 2, "kerkuil#3": 2,
+  "groene-specht#2": 2, "groene-specht#4": 3, "grote-bonte-specht#1": 2, "kerkuil#2": 2, "kerkuil#3": 2,
   "kerkuil#4": 2, "oehoe#2": 2, "patrijs#1": 2, "patrijs#4": 2, "pimpelmees#3": 2,
   "ransuil#3": 2, "sperwer#3": 2, "torenvalk#4": 2,
   // vogels, ronde 2 (rij 241, SQL 113)
@@ -6011,9 +6011,11 @@ const CASUS_VERSIE = {
   // rij 278 (24 december 2026, SQL 115): lengte van twaalf soorten binnen de maten van de bibliotheek, dus alle vier de casussen een nieuwe versie; beekprik 2 speelt in september
   "buizerd#1": 2, "buizerd#2": 2, "bosuil#1": 2, "bosuil#2": 2, "bosuil#4": 2,
   "brilduiker#2": 2, "brilduiker#3": 2, "ekster#3": 2, "ekster#4": 2, "roek#1": 2,
-  "roek#2": 2, "roek#3": 2, "roek#4": 2, "huiszwaluw#2": 2, "huiszwaluw#3": 2,
+  "roek#2": 3, "roek#3": 2, "roek#4": 2, "huiszwaluw#2": 2, "huiszwaluw#3": 2,
   "kwabaal#3": 2, "gestippelde-alver#1": 2, "meerkikker#1": 2, "meerkikker#2": 2, "meerkikker#3": 2,
   "meerkikker#4": 2, "middelste-groene-kikker#1": 2, "middelste-groene-kikker#2": 2, "middelste-groene-kikker#3": 2, "middelste-groene-kikker#4": 2,
   "poelkikker#1": 2, "poelkikker#2": 2, "poelkikker#3": 2, "poelkikker#4": 2, "heikikker#1": 2,
-  "heikikker#2": 2, "heikikker#3": 2, "heikikker#4": 2, "beekprik#2": 2
+  "heikikker#2": 2, "heikikker#3": 2, "heikikker#4": 2, "beekprik#2": 2,
+  // duidelijkere waarnemingen (27 december 2026); vijf andere casussen staan hierboven met een hogere versie
+  "grote-vuurvlinder#2": 2, "grote-bosmuis#2": 2, "huisspitsmuis#1": 2, "steenuil#2": 2, "dwergspitsmuis#3": 2
 };

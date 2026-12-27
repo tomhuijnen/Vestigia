@@ -1227,8 +1227,8 @@ const TESTS = [
   /* update 187 + 176 (SQL 083): elk gespeeld spel krijgt in het logboek de casusversie (v) en het begin van de casus (b).
      Een dagcasus die je opent, wegklikt en later afmaakt, houdt het begin van de eerste keer (via de bewaarde stand). */
   { naam: "logboek-casusversie-en-begin", op: ["telefoon"], stappen: async t => {
-      t.klopt(await t.app(() => casusVersie("aardmuis", 2) === 3 && casusVersie("aardmuis", 0) === 1 && casusVersie("das", 3) === 1),
-        "casusVersie: aardmuis casus 3 hoort versie 3, de casussen zonder wijziging versie 1");
+      t.klopt(await t.app(() => casusVersie("aardmuis", 2) === 4 && casusVersie("aardmuis", 0) === 1 && casusVersie("das", 3) === 1),
+        "casusVersie: aardmuis casus 3 hoort versie 4, de casussen zonder wijziging versie 1");
       const b0 = await t.app(() => S.b);
       await t.gok(await t.fout(0)); await t.sluitPopups();
       await t.page.clock.runFor(90 * 1000); await t.wacht(200);
