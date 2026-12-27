@@ -3006,7 +3006,7 @@ html.donker .wr-tik.verder{background:transparent}   /* anders wint ‘html.donk
 html.donker .vleugels > .vleugel-laag{filter:drop-shadow(0 0 .7px rgba(237,251,226,.45)) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .vleugels :is(.vl-schouder, .vl-pols){transform-origin:0 0; animation:10s linear infinite; animation-delay:var(--d, 0s)}
 /* update 152 (a): ook in de ranglijst, league en duel bewegen de vleugels (alleen de slag zelf, geen details); de schaduw-filter valt daar weg, want die laat Safari elk beeldje opnieuw tekenen */
-.vleugels.klein > .vleugel-laag{filter:none}
+.vleugels.klein > .vleugel-laag, html.donker .vleugels.klein > .vleugel-laag{filter:none}
 /* rij 290: in de lijst zijn arm en hand gewone HTML-lagen met een stilstaande tekening erin. De telefoon tekent ze één keer
    en draait ze op de grafische chip; bewegende delen ín een svg tekent Safari elk beeldje opnieuw, en dat haperde. */
 .vleugels.klein .vleugel-laag :is(.vl-zij, .vl-schouder, .vl-pols){position:absolute; inset:0; display:block}

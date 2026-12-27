@@ -92,9 +92,10 @@ const Uiterlijk = (() => {
     const c = $("dexCount"); if (!c) return;
     const m = /(\d+)\D+(\d+)/.exec(c.textContent || "");
     if (m){
-      c.style.setProperty("--nw-pct", Math.round(100 * (+m[1]) / Math.max(1, +m[2])));
+      $("dexView").classList.toggle("nw-leeg", +m[1] === 0);      /* de uitleg onder de titel staat er tot je eerste plaat */
       const sm = c.querySelector("small"); if (sm && !sm.dataset.nw){ sm.dataset.nw = "1"; sm.textContent = `van ${m[2]}`; c.setAttribute("aria-label", `${m[1]} van ${m[2]} gedetermineerd`); }
     }
+    const fk = $("nwFilter"); if (fk){ fk.classList.toggle("aan", dexOnlyFound); fk.setAttribute("aria-label", "Weergave van de platen" + (dexOnlyFound ? ", alleen gedetermineerd staat aan" : "")); }
     document.querySelectorAll("#dexGrid .plate .band").forEach(b => {
       const k = /var\(--g-(\w+)\)/.exec(b.getAttribute("style") || "");
       if (k) b.closest(".plate").style.setProperty("--gk", `var(--g-${k[1]})`);
@@ -142,12 +143,33 @@ const Uiterlijk = (() => {
       if (focus){ if (!focus.hasAttribute("tabindex") && focus.tagName !== "SUMMARY") focus.setAttribute("tabindex", "-1"); focus.focus({ preventScroll: true }); }
     });
   })();
+  /* ‘alleen gedetermineerd’ en Groot/Compact achter één knop naast het zoekveld; de diergroep kies je met de balkjes erboven */
+  (() => {
+    const zoek = document.querySelector("#dexPlak .dexzoek"), weerg = $("dexWeerg"); if (!zoek || !weerg) return;
+    const rij = document.createElement("div"); rij.className = "nw-zoekrij"; zoek.before(rij); rij.append(zoek);
+    const k = document.createElement("button"); k.type = "button"; k.id = "nwFilter"; k.className = "nw-filter";
+    k.setAttribute("aria-label", "Weergave van de platen"); k.setAttribute("aria-controls", "dexWeerg"); k.setAttribute("aria-expanded", "false");
+    k.innerHTML = `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h16M6 11h10M9 16h4"/></svg>`;
+    rij.append(k); weerg.hidden = true;
+    k.onclick = () => { weerg.hidden = !weerg.hidden; k.setAttribute("aria-expanded", String(!weerg.hidden)); };
+  })();
   /* de balk met zoeken en filters plakt onder de kop: hoogte van de kop doorgeven */
   const kop = $("masthead");
   const kopMaat = () => { if (kop) html.style.setProperty("--nw-kop", kop.offsetHeight + "px"); };
   if (kop && typeof ResizeObserver !== "undefined") new ResizeObserver(kopMaat).observe(kop);
 
-  /* ── ranglijst (fase 4): podium voor de top 3. Ook bij een gedeelde plaats (rij 250), zolang plaats 1 t/m 3 samen precies drie
+  /* ── ranglijst: de uitleg achter een vraagteken, op het scherm alleen de stand ── */
+  (() => {
+    const h = $("rankH"), regel = $("rankRule"); if (!h || !regel) return;
+    const uitleg = h.nextElementSibling, rij = document.createElement("div"), wolk = document.createElement("div");
+    rij.className = "metvraag"; h.before(rij); rij.append(h);
+    rij.insertAdjacentHTML("beforeend", `<button type="button" class="vraag" id="rankVraag" aria-expanded="false" aria-controls="rankUitleg" aria-label="Hoe werkt de ranglijst?">?</button>`);
+    wolk.className = "vraagwolk"; wolk.id = "rankUitleg"; wolk.hidden = true;
+    document.querySelector("#rankView .dexhead").after(wolk); wolk.append(uitleg, regel);
+    $("rankVraag").onclick = () => { wolk.hidden = !wolk.hidden; $("rankVraag").setAttribute("aria-expanded", String(!wolk.hidden)); };
+  })();
+
+  /* ── ranglijst (fase 4): podium voor de top 3, op de heuvel van de speelkring. Ook bij een gedeelde plaats (rij 250), zolang plaats 1 t/m 3 samen precies drie
      spelers zijn: 1-2-3, 1-1-3, 1-2-2 of 1-1-1. Bij één winnaar staat die in het midden, anders lopen de plaatsen van links
      naar rechts af. Zelfde plaats = zelfde hoogte. Delen meer spelers een plaats, dan blijft het de gewone lijst. ── */
   if (typeof podium === "function"){
@@ -159,8 +181,13 @@ const Uiterlijk = (() => {
         list.classList.toggle("nw-podium", ja);
         const plek = ja && list.querySelectorAll(":scope > li.podium.p1").length === 1 ? [2, 1, 3] : [1, 2, 3];
         top.forEach((li, i) => { for (const k of [1, 2, 3]) li.classList.toggle("nw-k" + k, ja && plek[i] === k); });
-        /* in de smalle podiumkaart past ‘6 van 7 dagcasussen gedetermineerd’ niet; daar kort (repetitie 27 dec) */
-        if (ja) top.forEach(li => li.querySelectorAll(".who > span").forEach(x => { const m = /^(\d+ van \d+) dagcasus(sen)? gedetermineerd$/.exec(x.textContent.trim()); if (m){ x.title = x.textContent.trim(); x.textContent = m[1] + " goed"; } }));
+        /* de hoogtelijnen als gewone achtergrond (geen masker): dat kost een telefoon niets terwijl de vleugels bewegen */
+        if (ja && !html.style.getPropertyValue("--nw-lijnen")){
+          const groen = getComputedStyle(html).getPropertyValue("--bos").trim(), svg = d => `url("data:image/svg+xml,${encodeURIComponent(Spelen.heuvelLijnen().replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" stroke-opacity="${d}" `).replace("currentColor", groen))}")`;
+          html.style.setProperty("--nw-lijnen", svg(.2)); html.style.setProperty("--nw-lijnen-d", svg(.6));
+        }
+        /* ‘6 van 7 dagcasussen gedetermineerd’ is lang voor een telefoon; overal kort */
+        [...list.children].forEach(li => li.querySelectorAll(".who > span").forEach(x => { const m = /^(\d+ van \d+) dagcasus(sen)? gedetermineerd$/.exec(x.textContent.trim()); if (m){ x.title = x.textContent.trim(); x.textContent = m[1] + " goed"; } }));
       } catch(e){}
       return r;
     };
@@ -310,5 +337,5 @@ const Uiterlijk = (() => {
   }
 
   addEventListener("load", () => { tekenReeks(); tekenKaart(); zetMaat(); kopMaat(); });
-  return { aan, tekenKaart, tekenReeks };
+  return { aan, tekenKaart, tekenReeks, hoogtelijnen };
 })();
