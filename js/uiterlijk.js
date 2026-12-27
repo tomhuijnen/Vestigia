@@ -25,6 +25,7 @@ const Uiterlijk = (() => {
         if (document.visibilityState !== "visible" || typeof S === "undefined" || !S || Wachtrij.ietsOpen()) return;
         if (S.status === "playing" ? (S.guesses.length || S.revealed > 1 || S.mode === "duel" || $veld()) : !terug) return;
         try { sessionStorage.setItem(AL, "1"); sessionStorage.removeItem("vestigia:geopend"); } catch(e){ return; }
+        try { history.scrollRestoration = "manual"; } catch(e){}     // het nieuwe uiterlijk begint bovenaan, niet op de oude scrollplek
         location.reload();
       };
       const $veld = () => { const v = document.getElementById("gInput"); return !!(v && v.value); };
@@ -158,6 +159,8 @@ const Uiterlijk = (() => {
         list.classList.toggle("nw-podium", ja);
         const plek = ja && list.querySelectorAll(":scope > li.podium.p1").length === 1 ? [2, 1, 3] : [1, 2, 3];
         top.forEach((li, i) => { for (const k of [1, 2, 3]) li.classList.toggle("nw-k" + k, ja && plek[i] === k); });
+        /* in de smalle podiumkaart past ‘6 van 7 dagcasussen gedetermineerd’ niet; daar kort (repetitie 27 dec) */
+        if (ja) top.forEach(li => li.querySelectorAll(".who > span").forEach(x => { const m = /^(\d+ van \d+) dagcasus(sen)? gedetermineerd$/.exec(x.textContent.trim()); if (m){ x.title = x.textContent.trim(); x.textContent = m[1] + " goed"; } }));
       } catch(e){}
       return r;
     };

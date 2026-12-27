@@ -414,7 +414,10 @@ const Wrapped = (() => {
     laden("Even je jaar bij elkaar zoeken…");
     $("wrDicht").focus({ preventScroll: true });
     try { data = await ophalen; }
-    catch(e){ if (el && !el.hidden) laden("Ik kan je Wrapped nu niet ophalen. Heb je internet?", true); return; }
+    catch(e){
+      /* uitgepakt maar niet opgehaald (geen internet): dat telt niet als de keer van vandaag, dus bij het volgende openen komt hij terug */
+      if (!demo) try { localStorage.removeItem(GETOOND); } catch(e2){}
+      if (el && !el.hidden) laden("Ik kan je Wrapped nu niet ophalen. Heb je internet?", true); return; }
     if (!el || el.hidden) return;
     lijst = kaarten(data); gezienOm = Date.now();
     /* gezien: Vesti gaat aan (ook op je andere apparaten) en stelt zich niet nog eens apart voor */
@@ -495,6 +498,7 @@ const Wrapped = (() => {
   }
   function vanzelfNodig(){
     if (demo) return u.get("vanzelf") === "1";
+    if (navigator.onLine === false) return false;               // zonder internet valt er niets uit te pakken: volgende keer
     if (lees(GETOOND) === String(todayIndex())) return false;   // weggeklikt vóór ‘Uitpakken’: morgen weer
     return Date.now() >= VANAF && Date.now() < VANZELF_TOT && !lees(GEZIEN) && speeldeAl();
   }
