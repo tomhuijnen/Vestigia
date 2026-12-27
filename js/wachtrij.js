@@ -26,7 +26,7 @@ const Wachtrij = (() => {
       rest?: () => string | null | Promise (zin voor een korte melding als dit vandaag verloopt en niet aan bod kwam; geen bijwerkingen) } */
   const voeg = k => { kandidaten.push(k); };
   const ietsOpen = () => !!document.querySelector(".uitleg") || !!document.querySelector("#opening")
-    || [...document.querySelectorAll(".overlay, #speelKring, #wrapped, #soortencheck")].some(el => !el.hidden);   // #wrapped: update 29
+    || [...document.querySelectorAll(".overlay, #speelKring, #wrapped, #soortencheck, #orgRapport")].some(el => !el.hidden);   // #wrapped: update 29
   const wacht = ms => new Promise(r => setTimeout(r, ms));
   let draait = false, laatsteDag = null, weg = null;
 

@@ -46,6 +46,7 @@ vervang("index.html", '<script src="config.js"></script>', `<style>
 .kopklein .mh-in{padding-top:calc(18px + env(safe-area-inset-top))}
 html.nieuw .mh-in{padding-top:calc(22px + env(safe-area-inset-top))}
 .wr-balk{margin-top:14px} .wr-dicht{margin-top:14px}
+.rp-bar{padding-top:calc(24px + env(safe-area-inset-top))}
 .slimbar{padding-top:calc(17px + env(safe-area-inset-top))}
 .dexplak{top:calc(60px + env(safe-area-inset-top))}
 html.nieuw.nw-typt .layout:not(.afgerond){padding-top:calc(26px + env(safe-area-inset-top))}

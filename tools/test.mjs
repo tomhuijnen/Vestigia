@@ -2719,7 +2719,7 @@ const TESTS = [
   { naam: "organisatie-dagkaart", kern: true, url: "?org=demo&rol=speler&uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
       const tekst = () => t.app(() => $("orgDag") ? $("orgDag").innerText.replace(/\s+/g, " ") : null);
       await t.zie("#orgDag", "het groepsdoel onder de dagcasus"); await t.beeld("kaart");
-      let k = await tekst(); t.klopt(/De Voorbeek Samen vleermuizen oefenen Deze casussen komen vaker voorbij 74\/120/.test(k), "de kaart klopt niet: " + k);
+      let k = await tekst(); t.klopt(/Groepsdoel Samen vleermuizen oefenen Deze casussen komen vaker voorbij 74\/120/.test(k), "de kaart klopt niet: " + k);
       t.klopt(await t.app(() => $("nwHeld").nextElementSibling === $("orgDag") && document.documentElement.scrollWidth <= innerWidth), "de kaart staat niet onder de dagcasuskaart, of het scherm schuift opzij");
       t.klopt(await t.app(() => [...document.querySelectorAll("#orgDag .od-deel > *")].every(x => x.offsetHeight < 30)), "een regel op de kaart breekt af");
       await t.app(() => { Org.data().focus.teller = 120; Org.dagkaart(); }); k = await tekst(); t.klopt(/Gehaald, met z’n allen! 120\/120/.test(k), "gehaald klopt niet: " + k);
@@ -2758,6 +2758,55 @@ const TESTS = [
   { naam: "organisatie-klein", url: "?org=demo&klein=1", op: ["telefoon"], stappen: async t => {
       await t.app(() => Org.toon()); await t.zie("#orgKennis");
       t.klopt(!/\d+ ?%/.test(await t.app(() => $("orgBody").innerText)), "een score bij drie spelers"); await t.beeld("overzicht");
+  } },
+  /* rij 190 stap 6: logo en naam in de kop (js/rapport.js) */
+  { naam: "organisatie-kop", kern: true, url: "?org=demo&rol=speler&uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
+      await t.zie("#orgKop", "de organisatie in de kop"); await t.beeld("kop");
+      const k = await t.app(() => { const b = $("orgKop"), i = b.querySelector("img"), r = b.getBoundingClientRect(), m = $("masthead").getBoundingClientRect(); return { tekst: b.innerText.trim(), goed: i.complete && i.naturalWidth > 0, smal: innerWidth <= 620, onder: r.top >= m.bottom - 1, past: document.documentElement.scrollWidth <= innerWidth, hoog: document.querySelector(".mh-bar").offsetHeight }; });
+      t.klopt(k.tekst === "Adviesbureau De Voorbeek" && k.goed && k.onder === k.smal && k.past && k.hoog <= 52, "de kop klopt niet: " + JSON.stringify(k));
+      await t.klik("#orgKop"); await t.zie("#orgH .orglogo", "het logo bij Mijn organisatie");
+      if (k.smal) await t.nietZie("#orgKop", "de naam twee keer boven elkaar");
+      /* een logo van een ander adres, of iets anders dan een plaatje, komt er niet in; de naam gaat door esc() */
+      const vals = await t.app(() => { const d = Org.data(); return ["https://elders.nl/x.png", "data:text/html;base64,PHA+", 'data:image/png;base64,"><img src=x>'].map(l => Rapport.logo({ logo: l })).join("") + (() => { d.logo = null; d.naam = "<b>x</b> & zn"; Rapport.kop(); return $("orgKop").innerHTML; })(); });
+      t.klopt(vals === "<span>&lt;b&gt;x&lt;/b&gt; &amp; zn</span>", "logo of naam wordt niet gecontroleerd: " + vals);
+  } },
+  { naam: "organisatie-kop-losse-speler", url: "?uiterlijk=nieuw", op: ["telefoon"], stappen: async t => { await t.nietZie("#orgKop", "een organisatie bij een speler zonder organisatie"); } },
+  /* het kwartaalrapport: lezen, licht papier, terug, en als pdf op één A4 */
+  { naam: "organisatie-rapport", kern: true, url: "?org=demo&uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => Org.toon()); await t.zie("#orgRapportSec"); await t.app(() => $("orgRapportSec").scrollIntoView({ block: "center" })); await t.beeld("knop");
+      t.klopt(await t.app(() => [...document.querySelectorAll("[data-rapport]")].map(b => b.dataset.rapport).join()) === "2026-10-05,2026-07-06", "de kwartalen kloppen niet");
+      await t.klik("[data-rapport]"); await t.zie(".rp-blad"); await t.beeld("rapport");
+      const r = await t.app(() => ({ tekst: document.querySelector(".rp-blad").innerText, papier: getComputedStyle(document.querySelector(".rp-blad")).backgroundColor, th: getComputedStyle(document.querySelector(".rp-themas th")).color,
+        breed: $("orgRapport").scrollWidth <= innerWidth && [...document.querySelectorAll(".rp-blad *")].every(e => e.getBoundingClientRect().right <= document.querySelector(".rp-blad").getBoundingClientRect().right + 1), focus: document.activeElement.id }));
+      t.klopt(/Vierde kwartaal 2026/.test(r.tekst) && /5 oktober t\/m 3 januari 2027/.test(r.tekst) && /10 van 12/.test(r.tekst) && /1\.286/.test(r.tekst) && /Het sterkst in reptielen/.test(r.tekst) && /\(n = 9\)/.test(r.tekst) && /Te weinig spelers voor een score: libellen en kevers/.test(r.tekst), "het rapport klopt niet: " + r.tekst);
+      t.klopt(!/undefined|NaN|null|bewezen|losse speler/i.test(r.tekst), "er staat iets in het rapport dat er niet hoort");
+      t.klopt(r.papier === "rgb(255, 255, 255)" && r.th === "rgb(86, 99, 91)" && r.breed && r.focus === "rpH", "papier, breedte of focus klopt niet: " + JSON.stringify([r.papier, r.th, r.breed, r.focus]));
+      await t.page.keyboard.press("Escape"); await t.wacht(200); await t.nietZie("#orgRapport", "het rapport na Escape");
+      t.klopt(await t.app(() => document.activeElement.dataset.rapport === "2026-10-05" && !document.documentElement.classList.contains("met-rapport")), "je staat niet terug bij de knop");
+      await t.klik("[data-rapport]"); await t.app(() => { window.print = () => { window.geprint = document.title; dispatchEvent(new Event("afterprint")); }; }); await t.klik("#rpPdf");
+      t.klopt(await t.app(() => window.geprint === "Vestigia vierde kwartaal 2026 Adviesbureau De Voorbeek" && document.title !== window.geprint), "de naam van de pdf klopt niet");
+      await t.klik("#rpDicht"); await t.nietZie("#orgRapport", "het rapport na Terug");
+      /* ga je uit de organisatie terwijl het open staat, dan gaat het dicht */
+      await t.klik("[data-rapport]"); await t.zie(".rp-blad"); await t.app(() => Org.zetData(null)); await t.wacht(200); await t.nietZie("#orgRapport", "het rapport zonder organisatie"); await t.nietZie("#orgKop", "de kop zonder organisatie");
+  } },
+  { naam: "organisatie-rapport-pdf", url: "?org=demo&uiterlijk=nieuw", op: ["laptop"], thema: ["licht", "donker"], stappen: async t => {
+      /* het volst denkbare kwartaal: lange naam, alle acht soortgroepen, zes thema's; blijft één A4 */
+      await t.app(() => { Org.data().naam = "Stichting Samenwerkende Terreinbeheerders Noordoost-Brabant"; Org.toon(); }); await t.zie("[data-rapport]");
+      const paginas = async () => { const b = await t.page.pdf({ preferCSSPageSize: true, printBackground: true }); return (b.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length; };
+      await t.klik("[data-rapport]"); t.klopt(await paginas() === 1, "het gewone rapport past niet op één A4"); await t.klik("#rpDicht");
+      await t.app(async () => { await Rapport.open(document.querySelector("[data-rapport]").dataset.rapport, null, r => { r.themas = [0, 1, 0, 1, 0, 1].map(i => Object.assign({}, r.themas[i])); r.groepen = [..."ZRAFBVLK"].map((g, i) => ({ g, spelers: 12, goed: 50 + i })); r.casussen = 12860; return r; }); });
+      t.klopt(/Dit zijn de laatste drie van 6/.test(await t.app(() => document.querySelector(".rp-blad").innerText)), "de oudere thema's worden niet genoemd");
+      t.klopt(await paginas() === 1, "een vol rapport past niet op één A4");
+      await t.klik("#rpDicht"); await t.klik("[data-rapport]"); await t.page.addStyleTag({ content: "@page{margin:16mm 16mm!important}" }); t.klopt(await paginas() === 1, "met de bredere marges van een printer past het gewone rapport niet op één A4");
+      await t.page.emulateMedia({ media: "print" }); t.klopt(await t.app(() => getComputedStyle(document.documentElement).colorScheme === "light" && getComputedStyle(document.documentElement).backgroundColor === "rgb(255, 255, 255)" && getComputedStyle(document.querySelector(".rp-bar")).display === "none"), "de pdf krijgt donkere randen of knoppen");
+  } },
+  { naam: "organisatie-rapport-klein", url: "?org=demo&klein=1&zonder=logo&uiterlijk=nieuw", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Org.toon()); await t.klik("[data-rapport]"); await t.zie(".rp-blad"); await t.beeld("rapport");
+      const tekst = await t.app(() => document.querySelector(".rp-blad").innerText);
+      t.klopt(!/\d ?%/.test(tekst) && /Er waren te weinig spelers voor scores/.test(tekst) && !/leerwinst/i.test(tekst) && !/undefined|NaN|null/.test(tekst) && !await t.app(() => document.querySelector(".rp-blad img")), "een score, leeg vak of logo bij drie spelers: " + tekst);
+  } },
+  { naam: "organisatie-rapport-nog-niet", url: "?org=demo&zonder=rapport&uiterlijk=nieuw", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Org.toon()); await t.zie("#orgRapportSec"); t.klopt(/Het eerste komt op 5 april 2027/.test(await t.app(() => $("orgRapportSec").innerText)) && !await t.app(() => document.querySelector("[data-rapport]")), "de dag van het eerste rapport klopt niet");
   } },
   { naam: "organisatie-focusthema-oefenen", url: "?org=demo&rol=speler", op: ["telefoon"], stappen: async t => {
       const r = await t.app(() => { const th = new Set(Org.data().focus.soorten), n = 400; let a = 0, z = 0, dubbel = 0, vorig = null;

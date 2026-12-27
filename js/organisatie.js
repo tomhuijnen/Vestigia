@@ -1,4 +1,5 @@
-/* Vestigia – organisaties (rij 190 stap 3, 4 en 5, SQL 116 en 119; uitnodigen en de ledenlijst staan in js/uitnodigen.js)
+/* Vestigia – organisaties (rij 190 stap 3, 4 en 5, SQL 116 en 119; uitnodigen en de ledenlijst staan in js/uitnodigen.js,
+   het logo en het kwartaalrapport in js/rapport.js)
    Zit een speler in een organisatie, dan volgt de app de stand die de manager koos (Rustig, Standaard of Competitief) en de losse
    knoppen: ranglijst en leagues, duels, week- en maandprijzen, meldingen buiten werktijd. Overal in de app vraag je dat met
    orgAan("duels") (js/kern.js); een losse speler heeft altijd alles aan.
@@ -11,7 +12,7 @@
      op de openbare ranglijst staat: eigen keuze, als de manager het toestaat (openbaar()).
    - Focusthema: loopt 1 of 2 weken, daarna 4 weken rust voor hetzelfde thema. Bij oefenen met ‘Alle’ komt ongeveer de helft van de casussen uit het thema (focus() in randomFree, js/spel.js).
    - Onder de dagcasus: een kaart met het groepsdoel van het focusthema, zolang er een loopt (dagkaart()).
-   Voorbeeld: ?org=demo (manager), met &rol=speler, &stand=rustig, &klein=1 (drie spelers, onder de drempel), &zonder=thema. */
+   Voorbeeld: ?org=demo (manager), met &rol=speler, &stand=rustig, &klein=1 (drie spelers, onder de drempel), &zonder=thema of logo. */
 "use strict";
 
 const Org = (() => {
@@ -86,7 +87,7 @@ const Org = (() => {
     $("menuLeague").closest("li").hidden = !rang;
     if (!rang && (VIEW === "rank" || VIEW === "league") || !d && VIEW === "org" || VIEW === "duel" && !Duel.zichtbaar()){ goDaily(); window.scrollTo({ top: 0, behavior: "auto" }); }
     else if (VIEW === "org") teken();
-    renderTiles(); renderMenu(); renderTabbar(); dagkaart();
+    renderTiles(); renderMenu(); renderTabbar(); dagkaart(); Rapport.kop();
     if (typeof Push !== "undefined") Push.teken();
     if (typeof Duel !== "undefined") Duel.badge();
   }
@@ -101,7 +102,7 @@ const Org = (() => {
     if (!k){ k = document.createElement("button"); k.type = "button"; k.id = "orgDag"; k.className = "orgdag"; k.onclick = () => startFree({ g: null, nieuw: false }); held.after(k); }
     const klaar = f.teller >= f.doel;
     const html = `<span class="od-ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18.5V5.5l7-2.5v15.5M11 8.5h7v10M2.5 18.5h17M7 8v.01M7 11v.01M7 14v.01M14.5 12v.01M14.5 15v.01"/></svg></span>
-      <span class="od-in"><span class="od-deel"><small>${esc(data().naam)}</small><b class="od-naam">Samen ${esc(f.naam.toLowerCase())} oefenen</b></span>
+      <span class="od-in"><span class="od-deel"><small>Groepsdoel</small><b class="od-naam">Samen ${esc(f.naam.toLowerCase())} oefenen</b></span>
       <span class="od-deel"><span>${klaar ? "Gehaald, met z’n allen!" : "Deze casussen komen vaker voorbij"}</span><span class="od-stand"><span class="orgbalk" aria-hidden="true"><i style="width:${Math.round(100 * Math.min(1, f.doel ? f.teller / f.doel : 0))}%"></i></span><span aria-hidden="true">${f.teller}/${f.doel}</span><span class="sr">, ${f.teller} van ${f.doel} geoefend</span></span></span></span>
       <svg class="od-pijl" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>`;
     if (k.dataset.html !== html){ k.dataset.html = html; k.innerHTML = html; }
@@ -137,7 +138,7 @@ const Org = (() => {
   function wieZiet(d){
     const wel = [aan("duels") && "tegenstanders in een duel", aan("ranglijst") && "leden van je leagues"].filter(Boolean).join(" en ").replace(/^./, c => c.toUpperCase());
     return sec("Wie ziet wat?", `<dl class="orgwie">
-      <dt>In het overzicht van je manager</dt><dd>Alleen groepscijfers: hoeveel mensen er speelden, en scores per soortgroep vanaf 5 spelers. In dat overzicht staan geen namen.</dd>
+      <dt>In het overzicht van je manager</dt><dd>Alleen groepscijfers: hoeveel mensen er speelden, en scores per soortgroep vanaf 5 spelers. In dat overzicht staan geen namen. Na elk kwartaal is er een rapport met dezelfde soort cijfers, dat je manager kan doorsturen, bijvoorbeeld naar de directie.</dd>
       <dt>In de ledenlijst van je manager</dt><dd>${d.werkmail ? `Je werkmail (<span class="inmail">${esc(d.werkmail)}</span>).` : "Je spelersnaam. Neem je later een uitnodiging op je werkmail aan, dan staat alleen die er."}</dd>
       ${aan("ranglijst") ? `<dt>Je collega’s, ook je manager</dt><dd>Je spelersnaam, je profielkaart en je punten per week en per maand.${openbaar() ? "" : " Niet of je vandaag speelde."}</dd>` : ""}
       <dt>Spelers daarbuiten</dt><dd>${openbaar() ? "Je spelersnaam, punten en profielkaart, via de openbare ranglijst. Daar is ook te zien of je vandaag speelde, maar niet waar je werkt." : `Je staat niet op de openbare ranglijst.${wel ? ` ${wel} zien wel je spelersnaam en profielkaart.` : ""}`}</dd>
@@ -177,7 +178,8 @@ const Org = (() => {
         <p class="fine">${esc(e.naam)} bij het oefenen. Een aanwijzing, geen bewijs: het zijn weinig spelers, en niet precies dezelfde casussen.</p>`
         : `<p class="fine">Hier zie je straks ${esc(e.naam.toLowerCase())} vóór en tijdens het thema, zodra in beide periodes minstens ${c.drempel} spelers oefenden.</p>`, "orgEffect") : "")
       + (c.kaart && c.weken.length > 1 ? sec("Voor het teamoverleg", `<div class="orgkaart" id="orgKaart">${kaartTekst(c).split("\n").map((r, i) => i ? `<p>${esc(r)}</p>` : `<h4>${esc(r)}</h4>`).join("")}</div>
-        <div class="actions"><button class="btn line" type="button" id="orgDeel">${kanDelen() ? "Deel" : "Kopieer"}</button></div><span class="msg" id="orgMsg" aria-live="polite"></span>`) : "");
+        <div class="actions"><button class="btn line" type="button" id="orgDeel">${kanDelen() ? "Deel" : "Kopieer"}</button></div><span class="msg" id="orgMsg" aria-live="polite"></span>`) : "")
+      + (Rapport.blok(c) ? sec("Kwartaalrapport", Rapport.blok(c), "orgRapportSec") : "");
   }
   const kanDelen = () => !!navigator.share && matchMedia("(pointer: coarse)").matches;
   function kaartTekst(c){
@@ -208,7 +210,7 @@ const Org = (() => {
     const d = data(); if (!d) return;
     const tabs = [mag("cijfers_zien") && ["overzicht", "Overzicht"], mag("uitnodigen") && ["leden", `Leden${d.aanvragen ? ` (${d.aanvragen})` : ""}`], mag("instellingen") && ["instellen", "Instellen"], ["samen", "Samen"]].filter(Boolean);
     if (!tabs.some(t => t[0] === tabNu)) tabNu = tabs[0][0];
-    $("orgH").textContent = d.naam;
+    $("orgH").innerHTML = `${Rapport.logo(d) ? `<img class="orglogo" src="${Rapport.logo(d)}" alt="">` : ""}<span>${esc(d.naam)}</span>`;
     $("orgSub").textContent = `Jullie spelen in de stand ${STANDEN.find(s => s[0] === d.stand)[1]}.`;
     $("orgBody").innerHTML = (demo ? `<p class="duelvoorbeeld"><b>Voorbeeld.</b> Verzonnen organisatie en cijfers; er wordt niets opgeslagen.</p>` : "")
       + (tabs.length > 1 ? `<div class="dexfilters" id="orgTabs">${tabs.map(([k, l]) => `<button type="button" class="chipbtn" data-t="${k}" aria-pressed="${tabNu === k}">${l}</button>`).join("")}</div>` : "")
@@ -229,6 +231,7 @@ const Org = (() => {
     if ($("orgStop")) $("orgStop").onclick = () => zet("organisatie_focus_zet", { p_thema: null }, "#orgThema");
     if ($("orgOpenbaar")) $("orgOpenbaar").onclick = () => zet("organisatie_openbaar_zet", { p_aan: !openbaar() }, "#orgOpenbaar", openbaar() ? "Je staat niet meer op de openbare ranglijst." : "Je staat nu ook op de openbare ranglijst.");
     if ($("orgOefen")) $("orgOefen").onclick = () => startFree({ g: null, nieuw: false });
+    Rapport.bind($("orgBody"));
     if ($("orgDeel")) $("orgDeel").onclick = async () => {
       const tekst = kaartTekst(cijfers);
       if (kanDelen()) return navigator.share({ text: tekst }).catch(() => {});
@@ -276,6 +279,8 @@ const Org = (() => {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - gehaald > OPNIEUW) haal(); });
 
   /* ---------- nepserver voor het voorbeeld ---------- */
+  /* een verzonnen logo: water, want ‘Voorbeek’ */
+  const NEPLOGO = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMxZjRlNzkiLz48cGF0aCBkPSJNMTQgMjBjOC03IDE2IDcgMjQgMCA1LTQgOS0zIDEyIDBNMTQgMzNjOC03IDE2IDcgMjQgMCA1LTQgOS0zIDEyIDBNMTQgNDZjOC03IDE2IDcgMjQgMCA1LTQgOS0zIDEyIDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjE0IiByPSI0IiBmaWxsPSIjZjJiMTM0Ii8+PC9zdmc+";
   function NEP(){
     if (nep) return nep;
     const klein = Q.get("klein") === "1", n = klein ? 3 : 12, ma = weekStartDay(todayIndex()), dag = i => new Date(START + i * DAY).toISOString().slice(0, 10);
@@ -283,7 +288,7 @@ const Org = (() => {
     const sch = s => Object.fromEntries(KNOPPEN.map((k, i) => [k[0], !!STAND[s][i]])), stand = STAND[Q.get("stand")] ? Q.get("stand") : "standaard";
     const lijst = [["vleermuizen", "Vleermuizen"], ["marterachtigen", "Marterachtigen"], ["amfibieen", "Amfibieën"], ["roofvogels", "Roofvogels"]].map(([thema, naam]) => ({ thema, naam }));
     const maakThema = (t, w) => t && { thema: t.thema, naam: t.naam, soorten: ZOEKGROEPEN.find(z => z.naam === t.naam).ids || TARGETS.filter(x => x.g === ZOEKGROEPEN.find(z => z.naam === t.naam).g).map(x => x.id), van: dag(ma - 7), eind: new Date(START + (ma + 7) * DAY - 36e5).toISOString(), doel: 5 * n * w, teller: klein ? 11 : 74 };
-    nep = { org: { naam: "Adviesbureau De Voorbeek", stand, schakelaars: sch(stand), rechten: Q.get("rol") === "speler" ? [] : ["uitnodigen", "cijfers_zien", "instellingen"], focus: Q.get("zonder") === "thema" ? undefined : maakThema(lijst[0], 2), openbaar: { aan: false, mag: false } } };
+    nep = { org: { naam: "Adviesbureau De Voorbeek", logo: Q.get("zonder") === "logo" ? undefined : NEPLOGO, stand, schakelaars: sch(stand), rechten: Q.get("rol") === "speler" ? [] : ["uitnodigen", "cijfers_zien", "instellingen"], focus: Q.get("zonder") === "thema" ? undefined : maakThema(lijst[0], 2), openbaar: { aan: false, mag: false } } };
     const mag = o => { o.openbaar.mag = !!(o.schakelaars.openbaar && o.schakelaars.ranglijst); if (!o.openbaar.mag) o.openbaar.aan = false; return o; };
     if (Q.get("openbaar") === "1"){ nep.org.schakelaars.openbaar = true; mag(nep.org); }
     /* de ledenlijst van het voorbeeld */
@@ -293,6 +298,17 @@ const Org = (() => {
         { nr: 4, mail: "m.bakker@voorbeek.nl", weg: true }, { nr: 5, naam: "Otterspoor", rechten: ["uitnodigen"], weg: true }, { nr: 6, mail: "s.jansen@voorbeek.nl", weg: true }],
       uitgenodigd: [{ nr: 7, mail: "j.visser@voorbeek.nl", tot: overWeek, verlopen: false }, { nr: 8, mail: "l.smit@voorbeek.nl", tot: overWeek, verlopen: true }], aanvragen: [{ nr: 9, mail: "k.mulder@voorbeek.nl", door: "Libelle12" }] };
     if (Q.get("rol") !== "speler") nep.org.aanvragen = 1; else nep.org.werkmail = "s•••@voorbeek.nl";
+    /* de laatste volle kwartalen, als eerste maandag van het kwartaal; de nieuwste voorop */
+    const eersteMa = (j, k) => { const t = new Date(Date.UTC(j, 3 * k, 1)); t.setUTCDate(1 + (8 - t.getUTCDay()) % 7); return t.toISOString().slice(0, 10); };
+    const kwartalen = aantal => { const nu = dag(todayIndex()), uit = []; let j = +nu.slice(0, 4), k = Math.floor((+nu.slice(5, 7) - 1) / 3); if (eersteMa(j, k) > nu) k--; while (uit.length < aantal){ k--; if (k < 0){ k += 4; j--; } uit.push(eersteMa(j, k)); } return uit; };
+    const nepRapport = van => {
+      const act = klein ? [3, 3, 2, 3, 3, 2, 2, 3, 1, 2, 3, 2, 3] : [12, 11, 11, 10, 8, 9, 7, 9, 10, 9, 11, 10, 9], som = act.reduce((x, y) => x + y, 0);
+      return { van, tot: plusDag(van, 90), leden: n, drempel: 5, gemiddeld: Math.round(som / 13), casussen: klein ? 164 : 1286, goed: klein ? null : 79, gemaakt: dag(todayIndex()),
+        weken: act.map((x, i) => ({ van: plusDag(van, 7 * i), actief: x, leden: n })),
+        groepen: klein ? [{ g: "Z" }, { g: "B" }, { g: "A" }] : [{ g: "V", spelers: 9, goed: 54 }, { g: "Z", spelers: 12, goed: 66 }, { g: "A", spelers: 10, goed: 70 }, { g: "B", spelers: 12, goed: 79 }, { g: "R", spelers: 8, goed: 82 }, { g: "L" }, { g: "K" }],
+        themas: klein ? [{ naam: "Vleermuizen", van: plusDag(van, 21), tot: plusDag(van, 34), teller: 31 }] : [{ naam: "Vleermuizen", van: plusDag(van, 21), tot: plusDag(van, 34), teller: 143, voor: 58, na: 71, spelers_voor: 9, spelers_na: 10 }, { naam: "Amfibieën", van: plusDag(van, 56), tot: plusDag(van, 69), teller: 118, voor: 66, na: 73, spelers_voor: 8, spelers_na: 9 }],
+        leerwinst: klein ? null : { voor: 54, na: 66, spelers: 9 } };
+    };
     nep.rpc = async (f, a) => {
       if (f === "organisatie_collega_link") return { code: "VLEERMU2ZN", tot: overWeek };
       if (f === "organisatie_ledenlijst") return JSON.parse(JSON.stringify(nepLeden));
@@ -309,9 +325,10 @@ const Org = (() => {
       if (f === "organisatie_openbaar_zet"){ o.openbaar.aan = a.p_aan; return o; }
       if (f === "organisatie_instellen"){ if (a.p_stand){ const op = o.schakelaars.openbaar; o.stand = a.p_stand; o.schakelaars = sch(a.p_stand); o.schakelaars.openbaar = op; } Object.assign(o.schakelaars, a.p_schakelaars || {}); mag(o); }
       if (f === "organisatie_focus_zet"){ if (o.focus && !a.p_thema) lijst.find(t => t.thema === o.focus.thema).vanaf = dag(todayIndex() + 28); delete o.focus; const t = lijst.find(t => t.thema === a.p_thema); if (t) o.focus = Object.assign(maakThema(t, a.p_weken), { teller: 0, eind: new Date(START + (todayIndex() + 7 * a.p_weken) * DAY - 36e5).toISOString() }); }
+      if (f === "organisatie_rapport") return nepRapport(a.p_van);
       if (f !== "organisatie_overzicht") return o;
       const act = klein ? [2, 3, 3, 2] : [12, 11, 8, 9, 7, 10, 11, 9];
-      return { leden: n, drempel: 5, tot: dag(ma - 1), weken: act.map((x, i) => ({ van: dag(ma - 7 * (act.length - 1 - i)), actief: x, leden: n })),
+      return { leden: n, drempel: 5, rapporten: Q.get("zonder") === "rapport" ? [] : kwartalen(2), rapport_vanaf: "2027-04-05", tot: dag(ma - 1), weken: act.map((x, i) => ({ van: dag(ma - 7 * (act.length - 1 - i)), actief: x, leden: n })),
         groepen: klein ? [{ g: "Z" }, { g: "B" }, { g: "A" }] : [{ g: "V", spelers: 8, goed: 52 }, { g: "Z", spelers: 12, goed: 64 }, { g: "A", spelers: 9, goed: 71 }, { g: "B", spelers: 12, goed: 78 }, { g: "R", spelers: 7, goed: 81 }, { g: "L" }, { g: "K" }],
         kaart: { van: dag(ma - 7), actief: klein ? 3 : 11, leden: n, lastig: klein ? null : { g: "V", goed: 48 }, focus: { naam: "Vleermuizen", teller: klein ? 6 : 51 }, soort: daily(todayIndex() - 7).id },
         effect: o.focus && !klein ? { naam: o.focus.naam, van: dag(ma - 7), voor: 58, na: 71, spelers_voor: 9, spelers_na: 10 } : o.focus ? { naam: o.focus.naam, van: dag(ma - 7) } : null };
