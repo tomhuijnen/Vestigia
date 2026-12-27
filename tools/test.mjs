@@ -1733,20 +1733,20 @@ const TESTS = [
       await t.app(() => Apparaat.invoer()); await t.page.fill("#apIn", "ABC234"); await t.klik("#apGo"); await t.wacht(300);
       db.weiger = true; await t.klik("#apGo"); await t.wacht(1500);
       t.klopt((await db.nu()).naam === "Speler A" && /niets veranderd/.test(await t.page.textContent("#apMsg")), "gewisseld terwijl de voortgang niet opgeslagen kon worden");
-      db.weiger = false; await t.klik("#apGo"); await t.wacht(300); await t.klik("#apGo"); await t.page.waitForFunction(() => (online.player() || {}).name === "Speler B"); await t.wacht(3500); await t.sluitPopups();
+      db.weiger = false; await t.klik("#apGo"); await t.wacht(300); await t.klik("#apGo"); await t.page.waitForFunction(() => typeof online !== "undefined" && (online.player() || {}).name === "Speler B"); await t.wacht(3500); await t.sluitPopups();
       const n = await db.nu();
       t.klopt(n.dex === "egel" && n.eerder === "Speler A", "de spelers zijn gemengd: " + JSON.stringify(n));
       t.klopt(!B.dagen.length && !B.spellen.length && Object.keys(B.prog.dexId).join() === "egel", "speler B kreeg spellen of platen van speler A");
       t.klopt(A.dagen.length && A.spellen.includes(soort) && A.prog.dexId.das && A.prog.dexId[soort], "de voortgang van speler A staat niet op de server");
       await t.app(() => showProfiel()); await t.wacht(600); await t.sluitPopups(); await t.zie("#pfTerug", "‘Speel weer als Speler A’"); await t.beeld("terugknop");
-      await t.klik("#pfTerug"); await t.page.waitForFunction(() => (online.player() || {}).name === "Speler A"); await t.wacht(3500);
+      await t.klik("#pfTerug"); await t.page.waitForFunction(() => typeof online !== "undefined" && (online.player() || {}).name === "Speler A"); await t.wacht(3500);
       const w = await db.nu(); t.klopt(w.dex.split(",").includes("das") && !w.dex.includes("egel"), "terugwisselen klopt niet: " + JSON.stringify(w));
   } },
   /* de app op het iPhone-beginscherm start elke keer op hetzelfde adres, met dezelfde code */
   { naam: "beginscherm-code-komt-niet-terug", kern: true, op: ["telefoon"], stappen: async t => {
       const adres = t.page.url().split("?")[0] + "?koppel=ABC234"; await tweeSpelers(t); await alsIphoneApp(t); await t.app(() => localStorage.clear());
       const open = async () => { await t.app(() => sessionStorage.clear()); await t.page.goto(adres, { waitUntil: "load" }); await t.wacht(2500); };
-      await open(); await t.zie("#apGo", "het koppelblad bij de eerste keer"); await t.klik("#apGo"); await t.page.waitForFunction(() => (online.player() || {}).name === "Speler B"); await t.wacht(800);
+      await open(); await t.zie("#apGo", "het koppelblad bij de eerste keer"); await t.klik("#apGo"); await t.page.waitForFunction(() => typeof online !== "undefined" && (online.player() || {}).name === "Speler B"); await t.wacht(800);
       await open(); await t.wacht(5000); await t.nietZie("#apGo", "het koppelblad bij de tweede keer openen");
       t.klopt(!/koppel=/.test(await t.app(() => location.search)), "de code blijft in het adres staan");
   } },
