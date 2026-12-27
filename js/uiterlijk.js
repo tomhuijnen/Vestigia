@@ -25,6 +25,7 @@ const Uiterlijk = (() => {
         if (document.visibilityState !== "visible" || typeof S === "undefined" || !S || Wachtrij.ietsOpen()) return;
         if (S.status === "playing" ? (S.guesses.length || S.revealed > 1 || S.mode === "duel" || $veld()) : !terug) return;
         try { sessionStorage.setItem(AL, "1"); sessionStorage.removeItem("vestigia:geopend"); } catch(e){ return; }
+        try { history.scrollRestoration = "manual"; } catch(e){}     // het nieuwe uiterlijk begint bovenaan, niet op de oude scrollplek
         location.reload();
       };
       const $veld = () => { const v = document.getElementById("gInput"); return !!(v && v.value); };
