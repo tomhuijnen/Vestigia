@@ -1225,7 +1225,7 @@ const SPECIES = [
       "Een boerenerf met moestuin en schuren.",
       "Warme composthopen en stapels hout.",
       "Jongen lopen in een treintje; in kerkuilbraakballen zitten schedeltjes met witte tanden.",
-      "Insectenjager met witte tanden, uitstekende oren en lange witte haren op de staart."
+      "Insectenjager met witte tanden, oren die uit de vacht steken en lange witte haren op de staart."
     ] },
     { bron:"Zodion, soortpagina huisspitsmuis", sl:{ i:4, t:"Witte tanden en losse, lange haren op de staart. Hij zoekt de warmte van composthopen en schuren." }, wn:[
       "Zeeland, juli. Een warme avond op een oud boerenerf.",
