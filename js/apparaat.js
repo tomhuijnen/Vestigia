@@ -16,7 +16,7 @@
 "use strict";
 
 const Apparaat = (() => {
-  const K = { id: "vestigia:apparaat", stand: "vestigia:apparaten", in: "vestigia:koppelIn", vorige: "vestigia:vorigeSpeler", nieuw: "vestigia:nieuw:apparaten" };
+  const K = { id: "vestigia:apparaat", stand: "vestigia:apparaten", in: "vestigia:koppelIn", op: "vestigia:koppelOp", nieuw: "vestigia:nieuw:apparaten" };
   const lees = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
   const zet = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
   let demo = false;
@@ -31,9 +31,12 @@ const Apparaat = (() => {
        Alleen in de geïnstalleerde app: in Safari zelf zou je anders je eigen code opmaken. */
     const u = new URLSearchParams(location.search), q = (u.get("koppel") || "").match(/^[A-Za-z0-9]{6}$/);
     const alsApp = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
-    const code = m ? m[1] : q && alsApp ? q[0] : null;
-    if (!code) return;
-    try { sessionStorage.setItem(K.in, code.toUpperCase()); localStorage.setItem("vestigia:tutorial", "1"); localStorage.setItem("vestigia:nav-b", "1"); } catch(e){}
+    /* de app op het beginscherm start altijd op hetzelfde adres, dus met dezelfde code. Speel je hier al, of was hij verlopen, dan
+       tellen we hem niet meer: anders kwam het koppelblad bij elke keer openen terug */
+    let klaar = false; try { klaar = !!(localStorage.getItem("vestigia:player") || localStorage.getItem("vestigia:sync")) || (!!q && lees(K.op) === q[0].toUpperCase()); } catch(e){}
+    const code = m ? m[1] : q && alsApp && !klaar ? q[0] : null;
+    if (!code){ if (q && alsApp){ u.delete("koppel"); const s = u.toString(); history.replaceState(null, "", location.pathname + (s ? "?" + s : "") + location.hash); } return; }
+    try { if (!klaar) localStorage.setItem("vestigia:koppelWacht", "1"); sessionStorage.setItem(K.in, code.toUpperCase()); localStorage.setItem("vestigia:tutorial", "1"); localStorage.setItem("vestigia:nav-b", "1"); } catch(e){}
     if (q && alsApp) u.delete("koppel");
     const rest = u.toString();
     history.replaceState(null, "", location.pathname + (rest ? "?" + rest : ""));
@@ -118,11 +121,23 @@ const Apparaat = (() => {
     const sub = s && s.n >= 2 ? `Je speelt op ${s.n} apparaten` : "Telefoon en laptop altijd gelijk";
     return `<section class="pfsec apsec" aria-label="Vestigia als app en je apparaten"><div class="apknoppen${app ? " een" : ""}">
       ${app ? "" : `<button class="apknop" id="pfApp" type="button"><span class="apic">${IC.app}</span><span><b>Gebruik de app!</b><small>Op je beginscherm, met één tik open</small></span></button>`}
-      <button class="apknop" id="pfKoppel" type="button"><span class="apic">${IC.koppel}</span><span><b>Koppel je apparaten</b><small>${esc(sub)}</small></span></button></div></section>`;
+      <button class="apknop" id="pfKoppel" type="button"><span class="apic">${IC.koppel}</span><span><b>Koppel je apparaten</b><small>${esc(sub)}</small></span></button></div>
+      ${online.enabled && online.vorigeSpeler() ? `<p class="fine apvorige">Je speelde hier eerder als <b>${esc(online.vorigeSpeler().name)}</b>. <button class="linklike" id="pfTerug" type="button">Speel weer als ${esc(online.vorigeSpeler().name)}</button></p><span class="msg" id="pfTerugMsg" aria-live="polite" hidden></span>` : ""}</section>`;
+  }
+  async function terug(){
+    const v = online.vorigeSpeler(), knop = $("pfTerug"), msg = $("pfTerugMsg"); if (!v) return;
+    msg.hidden = false; knop.disabled = true; msg.textContent = "Even geduld…";
+    try { await online.wissel(v); }
+    catch(e){
+      knop.disabled = false;
+      msg.textContent = e && e.message === "bewaar" ? "Je laatste spellen konden nog niet worden opgeslagen. Controleer je internet en probeer het zo opnieuw." : e && e.offline ? "Daar is internet voor nodig."
+        : typeof Account !== "undefined" && Account.onbekend(e) ? `Het account ${v.name} bestaat niet meer.` : "Dat lukte niet. Probeer het opnieuw.";
+    }
   }
   function bind(){
     if ($("pfApp")) $("pfApp").onclick = () => app();
     if ($("pfKoppel")) $("pfKoppel").onclick = () => koppel();
+    if ($("pfTerug")) $("pfTerug").onclick = terug;
   }
 
   /* ---------- het blad (pop-up) ---------- */
@@ -353,7 +368,9 @@ const Apparaat = (() => {
           if (Verhuis.aankomst() && !(r && r.reden === "druk")) return Verhuis.verlopen();
           knop.disabled = false;
           msg.textContent = r && r.reden === "druk" ? "Er werd net te vaak een foute code geprobeerd. Wacht een paar minuten en probeer het opnieuw."
+            : online.appApart() ? "Deze code klopt niet of is verlopen. Open Vestigia in Safari en ga naar Mijn profiel → Koppel je apparaten → Koppel een nieuw apparaat. Typ de nieuwe code hier in."
             : "Deze code klopt niet of is verlopen. Maak op je andere apparaat een nieuwe code.";
+          if (!(r && r.reden === "druk")) zet(K.op, code);
           return;
         }
         vsp = "VSP-" + r.id + "." + r.key;
@@ -361,13 +378,11 @@ const Apparaat = (() => {
           sluit(); toast(`Gelukt, ${p.name}. Je voortgang van het oude adres staat erbij.`); Verhuis.gelukt(); return;
         }
       }
-      const a = online.account(), vh = Verhuis.aankomst(), zelfde = a && vsp.toLowerCase() === ("VSP-" + a.id + "." + a.key).toLowerCase();
-      if (vh && p && !zelfde){
-        const m = vsp.match(/^VSP-([^.]+)\.(.+)$/i), daar = await online.rpc("player_name", { p_id: m[1], p_key: m[2] });
-        if (!(await Verhuis.andereSpeler(p.name, daar))){ Verhuis.klaar(); sluit(); return; }
-      }
+      const wie = vsp.trim().match(/^VSP-([0-9a-f-]{36})\.([0-9a-f]{64})$/i), ander = !!p && !!wie && wie[1].toLowerCase() !== p.id;
+      const a = online.account(), vh = Verhuis.aankomst(), daar = wie && { id: wie[1].toLowerCase(), key: wie[2].toLowerCase() };
+      if (vh && ander && !(await Verhuis.andereSpeler(p.name, await online.rpc("player_name", { p_id: daar.id, p_key: daar.key })))){ Verhuis.klaar(); sluit(); return; }
       if (a && !vh && vsp.toLowerCase() === ("VSP-" + a.id + "." + a.key).toLowerCase()){ sluit(); toast("Dit apparaat was al gekoppeld. Alles is gelijk."); online.haalVoortgang(); Verhuis.gelukt(); return; }
-      if (p && !zelfde) zet(K.vorige, { name: p.name, code: "VSP-" + p.id + "." + p.key, op: new Date().toISOString() });
+      if (ander) await online.wissel(daar, await Verhuis.naWissel(daar));      // een andere speler: hier schoon verder
       const name = await online.koppel(vsp);
       sluit();
       online.naKoppel(name);
@@ -376,7 +391,8 @@ const Apparaat = (() => {
     } catch(e){
       knop.disabled = false;
       if (!msg.isConnected){ sluit(); toast(e && e.offline ? "Daar is internet voor nodig. Er is niets veranderd." : "Dat lukte niet. Er is niets veranderd; probeer het opnieuw vanaf het oude adres.", { duur: 7000 }); return; }
-      msg.textContent = e && e.message === "opgegaan" ? "Deze voortgang hoort al bij een andere speler. Er is niets veranderd."
+      msg.textContent = e && e.message === "bewaar" ? "Je laatste spellen konden nog niet worden opgeslagen. Controleer je internet en probeer het zo opnieuw; er is niets veranderd."
+        : e && e.message === "opgegaan" ? "Deze voortgang hoort al bij een andere speler. Er is niets veranderd."
         : e && e.message === "naam" ? "Op dit apparaat heb je al een spelersnaam. Deze code hoort bij een apparaat zonder naam: maak de code liever op dit apparaat en gebruik hem op het andere."
         : e && e.message === "code" ? "Deze spelerscode klopt niet. Kopieer hem opnieuw op je andere apparaat."
         : e && e.status === 404 ? "Koppelen met een korte code werkt binnenkort. Gebruik tot dan je spelerscode."
@@ -389,6 +405,13 @@ const Apparaat = (() => {
     let c = null; try { c = sessionStorage.getItem(K.in); sessionStorage.removeItem(K.in); } catch(e){}
     if (!c || !online.enabled) return;
     invoer(c);
+    /* weggeklikt zonder te koppelen: niet stil in een lege app belanden, maar vragen of je al speelt */
+    const mo = new MutationObserver(() => {
+      if (!pop().hidden) return;
+      mo.disconnect();
+      if (!online.account()) setTimeout(() => { if (pop().hidden) vraagEerst().then(() => Uitleg.automatisch()).then(toonWelkom); }, 400);
+    });
+    mo.observe(pop(), { attributes: true, attributeFilter: ["hidden"] });
   }
 
   /* ---------- uitleg voor iedereen, één keer (via de wachtrij) ----------
