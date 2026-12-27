@@ -664,7 +664,7 @@ const Profiel = (() => {
       regelKlap("code", "Spelerscode bewaren", "", `<p class="fine">Met je spelerscode haal je alles terug als je browsergegevens gewist zijn. Bewaar hem op een veilige plek en deel hem met niemand: met deze code speel je als jou.</p>
         <div class="actions"><button class="btn line" id="pfCode">Kopieer spelerscode</button><span class="msg" id="pfCodeMsg"></span></div>`),
       acc ? regelKlap("gegevens", "Je gegevens", "", Account.gegevens()) : ""].join("");
-    const lijst = (kop, id, regels) => regels ? `<section class="nw-deel" aria-labelledby="${id}"><h3 id="${id}">${kop}</h3><ul class="nw-regels">${regels}</ul></section>` : "";
+    const lijst = (kop, id, regels, na) => regels ? `<section class="nw-deel" aria-labelledby="${id}"><h3 id="${id}">${kop}</h3><ul class="nw-regels">${regels}</ul>${na || ""}</section>` : "";
     return `
       <div class="pfkaart"><div class="nw-topo" aria-hidden="true">${typeof Uiterlijk !== "undefined" && Uiterlijk.hoogtelijnen ? Uiterlijk.hoogtelijnen() : ""}</div>
         <button type="button" class="vraag" id="pfVraag" aria-expanded="${uitlegOpen}" aria-controls="pfUitleg" aria-label="Wat zien andere spelers?">?</button>
@@ -682,7 +682,7 @@ const Profiel = (() => {
       </section>
       ${eenmaligHeet() ? "" : `${klapSec("prest", "pfPrH", "Prestaties", "", `<div class="prlist">${prestatieLijst()}</div>`)}${mijlpalenHtml(true)}`}`}
       ${lijst("Van jou", "pfJouH", vanJou)}
-      ${lijst("Account", "pfAccH", account)}
+      ${lijst("Account", "pfAccH", account, app ? Apparaat.vorige() : "")}
       ${acc ? `<p class="nw-weg">${Account.wegKnop()}</p>` : ""}`;
   }
   /* veel in bezit? Dan eerst wat je draagt en de eerste paar, met een knop voor de rest */
