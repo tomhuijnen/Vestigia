@@ -312,5 +312,5 @@ const Inlog = (() => {
     if (online.player()) try { sessionStorage.removeItem(K.uit); } catch(e){}
     haalStand();
   }
-  return { aan, uitgelogd, isUit, start, sectie, bind, vraag, bindVraag, link, naNaam, login: mail => vraagMail("login", mail) };
+  return { aan, uitgelogd, isUit, start, sectie, bind, vraag, bindVraag, link, naNaam, mail: { stuur, bevestig, roep, klaarMet, fout, GELDIG }, login: mail => vraagMail("login", mail) };
 })();

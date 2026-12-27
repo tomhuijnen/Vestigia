@@ -3430,3 +3430,26 @@ html.donker .verhuisbalk{background:#18241d}
 .orgkies{font:inherit; font-weight:700; width:100%; box-sizing:border-box; padding:11px 12px; border:2px solid var(--rule); border-radius:12px; background:var(--leaf, #fff); color:var(--ink)}
 .orgduur{padding:2px 0 0!important} #orgBody .btn:disabled{opacity:.5; cursor:not-allowed}
 .orgwie{margin:0; display:grid; gap:2px} .orgwie dt{font-weight:800} .orgwie dd{margin:0 0 10px; color:var(--ink-2)}
+
+/* ---------- uitnodigen (rij 190 stap 2, js/uitnodigen.js) ---------- */
+.uitleg.nodig{overflow-y:auto}
+.nodig .flab{justify-self:start; margin-top:6px} .nodig form{width:100%; display:grid; gap:4px}
+.nodig .row2,#pfOrgForm{display:flex; gap:8px}
+:is(.nodig .row2,#pfOrgForm) input{flex:1 1 0; min-width:0; box-sizing:border-box; padding:11px 12px; font:inherit; font-size:1rem; color:var(--ink); background:var(--leaf); border:1.5px solid var(--rule); border-radius:10px}
+:is(.nodig .row2,#pfOrgForm) .btn{flex:none}
+#pfOrgForm input{text-transform:uppercase} #pfOrgForm input::placeholder{text-transform:none}
+.nodig .msg:empty{display:none} .nodig .msg{line-height:1.4}
+.nodig .aplet{text-align:left; margin:0; max-width:none} .ndcode{font-family:var(--display); letter-spacing:.06em; white-space:nowrap}
+.ndlinks{display:flex; flex-wrap:wrap; justify-content:center; gap:4px 20px; margin-top:4px}
+.ndlijst{list-style:none; margin:0; padding:0; display:grid}
+.ndlijst li{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 14px; padding:11px 0; border-top:1px solid var(--rule)}
+.ndlijst li:first-child{border-top:0; padding-top:2px}
+.ndlijst li > div:first-child{flex:1 1 11rem; min-width:0; overflow-wrap:anywhere}
+.ndlijst b{font-weight:700} .ndlijst small{display:block; color:var(--ink-2); font-size:.85rem}
+.ndknoppen{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px} .ndknoppen .btn{margin:0}
+#ndMails{width:100%; box-sizing:border-box; font:inherit; font-size:1rem; padding:11px 12px; border:1.5px solid var(--rule); border-radius:12px; background:var(--leaf); color:var(--ink); resize:vertical}
+.orgweg{margin:18px 0 6px; text-align:center}
+.ndbreek{overflow-wrap:anywhere}
+.ndkeus{background:var(--mint); border-radius:14px; padding:14px 16px; margin-bottom:12px} .ndkeus p{margin:0 0 10px}
+.wk-kaart.vervolg{animation:none}
+@media (max-width:420px){ #orgTabs:has(:nth-child(4)){gap:6px} #orgTabs:has(:nth-child(4)) .chipbtn{padding-left:9px; padding-right:9px; letter-spacing:0; font-size:.74rem} }

@@ -93,7 +93,7 @@ function start(){
   /* update 8: daarna hooguit één pop-up uit de wachtrij (adventkalender, avatar kiezen) en, in de kerstperiode, wat sneeuw */
   /* rij 195: verwijderde je je account op een ander apparaat, dan staat dat venster er en start hier niets meer */
   const dicht = () => typeof Account !== "undefined" && Account.dicht() ? new Promise(() => {}) : undefined;
-  Opening.run().then(() => online.voortgangKlaar(3000)).then(dicht).then(vraagEerst).then(() => Uitleg.automatisch()).then(toonWelkom).then(() => League.verwerk()).then(() => Apparaat.verwerkLink()).then(() => Duel.verwerkLink())
+  Opening.run().then(() => online.voortgangKlaar(3000)).then(dicht).then(() => Nodig.eerst()).then(k => k || vraagEerst()).then(() => Uitleg.automatisch()).then(toonWelkom).then(() => League.verwerk()).then(() => Apparaat.verwerkLink()).then(() => Duel.verwerkLink()).then(() => Nodig.verwerk())
     .then(dicht).then(() => { Kerst.sneeuw(); return Wachtrij.start(); });
 }
 /* ---------- melding in beeld ---------- */

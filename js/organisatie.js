@@ -1,4 +1,4 @@
-/* Vestigia – organisaties (rij 190 stap 3, 4 en 5, SQL 116 en 119)
+/* Vestigia – organisaties (rij 190 stap 3, 4 en 5, SQL 116 en 119; uitnodigen en de ledenlijst staan in js/uitnodigen.js)
    Zit een speler in een organisatie, dan volgt de app de stand die de manager koos (Rustig, Standaard of Competitief) en de losse
    knoppen: ranglijst en leagues, duels, week- en maandprijzen, meldingen buiten werktijd. Overal in de app vraag je dat met
    orgAan("duels") (js/kern.js); een losse speler heeft altijd alles aan.
@@ -63,14 +63,23 @@ const Org = (() => {
       if (!demo && (p() || {}).id !== id) return;               // intussen een ander account
       const voor = JSON.stringify(data()); bewaar(d || null);
       if (JSON.stringify(d || null) !== voor) pas();
+      if (typeof Nodig !== "undefined") Nodig.naHaal(d || null);
     } catch(e){}                                                 // geen verbinding: de laatst bekende stand blijft gelden
   }
+
+  /* net lid geworden of weggegaan (js/uitnodigen.js): de server gaf de nieuwe stand al mee */
+  function zetData(d){ bewaar(d); cijfers = null; themas = null; Nodig.vergeet(); if (VIEW === "profiel") Profiel.naNaam(); pas(); }
+  function telAanvragen(n){ const d = data(); if (d && (d.aanvragen || 0) !== n) bewaar(Object.assign({}, d, { aanvragen: n })); telMenu(); }
+  const telMenu = () => { const n = mag("uitnodigen") && data().aanvragen || 0; $("menuOrgN").textContent = n ? `${n} ${n === 1 ? "aanvraag" : "aanvragen"}` : ""; };
+  /* een collega uitnodigen: wie dat mag, doet het op werkmail; een ander deelt een link en de manager beslist */
+  function nodigUit(){ if (!mag("uitnodigen")) return Nodig.collega(); $("leaguePop").hidden = true; tabNu = "leden"; toon(); }
 
   /* ---------- de rest van de app laten volgen ---------- */
   function pas(){
     const d = data(), rang = aan("ranglijst");
     $("menuOrgRij").hidden = !d;
     if (d) $("menuOrgNaam").textContent = d.naam;
+    telMenu();
     document.querySelector('#tabbar [data-tab="rank"]').hidden = !rang;
     document.querySelector('#tabbar [data-tab="org"]').hidden = rang;
     $("menuLeague").closest("li").hidden = !rang;
@@ -110,10 +119,12 @@ const Org = (() => {
       <div class="actions"><button class="btn" type="button" id="orgOefen">Oefenen</button></div>`);
   }
   function wieZiet(d){
+    const wel = [aan("duels") && "tegenstanders in een duel", aan("ranglijst") && "leden van je leagues"].filter(Boolean).join(" en ").replace(/^./, c => c.toUpperCase());
     return sec("Wie ziet wat?", `<dl class="orgwie">
       <dt>In het overzicht van je manager</dt><dd>Alleen groepscijfers: hoeveel mensen er speelden, en scores per soortgroep vanaf 5 spelers. In dat overzicht staan geen namen.</dd>
+      <dt>In de ledenlijst van je manager</dt><dd>${d.werkmail ? `Je werkmail (<span class="inmail">${esc(d.werkmail)}</span>), zonder je spelersnaam erbij.` : "Je spelersnaam. Neem je later een uitnodiging op je werkmail aan, dan staat alleen die er."}</dd>
       ${aan("ranglijst") ? `<dt>Je collega’s, ook je manager</dt><dd>Je spelersnaam, je profielkaart en je punten per week en per maand. Niet of je vandaag speelde.</dd>` : ""}
-      <dt>Spelers daarbuiten</dt><dd>${openbaar() ? "Je spelersnaam, punten en profielkaart, via de openbare ranglijst. Daar staat niet bij waar je werkt." : "Je staat niet op de openbare ranglijst. Tegenstanders in een duel en leden van je leagues zien wel je spelersnaam en profielkaart."}</dd>
+      <dt>Spelers daarbuiten</dt><dd>${openbaar() ? "Je spelersnaam, punten en profielkaart, via de openbare ranglijst. Daar staat niet bij waar je werkt." : `Je staat niet op de openbare ranglijst.${wel ? ` ${wel} zien wel je spelersnaam en profielkaart.` : ""}`}</dd>
       <dt>Alleen jij</dt><dd>Je foute antwoorden en je eigen statistieken.</dd></dl>`);
   }
   /* je eigen keuze; uit kan altijd, aan alleen als de manager het toestaat */
@@ -123,6 +134,9 @@ const Org = (() => {
     return sec("Openbare ranglijst", `<div class="orgknoppen"><button type="button" role="switch" id="orgOpenbaar" aria-checked="${op}"${!op && !mag ? " disabled" : ""}>
       <span>Ik doe ook mee op de openbare ranglijst<small>${!op && !mag ? "Je manager staat dit nu niet toe." : op && !mag ? "Zet je dit uit, dan kun je het pas weer aanzetten als je manager het toestaat." : "Je ziet dan ook hoe je het doet tussen alle spelers van Vestigia."}</small></span><i class="schakel" aria-hidden="true"><b></b></i></button></div>`);
   }
+  const nodigBlok = d => mag("uitnodigen") || Nodig.kanMail() ? sec("Collega’s erbij", `<p class="fine">${mag("uitnodigen") ? "Nodig ze uit op hun werkmail." : "Deel een link. Je collega kan meteen spelen; je manager beslist wie erbij komt."}</p>
+      <div class="actions"><button class="btn line" type="button" id="orgNodig">Nodig een collega uit</button></div>`) : "";
+  const wegBlok = d => `<p class="orgweg"><button class="linklike" type="button" id="orgWeg">Ga weg bij ${esc(d.naam)}</button></p>`;
   function overzichtBlok(c){
     if (!c) return `<p class="rankempty">Overzicht laden…</p>`;
     if (c.fout) return `<p class="rankempty">${esc(c.fout)}</p>`;
@@ -176,13 +190,16 @@ const Org = (() => {
   }
   function teken(){
     const d = data(); if (!d) return;
-    const tabs = [mag("cijfers_zien") && ["overzicht", "Overzicht"], mag("instellingen") && ["instellen", "Instellen"], ["samen", "Samen"]].filter(Boolean);
+    const tabs = [mag("cijfers_zien") && ["overzicht", "Overzicht"], mag("uitnodigen") && ["leden", `Leden${d.aanvragen ? ` (${d.aanvragen})` : ""}`], mag("instellingen") && ["instellen", "Instellen"], ["samen", "Samen"]].filter(Boolean);
     if (!tabs.some(t => t[0] === tabNu)) tabNu = tabs[0][0];
     $("orgH").textContent = d.naam;
     $("orgSub").textContent = `Jullie spelen in de stand ${STANDEN.find(s => s[0] === d.stand)[1]}.`;
     $("orgBody").innerHTML = (demo ? `<p class="duelvoorbeeld"><b>Voorbeeld.</b> Verzonnen organisatie en cijfers; er wordt niets opgeslagen.</p>` : "")
       + (tabs.length > 1 ? `<div class="dexfilters" id="orgTabs">${tabs.map(([k, l]) => `<button type="button" class="chipbtn" data-t="${k}" aria-pressed="${tabNu === k}">${l}</button>`).join("")}</div>` : "")
-      + (tabNu === "overzicht" ? overzichtBlok(cijfers) : tabNu === "instellen" ? instelBlok(d) : focusBlok() + openbaarBlok(d) + wieZiet(d));
+      + (tabNu === "overzicht" ? overzichtBlok(cijfers) : tabNu === "leden" ? Nodig.leden() : tabNu === "instellen" ? instelBlok(d) : focusBlok() + nodigBlok(d) + openbaarBlok(d) + wieZiet(d) + wegBlok(d));
+    if (tabNu === "leden") Nodig.bindLeden(() => { if (VIEW === "org" && tabNu === "leden") teken(); });
+    if ($("orgNodig")) $("orgNodig").onclick = nodigUit;
+    if ($("orgWeg")) $("orgWeg").onclick = () => Nodig.verlaten($("orgWeg"));
     $("orgBody").querySelectorAll("[data-t]").forEach(b => b.onclick = () => { tabNu = b.dataset.t; teken(); laad(); const n = $("orgBody").querySelector(`[data-t="${tabNu}"]`); if (n) n.focus({ preventScroll: true }); });
     $("orgBody").querySelectorAll("[data-stand]").forEach(b => b.onclick = () => {
       const st = b.dataset.stand, door = () => zet("organisatie_instellen", { p_stand: st }, `[data-stand="${st}"]`);
@@ -226,6 +243,9 @@ const Org = (() => {
       try { cijfers = await rpc("organisatie_overzicht"); }
       catch(e){ if (!cijfers || cijfers.fout) cijfers = { fout: e && e.offline ? "Geen verbinding. Het overzicht komt terug zodra je weer internet hebt." : "Het overzicht laadt nu niet. Probeer het zo nog eens." }; }
       if (VIEW === "org" && tabNu === "overzicht") teken();
+    } else if (tabNu === "leden" && mag("uitnodigen")){
+      await Nodig.laadLeden();
+      if (VIEW === "org" && tabNu === "leden") teken();
     } else if (tabNu === "instellen" && !themas){
       try { themas = await rpc("organisatie_themalijst"); } catch(e){ return; }
       if (VIEW === "org" && tabNu === "instellen") teken();
@@ -250,7 +270,23 @@ const Org = (() => {
     nep = { org: { naam: "Adviesbureau De Voorbeek", stand, schakelaars: sch(stand), rechten: Q.get("rol") === "speler" ? [] : ["uitnodigen", "cijfers_zien", "instellingen"], focus: maakThema(lijst[0], 2), openbaar: { aan: false, mag: false } } };
     const mag = o => { o.openbaar.mag = !!(o.schakelaars.openbaar && o.schakelaars.ranglijst); if (!o.openbaar.mag) o.openbaar.aan = false; return o; };
     if (Q.get("openbaar") === "1"){ nep.org.schakelaars.openbaar = true; mag(nep.org); }
+    /* de ledenlijst van het voorbeeld */
+    const overWeek = new Date(START + (todayIndex() + 6) * DAY + 12 * 36e5).toISOString();
+    let nr = 100;
+    const nepLeden = { leden: [{ nr: 1, mail: "a.devries@voorbeek.nl", weg: true }, { nr: 2, naam: "Boommarter", weg: true }, { nr: 3, naam: "Dassenburcht", jij: true, rechten: ["uitnodigen", "cijfers_zien", "instellingen"] },
+        { nr: 4, mail: "m.bakker@voorbeek.nl", weg: true }, { nr: 5, naam: "Otterspoor", rechten: ["uitnodigen"], weg: true }, { nr: 6, mail: "s.jansen@voorbeek.nl", weg: true }],
+      uitgenodigd: [{ nr: 7, mail: "j.visser@voorbeek.nl", tot: overWeek, verlopen: false }, { nr: 8, mail: "l.smit@voorbeek.nl", tot: overWeek, verlopen: true }], aanvragen: [{ nr: 9, mail: "k.mulder@voorbeek.nl", door: "Libelle12" }] };
+    if (Q.get("rol") !== "speler") nep.org.aanvragen = 1; else nep.org.werkmail = "s•••@voorbeek.nl";
     nep.rpc = async (f, a) => {
+      if (f === "organisatie_collega_link") return { code: "VLEERMU2ZN", tot: overWeek };
+      if (f === "organisatie_ledenlijst") return JSON.parse(JSON.stringify(nepLeden));
+      if (f === "organisatie_uitnodiging_weg"){ nepLeden.uitgenodigd = nepLeden.uitgenodigd.filter(x => x.nr !== a.p_nr); return nep.rpc("organisatie_ledenlijst"); }
+      if (f === "organisatie_lid_weg"){ nepLeden.leden = nepLeden.leden.filter(x => x.nr !== a.p_nr); return nep.rpc("organisatie_ledenlijst"); }
+      if (f === "organisatie_besluit"){ const x = nepLeden.aanvragen.find(x => x.nr === a.p_nr); nepLeden.aanvragen = []; if (a.p_ja && x) nepLeden.leden.push({ nr: ++nr, mail: x.mail, weg: true }); return Object.assign(await nep.rpc("organisatie_ledenlijst"), { uitkomst: x ? "ok" : "al" }); }
+      if (f === "organisatie_nodig_uit") return a.p_mails.map(m => { const mail = m.toLowerCase();
+        if (!Inlog.mail.GELDIG.test(mail)) return { mail, reden: "ongeldig" }; if (nepLeden.leden.some(x => x.mail === mail)) return { mail, reden: "lid" }; if (nepLeden.aanvragen.some(x => x.mail === mail)) return { mail, reden: "aanvraag" };
+        nepLeden.uitgenodigd = nepLeden.uitgenodigd.filter(x => x.mail !== mail).concat({ nr: ++nr, mail, tot: overWeek, verlopen: false }); return { mail, code: "VLEERMU2ZN", tot: overWeek }; });
+      if (f === "organisatie_verlaten") throw Object.assign(new Error("In het voorbeeld kun je niet weg."), { status: 400 });
       const o = JSON.parse(JSON.stringify(nep.org));
       if (f === "organisatie_themalijst") return lijst;
       if (f === "organisatie_ranglijst") return stand === "rustig" ? [] : [["Dassenburcht", 24], ["Veldmuisje", 21], ["Jij", 19], ["Kerkuiltje", 19], ["Boommarter", 15], ["Libelle12", 11], ["Otterspoor", 8], ["Ree", 3]].slice(0, n).map(x => ({ name: x[0], points: x[1] * (a.p_soort === "maand" ? 3 : 1) }));
@@ -266,5 +302,5 @@ const Org = (() => {
     };
     return nep;
   }
-  return { start, haal, data, aan, openbaar, ranglijst, focus, toon, pas };
+  return { aanstaan, demo, rpc, zetData, telAanvragen, nodigUit, start, haal, data, aan, openbaar, ranglijst, focus, toon, pas };
 })();

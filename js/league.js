@@ -10,11 +10,13 @@
 
 const League = (() => {
   const K = { list: "vestigia:leagues", last: "vestigia:league-last", tile: "vestigia:league-tile",
-              van: "vestigia:van", uit: "vestigia:league-uit" };
+              van: "vestigia:van", uit: "vestigia:league-uit", uitn: "vestigia:uitnodiging" };
   const lees = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
   const zet = (k, v) => { try { v === null || v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
   const CODE = /^[A-Z]{3}-?[0-9A-Z]{3}$/i;
   const normCode = c => { const s = String(c || "").toUpperCase().replace(/[^0-9A-Z]/g, ""); return s.length === 6 ? s.slice(0, 3) + "-" + s.slice(3) : s; };
+  /* rij 190: code van een organisatie, 10 tekens zonder I, O, 0 en 1; null als het er geen is */
+  const uitnodigCode = c => { const s = String(c || "").toUpperCase().replace(/[^0-9A-Z]/g, ""); return /^[A-HJ-NP-Z2-9]{10}$/.test(s) ? s : null; };
   const iosSafari = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone;
   const p = () => online.enabled ? online.player() : null;
   const args = extra => Object.assign({ p_id: p().id, p_key: p().key }, extra || {});
@@ -22,10 +24,11 @@ const League = (() => {
   /* ---------- links lezen ---------- */
   (function leesLink(){
     let url; try { url = new URL(location.href); } catch(e){ return; }
-    const van = (url.searchParams.get("van") || "").trim(), code = (url.searchParams.get("league") || "").trim();
-    if (!van && !code) return;
+    const van = (url.searchParams.get("van") || "").trim(), code = (url.searchParams.get("league") || "").trim(), uitn = uitnodigCode(url.searchParams.get("uitnodiging"));
+    if (!van && !code && !uitn) return;
     if (van.length >= 2 && van.length <= 20) zet(K.van, van);
     if (CODE.test(code)) zet(K.uit, normCode(code));
+    if (uitn){ zet(K.uitn, uitn); zet("vestigia:uitnodigingLater", null); }      // rij 190: js/uitnodigen.js doet de rest
     /* rij 219: heb je nog geen naam, dan blijft de uitnodiging in het adres staan. ‘Open in Safari’ vanuit WhatsApp en de app op
        het iPhone-beginscherm hebben een eigen geheugen; zonder dit raakt de uitnodiging daar kwijt (zo miste Mart zijn beloning). */
     let speler = null; try { speler = localStorage.getItem("vestigia:player"); } catch(e){}
@@ -34,8 +37,8 @@ const League = (() => {
   function uitAdres(){
     try {
       const url = new URL(location.href);
-      if (url.searchParams.has("van") || url.searchParams.has("league")){
-        url.searchParams.delete("van"); url.searchParams.delete("league");
+      if (["van", "league", "uitnodiging"].some(k => url.searchParams.has(k))){
+        ["van", "league", "uitnodiging"].forEach(k => url.searchParams.delete(k));
         history.replaceState(history.state, "", url.pathname + (url.search || "") + url.hash);
       }
       const l = document.querySelector('link[rel="manifest"]');
@@ -48,8 +51,8 @@ const League = (() => {
     try {
       const link = document.querySelector('link[rel="manifest"]'), gewoon = link.getAttribute("href"), basis = new URL(gewoon, location.href), abs = x => new URL(x, basis).href;
       const m = await (await fetch(basis.href)).json(), start = new URL("./", basis);
-      for (const k of ["van", "league"]) if (url.searchParams.get(k)) start.searchParams.set(k, url.searchParams.get(k));
-      if (!lees(K.van) && !lees(K.uit)) return;        // intussen al een naam gekozen
+      for (const k of ["van", "league", "uitnodiging"]) if (url.searchParams.get(k)) start.searchParams.set(k, url.searchParams.get(k));
+      if (!lees(K.van) && !lees(K.uit) && !lees(K.uitn)) return;        // intussen al een naam gekozen
       m.start_url = start.href; m.id = abs(m.id || "./"); m.scope = abs(m.scope || "./");
       m.icons = (m.icons || []).map(i => Object.assign({}, i, { src: abs(i.src) }));
       link.dataset.gewoon = gewoon;
@@ -169,9 +172,10 @@ const League = (() => {
   /* update 75: ook bij ‘Speler uitnodigen’ een WhatsApp-knop (zoals bij het duel, update 73), met dezelfde tekst als bij delen */
   const waUitnodiging = u => waLink({ text: u.text, url: `Speel mee: ${u.url}` });
   function openUitnodigen(){
-    const box = $("leaguePop"), me = p();
+    const box = $("leaguePop"), me = p(), org = me && Org.data();      // rij 190: een collega gaat via de manager, een ander wordt losse speler
     $("leaguePopBody").innerHTML = `
       <div class="top"><h2 id="leaguePopH">Speler uitnodigen</h2><button class="iconbtn" id="lpX" aria-label="Sluiten"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
+      ${org && Nodig.kanMail() ? `<div class="ndkeus"><p><b>Iemand van ${esc(org.naam)}?</b> Die komt bij jullie organisatie.</p><button class="btn" id="lpCollega" type="button">Collega uitnodigen</button></div><p><b>Iemand anders?</b> Die wordt een losse speler.</p>` : ""}
       ${me
         ? (dubbel()
           ? `<p class="dubbelnoot"><b>Tot en met zondag 13 december levert uitnodigen dubbel op.</b></p><p>De speler die je uitnodigt, krijgt een link met jouw naam erin. Kiest die speler een spelersnaam en determineert hij of zij een eerste casus, dan krijg jij 20 eikels. Speelt die speler daarna drie dagcasussen, dan komen er nog 20 bij.</p>`
@@ -181,6 +185,7 @@ const League = (() => {
       <div class="actions"><a class="btn wa" id="lpWa" href="${esc(waUitnodiging(uitnodiging(null)))}" target="_blank" rel="noopener">${WA_IC}WhatsApp</a><button class="btn line" id="lpDeel">${deelAnders()}</button>${me ? "" : `<button class="btn line" id="lpNaam">Kies een spelersnaam</button>`}<span class="msg" id="lpMsg"></span></div>`;
     box.hidden = false; $("lpWa").focus();
     $("lpX").onclick = () => { box.hidden = true; };
+    if ($("lpCollega")) $("lpCollega").onclick = () => Org.nodigUit();
     $("lpDeel").onclick = () => shareOut(uitnodiging(null), $("lpMsg"), $("leaguePopBody"));
     if (!me) $("lpNaam").onclick = () => { box.hidden = true; MENU_GO.player(); };
   }
@@ -304,7 +309,7 @@ const League = (() => {
   }
 
   return { cached, vernieuw, huidige, setLast, tegel, vernieuwTegel, bijwerken, naNaam, verwerk, render,
-           openUitnodigen, welkomTekst, dubbel, nu, heeftLink: () => !!(pendingVan() || pendingCode()) };
+           openUitnodigen, welkomTekst, uitnodigCode, zetVan: v => zet(K.van, v), dubbel, nu, heeftLink: () => !!(pendingVan() || pendingCode()) };
 })();
 
 function showLeague(){

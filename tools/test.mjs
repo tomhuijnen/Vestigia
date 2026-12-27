@@ -2756,6 +2756,65 @@ const TESTS = [
       t.klopt(await t.app(() => orgAan("duels") && Org.data() === null), "de organisatie van de vorige speler geldt nog"); await t.zie('#tabbar [data-tab="rank"]');
       antwoord = { status: 200, body: null }; await opnieuw(); await t.zie('#tabbar [data-tab="rank"]');
   } },
+  /* rij 190 stap 2: uitnodigen (js/uitnodigen.js) */
+  { naam: "uitnodigen-nieuw", kern: true, url: "?uitnodiging=demo&soort=collega", speler: false, thema: ["licht", "donker"], stappen: async t => {
+      await t.page.waitForSelector("#ndNaam", { timeout: 20000 }); await t.beeld("kaart");
+      const tekst = await t.app(() => document.querySelector(".nodig").innerText);
+      t.klopt(/Dassenburcht nodigt je uit/.test(tekst) && /Adviesbureau De Voorbeek/.test(tekst) && /werkmail, maar niet welke spelersnaam/.test(tekst) && !(await t.page.locator("#eerstH").count()), "de kaart klopt niet: " + tekst);
+      await t.klik("#ndAl"); await t.zie("#ndKoppel"); await t.beeld("speelt-al"); await t.klik("#ndTerug");
+      await t.klik("#ndMee"); t.klopt(/minstens 2 tekens/.test(await t.page.textContent("#ndMsg")), "een lege naam mag");
+      await t.page.fill("#ndNaam", "Kikkervisje"); await t.klik("#ndMee"); await t.zie("#ndMail"); await t.beeld("werkmail");
+      await t.page.fill("#ndMail", "geen adres"); await t.klik("#ndStuur"); t.klopt(/geldig e-mailadres/.test(await t.page.textContent("#ndMsg")), "een ongeldig adres mag");
+      await t.page.fill("#ndMail", "jan@voorbeek.nl"); await t.klik("#ndStuur"); await t.zie("#ndCijfers"); await t.beeld("code"); await t.page.fill("#ndCijfers", "123456"); await t.wacht(300);
+      t.klopt(/aanvraag is verstuurd/.test(await t.app(() => document.querySelector(".nodig").innerText)), "de aanvraag is niet verstuurd"); await t.beeld("wacht");
+      await t.klik("#ndDoor"); await t.wacht(700); t.klopt(await t.app(() => /Welkom bij Vestigia/.test(document.querySelector(".uitleg").innerText)), "de uitleg komt niet na de uitnodiging");
+      t.klopt(await t.app(() => document.documentElement.scrollWidth <= innerWidth), "het scherm schuift opzij");
+  } },
+  { naam: "uitnodigen-verlopen", url: "?uitnodiging=demo&werkt=niet", speler: false, op: ["telefoon"], stappen: async t => {
+      await t.page.waitForSelector("#ndDoor", { timeout: 20000 }); t.klopt(/verlopen[\s\S]*Vraag Dassenburcht om een nieuwe/.test(await t.app(() => document.querySelector(".nodig").innerText)), "geen uitleg bij een verlopen link"); await t.beeld("kaart");
+  } },
+  { naam: "uitnodigen-ledenlijst", url: "?org=demo", thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => Org.toon()); await t.klik('#orgTabs [data-t="leden"]'); await t.zie("#ndWacht"); await t.beeld("leden");
+      await t.klik("[data-ja]"); await t.nietZie("#ndWacht", "een afgehandelde aanvraag"); t.klopt(!/\(1\)/.test(await t.page.innerText("#orgTabs")) && /k\.mulder@/.test(await t.page.innerText("#ndLeden")), "goedkeuren werkt niet door");
+      await t.page.fill("#ndMails", "Piet de Jong <P.deJong@voorbeek.nl>; fout@x; m.bakker@voorbeek.nl"); await t.klik("#ndMaak"); await t.wacht(200);
+      const m = await t.page.textContent("#ndLMsg"); t.klopt(/staat hieronder klaar/.test(m) && /fout@x is geen geldig adres/.test(m) && /m\.bakker@voorbeek\.nl is al lid/.test(m) && !/Piet/.test(m) && await t.page.inputValue("#ndMails") === "fout@x", "de melding klopt niet: " + m);
+      const mail = decodeURIComponent(await t.app(() => document.querySelector('#ndOpen li a').getAttribute("href")));
+      t.klopt(/^mailto:p\.dejong@voorbeek\.nl/.test(mail) && /[?&]uitnodiging=VLEERMU2ZN/.test(mail) && /VLEER-MU2ZN/.test(mail) && /Adviesbureau De Voorbeek/.test(mail), "de mail klopt niet: " + mail); await t.beeld("uitgenodigd");
+      await t.klik("#ndOpen li [data-intrek]"); t.klopt(!/p\.dejong/.test(await t.page.innerText("#ndOpen")), "intrekken werkt niet");
+      await t.klik('[data-weg="1"]'); await t.zie("#ndWel"); await t.beeld("eruit"); await t.klik("#ndNiet"); t.klopt(/a\.devries/.test(await t.page.innerText("#ndLeden")), "annuleren verwijdert toch");
+      await t.klik('[data-weg="1"]'); await t.klik("#ndWel"); await t.wacht(200); t.klopt(!/a\.devries/.test(await t.page.innerText("#ndLeden")), "verwijderen werkt niet");
+      t.klopt(await t.app(() => document.documentElement.scrollWidth <= innerWidth), "het scherm schuift opzij");
+  } },
+  { naam: "uitnodigen-collega", url: "?org=demo&rol=speler", op: ["telefoon"], stappen: async t => {
+      await t.app(() => Org.toon()); await t.klik("#orgNodig"); await t.zie("#ndWa"); await t.beeld("link");
+      t.klopt(/uitnodiging=VLEERMU2ZN/.test(decodeURIComponent(await t.app(() => $("ndWa").href))), "de link mist"); await t.klik("#lpX");
+      t.klopt(/s•••@voorbeek\.nl/.test(await t.page.innerText("#orgBody")), "je eigen werkmail staat er niet"); await t.klik("#orgWeg"); await t.zie("#ndWel"); await t.beeld("weg");
+  } },
+  { naam: "uitnodigen-met-server", kern: true, op: ["telefoon"], speler: false, stappen: async t => {
+      const log = [], org = { naam: "Bureau Proef", stand: "standaard", schakelaars: { ranglijst: true, duels: true }, rechten: [], openbaar: { aan: false, mag: false } }; let bij = null;
+      await t.page.route(/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: 'window.VESTIGIA_CONFIG = { supabaseUrl: "https://proef.supabase.co", supabaseKey: "sb_publishable_x", inloggen: true, organisatie: true };' }));
+      await t.page.route(/proef\.supabase\.co/, r => { const f = r.request().url().split("/").pop(), a = r.request().postDataJSON() || {}, H = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+        if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: H });
+        log.push([f, a]); const geef = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: H, body: JSON.stringify(d) });
+        if (f === "organisatie_uitnodiging") return geef({ ok: true, soort: "manager", van: "Merel", naam: org.naam, ranglijst: true });
+        if (f === "register_player2") return geef({ ok: true, id: "11111111-1111-4111-8111-111111111111", name: a.p_name });
+        if (f === "register_invite") return geef(true);
+        if (f === "organisatie_aannemen"){ bij = org; return geef({ ok: true, org }); }
+        if (f === "mijn_organisatie") return geef(bij);
+        return geef({ message: "bestaat niet" }, 404); });
+      await t.page.goto(t.page.url().split("?")[0] + "?uitnodiging=abcde-fghjk"); await t.page.waitForSelector("#ndNaam", { timeout: 20000 });
+      t.klopt(log.find(l => l[0] === "organisatie_uitnodiging")[1].p_code === "ABCDEFGHJK", "de code uit de link klopt niet");
+      await t.page.fill("#ndNaam", "Nieuweling"); await t.klik("#ndMee"); await t.page.waitForFunction(() => Org.data() && !document.querySelector(".nodig"), null, { timeout: 8000 });
+      const volg = log.map(l => l[0]), na = volg.indexOf("organisatie_aannemen"), eerste = volg.findIndex(f => ["submit_result", "submit_games"].includes(f));
+      t.klopt(volg.indexOf("register_invite") >= 0 && volg.indexOf("register_invite") < na && (eerste < 0 || eerste > na) && log.find(l => l[0] === "register_invite")[1].p_inviter === "Merel", "de volgorde klopt niet: " + volg.join());
+      t.klopt(await t.app(() => !localStorage.getItem("vestigia:uitnodiging") && !/uitnodiging=/.test(location.href)), "de uitnodiging blijft hangen");
+      await t.wacht(700); t.klopt(await t.app(() => !!document.querySelector(".uitleg") && $("welcome").hidden && $("koppelregel").hidden), "de uitleg mist, of er staat nog een balk om een naam te kiezen");
+  } },
+  { naam: "uitnodigen-staat-uit", op: ["telefoon"], stappen: async t => {
+      await t.app(() => { localStorage.setItem("vestigia:uitnodiging", '"ABCDEFGHJK"'); localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-4111-8111-111111111111", key: "a", name: "Proef" })); });
+      await t.page.reload(); await t.wacht(1500); await t.sluitPopups(); await t.app(() => showProfiel());
+      t.klopt(await t.app(() => !Nodig.aan && !document.querySelector(".nodig") && !$("pfOrgSec")), "uitnodigen is te zien terwijl organisaties uit staan");
+  } },
 ];
 
 /* ---------- draaien ---------- */

@@ -369,11 +369,12 @@ const online = (() => {
     /* eerst een uitnodiging en league uit een link: de server neemt een uitnodiging alleen aan vóór je eerste resultaat */
     let extra = "";
     try { extra = (await League.naNaam(true)) || ""; } catch(e){}
+    let org = ""; try { org = await Nodig.naNaam(); } catch(e){}      // rij 190: ook vóór je eerste resultaat, anders sta je meteen op de openbare ranglijst
     nap(() => prof("naNaam"));
     if (typeof Duel !== "undefined") nap(() => Duel.naNaam());
     nap(queueRecentDaily); nap(syncSoon); nap(() => flush().then(() => refreshWeek()));
     nap(renderRank); nap(renderMenu); nap(() => typeof Inlog !== "undefined" && Inlog.naNaam()); nap(() => Org.haal(true));
-    toast(`Welkom, ${r.name}! Je doet nu mee aan de ranglijst.${extra}`);
+    toast(org ? `Welkom, ${r.name}!${org}` : `Welkom, ${r.name}! Je doet nu mee aan de ranglijst.${extra}`);
   }
   /* 'Speel je al als …?': koppelen met de code van 6 tekens, of (alleen bij 'lijkt') toch deze naam */
   function alSpeler(naam, mijnNaam, bezet){
@@ -387,45 +388,52 @@ const online = (() => {
     if (!bezet) $("pToch").onclick = () => { toch = mijnNaam; box.hidden = true; join(); };
     $("pMsg").textContent = "";
   }
+  /* een naam vastleggen: het account ({ id, key, name }), of { reden, naam } als dat niet kan. Fouten van de server gaan door */
+  async function kiesNaam(name){
+    const k = koppeling();
+    if (!k){ const r = await aanmelden(name); return r.id ? r : { reden: r.reden || "fout", naam: r.naam || name }; }
+    if (!zelfdeNaam(toch, name)){
+      let lijkt = null; try { lijkt = await rpc("naam_lijkt", { p_name: name }); } catch(e){}
+      if (lijkt) return { reden: "lijkt", naam: lijkt };
+    }
+    try { await rpc("claim_name", { p_id: k.id, p_key: k.key, p_name: name }); }
+    catch(e){
+      /* kwam het antwoord de vorige keer niet aan, dan heeft dit account de naam al */
+      const nu = /al een spelersnaam/i.test(e.message || "") ? await rpc("player_name", { p_id: k.id, p_key: k.key }).catch(() => null) : null;
+      if (!nu || !zelfdeNaam(nu, name)) throw e;
+    }
+    setKoppeling(null); return { id: k.id, key: k.key, name };
+  }
+  const naamBezet = e => !!e.status && e.status < 500 && /bezet/i.test(e.message || "");
+  const naamFout = e => e.status && e.status < 500 ? e.message : e.status >= 500 ? "Aanmelden lukte niet. " + STORING
+    : "Aanmelden lukte niet. Controleer je internetverbinding en probeer het met dezelfde naam opnieuw.";
   async function join(){
     if (player()){ renderPlayerBox(); return; }        /* al aangemeld: nooit een tweede account */
     const name = $("pName").value.trim().replace(/\s+/g, " ");
     if (name.length < 2){ $("pMsg").textContent = "Kies een naam van minstens 2 tekens."; return; }
     $("pJoin").disabled = true; $("pMsg").textContent = "Even geduld…"; if ($("pAl")) $("pAl").hidden = true; if ($("pCodeUitleg")) $("pCodeUitleg").hidden = false;
     let r;
-    try {
-      const k = koppeling();
-      if (k){
-        if (!zelfdeNaam(toch, name)){
-          let lijkt = null; try { lijkt = await rpc("naam_lijkt", { p_name: name }); } catch(e){}
-          if (lijkt){ $("pJoin").disabled = false; alSpeler(lijkt, name, false); return; }
-        }
-        try { await rpc("claim_name", { p_id: k.id, p_key: k.key, p_name: name }); }
-        catch(e){
-          /* kwam het antwoord de vorige keer niet aan, dan heeft dit account de naam al */
-          const nu = /al een spelersnaam/i.test(e.message || "") ? await rpc("player_name", { p_id: k.id, p_key: k.key }).catch(() => null) : null;
-          if (!nu || !zelfdeNaam(nu, name)) throw e;
-        }
-        setKoppeling(null); r = { id: k.id, key: k.key, name };
-      } else {
-        r = await aanmelden(name);
-        if (!r.id){
-          $("pJoin").disabled = false;
-          if (r.reden === "bezet" || r.reden === "lijkt"){ alSpeler(r.naam || name, name, r.reden === "bezet"); return; }
-          $("pMsg").textContent = "Aanmelden lukte niet. Probeer het nog eens.";
-          return;
-        }
-      }
-    } catch(e){
+    try { r = await kiesNaam(name); }
+    catch(e){
       $("pJoin").disabled = false;
-      const bezet = e.status && e.status < 500 && /bezet/i.test(e.message || "");
-      if (bezet){ alSpeler(name, name, true); return; }
-      $("pMsg").textContent = e.status && e.status < 500 ? e.message
-        : e.status >= 500 ? "Aanmelden lukte niet. " + STORING
-        : "Aanmelden lukte niet. Controleer je internetverbinding en probeer het met dezelfde naam opnieuw.";
+      if (naamBezet(e)) alSpeler(name, name, true); else $("pMsg").textContent = naamFout(e);
+      return;
+    }
+    if (!r.id){
+      $("pJoin").disabled = false;
+      if (r.reden === "bezet" || r.reden === "lijkt") alSpeler(r.naam, name, r.reden === "bezet");
+      else $("pMsg").textContent = "Aanmelden lukte niet. Probeer het nog eens.";
       return;
     }
     await welkom(r);
+  }
+  /* rij 190: een naam kiezen op de uitnodigingskaart (js/uitnodigen.js). tochNaam = ‘ik ben iemand anders’ bij een naam die erop lijkt */
+  async function meldAan(name, tochNaam){
+    if (player()) return { ok: true };
+    if (tochNaam) toch = name;
+    let r; try { r = await kiesNaam(name); } catch(e){ return naamBezet(e) ? { reden: "bezet", naam: name } : { reden: "fout", tekst: naamFout(e) }; }
+    if (!r.id) return { reden: r.reden, naam: r.naam, tekst: "Aanmelden lukte niet. Probeer het nog eens." };
+    await welkom(r); return { ok: true };
   }
   /* een koppelcode werkt op de server maar één keer. Lukte het koppelen daarna niet, dan mag je dezelfde code nog eens gebruiken */
   let vorigeCode = null;
@@ -584,7 +592,7 @@ const online = (() => {
       rpc("lw_bekeken_log", { p_id: p.id, p_key: p.key, p_soort: soort, p_waar: waar }).catch(() => {});
     } catch(e){}
   }
-  return { enabled, rpc, allesOpgeslagen, zetSleutel, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, bewaarZeker, codeNaarSleutel, koppel, neemOver, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
+  return { enabled, rpc, meldAan, allesOpgeslagen, zetSleutel, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, bewaarZeker, codeNaarSleutel, koppel, neemOver, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
            setMode: (m, s) => { rankMode = m; if (s !== undefined) setScope(s); else renderRank(); } };
 })();
 

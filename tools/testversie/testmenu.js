@@ -12,6 +12,7 @@
       ["3. Oud adres, alleen nog het loket", OUD + "?verhuis=loket"], ["Nieuw adres", "https://vestigia-test.pages.dev/"]]],
     ["Inloggen met je e-mail (185)", [["1. Voeg een adres toe: Mijn profiel → Inloggen", "./"], ["2. Leeg apparaat: log in met dat adres", leegApparaat]]],
     ["Organisaties (190)", [["1. Manager van een adviesbureau (8 spelers)", nep("Nep-Merel")], ["2. Gewone speler bij dat bureau", nep("Nep-Otter")], ["3. Manager van een school, stand Rustig (3 spelers)", nep("Nep-Adder")],
+      ["4. Nieuwe collega: open een uitnodiging van de manager", nodig("manager")], ["5. Nieuwe collega: open de link van een collega (manager keurt goed)", nodig("collega")],
       ["Gevuld voorbeeld met 12 spelers", "?uiterlijk=nieuw&org=demo&ga=organisatie"]]],
     ["Overig", [["Gewoon spelen", "./"]]]
   ];
@@ -39,6 +40,13 @@
         localStorage.setItem("vestigia:player", JSON.stringify({ id: id, key: naam.toLowerCase(), name: naam }));
         ga("?uiterlijk=nieuw&ga=organisatie");
       }).catch(function(){ alert("Deze nepspeler laadt nu niet. Probeer het zo nog eens."); });
+  }; }
+  /* rij 190 stap 2: een verse uitnodiging op een leeg apparaat */
+  function nodig(soort){ return function(){
+    var c = window.VESTIGIA_CONFIG;
+    fetch(c.supabaseUrl + "/rest/v1/rpc/test_uitnodiging", { method: "POST", headers: { apikey: c.supabaseKey, "Content-Type": "application/json" }, body: JSON.stringify({ p_soort: soort }) })
+      .then(function(r){ return r.json(); }).then(function(code){ if (typeof code !== "string") throw 0; opzij(); ga("?uiterlijk=nieuw&uitnodiging=" + code); })
+      .catch(function(){ alert("De uitnodiging laadt nu niet. Probeer het zo nog eens."); });
   }; }
   /* alsof je Vestigia op een nieuwe telefoon opent; je testspeler komt terug via ‘Terug naar mijn testspeler’ */
   function leegApparaat(){ opzij(); ga("./"); }

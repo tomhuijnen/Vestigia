@@ -29,7 +29,7 @@ const Uitleg = (() => {
   /* nieuw = nog geen enkel spel, plaat of spelersnaam */
   function nieuweSpeler(){
     const st = store.get();
-    return !Object.keys(st.dex || {}).length && !Object.keys(st.games || {}).length && !(st.log || []).length && !online.player();
+    return !Object.keys(st.dex || {}).length && !Object.keys(st.games || {}).length && !(st.log || []).length && (!online.player() || Nodig.netNieuw());      // rij 190: naam al gekozen op de uitnodiging
   }
 
   let root = null, stap = 0, klaar = null, doelEl = null, meet = null;

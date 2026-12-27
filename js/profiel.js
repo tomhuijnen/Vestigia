@@ -594,6 +594,7 @@ const Profiel = (() => {
       <div class="pfkaart">${metLaurier(Levels.mijnRing(avatarSVG(me, "avatar groot", true), "groot"), me, "groot")}<div><h3>${esc(me.name)}</h3><p class="pfsub">${me.subtitle ? esc(me.subtitle) : "Nog geen ondertitel"}</p>${typeof Spelerskaart !== "undefined" && !geenDb ? `<button class="btn line klein" id="pfKaart" type="button" aria-haspopup="dialog">Bekijk je profielkaart</button>` : ""}</div></div>
       ${typeof Apparaat !== "undefined" ? Apparaat.sectie() : ""}
       ${typeof Inlog !== "undefined" ? Inlog.sectie() : ""}
+      ${Nodig.sectie()}
       ${typeof Veld !== "undefined" && Veld.aan() ? `<p class="rankempty"><b>Veldmodus.</b> Zonder internet laden je eikels, de shop en je prestaties niet. Je speelt gewoon verder; alles wordt bijgewerkt zodra je weer online bent.</p>` : ""}
       ${geenDb ? `<p class="rankempty">Eikels, de shop en prestaties komen beschikbaar zodra de database van Vestigia is bijgewerkt.</p>` : `
       ${Levels.kaartHtml()}
@@ -626,6 +627,7 @@ const Profiel = (() => {
     if (typeof Apparaat !== "undefined") Apparaat.bind();
     if (typeof Account !== "undefined") Account.bind();
     if (typeof Inlog !== "undefined") Inlog.bind();
+    Nodig.bind();
     if ($("pfNaamBtn")) $("pfNaamBtn").onclick = wijzigNaam;
     if (naamRest === null && !naamGeprobeerd) haalNaamRest();
     body.querySelectorAll("details.pfklap").forEach(d => d.ontoggle = () => { klapOpen[d.dataset.k] = d.open; });
