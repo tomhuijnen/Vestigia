@@ -952,7 +952,10 @@ html.nieuw #rankList.nw-podium > li.podium::before{display:none}
 html.nieuw #rankList.nw-podium > li.p1{margin-top:0} html.nieuw #rankList.nw-podium > li.p3{margin-top:88px}
 html.nieuw #rankList.nw-podium > li.podium .pos{order:-2; align-self:center; font-size:1.35rem}
 html.nieuw #rankList.nw-podium > li.p1 .pos{position:relative; z-index:1; font-size:0; margin-bottom:-13px} html.nieuw #rankList.nw-podium .kroon{display:block; width:36px; height:auto; margin:0}
-html.nieuw #rankList.nw-podium > li.podium .rav{order:-1; margin:14px 0 13px; transform:scale(1.6)} html.nieuw #rankList.nw-podium > li.p1 .rav{margin:25px 0 26px; transform:scale(2.3)}
+/* echte maten in plaats van transform:scale: binnen een vergroot vak tekent Safari de bewegende vleugels steeds opnieuw */
+html.nieuw #rankList.nw-podium > li.podium .rav{--rv:62px; order:-1; margin:3px 0 4px; transform:none} html.nieuw #rankList.nw-podium > li.p1 .rav{--rv:86px; margin:1px 0 4px}
+html.nieuw #rankList.nw-podium > li.podium .rav .lvring{width:var(--rv); height:var(--rv); padding:6px; --band:6px; --sg:9px} html.nieuw #rankList.nw-podium > li.p1 .rav .lvring{padding:8px; --band:8px; --sg:12px}
+html.nieuw #rankList.nw-podium > li.podium .rav svg.avatar{width:var(--rv); height:var(--rv)} html.nieuw #rankList.nw-podium > li.podium .rav .lvring > svg.avatar{width:calc(var(--rv) - 12px); height:calc(var(--rv) - 12px)} html.nieuw #rankList.nw-podium > li.p1 .rav .lvring > svg.avatar{width:calc(var(--rv) - 16px); height:calc(var(--rv) - 16px)}
 html.nieuw #rankList.nw-podium > li.podium .who{display:block; min-width:0; max-width:100%}
 html.nieuw #rankList.nw-podium > li.podium .who > span{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
 html.nieuw #rankList.nw-podium > li.podium .who b{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:1rem; line-height:1.25; text-shadow:0 0 4px var(--hv), 0 0 4px var(--hv), 0 0 6px var(--hv)}
