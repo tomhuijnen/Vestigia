@@ -399,6 +399,25 @@ const TESTS = [
       await t.wacht(2500);
       t.klopt(await t.app(() => document.documentElement.classList.contains("nieuw")), "de app wisselde niet naar het nieuwe uiterlijk");
   } },
+  { naam: "januari-wissel-begint-bovenaan", datum: "2026-12-31T22:00:00+01:00", op: ["telefoon"], kern: true, stappen: async t => {
+      await t.wacht(6000); await t.sluitPopups(); await t.wacht(800); await t.sluitPopups();
+      await t.app(() => scrollTo(0, 260)); await t.wacht(300);
+      t.klopt(await t.app(() => scrollY > 100), "de pagina is niet omlaag gescrold");
+      await t.page.clock.setFixedTime(new Date("2027-01-01T10:00:00+01:00"));
+      await t.app(() => { window.dispatchEvent(new Event("focus")); }).catch(() => {});
+      await t.wacht(3000);
+      const r = await t.app(() => ({ nieuw: document.documentElement.classList.contains("nieuw"), y: scrollY }));
+      t.klopt(r.nieuw && r.y === 0, "na de wissel hoort de pagina bovenaan te staan: " + JSON.stringify(r));
+  } },
+  /* de server antwoordt eerder dan js/profiel.js geladen is */
+  { naam: "menu-wacht-op-profielscript", op: ["telefoon"], kern: true, stappen: async t => {
+      await t.app(() => localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000001", key: "x", name: "Testspeler" })));
+      await t.page.route(/js\/profiel\.js/, async r => { await new Promise(k => setTimeout(k, 1500)); await r.continue(); });
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, r => { const fn = r.request().url().split("/rpc/")[1];
+        return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(/leaderboard|league|duel_lijst|items|shop|prestat|mijlpal/.test(fn) ? [] : null) }); });
+      await t.page.reload(); await t.wacht(2500);
+      t.klopt(await t.app(() => $("menuPlayer").textContent.includes("Testspeler")), "het menu toont de speler niet");
+  } },
   { naam: "januari-wissel-niet-midden-in-casus", datum: "2026-12-31T22:00:00+01:00", op: ["telefoon"], stappen: async t => {
       await t.gok(await t.fout()); await t.page.clock.setFixedTime(new Date("2027-01-01T10:00:00+01:00"));
       await t.app(() => { window.dispatchEvent(new Event("focus")); }); await t.wacht(1200);
