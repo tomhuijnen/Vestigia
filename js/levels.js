@@ -477,6 +477,6 @@ const Levels = (() => {
 
   if (speler()) setTimeout(tekenOveral, 0);
   const tokens = () => stand && typeof stand.tokens === "number" ? stand.tokens : null;   // update 122
-  return { tokens, haal, ring, mijnRing, knop, tekenOveral, naSpel, toonInResultaat, kaartHtml, teVerdienen, naAdvent, naAdventDemo, zichtbaar,
+  return { stand: () => zichtbaar() ? stand : null, tokens, haal, ring, mijnRing, knop, tekenOveral, naSpel, toonInResultaat, kaartHtml, teVerdienen, naAdvent, naAdventDemo, zichtbaar,
            stand: () => stand, RANGEN, RINGEN, ringNaam, zetRing, levelOmhoog, popup, rij };
 })();

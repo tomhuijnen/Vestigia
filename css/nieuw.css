@@ -491,7 +491,7 @@ html.nieuw section:not(#dexView) .dexcount small{display:inline; font-size:.8rem
 html.nieuw .playerbox{border-radius:var(--r-l); border:1px solid var(--rule); box-shadow:var(--schaduw)}
 html.nieuw .rankrule{color:var(--ink-2); font-size:.85rem}
 
-/* ranglijst: rijen als kaartjes, punten groot; de top 3 als podium, ook bij een gedeelde plaats (nw-k1 t/m 3 = kolom, js/uiterlijk.js) */
+/* ranglijst: basis; de lijst als één kaart en het podium staan onder ‘drie schermen rustiger’ */
 html.nieuw .ranklist{gap:8px}
 html.nieuw .ranklist li{border-radius:var(--r-m); padding:10px 12px}
 html.nieuw .ranklist .who b{font-weight:900}
@@ -504,25 +504,6 @@ html.nieuw .ranklist.met-av li{grid-template-columns:2.9rem 36px 1fr auto} html.
 html.nieuw .ranklist .pts small{font-size:.62rem; font-weight:800}
 html.nieuw .ranklist li[data-pos="1"] .pos{color:var(--gold-kant)} html.nieuw .ranklist li[data-pos="2"] .pos{color:var(--zilver-ink)} html.nieuw .ranklist li[data-pos="3"] .pos{color:var(--brons-ink)}
 html.nieuw.donker .ranklist li[data-pos="1"] .pos{color:#f0c65a}   /* --gold-kant is in het donker te donker voor tekst */
-html.nieuw .ranklist.nw-podium{grid-template-columns:repeat(3, minmax(0,1fr)); align-items:end; margin-top:30px}
-html.nieuw .ranklist.nw-podium > li{grid-column:1 / -1}
-html.nieuw .ranklist.nw-podium > li.nw-k1{grid-column:1} html.nieuw .ranklist.nw-podium > li.nw-k2{grid-column:2} html.nieuw .ranklist.nw-podium > li.nw-k3{grid-column:3}
-html.nieuw .ranklist.nw-podium > li.podium{grid-row:1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:4px; padding:14px 6px 10px; border-width:2px; border-radius:var(--r-l) var(--r-l) var(--r-m) var(--r-m)}
-html.nieuw .ranklist.nw-podium > li.p1{padding-top:22px; background:linear-gradient(to bottom, var(--gold-bg), var(--leaf)); border-color:var(--gold-rand); box-shadow:none}
-html.nieuw .ranklist.nw-podium > li.p2{border-color:var(--zilver); box-shadow:none}
-html.nieuw .ranklist.nw-podium > li.p3{border-color:var(--brons); box-shadow:none}
-html.nieuw.donker .ranklist.nw-podium > li.p1{border-color:var(--gold-rand); box-shadow:none}
-html.nieuw.donker .ranklist.nw-podium > li.p2{border-color:var(--zilver); box-shadow:none}
-html.nieuw.donker .ranklist.nw-podium > li.p3{border-color:var(--brons); box-shadow:none}
-html.nieuw .ranklist.nw-podium > li.podium .pos{order:-2; position:relative; font-size:1rem}
-html.nieuw .ranklist.nw-podium > li.podium .rav{order:-1; transform:scale(1.25); margin:6px 0 8px}
-html.nieuw .ranklist.nw-podium > li.p1 .rav{transform:scale(1.5); margin:12px 0 14px}
-html.nieuw .ranklist.nw-podium > li.podium .who{display:grid; justify-items:center; min-width:0; max-width:100%}
-html.nieuw .ranklist.nw-podium > li.podium .who b{font-size:.95rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%}
-html.nieuw .ranklist.nw-podium > li.podium .who span{font-size:.72rem; line-height:1.2; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%}
-html.nieuw .ranklist.nw-podium > li.podium .pts{text-align:center; font-size:1.3rem}
-html.nieuw .ranklist.nw-podium > li.podium .pts small{display:none}
-html.nieuw .ranklist.nw-podium > li.me.podium{background:var(--gold-bg)}
 
 /* profiel: kaart met je avatar als groene kop; secties als kaarten met een rustige kop */
 html.nieuw .pfkaart{position:relative; overflow:hidden; color:var(--wit); border-radius:var(--r-l); padding:20px 18px; margin:16px 0 6px;
@@ -920,3 +901,144 @@ html.nieuw #vitrine .vt-cat ul{background:var(--leaf); border:1px solid var(--ru
 html.nieuw.vt #dexView .dexhead:has(> .nw-blokje){grid-template-areas:"t t" "s s" "n n" "c b"} html.nieuw.vt #dexView.vt-open .dexhead:has(> .nw-blokje){grid-template-areas:"t t" "s s" "n n"}
 html.nieuw.vt #dexView .dexhead > .nw-blokje{grid-area:n; margin:0; max-width:420px} html.nieuw.vt #dexView .dexhead > .nw-blokje p{color:inherit}
 html.nieuw.vt #dexView .dexhead > .nw-blokje .nw-pijl{left:75%}
+
+/* ═══ drie schermen rustiger: ranglijst, Mijn profiel en Vestiarium ═══
+   Regel: eerst waar je voor komt, uitleg achter een vraagteken, één kaart met stippellijnen in plaats van losse kaartjes. */
+html.nieuw .vraagwolk{border-radius:var(--r-m); background:var(--none)}
+/* schuifbalk met tekst: de actieve keuze heeft een groene streep eronder */
+html.nieuw :is(#rankScope,#pfTabs){display:flex; flex-wrap:nowrap; gap:18px; margin:0; padding:0; border:0; overflow-x:auto; scrollbar-width:none}
+html.nieuw #rankScope[hidden]{display:none}
+html.nieuw :is(#rankScope,#pfTabs) .chipbtn,html.nieuw.donker :is(#rankScope,#pfTabs) .chipbtn{flex:none; min-height:44px; padding:8px 0 6px; border:0; border-bottom:3px solid transparent; border-radius:0; background:none; box-shadow:none; color:var(--ink-2); font-family:var(--body); font-size:1rem; font-weight:800; letter-spacing:0; text-transform:none}
+html.nieuw :is(#rankScope,#pfTabs) .chipbtn[aria-pressed="true"],html.nieuw.donker :is(#rankScope,#pfTabs) .chipbtn[aria-pressed="true"]{background:none; color:var(--ink); border-bottom-color:var(--green)}
+html.nieuw :is(#rankScope,#pfTabs) .chipbtn:focus-visible{outline-offset:-3px}
+
+/* ── ranglijst ── */
+html.nieuw #rankView #rankMe{display:none}
+html.nieuw #rankView > .dexhead{margin-bottom:4px}
+html.nieuw #rankUitleg p + p{margin-top:8px}
+html.nieuw #rankTabs{display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:0; margin:12px 0 0; padding:4px; border:0; border-radius:var(--r-m); background:var(--none); overflow:visible}
+html.nieuw #rankTabs .chipbtn,html.nieuw.donker #rankTabs .chipbtn{min-width:0; min-height:42px; padding:0 2px; border:0; border-radius:var(--r-s); background:none; box-shadow:none; color:var(--ink-2); font-family:var(--body); font-size:.95rem; font-weight:800; letter-spacing:0; text-transform:none; text-align:center; justify-content:center}
+@media (max-width:560px){ html.nieuw #rankTabs .chipbtn,html.nieuw.donker #rankTabs .chipbtn{text-transform:capitalize} }
+html.nieuw #rankTabs .chipbtn[aria-pressed="true"]{background:var(--leaf); color:var(--green); font-weight:900}
+html.nieuw.donker #rankTabs .chipbtn[aria-pressed="true"]{background:var(--leaf-2); color:var(--green); font-weight:900}
+/* de lijst is één kaart; de randen zitten op de rijen, zodat het podium er los boven kan staan */
+html.nieuw #rankList{position:relative; gap:0; margin-top:16px}
+html.nieuw #rankList > li{position:relative; column-gap:12px; min-height:60px; padding:8px 16px; border:solid var(--rule); border-width:0 1px; border-radius:0; background:var(--leaf); box-shadow:none}
+html.nieuw #rankList.met-av > li{grid-template-columns:1.9rem 36px minmax(0,1fr) auto} html.nieuw #rankList.met-av.met-vl > li{grid-template-columns:1.9rem 72px minmax(0,1fr) auto}
+html.nieuw #rankList > li::before{content:""; position:absolute; left:16px; right:16px; top:0; border-top:1px dashed var(--rule)}
+html.nieuw #rankList:not(.nw-podium) > li:first-child,html.nieuw #rankList.nw-podium > li.podium + li:not(.podium){border-top-width:1px; border-top-left-radius:var(--r-l); border-top-right-radius:var(--r-l)}
+html.nieuw #rankList:not(.nw-podium) > li:first-child::before,html.nieuw #rankList.nw-podium > li.podium + li:not(.podium)::before{display:none}
+html.nieuw #rankList > li:last-child{border-bottom-width:1px; border-bottom-left-radius:var(--r-l); border-bottom-right-radius:var(--r-l)}
+html.nieuw #rankList > li.me,html.nieuw.donker #rankList > li.me{border:solid var(--rule); border-width:0 1px; background:var(--mint)}
+html.nieuw #rankList > li.me:last-child{border-bottom-width:1px}
+html.nieuw #rankList .pos,html.nieuw.donker #rankList .pos{justify-self:start; text-align:left; font-family:var(--lees); font-style:italic; font-weight:600; font-size:1.2rem; line-height:1; color:var(--ink-2)}
+html.nieuw #rankList .who span:not(.xbadge){font-family:var(--body); font-style:normal; font-weight:600; font-size:.86rem; color:var(--ink-2)}
+html.nieuw #rankList .pts{font-size:1.2rem}
+/* ‘gedeeld’, ‘punten’ en het level: op het scherm weg, voor schermlezers nog te horen (het level staat ook op de profielkaart) */
+html.nieuw #rankList :is(.pos small,.pts small){position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+html.nieuw #rankList .lvnr{display:none}
+/* podium: de top 3 op de heuvel van de speelkring (--nw-lijnen = de hoogtelijnen, gezet door js/uiterlijk.js). Zelfde plaats = zelfde hoogte. */
+html.nieuw #rankList.nw-podium{--hv:var(--leaf); grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:252px; margin-top:12px}
+html.nieuw.donker #rankList.nw-podium{--hv:var(--leaf-2)}
+html.nieuw #rankList.nw-podium::before,html.nieuw #rankList.nw-podium::after{content:""; position:absolute; left:-16px; right:-16px; top:0; height:278px; pointer-events:none}
+html.nieuw #rankList.nw-podium::before{background:radial-gradient(circle 332px at 50% 366px, var(--hv) 329px, var(--rule) 330px, var(--rule) 331px, transparent 332px); -webkit-mask:linear-gradient(#000 84%, transparent); mask:linear-gradient(#000 84%, transparent)}
+html.nieuw #rankList.nw-podium::after{background:color-mix(in srgb, var(--green) 17%, transparent); -webkit-mask:var(--nw-lijnen) center 36px / 660px 660px no-repeat; mask:var(--nw-lijnen) center 36px / 660px 660px no-repeat}
+@media (min-width:900px){ html.nieuw #rankList.nw-podium::before,html.nieuw #rankList.nw-podium::after{left:0; right:0} }
+html.nieuw #rankList.nw-podium > li{grid-column:1 / -1; z-index:1}
+@media (min-width:560px){ html.nieuw #rankList.nw-podium{grid-template-columns:minmax(0,1fr) 170px minmax(0,1fr)} html.nieuw #rankList.nw-podium > li.podium{width:170px} html.nieuw #rankList.nw-podium > li.nw-k1{justify-self:end} html.nieuw #rankList.nw-podium > li.nw-k3{justify-self:start} }
+html.nieuw #rankList.nw-podium > li.podium{grid-row:1; display:flex; flex-direction:column; align-items:center; align-self:start; gap:0; min-height:0; margin:78px 0 0; padding:0 4px; border:0; border-radius:var(--r-m); background:none; text-align:center}
+html.nieuw #rankList.nw-podium > li.nw-k1{grid-column:1} html.nieuw #rankList.nw-podium > li.nw-k2{grid-column:2} html.nieuw #rankList.nw-podium > li.nw-k3{grid-column:3}
+html.nieuw #rankList.nw-podium > li.podium::before{display:none}
+html.nieuw #rankList.nw-podium > li.p1{margin-top:0} html.nieuw #rankList.nw-podium > li.p3{margin-top:88px}
+html.nieuw #rankList.nw-podium > li.podium .pos{order:-2; align-self:center; font-size:1.35rem}
+html.nieuw #rankList.nw-podium > li.p1 .pos{position:relative; z-index:1; font-size:0; margin-bottom:-13px} html.nieuw #rankList.nw-podium .kroon{display:block; width:36px; height:auto; margin:0}
+html.nieuw #rankList.nw-podium > li.podium .rav{order:-1; margin:14px 0 13px; transform:scale(1.6)} html.nieuw #rankList.nw-podium > li.p1 .rav{margin:25px 0 26px; transform:scale(2.3)}
+html.nieuw #rankList.nw-podium > li.podium .who{display:block; min-width:0; max-width:100%}
+html.nieuw #rankList.nw-podium > li.podium .who span{display:none}
+html.nieuw #rankList.nw-podium > li.podium .who b{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:1rem; line-height:1.25; text-shadow:0 0 4px var(--hv), 0 0 4px var(--hv), 0 0 6px var(--hv)}
+html.nieuw #rankList.nw-podium > li.podium .pts{text-align:center; font-size:1.35rem; line-height:1.15; text-shadow:0 0 4px var(--hv), 0 0 4px var(--hv)} html.nieuw #rankList.nw-podium > li.p1 .pts{font-size:1.7rem}
+html.nieuw #rankList.nw-podium > li.podium .pts.metbeker{padding:0 40px}
+html.nieuw #rankList.nw-podium > li.podium.me .who b{color:var(--green)}
+
+/* ── Mijn profiel ── */
+html.nieuw #profielView:has(.pfkaart) > .dexhead{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
+html.nieuw #profielView .pfkaart{display:grid; justify-items:center; gap:0; margin:0 0 6px; padding:26px 18px 20px; text-align:center}
+html.nieuw .pfkaart > *{position:relative} html.nieuw .pfkaart > .nw-topo{position:absolute}
+html.nieuw .pfkaart .nw-topo svg{right:-60px; top:-110px; width:125%; min-width:760px; overflow:visible}
+html.nieuw #profielView .pfkaart h3{margin:14px 0 0; font-family:var(--lees); font-weight:700; font-size:1.9rem; line-height:1.15; overflow-wrap:anywhere}
+html.nieuw #profielView .pfkaart .pfsub{margin:4px 0 0; font-family:var(--body); font-style:normal; font-weight:700; font-size:1rem}
+html.nieuw .pfkaart .nw-xp{margin:6px 0 0; font-size:.9rem; font-weight:700; color:var(--wit-5)}
+html.nieuw .pfkaart .vraag{position:absolute; right:12px; top:12px; border-color:var(--wit-4); color:var(--wit)}
+html.nieuw .pfkaart .vleugels.groot{margin:0}
+html.nieuw .nw-deel{margin-top:24px} html.nieuw .nw-deel > h3{margin:0 0 8px; font-family:var(--lees); font-weight:700; font-size:1.3rem; line-height:1.2; color:var(--ink)}
+/* je uiterlijk: rondjes in plaats van kaartjes; de naam hoor je met een schermlezer en zie je als je de muis erop houdt */
+html.nieuw #profielView #pfTabs{margin-bottom:14px}
+html.nieuw #profielView .pfopties:not(.pftitels){grid-template-columns:repeat(auto-fill,68px); justify-content:space-between; gap:14px}
+@media (min-width:900px){ html.nieuw #profielView .pfopties:not(.pftitels){justify-content:start; gap:18px} }
+html.nieuw #profielView .pfopties:not(.pftitels) .pfopt{width:68px; min-height:68px; padding:0; border:0; border-radius:50%; background:none}
+html.nieuw #profielView .pfopties:not(.pftitels) .pfopt svg.avatar.mid{width:68px; height:68px; border-radius:50%}
+html.nieuw #profielView .pfopties:not(.pftitels) .pfopt.aan{box-shadow:0 0 0 3px var(--paper), 0 0 0 6px var(--act)}
+html.nieuw #profielView .pfopties:not(.pftitels) .pfopt :is(.pl,.ps){position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+html.nieuw #profielView .pfopties:not(.pftitels) .pfshop .pfplus{box-sizing:border-box; width:68px; height:68px; border:2px dashed var(--ink-3); background:none}
+html.nieuw #profielView .pfopties.vltab{grid-template-columns:repeat(auto-fill,96px); gap:18px 14px} html.nieuw #profielView .pfopties.vltab .pfopt{width:96px; min-height:72px; border-radius:var(--r-m); justify-content:center}
+html.nieuw #profielView .pfopties.vltab .pfopt svg.avatar.mid{width:46px; height:46px} html.nieuw #profielView .pfopties.vltab .pfopt.aan{box-shadow:0 0 0 3px var(--act)}
+html.nieuw #profielView .pfopties.vltab .pfplus{margin:0 auto}
+html.nieuw #profielView .pftitels .pfopt{padding:9px 14px} html.nieuw #profielView .pftitels .pfopt .ps:empty{display:none}
+html.nieuw #pfAlles{grid-column:1 / -1; justify-self:start; min-height:44px; font-weight:800}
+html.nieuw .n2blok{margin:16px 0 0; background:var(--leaf); border:1px solid var(--rule); border-radius:var(--r-m)}
+/* lijsten met regels: een knop, of een regel die openklapt */
+html.nieuw .nw-regels{list-style:none; margin:0; padding:2px 16px; background:var(--leaf); border:1px solid var(--rule); border-radius:var(--r-l); box-shadow:var(--schaduw)}
+html.nieuw .nw-regels > li + li{border-top:1px dashed var(--rule)}
+html.nieuw :is(button.nw-regel,.nw-regel > summary){box-sizing:border-box; display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:6px 0; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer; list-style:none}
+html.nieuw .nw-regel > summary::-webkit-details-marker{display:none}
+html.nieuw .nw-regel b{font-weight:800} html.nieuw .nw-regel > small,html.nieuw .nw-regel > summary > small{margin-left:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.9rem; font-weight:600; color:var(--ink-2)}
+html.nieuw :is(button.nw-regel,.nw-regel > summary)::after{content:""; flex:none; box-sizing:border-box; width:9px; height:9px; margin:0 4px 0 0; border:solid var(--ink-3); border-width:2px 2px 0 0; transform:rotate(45deg); transition:transform .15s}
+html.nieuw .nw-regel b:last-child{margin-right:auto}
+html.nieuw .nw-regel[open] > summary::after{transform:rotate(135deg)}
+html.nieuw :is(button.nw-regel,.nw-regel > summary):focus-visible{outline:2px solid var(--green); outline-offset:2px; border-radius:var(--r-s)}
+html.nieuw .nw-regel-in{display:grid; gap:10px; padding:2px 0 16px} html.nieuw .nw-regel-in .fine{margin:0}
+html.nieuw .nw-regel-in .lvkaart{margin:0; padding:0; border:0; background:none; box-shadow:none} html.nieuw .nw-regel-in .lvkop,html.nieuw .nw-regel-in .lvtegels > div:nth-child(3){display:none} html.nieuw .nw-regel-in .lvtegels{grid-template-columns:1fr 1fr}
+html.nieuw .nw-weg{margin:20px 0 0; text-align:center}
+@media (prefers-reduced-motion:reduce){ html.nieuw :is(button.nw-regel,.nw-regel > summary)::after{transition:none} }
+
+/* ── Vestiarium · platen ── */
+html.nieuw #dexView:not(.vt-open) .dexhead,html.nieuw.vt #dexView:not(.vt-open) .dexhead{grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"t c" "s s" "b b"; gap:14px; align-items:baseline}
+html.nieuw #dexView:not(.vt-open):not(.nw-leeg) .dexhead p{display:none}
+html.nieuw #dexView .dexcount{width:auto; height:auto; display:block; font-size:1.35rem; line-height:1.2; white-space:nowrap}
+html.nieuw #dexView .dexcount::before{display:none}
+html.nieuw #dexView .dexcount small{display:inline; margin:0 0 0 5px; max-width:none; font-size:1rem; font-weight:700; letter-spacing:0; color:var(--ink-2)}
+html.nieuw #dexFilters{display:none}
+/* de balkjes: hoe ver je ongeveer bent per diergroep, en meteen de filterknop */
+html.nieuw .groupbars{grid-area:b; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px 12px; padding:0; border:0; border-radius:0; background:none; box-shadow:none}
+@media (min-width:900px){ html.nieuw .groupbars{grid-template-columns:repeat(8,minmax(0,1fr)); gap:4px 16px} }
+html.nieuw button.gbar{all:unset; box-sizing:border-box; display:grid; align-content:center; gap:5px; min-width:0; min-height:44px; cursor:pointer; color:var(--ink); font:800 .8rem/1.2 var(--body); transition:opacity .15s; -webkit-tap-highlight-color:transparent}
+html.nieuw .gbar span{white-space:nowrap} html.nieuw .gbar i{display:none}
+html.nieuw .gbar .track{height:8px}
+html.nieuw .groupbars.kiest .gbar[aria-pressed="false"]{opacity:.45} html.nieuw .groupbars.kiest .gbar[aria-pressed="false"]:hover{opacity:.8}
+html.nieuw button.gbar:focus-visible{outline:2px solid var(--green); outline-offset:2px; border-radius:var(--r-s)}
+@media (min-width:900px){ html.nieuw button.gbar{font-size:.88rem} }
+html.nieuw .dexplak{gap:10px; border-bottom:0} html.nieuw #dexWeerg[hidden]{display:none} html.nieuw #dexWeerg .switch-inline{font-family:var(--body); font-size:.92rem; font-weight:700; letter-spacing:0; text-transform:none}
+html.nieuw .nw-zoekrij{display:flex; gap:8px} html.nieuw .nw-zoekrij .dexzoek{flex:1; min-width:0}
+html.nieuw .nw-filter{position:relative; flex:none; width:50px; min-height:48px; display:grid; place-items:center; padding:0; border:2px solid var(--rule); border-radius:var(--r-m); background:var(--leaf); color:var(--green); cursor:pointer}
+html.nieuw .nw-filter[aria-expanded="true"]{border-color:var(--green)} html.nieuw .nw-filter:focus-visible{outline:2px solid var(--green); outline-offset:2px}
+html.nieuw .nw-filter.aan::after{content:""; position:absolute; right:6px; top:6px; width:9px; height:9px; border-radius:50%; background:var(--act)}
+/* kop per diergroep: de lijn loopt vol tot waar je bent */
+html.nieuw .nw-groep{grid-column:1 / -1; display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:18px 0 4px; padding-bottom:10px; background:linear-gradient(var(--gk),var(--gk)) left bottom / var(--f) 4px no-repeat, linear-gradient(var(--none),var(--none)) left bottom / 100% 4px no-repeat}
+html.nieuw .nw-groep:first-child{margin-top:4px}
+html.nieuw .nw-groep h3{margin:0; font-family:var(--lees); font-weight:700; font-size:1.3rem; line-height:1.2; color:var(--ink)}
+html.nieuw .nw-groep span{font-size:.92rem; font-weight:700; color:var(--ink-2)} html.nieuw .nw-groep .linklike{margin-left:10px; font-weight:800}
+/* compact: nummer in de schuine cijfers van het notitieboek, naam eronder; een lege plaat is alleen zijn nummer */
+html.nieuw .dexgrid.klein{grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}
+@media (min-width:700px){ html.nieuw .dexgrid.klein{grid-template-columns:repeat(5,minmax(0,1fr))} } @media (min-width:900px){ html.nieuw .dexgrid.klein{grid-template-columns:repeat(7,minmax(0,1fr))} }
+html.nieuw .dexgrid.klein:has(.plate.mopen){gap:14px 13px}
+html.nieuw .dexgrid.klein .plate{display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start; min-height:56px; padding:6px 8px 7px; border-radius:var(--r-s)}
+html.nieuw .dexgrid.klein .plate.rare:not(.m-b):not(.m-z):not(.m-g){box-shadow:0 0 0 1px var(--rule) inset}
+html.nieuw .dexgrid.klein .plate .band,html.nieuw.donker .dexgrid.klein .plate .band{display:block; padding:0; border:0; background:none !important; color:var(--gk, var(--ink-2))}
+html.nieuw.donker .dexgrid.klein .plate:not(.unknown) .band{color:color-mix(in srgb, var(--gk) 45%, var(--wit))}
+html.nieuw .dexgrid.klein .plate .band span{display:block; overflow:visible; font-size:0}
+html.nieuw .dexgrid.klein .plate .band span::before{font:italic 600 .95rem/1.2 var(--lees); letter-spacing:0}
+html.nieuw .dexgrid.klein .plate.rare .band span::after{content:"★"; margin-left:5px; font:800 .8rem/1 var(--body); color:var(--gold-kant)} html.nieuw.donker .dexgrid.klein .plate.rare .band span::after{color:var(--gold)}
+html.nieuw .dexgrid.klein .plate .mid{padding:0; min-height:0; margin-top:2px} html.nieuw .dexgrid.klein .plate .nm{font-size:.82rem !important; font-weight:800; line-height:1.18; letter-spacing:-.01em}
+html.nieuw .dexgrid.klein .plate.seen{background:none} html.nieuw .dexgrid.klein .plate.seen .nm{color:var(--ink-2)}
+html.nieuw .dexgrid.klein .plate.unknown{outline:0; background:none} html.nieuw .dexgrid.klein .plate.unknown .band,html.nieuw.donker .dexgrid.klein .plate.unknown .band{color:var(--ink-3)}
+html.nieuw .dexgrid.klein .plate.unknown .mid{display:none}
