@@ -61,7 +61,7 @@ const fotoLink = t => { const nr = t && (WAARNEMING[t.id] || t.wn); return nr ? 
 /* afwijkende adressen: { id: "https://…" }, of { id: { naam, url } } als de pagina bij een andere organisatie staat */
 const BRON_LOS = {
   "gewone-baardvleermuis":   "https://www.zodion.nl/zoogdiersoorten/baardvleermuis",
-  "tuimelaar":               "https://www.zodion.nl/zoogdiersoorten/walvisachtigen",   // geen eigen soortpagina
+  "tuimelaar":               { naam: "Zoogdieratlas", url: "https://natuurtijdschriften.nl/pub/1026425/NVN2016012001111.pdf" },   // Atlas van de Nederlandse zoogdieren (2016); Zodion heeft geen soortpagina
   "middelste-groene-kikker": "https://www.ravon.nl/amfibieen/bastaardkikker/",         // RAVON noemt hem bastaardkikker
   "eidereend":               "https://www.vogelbescherming.nl/ontdek-vogels/kennis-over-vogels/vogelgids/vogel/eider",
   "ruigpootuil":             { naam: "Sovon", url: "https://stats.sovon.nl/ruigpootuil" },  // niet in de vogelgids van Vogelbescherming

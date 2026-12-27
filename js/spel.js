@@ -22,7 +22,7 @@ function newGame(mode, expert, targetId, k, caseNo){
    ander scherm telt niet. Alleen voor de analyse (V5), nergens in beeld, en een fout hier mag het spel nooit storen. */
 const Actief = (() => {
   const STUK = 120000;
-  const wil = () => !!S && S.status === "playing" && S._s == null && VIEW === "game" && document.visibilityState !== "hidden";
+  const wil = () => !!S && S.status === "playing" && S._s == null && VIEW === "game" && document.visibilityState !== "hidden" && !(typeof Spelen !== "undefined" && Spelen.kiest());   // rij 65: het keuzescherm van Oefenen telt niet als speeltijd
   function bij(nu){                       // activiteit: het lopende stukje afsluiten en een nieuw beginnen
     try {
       nu = typeof nu === "number" ? nu : Date.now();
@@ -75,7 +75,7 @@ function bewaarOefen(){
   if (!S || S.mode !== "free") return;
   const st = store.get();
   if (S.status === "playing") st.oefen = { t: S.t, target: S.target, k: S.k, expert: !!S.expert, guesses: S.guesses, revealed: S.revealed,
-    groep: S.groep || null, nieuw: !!S.nieuw, ids: S.ids || null, a: Actief.waarde() };
+    groep: S.groep || null, nieuw: !!S.nieuw, ids: S.ids || null, a: Actief.waarde(), herhaal: S.herhaal || null };
   else { if (st.oefen && st.oefen.t === S.t) delete st.oefen; st.oefenKlaar = Math.max(st.oefenKlaar || 0, S.t || 0); }
   store.set(st);
 }
@@ -100,6 +100,7 @@ function recordDex(){
   store.set(st);
 }
 function recordLog(){
+  if (typeof Herhaal !== "undefined") Herhaal.geteld();                          // rij 65
   Actief.sluit();                                      // update 227: laatste stukje actieve tijd afsluiten
   const st = store.get();
   const tw = S.guesses.filter(isTwin).length;
@@ -174,6 +175,13 @@ function randomFree(exclude, f){
   if (t.id === exclude && S && S.target === exclude && ks.length > 1) ks = ks.filter(k => k !== S.k);
   else if (t.id === exclude && S && S.target === exclude && alle.length > 1) ks = alle.filter(k => k !== S.k);
   return { id: t.id, k: ks[Math.floor(Math.random() * ks.length)], alles: !!f.nieuw && !open0.length };
+}
+
+/* rij 65: een casus van precies deze soort, liefst een die je nog niet had */
+function casusVan(id){
+  const t = BY_ID.get(id), seen = new Set(((store.get().dex || {})[id] || {}).ks || []);
+  const alle = t.cs.map((c, k) => k), vers = alle.filter(k => !seen.has(k)), ks = vers.length ? vers : alle;
+  return { id, k: ks[Math.floor(Math.random() * ks.length)], alles: false };
 }
 
 /* update 97: bij elke tweelinggok een kaartje onder het invoerveld dat na ±4 s vanzelf verdwijnt (de uitleg-pop-up blijft één keer) */
@@ -276,13 +284,14 @@ function naarUitslag(){
   if (!$("resultCard") || $("resultWrap").hidden) return;
   if (rustigeBeweging()) window.scrollTo({ top: uitslagDoel(), behavior: "instant" }); else schuifRustig(uitslagDoel());
 }
-/* Update 19b: bij goed blijft de balk ‘Gedetermineerd’ staan; de pagina schuift pas als je op ‘Bekijk uitslag’ tikt.
+/* Rij 280 (25 december 2026, vervangt update 19b): na de dagcasus schuift de pagina ook bij goed vanzelf naar de uitslag.
+   Je ziet eerst kort de balk ‘Gedetermineerd’. Bij oefenen en in een duel blijft de balk staan: daar wil je meteen door.
    Bij fout schuift de pagina na 1,4 s vanzelf naar de uitslag, want daar staat wat je kunt leren (Wist je dat?, Verwar niet met).
    Het schuiven gaat trager dan het standaard ‘smooth’ van de browser. Eikels en XP vliegen pas als de pagina stilstaat
    (uitslagScroll), zodat het saldo rechtsboven niet verspringt terwijl ze vliegen. Tik of scrol je zelf, dan stopt het
    schuiven meteen. */
 let uitslagScroll = Promise.resolve();
-const STA_FOUT = 1400;
+const STA_FOUT = 1400, STA_GOED = 1100;
 function schuifRustig(naar){
   return new Promise(klaar => {
     const van = window.scrollY, afstand = naar - van;
@@ -305,20 +314,34 @@ function schuifRustig(naar){
 }
 function uitslagDoel(){
   const kaart = $("resultCard");
-  return Math.max(0, window.scrollY + kaart.getBoundingClientRect().top - (($("slimbar") ? $("slimbar").offsetHeight : 0) + 14));
+  /* rij 280: in het nieuwe uiterlijk is er geen smalle balk, maar blijft de kop zelf staan */
+  const kop = $("slimbar").offsetHeight || $("masthead").offsetHeight;
+  return Math.max(0, window.scrollY + kaart.getBoundingClientRect().top - (kop + 14));
 }
 function naarUitslagStraks(){
-  if (rustigeBeweging() || S.status === "won"){ uitslagScroll = Promise.resolve(); return; }   // goed: de knop doet het werk
-  const spel = S;
+  const goed = S.status === "won", spel = S;
+  if (rustigeBeweging() || (goed && S.mode !== "daily")){ uitslagScroll = Promise.resolve(); return; }   // de knop doet het werk
+  const open = () => document.querySelector(".overlay:not([hidden]), #awardPop:not([hidden])");
+  const wrap = $("resultWrap");
+  if (goed) wrap.classList.add("wachtopbeeld");
+  /* scrol of tik je zelf al ergens op (niet in een pop-up), dan schuift de pagina niet meer. capture: de tik of Enter
+     waarmee je net gokte, telt zo niet mee */
+  let zelf = false;
+  const ik = e => { if (!(e.target.closest && e.target.closest(".overlay, #awardPop"))) zelf = true; }, soorten = ["wheel", "touchmove", "click"];
+  soorten.forEach(k => window.addEventListener(k, ik, { passive: true, capture: true }));
   uitslagScroll = new Promise(klaar => {
     setTimeout(async () => {
-      if (S !== spel || VIEW !== "game" || document.querySelector(".overlay:not([hidden]), #awardPop:not([hidden])")) return klaar();
-      const r = $("resultCard").getBoundingClientRect();
-      if (r.top > 40 && r.top < innerHeight * .35) return klaar();      // staat al mooi in beeld (breed scherm)
-      await schuifRustig(uitslagDoel());
-      klaar();
-    }, STA_FOUT);
-    setTimeout(klaar, STA_FOUT + 3000);              // vliegen wacht nooit langer dan dit
+      const stapel = open();
+      if (stapel) klaar();                          // medaille of level in beeld: niets laten wachten, daarna alsnog schuiven
+      for (let i = 0; i < 400 && open(); i++) await new Promise(r => setTimeout(r, 300));
+      try {
+        if (S !== spel || VIEW !== "game" || open() || zelf) return;
+        const r = $("resultCard").getBoundingClientRect();
+        if (r.top > 40 && r.top < innerHeight * .35) return;      // staat al mooi in beeld (breed scherm)
+        await schuifRustig(uitslagDoel());
+      } finally { soorten.forEach(k => window.removeEventListener(k, ik, { capture: true })); wrap.classList.remove("wachtopbeeld"); klaar(); }
+    }, goed ? STA_GOED : STA_FOUT);
+    setTimeout(klaar, (goed ? STA_GOED : STA_FOUT) + 3000);              // vliegen wacht nooit langer dan dit
   });
 }
 function renderBalk(){
@@ -604,6 +627,7 @@ function renderResult(){
   const acties = S.mode === "duel" ? "" : `
     ${vd && vd.naam ? `<div class="ut-naam"><p><b>Je ${vd.p} ${vd.p === 1 ? "punt telt" : "punten tellen"} nog niet mee.</b> Kies een spelersnaam, dan ${vd.p === 1 ? "staat hij" : "staan ze"} in de ranglijst van deze week. Je hebt geen account of e-mailadres nodig.</p>
       <button class="btn line" type="button" id="vdNaam">Kies een spelersnaam</button></div>` : ""}
+    ${S.mode === "daily" ? `<div class="ut-check" id="utCheck" hidden></div>` : ""}
     <div class="ut-acties">
       <button class="btn" type="button" id="copyBtn">Deel resultaat</button>
       ${vd ? `<button class="btn line" type="button" id="vdOefen">${vd.knop} <span aria-hidden="true">→</span></button>` : ""}
@@ -621,6 +645,7 @@ function renderResult(){
       ? `${points() ? "+" + points() + " punt" + (points() > 1 ? "en" : "") : "0 punten"} voor de ranglijst`
       : `telt niet voor de ranglijst: je speelde deze casus vandaag al in ${S.expert ? "klassiek" : "expert"}`}</span>` : ""}</p>
     ${boostNee() ? `<p class="boostnee">${boostNee()}</p>` : ""}
+    ${ontdek && S.mode === "daily" ? ontdekPlaat(t) : ""}
     ${weetje() ? `<div class="sleutelbox weetje"><span class="caps">Wist je dat?</span><p>${esc(weetje().t)}</p>${weetje().bron ? `<span class="wjbron">Bron: ${esc(weetje().bron)}</span>` : ""}</div>`
       : curCase().sl ? `<div class="sleutelbox"><span class="caps">Typisch ${esc(lid)}</span><p>${esc(curCase().sl.t)}</p></div>` : ""}
     <div class="confuse"><span class="caps">Verwar niet met</span><p><b>${esc(xs.n)}.</b> ${S.guesses.includes(t.x) ? "Die soort heb je in deze casus ook geprobeerd. " : ""}${esc(t.t)}</p></div>
@@ -628,7 +653,7 @@ function renderResult(){
     ${(S.newAwards || []).map(k => { const [kind, name] = awardLabel(k); return `<div class="awardnote"><span class="caps">${k.startsWith("W:") ? "Weer compleet" : "Nieuwe " + kind.toLowerCase()}</span><b>${esc(name)}</b></div>`; }).join("")}
     ${S.mode === "duel" ? `<section class="xpblok" id="xpBlok" aria-label="Ervaringspunten" hidden></section>${Duel.vervolg()}` : acties}
     ${S.mode === "duel" && Duel.demo ? `<p class="dexnote">In het voorbeeld komt een duelcasus niet in je ${NAAM.vestiarium}. <button class="linklike" id="toDex">Open het ${NAAM.vestiarium}</button></p>`
-      : ontdek ? ontdekPlaat(t) : `<p class="dexnote">${won ? `Plaat <b>nº ${dexNo(t.id)}</b> staat nu in je ${NAAM.vestiarium}.` : `Genoteerd als waargenomen in je ${NAAM.vestiarium} (nº ${dexNo(t.id)}).`} <button class="linklike" id="toDex">Open het ${NAAM.vestiarium}</button></p>`}
+      : ontdek ? (S.mode === "daily" ? "" : ontdekPlaat(t)) : `<p class="dexnote">${won ? `Plaat <b>nº ${dexNo(t.id)}</b> staat nu in je ${NAAM.vestiarium}.` : `Genoteerd als waargenomen in je ${NAAM.vestiarium} (nº ${dexNo(t.id)}).`} <button class="linklike" id="toDex">Open het ${NAAM.vestiarium}</button></p>`}
     ${won && !ontdek && !(S.mode === "duel" && Duel.demo) && typeof Meester !== "undefined" ? Meester.uitslagBlok(t.id, vers) : ""}
     ${S.mode === "duel" ? "" : `<section class="xpblok" id="xpBlok" aria-label="Ervaringspunten" hidden></section>`}`;
   if (typeof Vesti !== "undefined") Vesti.uitslag(card, won);   // update 81: juicht bij goed, teleurgesteld bij niet gedetermineerd
@@ -694,6 +719,8 @@ function renderResult(){
   if ($("inviteFromResult")) $("inviteFromResult").onclick = () => League.openUitnodigen();
   $("toStats").onclick = () => Statistiek.toon();
   Profiel.toonWinst();
+  Profiel.codeTip();
+  if (S.mode === "daily" && typeof Soortencheck !== "undefined") Soortencheck.kaart($("utCheck"), S.caseNo - 1);
   if (typeof Levels !== "undefined") Levels.toonInResultaat();
   /* Eenmalige uitleg na een gespeelde casus (update 12): eerst de bronlinks, daarna de statistieken. Na elkaar, nooit
      tegelijk. Wie de statistieken al via het menu opende, heeft die uitleg daar al gezien en krijgt hem hier niet.
@@ -953,7 +980,7 @@ function startFree(keuze){
   if (o){
     const vorige = S && S.mode === "free" && S.t === o.t, volgende = keuze || (S && S.mode === "free" && S.volgende) || null;
     S = Object.assign(newGame("free", o.expert, o.target, o.k, 0), { t: o.t, guesses: (o.guesses || []).slice(), revealed: o.revealed || 1,
-      groep: o.groep, nieuw: o.nieuw, ids: o.ids, a: o.a || 0 });
+      groep: o.groep, nieuw: o.nieuw, ids: o.ids, a: o.a || 0, herhaal: o.herhaal || null });
     if (volgende) S.volgende = volgende;
     showGame(); inBeeld($("gameView"));
     if (!vorige) window.scrollTo({ top:0, behavior:"auto" });
@@ -966,13 +993,15 @@ function startFree(keuze){
   /* update 117 (c): zonder lopende oefenstand (na een casus weggeklikt, app opnieuw geopend) de bewaarde keuze uit het kader */
   keuze = keuze || (S && S.mode === "free" ? (S.volgende || { g: S.groep || null, nieuw: !!S.nieuw, ids: S.ids || null })
     : (typeof Spelen !== "undefined" ? Spelen.keuze() : { g: null, nieuw: false }));
-  const f = randomFree(S && S.target, keuze);
+  const f = keuze.soort ? casusVan(keuze.soort) : randomFree(S && S.target, keuze);     // keuze.soort: deze soort (rij 65)
+  /* rij 286: niets meer te vinden in deze keuze, dan gaat ‘alleen nog niet in mijn Vestiarium’ vanzelf uit, ook bewaard */
+  if (!keuze.soort && f.alles && Spelen.compleet(keuze.g)){ keuze = { g: keuze.g, nieuw: false }; Spelen.bewaar(keuze); }
   S = newGame("free", pref.expert, f.id, f.k, 0);
   S.groep = oefengroep(keuze.g); S.nieuw = !!keuze.nieuw; S.ids = keuze.ids || null;
   S.t = Math.max(Date.now(), (store.get().oefenKlaar || 0) + 1);
   bewaarOefen();
   showGame(); inBeeld($("gameView")); window.scrollTo({ top:0, behavior:"auto" });
-  if (f.alles) {
+  if (f.alles && Spelen.eersteMelding(keuze.g)) {
     /* update 180 (Tom, 13 december): de melding noemt de soortgroep niet meer; die zin verraadde al half het antwoord */
     const og = oefengroep(keuze.g);
     const dex = store.get().dex || {}, wacht = TARGETS.filter(t => !oefenbaar(t.id) && inOefengroep(t, og) && !(dex[t.id] && dex[t.id].w > 0));
@@ -1029,7 +1058,7 @@ function geefLopendeOp(){
     for (const c of lijst){
       if (c.inBeeld) continue;
       if (c.o) S = Object.assign(newGame("free", c.o.expert, c.o.target, c.o.k, 0), { t: c.o.t, guesses: (c.o.guesses || []).slice(),
-        revealed: c.o.revealed || 1, groep: c.o.groep, nieuw: c.o.nieuw, ids: c.o.ids, a: c.o.a || 0 });
+        revealed: c.o.revealed || 1, groep: c.o.groep, nieuw: c.o.nieuw, ids: c.o.ids, a: c.o.a || 0, herhaal: c.o.herhaal || null });
       else if (c.g) S = Object.assign(newGame("daily", c.x, c.g.target, c.g.k, c.i + 1), { guesses: (c.g.guesses || []).slice(), revealed: c.g.revealed || 1, a: c.g.a || 0, ...(c.g.b ? { b: c.g.b } : {}) });     // controle 227: begin niet kwijtraken
       else if (c.b){
         S = Object.assign(newGame("duel", !!c.b.d.expert, c.b.ronde.s, c.b.ronde.k, 0), { guesses: (c.b.lok.g.guesses || []).slice(), revealed: c.b.lok.g.revealed || 1, a: c.b.lok.g.a || 0 });
@@ -1047,7 +1076,7 @@ function geefLopendeOp(){
    afmaken (de server neemt gisteren nog aan). */
 const dagVerlopen = () => !!S && S.mode === "daily" && S.caseNo - 1 !== todayIndex();
 const middenInCasus = () => !!S && S.status === "playing" && S.guesses.length > 0;
-function goDaily(){ if (S.mode === "daily" && !(dagVerlopen() && !middenInCasus())) showGame(); else startDaily(); }
+function goDaily(){ if (typeof Spelen !== "undefined") Spelen.klaarMetKiezen(); if (S.mode === "daily" && !(dagVerlopen() && !middenInCasus())) showGame(); else startDaily(); }
 /* terug in de app, of het scherm stond de hele nacht open: de dagcasus van gisteren wordt die van vandaag
    (alleen in het spelscherm, en niet als je net een uitslag leest terwijl het middernacht wordt) */
 function dagBijwerken(terug){

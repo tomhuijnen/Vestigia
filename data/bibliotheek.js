@@ -446,7 +446,7 @@ const BIEB_TEKST = {
     leefgebied:[
       "Hij houdt van overgangen tussen bos, akker en grasland, waar het meeste voedsel is. Hij eet vooral woelmuizen, konijnen en hazen, maar ook vogels, eieren, insecten, fruit, bessen, aas en afval. Een territorium is meestal 100 tot 400 ha, in een stad soms maar 20.",
       "Vroeger zat de vos vooral op de hoge gronden in het oosten, zuiden en Utrecht. Hij heeft zich uitgebreid naar het noorden, het westen en de duinen. Van nature komt hij niet op de Waddeneilanden voor."],
-    kal:[["Paartijd","bb0000000000"],["Jongen in het hol, vanaf half juni boven","000jjj000000"],["Jongen zoeken een eigen gebied","00000000bbb0"]],
+    kal:[["Paartijd","bb000000000b"],["Jongen in het hol, vanaf half juni boven","000jjj000000"],["Jongen zoeken een eigen gebied","00000000bbb0"]],
     na:"Een worp telt meestal 4 of 5 jongen. Vier op de vijf jonge vossen overleven het eerste jaar niet. Een gevonden jong vosje kun je het best laten liggen: vaak neemt de moeder of een andere vos het weer op.",
     bescherming:["Nationaal beschermd (Omgevingswet, bijlage IX). Toch mag hij in grote delen van het land het hele jaar worden bejaagd bij schade, behalve in steden en sommige natuurgebieden. Kippen beschermen kan het best met een dicht nachthok of schrikdraad."],
     veld:["Een vossenhol kan van maart tot en met juni jongen bevatten: dan niet verstoren.",
@@ -468,7 +468,7 @@ const BIEB_TEKST = {
     na:"Na de bronst in de zomer ligt het embryo maandenlang stil en groeit pas vanaf eind december verder. Eind mei of begin juni komen er meestal twee kalfjes met witte vlekken.",
     bescherming:["Nationaal beschermd (Omgevingswet, bijlage IX). Het aantal wordt geregeld door de jacht. Verkeer, loslopende honden en verdrinking zijn belangrijke doodsoorzaken. Een kalfje dat alleen in het gras ligt, is niet verlaten."],
     veld:["Grasland van mei tot half juni niet maaien zonder eerst kalfjes te laten opsporen, bijvoorbeeld met een drone.",
-          "Een gevonden kalf niet aanraken: de moeder komt het een paar keer per dag zogen."],
+          "Een gevonden kalf niet aanraken: de moeder komt het vaak, maar steeds kort zogen."],
     kal2:[["Kalveren in het gras","0000xx000000"]],
     bronnen:"Zodion, soortpagina ree" },
   edelhert: { fam:"Hertachtigen", rl:"thans niet bedreigd",
@@ -689,7 +689,7 @@ const BIEB_TEKST = {
       ["Staart","Korter dan een derde van de lichaamslengte, maar duidelijk langer dan bij de veldmuis. De noordse woelmuis heeft een veel langere staart."],
       ["Vraatsporen","Gras- en zeggestengels in stukjes van ongeveer 5 cm, waarvan alleen het merg is opgegeten. In de winter knaagt hij jonge eiken en beuken vlak boven de grond aan."],
       ["Paadjes","Gangetjes van ongeveer 3 cm breed onder de vegetatie, vaak lastig te volgen."],
-      ["Braakballen","In braakballen van kerkuil en bosuil zitten bijna altijd schedeltjes van aardmuizen."]],
+      ["Braakballen","In braakballen van kerkuil en ransuil zitten bijna altijd schedeltjes van aardmuizen."]],
     leefgebied:[
       "De aardmuis houdt van vochtig, ruig terrein met een dichte kruidlaag: hoog grasland, jonge bosaanplant, heide, hoogveen en moeras. Een jonge aanplant wordt ongeschikt zodra de bomen het gras gaan beschaduwen. Hij eet vooral de sappige onderkant van grasstengels.",
       "Hij komt bijna overal in Nederland veel voor, iets minder in het noordwesten. Op Vlieland, Terschelling en Schiermonnikoog ontbreekt hij."],
@@ -729,7 +729,7 @@ const BIEB_TEKST = {
     bronnen:"Zodion, soortpagina gewone bosspitsmuis" },
   dwergspitsmuis: { fam:"Spitsmuizen", rl:"thans niet bedreigd",
     maten:[["Kop-romp","4–6,4 cm"],["Staart","3,3–4,7 cm"],["Gewicht","2,5–5,5 g"]],
-    intro:"Een van de kleinste zoogdieren van Nederland, ongeveer zo groot als een walnoot. De rug en flanken zijn zandbruin tot donkerbruin, de buik grauwwit, met de grens laag op de flank. Hij heeft een korte, smalle snuit en oortjes die bijna helemaal in de vacht verdwijnen.",
+    intro:"Het kleinste zoogdier van Nederland, ongeveer zo groot als een walnoot. De rug en flanken zijn zandbruin tot donkerbruin, de buik grauwwit, met de grens laag op de flank. Hij heeft een korte, smalle snuit en oortjes die bijna helemaal in de vacht verdwijnen.",
     herkenning:[
       ["Staart","Relatief lang (70 tot 80% van het lichaam), dicht behaard en duidelijk ingesnoerd bij de basis."],
       ["Verschil met de huisspitsmuis","De huisspitsmuis heeft oren die duidelijk uitsteken, een staart met lange zilverwitte haren en witte tanden."],
@@ -799,7 +799,7 @@ const BIEB_TEKST = {
     leefgebied:[
       "Hij leeft aan rotskusten, op zandplaten, in riviermondingen en op stranden. Hij eet vooral vis van de bodem, zoals zandspiering, kabeljauw, wijting en platvis, en meer rondvis dan de gewone zeehond. Sinds kort weten we dat hij ook bruinvissen en gewone zeehonden doodt.",
       "In de middeleeuwen werd hij in de Waddenzee uitgeroeid. Sinds 2006 krijgt hij weer jongen in de Voordelta. In 2024 werden er in de Waddenzee ongeveer 7800 geteld en in 2023 in de Delta zo'n 3500. Een deel komt van de Britse eilanden."],
-    kal:[["Pups in de Waddenzee (ongeveer 400 per jaar)","jj000000000j"],["Verharen","bbb000000000"]],
+    kal:[["Pups in de Waddenzee (ongeveer 400 per jaar)","jj00000000jj"],["Verharen","bbb00000000b"]],
     na:"De pups worden geboren op zandplaten die alleen bij springtij overstromen. Ze drinken twee tot drie weken en komen dan 1,5 tot 2 kg per dag aan.",
     bescherming:["Nationaal beschermd (Omgevingswet, bijlage IX) en opgenomen in bijlage II en V van de Habitatrichtlijn. Hoog water op de werpplaatsen, visnetten, verstoring door toerisme en vervuiling zijn de grootste bedreigingen. Het verbod op PCB's en DDT heeft hem geholpen."],
     veld:["In de winter liggen op de zandplaten pups die nog niet kunnen zwemmen: daar extra afstand houden.",
@@ -1060,7 +1060,7 @@ const BIEB_TEKST = {
     bronnen:"Zodion, soortpagina goudjakhals · Staatsblad 2026, 186 (wijziging Besluit activiteiten leefomgeving, wolf en goudjakhals)" },
   /* reptielen (5 dec 2026): RAVON-soortpagina's, RAVON-atlas (Nederlandse Fauna 9) en BIJ12-kennisdocumenten; Rode Lijst volgens RAVON (2023/2024) */
   zandhagedis: { fam:"Echte hagedissen", rl:"thans niet bedreigd",
-    maten:[["Lengte","tot ca. 20 cm"],["Gewicht","6–8 g (tot ruim 15 g)"]],
+    maten:[["Lengte","tot ca. 21 cm"],["Gewicht","6–8 g (tot ruim 15 g)"]],
     intro:"De zandhagedis is de grootste en zwaarst gebouwde hagedis van ons land, met een hoge kop en een stompe snuit. In het voorjaar kleuren de mannetjes groen op kop, flanken en buik. Hij leeft op droge heide en in de duinen, waar hij zonnige, open plekken nodig heeft.",
     herkenning:[
       ["Man en vrouw","Het mannetje heeft een zwaardere kop en in het voorjaar groene flanken. Het vrouwtje blijft bruin, met een gelige tot crèmekleurige buik en minder vlekken. Jongen lijken op vrouwtjes, met opvallende oogvlekken op de flanken."],
@@ -1222,7 +1222,7 @@ const BIEB_TEKST = {
       "Hij heeft zonnige, beschutte poelen nodig zonder vis, met goede onderwatervegetatie en zachte oevers. Overdag zit hij in zonnige struwelen, braam, gele lis en hoge kruiden, meestal binnen zo'n 300 m van het water. Een hoge grondwaterstand is belangrijk.",
       "Van oudsher leeft hij ten oosten van de lijn Groningen–Apeldoorn–Breda–Middelburg, vooral op de zandgronden. Na een dieptepunt rond 1990 is hij weer flink toegenomen, onder meer in de Achterhoek, Zeeuws-Vlaanderen, Twente, Noord-Brabant en Limburg. Dat komt door het aanleggen en opknappen van poelen en betere landhabitat."],
     kal:[["Winterrust op het land","rr0000000rrr"],["Koor van roepende mannetjes","000bb0000000"],["Larven, daarna jonge kikkertjes","0000jjjj0000"]],
-    na:"Vrouwtjes komen 5 tot 10 dagen na de mannetjes naar het water en leggen hun eitjes vaak in één nacht, meestal in de eerste helft van mei. Na 65 tot 80 dagen zijn de larven kikkertjes. De meeste boomkikkers planten zich voor het eerst voort in hun derde jaar.",
+    na:"Vrouwtjes komen 5 tot 10 dagen na de mannetjes naar het water en leggen hun eitjes vaak in één nacht, meestal eind april of in de eerste helft van mei. Na 65 tot 80 dagen zijn de larven kikkertjes. De meeste boomkikkers planten zich voor het eerst voort in hun derde jaar.",
     bescherming:["Streng beschermd (Habitatrichtlijn bijlage IV). Op de Rode Lijst van 2024 staat hij als kwetsbaar, een lichtere categorie dan eerst. Verlies en versnippering van leefgebied, verdroging, overbemesting, vis in poelen en intensief bermbeheer hebben hem vroeger sterk doen afnemen."],
     veld:["Luister half april tot mei bij poelen naar roepende mannetjes.",
           "Juni is de beste maand voor larven; half juli zitten de jonge kikkertjes in struiken en ruigte bij het water.",
@@ -1269,7 +1269,7 @@ const BIEB_TEKST = {
     bronnen:"RAVON, soortpagina knoflookpad · RAVON, De amfibieën en reptielen van Nederland (Nederlandse Fauna 9, 2009) · Rode Lijst Amfibieën (Staatscourant 2024)" },
   geelbuikvuurpad: { fam:"Vuurpadden", rl:"kwetsbaar",
     maten:[["Lengte","3,5–4,5 cm (max. 5,5)"],["Gewicht","3,5–6,5 g"],["Larve","tot 5 cm"]],
-    intro:"Geen amfibie is in Nederland zo zeldzaam als de geelbuikvuurpad. Van boven is dit kleine, platte padje grijsbruin en wrattig, maar draai je hem om, dan zie je een knalgele onderkant met zwarte vlekken. Van nature leeft hij alleen in Zuid-Limburg. Bij gevaar buigt hij zijn rug hol en laat hij zijn gele zijkanten zien.",
+    intro:"Geen amfibie is in Nederland zo zeldzaam als de geelbuikvuurpad. Van boven is dit kleine, platte padje grijsbruin en wrattig, maar draai je hem om, dan zie je een zwarte onderkant met knalgele vlekken. Van nature leeft hij alleen in Zuid-Limburg. Bij gevaar buigt hij zijn rug hol en laat hij zijn gele zijkanten zien.",
     herkenning:[
       ["Oog","Een driehoekige tot hartvormige pupil, en geen zichtbaar trommelvlies."],
       ["Roep","Een zacht, melodieus 'oeh… oeh', overdag en op warme avonden, tot meer dan 40 keer per minuut. Je hoort het alleen van dichtbij."],
@@ -1547,7 +1547,7 @@ const BIEB_TEKST = {
     maten:[["Lengte","tot ca. 12 cm"]],
     intro:"De beekdonderpad is een bodemvisje met een brede, platte kop, een heel grote bek en grote borstvinnen. Zijn bruine tot grijze kleur met donkere dwarsbanden past precies bij de stenen bodem. Overdag zit hij verstopt; 's nachts gaat hij op jacht.",
     herkenning:[
-      ["Flanken","Glad. Strijk je over een rivierdonderpad, dan voel je juist kleine, ruwe stekeltjes. Tot ongeveer 6 cm zijn ze lastig uit elkaar te houden."],
+      ["Flanken","Glad. Strijk je over een rivierdonderpad, dan voel je juist kleine, ruwe stekeltjes. Dat verschil zie je alleen bij dieren tot ongeveer 6 cm."],
       ["Buikvinnen","Los van elkaar. Bij uitheemse grondels, zoals de zwartbekgrondel, zijn de buikvinnen vergroeid tot een zuignap."]],
     leefgebied:[
       "Je vindt hem alleen in kleine beken die snel stromen, met stenen en grind op de bodem. Overdag schuilt hij tussen stenen en boomwortels. Hij eet vlokreeftjes, waterpissebedden, muggenlarven, kleine visjes en viseitjes.",
@@ -1645,7 +1645,7 @@ const BIEB_TEKST = {
     veld:["Blijf op de aangewezen routes als je wandelt of vaart op de Waddenzee of in de Delta."],
     bronnen:"Vogelbescherming, vogelgids eider" },
   brilduiker: { fam:"Eenden, ganzen en zwanen", rl:"gevoelig",
-    maten:[["Spanwijdte","ca. 42 cm"],["Broedparen in NL","2–6"]],
+    maten:[["Lengte","ca. 42 cm"],["Broedparen in NL","2–6"]],
     intro:"De brilduiker is een duikeend met een wat puntige kop. Mannetjes hebben op hun donkergroene kop een witte, ronde wangvlek tussen snavel en oog: de 'bril'. Het vrouwtje is grijs met een bruine kop en een witte halsband. Bijzonder voor een eend: hij broedt in een boomholte.",
     herkenning:[
       ["Mannetje","Groene kop, wit wangvlekje, geel oog, zwarte rug en witte flanken."],
@@ -1662,7 +1662,7 @@ const BIEB_TEKST = {
     bronnen:"Vogelbescherming, vogelgids brilduiker" },
   ooievaar: { fam:"Ooievaars",
     maten:[["Lengte","100–115 cm"],["Spanwijdte","180–218 cm"]],
-    intro:"De ooievaar is groot en zwart-wit, met snavel en poten in hetzelfde rood. Hij leeft dicht bij mensen en broedt het liefst op een paal, dak of schoorsteen. Halverwege de jaren zeventig was hij bijna uit Nederland verdwenen; nu broeden er weer bijna tweeduizend paren.",
+    intro:"De ooievaar is groot en zwart-wit, met snavel en poten in hetzelfde rood. Hij leeft dicht bij mensen en broedt het liefst op een paal, dak of schoorsteen. Halverwege de jaren zeventig was hij bijna uit Nederland verdwenen; nu broeden er weer zo'n tweeduizend paren.",
     herkenning:[
       ["In de vlucht","De hals is uitgestrekt, de vleugels zijn breed en de poten steken voorbij de staart."],
       ["Geluid","Klepperen met de snavel op het nest, onder meer bij de balts."],
@@ -1670,7 +1670,7 @@ const BIEB_TEKST = {
     leefgebied:[
       "Hij zoekt voedsel in extensief beheerde weilanden en hooilanden, vooral in veenweidegebieden en uiterwaarden met een hoge waterstand. Hij eet kikkers, muizen, mollen en insecten, maar ook regenwormen, hagedissen, jonge vogels en afval.",
       "Nederlandse ooievaars trekken meestal via Spanje en Gibraltar naar Afrika. Ze komen vanaf februari terug en vertrekken vanaf augustus. Minstens een vijfde blijft hier overwinteren, vaak vogels uit het herintroductieprogramma."],
-    kal:[["Aanwezig (een deel overwintert hier)","0mmmmmmm0000"],["Eieren (meestal in april)","000b00000000"],["Jongen op het nest","0000jj000000"]],
+    kal:[["Aanwezig (een deel overwintert hier)","0mmmmmmm0000"],["Eieren (meestal in april)","000b00000000"],["Jongen op het nest","0000jjj00000"]],
     na:"Het legsel van 3 tot 5 eieren wordt ruim een maand bebroed. Pas na ongeveer acht weken verlaten de jongen het nest, en ook daarna voeren de ouders ze nog een tot drie weken.",
     bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet. Het nest is het hele jaar beschermd, omdat ooievaars elk jaar op dezelfde plek terugkeren. Droogte in de Sahel, sterfte tijdens de trek, intensieve landbouw en zwerfafval zoals elastiekjes zijn bedreigingen."],
     veld:["Voer ooievaars niet bij.",
@@ -1787,7 +1787,7 @@ const BIEB_TEKST = {
     leefgebied:[
       "Hij leeft in open en halfopen land met bosjes, houtwallen en weilanden, en steeds vaker in de stad. Hij jaagt vooral vanaf een zitpost laag boven de grond op muizen en jonge konijnen, maar eet ook regenwormen, kevers, amfibieën, jonge vogels en aas.",
       "Hij is het hele jaar in Nederland, en in de winter komen er veel buizerds uit Scandinavië bij. In Nederland broeden 11.500 tot 20.000 paren. Sinds de jaren zeventig is hij sterk toegenomen."],
-    kal:[["Broeden","000bb0000000"],["Jongen op het nest","0000jj000000"]],
+    kal:[["Broeden","000bb0000000"],["Jongen op het nest","0000jjj00000"]],
     na:"Een paar heeft meerdere nesten (horsten) van ongeveer een meter breed in hun territorium en knapt vaak een oud nest op. Het vrouwtje broedt de 2 tot 4 eieren uit, het mannetje brengt eten. Na het uitvliegen worden de jongen nog zes tot acht weken gevoerd.",
     bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet. Het nest is het hele jaar beschermd, omdat het jaar na jaar wordt gebruikt. Op veel plekken wordt hij nog illegaal vervolgd: geschoten, vergiftigd of verstoord. Ook windparken en loodhagel in aas vormen een risico."],
     veld:["Spaar nesten bij werk in bos en werk niet vlak voor of tijdens de broedtijd.",
@@ -1888,7 +1888,7 @@ const BIEB_TEKST = {
       "De meeste Nederlandse houtduiven blijven het hele jaar; in de winter komen er veel vogels uit Duitsland en Scandinavië bij. Er broeden 290.000 tot 580.000 paren in Nederland, maar sinds de jaren zeventig is hij ongeveer een derde afgenomen, vooral door veranderingen in de landbouw."],
     kal:[["Broedtijd (vooral voorjaar en zomer)","00bbbbbbb000"]],
     na:"Hij kan bijna het hele jaar broeden en maakt tot drie legsels per jaar, meestal met twee eieren. Het nest van takken is zo rommelig dat het soms uit de boom valt. Late legsels slagen vaker, omdat er dan minder nesten worden leeggeroofd.",
-    bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet; het nest is beschermd zolang het in gebruik is. Onder strikte voorwaarden mag hij van half oktober tot eind januari bejaagd worden, en bij schade bestreden."],
+    bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet; het nest is beschermd zolang het in gebruik is. Onder strikte voorwaarden mag hij van half oktober tot eind januari bejaagd worden. Of hij bij schade ook bestreden mag worden, verschilt per provincie."],
     veld:["Strooi wintervoer ook op de grond: houtduiven eten veel zaad van de grond.",
           "Een hoge boom in de tuin is een mogelijke nestplaats; in nestkasten broedt hij niet."],
     bronnen:"Vogelbescherming, vogelgids houtduif" },
@@ -1966,7 +1966,7 @@ const BIEB_TEKST = {
     leefgebied:[
       "Hij leeft in open boerenland, open bos en bosranden, parken, duinen, heide en moeras, maar mijdt grote, dichte bossen. Hij jaagt in open veld en langs bermen, vooral op veldmuizen, en daarnaast op bosmuizen en kleine vogels. Broeden en rusten doet hij het liefst in naaldbomen.",
       "Vanaf het najaar verzamelen ransuilen zich op vaste roestplaatsen dicht bij hun voedselgebied. Sinds de jaren zeventig is hij sterk achteruitgegaan, vooral in gebieden met intensieve landbouw."],
-    kal:[["Eieren (eind maart tot half april)","00bb00000000"],["Jongen","000jj0000000"],["Winterroestplaatsen","bb00000000bb"]],
+    kal:[["Eieren (eind maart tot half april)","00bb00000000"],["Jongen","000jjj000000"],["Winterroestplaatsen","bb00000000bb"]],
     na:"Hij bouwt geen eigen nest en gebruikt vaak een oud nest van een kraai of ekster. In goede muizenjaren legt hij tot 8 eieren, in slechte jaren broedt hij soms niet. Jonge ransuilen verlaten na zo'n drie weken het nest en klauteren dan door de boomkruin.",
     bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet. Zijn nest is het hele jaar beschermd, en ook gemeenschappelijke winterroestplaatsen zijn beschermd. Op de Rode Lijst van broedvogels staat hij als kwetsbaar. Weinig veldmuizen, het verdwijnen van hagen en houtwallen en minder kraaien- en eksternesten bedreigen hem."],
     veld:["Een kunstnest van takken of een mand kan helpen waar nesten ontbreken.",
@@ -2021,7 +2021,7 @@ const BIEB_TEKST = {
     bronnen:"Vogelbescherming, vogelgids ijsvogel" },
   hop: { fam:"Hoppen", rl:"verdwenen uit Nederland (Rode Lijst)",
     maten:[["Lengte","26–28 cm"],["Spanwijdte","44–48 cm"],["Broedparen in NL","11–13 (2025)"]],
-    intro:"De hop is onmiskenbaar: lichtroze-bruin, met zwart-wit gestreepte vleugels, een grote kuif die hij rechtop kan zetten en een lange, iets gebogen snavel. Hij vliegt fladderend, als een grote vlinder. In de jaren zeventig verdween hij als jaarlijkse broedvogel uit Nederland, maar sinds 2012 broedt hij weer af en toe.",
+    intro:"De hop is onmiskenbaar: lichtroze-bruin, met zwart-wit gestreepte vleugels, een grote kuif die hij rechtop kan zetten en een lange, iets gebogen snavel. Hij vliegt fladderend, als een grote vlinder. In de jaren zeventig verdween hij als jaarlijkse broedvogel uit Nederland, maar sinds 2012 broedt hij hier weer, in kleine aantallen.",
     herkenning:[
       ["Geluid","Een hobo-achtige, ver dragende 'hoep-hoep-hoep' in het broedseizoen."],
       ["Gedrag","Hij zoekt zijn voedsel op de grond."]],
@@ -2049,11 +2049,11 @@ const BIEB_TEKST = {
     bronnen:"Vogelbescherming, vogelgids draaihals" },
   "groene-specht": { fam:"Spechten",
     maten:[["Lengte","30–36 cm"],["Broedparen in NL","9.500–11.500"]],
-    intro:"De groene specht is een stevige specht met een groene rug en stuit, een rode kruin en een zwarte vlek rond het oog. Je hoort hem vaker dan je hem ziet: in de late winter en het voorjaar klinkt zijn luide, lachende roep. Hij zoekt zijn eten vooral op de grond.",
+    intro:"De groene specht is een stevige specht met een groene rug, een rode kruin en een zwarte vlek rond het oog. Je hoort hem vaker dan je hem ziet: in de late winter en het voorjaar klinkt zijn luide, lachende roep. Hij zoekt zijn eten vooral op de grond.",
     herkenning:[
       ["Man en vrouw","Het mannetje heeft een rode vlek onder het oog, het vrouwtje een zwarte."],
       ["Jonge vogels","Over het hele lijf sterk gevlekt."],
-      ["Vlucht","Diep golvend, waarbij je de groene rug en stuit goed ziet."]],
+      ["Vlucht","Diep golvend, waarbij je de groene rug goed ziet."]],
     leefgebied:[
       "Hij leeft in open loofbos, hoogstamboomgaarden, parken en oude houtsingels, in kleinschalig landschap met oude bomen, in de duinen en in polders. In grote, open landschappen ontbreekt hij. Hij eet vooral mieren en kan flink tekeergaan op een mierenhoop.",
       "Hij is een echte standvogel. Tussen 1975 en 2000 verdween hij uit veel grote bossen op de zandgronden, maar in de lage delen van Nederland nam hij sterk toe. Sneeuwrijke winters zijn zwaar voor hem, omdat hij dan bijna geen insecten vindt."],
@@ -2098,7 +2098,7 @@ const BIEB_TEKST = {
     bronnen:"Vogelbescherming, vogelgids grote bonte specht" },
   "kleine-bonte-specht": { fam:"Spechten",
     maten:[["Lengte","14–16 cm"],["Spanwijdte","26 cm"],["Broedparen in NL","5.800–7.500"]],
-    intro:"De kleine bonte specht is de kleinste specht van Nederland, ongeveer zo groot als een mus. Zijn rug is zwart-wit gebandeerd, en rood onder de staart ontbreekt. Buiten het voorjaar is hij stil en moeilijk te vinden.",
+    intro:"De kleine bonte specht is de kleinste specht van Nederland, ongeveer zo groot als een mus. Zijn rug is zwart-wit gebandeerd, en rood onder de staart ontbreekt. Buiten het voorjaar en de nazomer is hij stil en moeilijk te vinden.",
     herkenning:[
       ["Man en vrouw","Alleen het mannetje draagt een klein rood kapje."],
       ["Geluid","Een hoog, schel 'kie-kie-ki' in snelle reeks. Zijn roffel duurt langer en is zachter dan die van de grote bonte specht, als een naaimachine."]],
@@ -2171,7 +2171,7 @@ const BIEB_TEKST = {
       "Hij blijft meestal het hele jaar in hetzelfde territorium. Van 1980 tot ongeveer 2005 nam hij toe; de laatste tien jaar neemt hij als broedvogel iets af."],
     kal:[["Broeden","00bbbb000000"],["Jongen","000jjj000000"]],
     na:"Het nest ligt hoog in een boom en is gemaakt van twijgen met een bodem van modder. Het is bekleed met wol, veren en gras, en soms met papier of draad. Na het uitvliegen worden de jongen nog vijf weken gevoerd.",
-    bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet; het nest is beschermd zolang het in gebruik is. Hij is in heel Nederland aangewezen als schadesoort, dus grondgebruikers mogen hem onder strikte voorwaarden bestrijden."],
+    bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet; het nest is beschermd zolang het in gebruik is. Hij is in heel Nederland aangewezen als schadesoort, maar of grondgebruikers hem mogen bestrijden, verschilt per provincie."],
     veld:["Zijn oude nesten zijn belangrijk voor de boomvalk, de torenvalk en de ransuil, die zelf geen nest bouwen.",
           "Hij eet zaaigoed, maar ook veel emelten, die schade doen aan gewassen."],
     bronnen:"Vogelbescherming, vogelgids zwarte kraai" },
@@ -2201,7 +2201,7 @@ const BIEB_TEKST = {
       "Hij broedt in ouder loofbos van minstens 4 hectare, en ook in bosrijke tuinen. In de zomer eet hij insecten en andere kleine ongewervelden, in de winter vooral zaden. Af en toe legt hij een voorraadje aan.",
       "Hij is een standvogel die nauwelijks trekt. Tot ongeveer 1990 nam hij toe, toen de bossen ouder werden; daarna is zijn aantal ongeveer gelijk gebleven. Strenge winters hebben weinig invloed."],
     kal:[["Broeden (vanaf half april)","000bbb000000"]],
-    na:"Hij broedt in rottend hout, in een nestkast, of in een holte die hij zelf uit dood hout pikt. Een legsel telt meestal 6 tot 9 eieren.",
+    na:"Hij broedt in rottend hout, heel soms in een nestkast, of in een holte die hij zelf uit dood hout pikt. Een legsel telt meestal 6 tot 9 eieren.",
     bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet; het nest is beschermd zolang het in gebruik is. Natuurlijk bosbeheer en ouder wordend loofbos zijn gunstig voor hem."],
     veld:["Laat in een hoek van de tuin een groepje bomen staan, met veel struikgewas.",
           "In de winter komt hij op pindanetjes, voedersilo's en vetbollen."],
@@ -2276,7 +2276,7 @@ const BIEB_TEKST = {
       ["Geluid","Een snelle, kwetterende zang, bij het nest en in de vlucht."]],
     leefgebied:[
       "Hij broedt op boerenerven, vooral in open schuren, loodsen en stallen, en ook onder brede dakranden, bruggen en sluizen bij water. Hij vangt in de vlucht insecten, vooral enorme aantallen muggen.",
-      "Hij is in Nederland van april tot oktober en overwintert in Afrika. In de laatste kwart van de twintigste eeuw ging hij sterk achteruit; sinds ongeveer 2000 is zijn aantal stabiel tot licht herstellend."],
+      "Hij is in Nederland van april tot oktober en overwintert in Afrika. In het laatste kwart van de twintigste eeuw ging hij sterk achteruit; sinds ongeveer 2000 is zijn aantal stabiel tot licht herstellend."],
     kal:[["Aanwezig in Nederland","000mmmmmmm00"],["Broeden (vaak twee legsels)","0000bbbb0000"]],
     na:"Het nest is gemetseld van klei en leem, meestal op een richel in een koeien-, varkens- of paardenstal. Vaak volgt in juni of juli een tweede legsel, soms een derde.",
     bescherming:["Beschermd onder de Vogelrichtlijn en de Omgevingswet; het nest is beschermd zolang het in gebruik is, en in sommige provincies het hele jaar. Hij staat op de Rode Lijst van broedvogels. Schaalvergroting in de landbouw, gif, ontwatering en moderne, dichte stallen kosten hem voedsel en nestplekken."],
@@ -2409,7 +2409,7 @@ const BIEB_TEKST = {
     bronnen:"Vogelbescherming, vogelgids kleine vliegenvanger" },
   "bonte-vliegenvanger": { fam:"Vliegenvangers",
     maten:[["Lengte","ca. 13 cm"],["Broedparen in NL","21.000–26.000"]],
-    intro:"Noord-Europese mannetjes van de bonte vliegenvanger zijn zwart en wit, met wit op de vleugel en een paar witte stipjes op het voorhoofd. In Nederland zijn veel mannetjes grijsbruin en lijken ze op het bruinere vrouwtje. Hij broedt bijna altijd in een nestkast.",
+    intro:"Noord-Europese mannetjes van de bonte vliegenvanger zijn zwart en wit, met wit op de vleugel en een paar witte stipjes op het voorhoofd. In Nederland zijn de mannetjes grijsbruin en lijken ze op het bruinere vrouwtje. Hij broedt bijna altijd in een nestkast.",
     herkenning:[
       ["Geluid","Een helder liedje dat begint met tonen die op en neer gaan, en een oplopend 'wiek, wiek'."],
       ["Gedrag","Vanaf een uitkijkpost vangt hij insecten in de vlucht."]],
@@ -2585,7 +2585,7 @@ const BIEB_TEKST = {
     bronnen:"De Vlinderstichting, soortpagina pimpernelblauwtje" },
   "donker-pimpernelblauwtje": { fam:"Blauwtjes", rl:"ernstig bedreigd",
     maten:[["Voorvleugel","ca. 17 mm"],["Generaties","1 per jaar"]],
-    intro:"Het donker pimpernelblauwtje is donkerder dan zijn naamgenoot: mannetjes zijn dof donkerblauw met een bruine waas, vrouwtjes bruin met wat blauw bij de vleugelwortel. Net als het pimpernelblauwtje groeit zijn rups op in een mierennest. In Nederland is hij uiterst zeldzaam.",
+    intro:"Het donker pimpernelblauwtje is donkerder dan zijn naamgenoot: mannetjes zijn dof donkerblauw met een bruine waas, vrouwtjes bruin met wat blauw bij de vleugelwortel. Net als het pimpernelblauwtje groeit zijn rups op in een mierennest. In 2024 werd er in Nederland geen enkele meer gezien.",
     herkenning:[
       ["Onderkant","Kaneelbruin, met hooguit een rij vage vlekjes langs de achterrand: het betrouwbaarste kenmerk."],
       ["Verschil met het pimpernelblauwtje","Dat vliegt eerder, kiest kleinere bloemhoofdjes en legt één ei per hoofdje."]],
@@ -2610,7 +2610,7 @@ const BIEB_TEKST = {
     na:"De winter brengt hij door als pop, verstopt tussen het strooisel op de bodem.",
     bescherming:["Streng beschermd (Habitatrichtlijn bijlage IV), al geldt hij in Nederland zelf niet als bedreigd."],
     veld:["Als nachtvlinder komt hij op licht: tijdens de vliegtijd kun je hem met een lichtval tellen.",
-          "Laat teunisbloemen en wilgenroosjes op open, vochtige plekken staan."],
+          "Laat teunisbloemen en harige wilgenroosjes op open, vochtige plekken staan."],
     bronnen:"De Vlinderstichting, soortpagina teunisbloempijlstaart" },
   "grote-vos": { fam:"Aurelia's", rl:"kwetsbaar",
     maten:[["Voorvleugel","27–32 mm"],["Generaties","1 per jaar"]],
@@ -2653,7 +2653,7 @@ const BIEB_TEKST = {
     leefgebied:[
       "Hij leeft in vochtig, gevarieerd gemengd bos of loofbos, zoals elzenbroekbos, waar de kamperfoelie in de halfschaduw groeit. De vlinders vliegen op open plekken, brede bospaden en bosranden. 's Ochtends komen ze lager om te drinken, van mest, rottend fruit of braamnectar.",
       "Tussen 1960 en 2000 nam hij steeds verder af; in 2000 was hij teruggevallen tot een kwart van zijn stand in 1992. Daarna herstelde hij sterk, mede door gericht natuurbeheer. Hij komt nu weer voor in Limburg, Noord-Brabant, Gelderland en Overijssel, en heeft Flevoland gekoloniseerd."],
-    kal:[["Vliegtijd","00000bbb0000"],["Rups (overwintert in een opgerold blad)","jjjj000jjjjj"]],
+    kal:[["Vliegtijd","00000bbb0000"],["Rups (overwintert in een gevouwen blad)","jjjj000jjjjj"]],
     na:"Elk eitje komt apart bovenop een bladtop, op een halve tot anderhalve meter hoogte, vooral op kamperfoelie die zich om een boomstam windt. De half volgroeide rups overwintert in een tentje van een half opgegeten blad, dat hij met het steeltje aan de stengel vastspint.",
     bescherming:["Nationaal beschermd onder de Omgevingswet (bijlage IX)."],
     veld:["Laat wilde kamperfoelie in de halfschaduw langs bospaden staan.",
@@ -2714,7 +2714,7 @@ const BIEB_TEKST = {
       ["Verwarring","Het morgenrood heeft een lichtbruine onderkant met duidelijke witte vlekken; ook de kleine en de rode vuurvlinder lijken erop."]],
     leefgebied:[
       "Hij leeft in laagveen met een mozaïek van open veenmosriet, riet en hooiland, en heeft grote oppervlakten nodig. Zijn waardplant is waterzuring. Voor nectar kiezen de vlinders vooral grote kattenstaart.",
-      "Hij komt alleen voor in drie laagveengebieden in Noordwest-Overijssel en Zuidoost-Friesland, waaronder De Weerribben en de Rottige Meente. Sinds de jaren vijftig gaat hij gestaag achteruit; De Weerribben lijkt nu het belangrijkste bolwerk."],
+      "Hij komt alleen nog voor in het laagveen van Noordwest-Overijssel en Zuidoost-Friesland, in De Weerribben en de Rottige Meente. Bij de Brandemeer is hij sinds 2024 verdwenen. Sinds de jaren vijftig gaat hij gestaag achteruit; De Weerribben lijkt nu het belangrijkste bolwerk."],
     kal:[["Vliegtijd","00000bbb0000"],["Rups (overwintert half volgroeid)","jjjjj00jjjjj"]],
     na:"Elk eitje komt apart bovenop een blad van waterzuring, vaak aan de waterkant of in open riet; één plant kan er ruim honderd dragen. Jonge rupsen eten van de onderkant en laten 'venstertjes' achter. Van ei tot volgroeide rups sterft 90 tot 98% van de dieren.",
     bescherming:["Streng beschermd (Habitatrichtlijn bijlage II en IV). Hij geldt als ernstig bedreigd. Hij is afhankelijk van een specifiek mozaïek in het laagveen."],
@@ -2723,7 +2723,7 @@ const BIEB_TEKST = {
     bronnen:"De Vlinderstichting, soortpagina grote vuurvlinder" },
   "bruine-eikenpage": { fam:"Kleine pages en blauwtjes", rl:"bedreigd",
     maten:[["Voorvleugel","ca. 16 mm"],["Generaties","1 per jaar"]],
-    intro:"De bruine eikenpage is een donkerbruin vlindertje met een klein staartje; het vrouwtje heeft een oranje vlek op de voorvleugel. Hij legt zijn eitjes op kleine, magere eikjes in de zon. Uit het binnenland is hij grotendeels verdwenen.",
+    intro:"De bruine eikenpage is een donkerbruin vlindertje met een klein staartje; het vrouwtje heeft een oranje vlek op de voorvleugel. Hij legt zijn eitjes op kleine eikjes: jonge boompjes, of boompjes die kwijnen in de schaduw of op arme grond. Uit het binnenland is hij grotendeels verdwenen.",
     herkenning:[
       ["Onderkant","Een dunne rij witte vlekjes, die bij de binnenrandhoek onregelmatig zigzagt, met zwart omrande rode maanvlekjes."],
       ["Verwarring","De iepenpage en de pruimenpage hebben een duidelijkere W en altijd blauwe vlekjes bij het staartje."]],
@@ -2738,7 +2738,7 @@ const BIEB_TEKST = {
     bronnen:"De Vlinderstichting, soortpagina bruine eikenpage" },
   kommavlinder: { fam:"Dikkopjes", rl:"bedreigd",
     maten:[["Voorvleugel","12–15 mm"],["Generaties","1 per jaar"]],
-    intro:"De kommavlinder is een dikkopje van droge, schrale graslanden en heide. Op de grijsgroene onderkant van zijn achtervleugel zitten witte vlekjes, met dicht bij het lijf een grotere vlek: de 'komma'. Hij drinkt veel nectar en vliegt pas in de nazomer.",
+    intro:"De kommavlinder is een dikkopje van droge, schrale graslanden en heide. Op de grijsgroene onderkant van zijn achtervleugel zitten witte vlekjes, met dicht bij het lijf een grotere vlek: de 'komma'. Hij drinkt veel nectar en vliegt van half juli tot eind augustus.",
     herkenning:[
       ["Man en vrouw","Alleen het mannetje draagt boven op de voorvleugel een grote geurstreep."],
       ["Verwarring","Het groot dikkopje heeft ook vlekjes, maar die zijn geelbruin en minder opvallend, en een komma ontbreekt."]],
@@ -2805,7 +2805,7 @@ const BIEB_TEKST = {
       ["Verwarring","De oostelijke witsnuitlibel, met een minder knotsvormig achterlijf, een vagere grijze waas alleen aan de basis en zwarte vleugelvlekjes."]],
     leefgebied:[
       "Hij leeft bij schone, plantenrijke vennen, plassen, petgaten en dode rivierarmen. Een mannetje kiest graag een drijvend blad van waterlelie of gele plomp, een paar meter van de kant, als uitvalsbasis voor rondjes boven het water.",
-      "Jonge dieren die nog niet geslachtsrijp zijn, houden zich op in bomen en langs bosranden, verder van het water. Hij koloniseert nieuwe plekken niet gemakkelijk."],
+      "Jonge dieren die nog niet geslachtsrijp zijn, houden zich op in bomen en langs bosranden, verder van het water. Lang gold hij als een libel die moeilijk nieuwe plekken vindt, maar de laatste jaren blijkt hij dat prima te kunnen als het water geschikt is."],
     kal:[["Vliegtijd","0000bbb00000"],["Larve in het water","jjjjjjjjjjjj"]],
     na:"Ook deze larven overwinteren twee keer en kruipen vooral in de eerste helft van juni uit. Het vrouwtje legt alleen: ritmisch tikt ze met haar achterlijfspunt op het water, zodat de kleine bruine eitjes naar de ondergedoken waterplanten zinken.",
     bescherming:["Streng beschermd (Habitatrichtlijn bijlage IV)."],

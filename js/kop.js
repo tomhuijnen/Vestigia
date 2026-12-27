@@ -26,6 +26,7 @@ function kopLabel(){
   if (VIEW === "game"){
     if (S && S.mode === "duel"){ groot = `Spelersduel · casus ${S.duel.ronde + 1} van 3`; klein = "duel"; }
     else if (typeof Spelen !== "undefined" && Spelen.kiest()){ groot = "Oefenen · kies wat je oefent"; klein = "oefenen"; }   // update 120
+    else if (S && S.mode === "free" && S.herhaal){ groot = "Vandaag herhalen"; klein = "herhalen"; }   // rij 65
     else if (S && S.mode === "free"){ groot = `Oefencasus${S.ids ? " · je verwarde soorten" : S.groep && OEFENGROEPEN[S.groep] ? " · " + (OEFENGROEPEN[S.groep].kort || OEFENGROEPEN[S.groep].naam) : ""}`; klein = "oefenen"; }
     else if (S) klein = `#${S.caseNo}`;
   } else { const n = SCHERMNAAM[VIEW]; groot = typeof n === "function" ? n() : n || ""; klein = groot.toLowerCase(); }
@@ -198,14 +199,14 @@ function stempelkaart(st, vw){
   const dagen = speeldagen(st), goed = goedeDagen(st), vandaag = todayIndex();
   /* voorbeeld (?veldweek=demo): de dagen vóór vandaag als gespeeld, de meeste goed */
   if (vw.demo) for (let d = vw.start; d < vandaag; d++){ dagen.add(d); if ((d - vw.start) % 3 !== 1) goed.add(d); else goed.delete(d); }
-  let n = 0;
+  let n = 0; const gespeeld = [];
   const vakjes = Array.from({ length: 7 }, (_, j) => {
-    const d = vw.start + j, ok = dagen.has(d), g = ok && goed.has(d); if (ok) n++;
+    const d = vw.start + j, ok = dagen.has(d), g = ok && goed.has(d); if (ok) n++; gespeeld.push(ok ? (g ? "ok" : "mis") : "");
     const dagnaam = new Intl.DateTimeFormat("nl-NL", { weekday: "short", timeZone: "UTC" }).format(new Date(START + d * DAY));
     const uitleg = ok ? (g ? `${dagnaam}: goed gedetermineerd` : `${dagnaam}: gespeeld, niet gevonden`) : dagnaam;
     return `<li class="${ok ? (g ? "ok goed" : "ok mis") : d < vandaag ? "gemist" : d === vandaag ? "nu" : ""}" title="${uitleg}" aria-label="${uitleg}">${ok ? `${VINK}<small>${esc(dagnaam)}</small>` : `<span>${esc(dagnaam)}</span>`}</li>`;
   }).join("");
-  return { n, html: `<ol class="stempels" aria-label="${n} van 7 dagen gespeeld">${vakjes}</ol>` };
+  return { n, dagen: gespeeld, html: `<ol class="stempels" aria-label="${n} van 7 dagen gespeeld">${vakjes}</ol>` };
 }
 let veldweekOpen = null;
 function renderVeldweek(st, d, daily){
@@ -251,6 +252,12 @@ let menuOpen = false;
 /* zonder spelersnaam: een poppetje in plaats van een avatar */
 const POPPETJE = `<svg class="avatar kop" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#edfbe2"/><circle cx="50" cy="40" r="15" fill="#4b7a5e"/><path d="M22 84c4-16 15-24 28-24s24 8 28 24" fill="#4b7a5e"/></svg>`;
 function renderMenu(){
+  /* een snel antwoord van de server kan er eerder zijn dan js/profiel.js en js/league.js; dan tekenen we het menu zodra alles er is
+     (gezien op een iPhone op 2 december en in de repetitie van 27 december) */
+  if (typeof Profiel === "undefined" || typeof League === "undefined"){
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderMenu, { once: true });
+    return;
+  }
   const cur = VIEW;
   const nl = online.enabled && online.player() ? League.cached().length : 0;
   $("menuLeagueN").textContent = nl ? String(nl) : "";
