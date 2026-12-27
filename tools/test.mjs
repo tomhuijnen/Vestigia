@@ -2599,8 +2599,10 @@ const TESTS = [
         return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(DATA[fn] || []) }); });
       await t.tab("rank"); await t.wacht(1500); await t.sluitPopups();
       const r = await t.app(() => { const an = document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest("#rankList .vleugels"));
-        return { n: document.querySelectorAll("#rankList .vleugels.klein").length, an: an.filter(a => a.effect.target instanceof HTMLElement).length, svg: an.filter(a => a.effect.target instanceof SVGElement && a.effect.target.closest(".vleugel-laag")).length, breed: document.documentElement.scrollWidth <= innerWidth }; });
-      t.klopt(r.n === 6 && r.an === 24 && r.svg === 0 && r.breed, "vleugels in de ranglijst: " + JSON.stringify(r));
+        return { n: document.querySelectorAll("#rankList .vleugels.klein").length, an: an.filter(a => a.effect.target instanceof HTMLElement).length, svg: an.filter(a => a.effect.target instanceof SVGElement && a.effect.target.closest(".vleugel-laag")).length, breed: document.documentElement.scrollWidth <= innerWidth,
+        filter: [...document.querySelectorAll("#rankList .vleugels.klein > .vleugel-laag")].filter(e => getComputedStyle(e).filter !== "none").length }; });
+      /* een schaduw-filter op bewegende vleugels laat Safari elk beeldje opnieuw tekenen, ook in donker */
+      t.klopt(r.n === 6 && r.an === 24 && r.svg === 0 && r.breed && r.filter === 0, "vleugels in de ranglijst: " + JSON.stringify(r));
       await t.beeld("ranglijst");
   } },
   { naam: "actieve-speeltijd-oefenen-heropenen", op: ["telefoon"], stappen: async t => {
