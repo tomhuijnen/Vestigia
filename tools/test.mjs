@@ -331,7 +331,7 @@ const TESTS = [
   /* wie het nieuwe adres zelf opent, begint leeg: eerst de weg naar je voortgang */
   { naam: "verhuizen-nieuw-adres-leeg", kern: true, speler: false, thema: ["licht", "donker"], stappen: async t => {
       const v = await verhuizing(t, "balk"); await t.app(() => localStorage.setItem("vestigia:tutorial", "1"));
-      await t.page.goto(v.nieuw, { waitUntil: "load" }); await t.zie("#eerstOud", "‘Ja, haal mijn voortgang op’"); await t.beeld("1-vraag");
+      await t.page.goto(v.nieuw, { waitUntil: "load" }); await t.zie("#eerstOud", "‘Ja, haal alles op’"); await t.beeld("1-vraag");
       await t.klik("#eerstOud"); await t.page.waitForURL(u => u.href.startsWith(v.oud)); await t.zie("#verhuisLoket #vhGo2", "‘Verhuis mee’ op het oude adres"); await t.beeld("2-oud-adres");
       await t.klik("#vhGo2"); await t.page.waitForURL(u => u.href.startsWith(v.nieuw)); t.klopt(!/haal/.test(t.page.url()), "?haal blijft in het adres staan");
       await t.klik("#apGo"); await t.wacht(2500); t.klopt((await t.app(() => (online.player() || {}).name)) === "Testspeler", "de voortgang kwam niet mee");
