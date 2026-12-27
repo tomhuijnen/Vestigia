@@ -251,6 +251,14 @@ const Duel = (() => {
     return d;
   }
   async function stuurAlles(){ for (const id of Object.keys(spelAlle())) await stuur(id); }
+  /* rij 188, voor het verhuizen: gespeelde casussen moeten bij de server zijn. Lukt dat niet, dan een fout */
+  async function verstuurAlles(){
+    if (demo || !p()) return;
+    await stuurAlles();
+    if (Object.values(spelAlle()).some(l => l && (l.stuur || []).length)) throw Object.assign(new Error("Duel niet verstuurd"), { offline: navigator.onLine === false });
+  }
+  const standen = () => demo || !p() ? {} : spelAlle();
+  function zetStanden(a){ if (!demo && p() && a && typeof a === "object") zet(K.spel, Object.assign({}, a, spelAlle())); }      // wat hier al staat, gaat voor
   function werkBij(d){ const ls = cache(), i = ls.findIndex(x => x.id === d.id); if (i >= 0) ls[i] = d; else ls.unshift(d); zet(K.lijst, ls); appIcoon(); }
 
   /* ---------- in de uitslag van een duelcasus: wat nu ---------- */
@@ -956,5 +964,5 @@ const Duel = (() => {
   }
   const cijfersBewaard = () => p() ? lees(D + "duelcijfers") : null;
 
-  return { demo, zichtbaar, actief, aantal, open, render, speel, bewaar, naCasus, lopendBewaard, openCasus, vervolg, bindVervolg, balk, onthul, verwerkLink, naNaam, welkomTekst, start, badge, cijfers, cijfersBewaard, _groepen: groepen, _zetHuidig: d => { huidig = d; } };      // met _: alleen voor de tests (update 117 a, rij 182)
+  return { demo, verstuurAlles, standen, zetStanden, zichtbaar, actief, aantal, open, render, speel, bewaar, naCasus, lopendBewaard, openCasus, vervolg, bindVervolg, balk, onthul, verwerkLink, naNaam, welkomTekst, start, badge, cijfers, cijfersBewaard, _groepen: groepen, _zetHuidig: d => { huidig = d; } };      // met _: alleen voor de tests (update 117 a, rij 182)
 })();
