@@ -89,8 +89,9 @@ const Vesti = (() => {
     };
     actief = { els: b ? [v, b] : [v], raf: 0 };
     if (opzij && achter) actief.els.push({ remove: () => el.classList.remove("vesti-voor") });
-    const lus = () => { if (!actief) return; zet(); actief.raf = requestAnimationFrame(lus); };
-    zet(); actief.raf = requestAnimationFrame(lus);
+    /* zet() ruimt Vesti zelf op als de melding weg is; dan is actief leeg (repetitie 27 dec) */
+    const lus = () => { if (!actief) return; zet(); if (actief) actief.raf = requestAnimationFrame(lus); };
+    lus();
   }
 
   /* ---------- per plek ---------- */
