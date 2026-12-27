@@ -3475,9 +3475,11 @@ html.donker{--logo-vlak:#fff; --rp-tafel:#0b110e}
 .orgkop img{height:26px; max-width:84px} .orglogo{height:44px; max-width:150px; border-radius:var(--r-s, 10px)}
 .orgkop span{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .masthead + .orgkop{display:flex; width:fit-content; max-width:calc(100% - 36px); min-height:36px; margin:0 18px -6px} body:has(#orgView:not([hidden])) .masthead + .orgkop{display:none}
-html.nieuw .mh-bar > .orgkop{margin:0 auto 0 4px !important; padding-left:12px; border-left:2px solid var(--rule); border-radius:0; max-width:250px}
+.mh-bar > .orgkop{margin:0 auto 0 4px; padding-left:12px; border-left:2px solid var(--rule); border-radius:0; max-width:250px}
+html.nieuw .mh-bar > .orgkop{margin:0 auto 0 4px !important}
+html:not(.nieuw) .mh-bar > .orgkop{color:inherit}
 html.nieuw .mh-bar:has(> .orgkop) .mh-title{margin-right:0 !important}
-@media (min-width:881px) and (max-width:1180px){ .mh-bar > .orgkop span{position:absolute; width:1px; height:1px; clip:rect(0 0 0 0)} }
+@media (min-width:881px) and (max-width:1180px){ html.nieuw .mh-bar > .orgkop span{position:absolute; width:1px; height:1px; clip:rect(0 0 0 0)} }
 #orgH:has(.orglogo){display:flex; align-items:center; gap:14px} #orgH span{min-width:0; overflow-wrap:anywhere}
 .orgrapporten{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:10px}
 
@@ -3496,7 +3498,7 @@ html.nieuw .mh-bar:has(> .orgkop) .mh-title{margin-right:0 !important}
 .rp-blad h1{font:900 1.9rem/1.15 var(--lees, var(--display)); margin:18px 0 6px; outline:0}
 .rp-in{color:var(--rp-inkt-2)}
 .rp-voorbeeld{display:inline-block; margin-top:10px!important; padding:3px 10px!important; border:1px dashed var(--rp-inkt-2); border-radius:var(--rp-r); font-size:.85rem; font-weight:800}
-.rp-kern{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin:16px 0 0!important}
+.rp-kern{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin:16px 0 0!important}
 .rp-kern li{background:var(--rp-zacht); border-radius:var(--rp-r); padding:12px; display:grid; align-content:start; gap:2px}
 .rp-kern b{font-size:1.6rem; font-weight:900; line-height:1.1; color:var(--rp-groen-d); font-variant-numeric:tabular-nums; white-space:nowrap} .rp-kern b small{font-size:.95rem; font-weight:800}
 .rp-kern span{font-size:.86rem; line-height:1.3}
@@ -3514,6 +3516,7 @@ html.nieuw .mh-bar:has(> .orgkop) .mh-title{margin-right:0 !important}
 .rp-winst i{font-style:normal; font-size:1.4rem; color:var(--rp-inkt-2)} .rp-van b{display:block; font-size:1.6rem; font-weight:900; line-height:1.1; color:var(--rp-groen-d)} .rp-van span{font-size:.84rem} .rp-uitleg{flex:1 1 240px; font-size:.88rem}
 .rp-tip li{position:relative; padding-left:18px; margin-top:3px} .rp-tip li::before{content:""; position:absolute; left:2px; top:.55em; width:7px; height:7px; border-radius:50%; background:var(--rp-groen)}
 .rp-blad footer{display:flex; justify-content:space-between; gap:24px; flex-wrap:wrap; margin-top:22px; padding-top:10px; border-top:1px solid var(--rp-lijn); font-size:.8rem; line-height:1.4; color:var(--rp-inkt-2)} .rp-blad footer p:first-child{flex:1 1 300px}
+@media (max-width:360px){ .rp-kern{gap:6px} .rp-kern li{padding:10px 7px} .rp-kern b{font-size:1.3rem} .rp-kern b small{font-size:.8rem} .rp-kern span{font-size:.76rem} .rp-weken{gap:3px} .rp-weken li:nth-child(even) small{visibility:hidden} .rp-weken small{white-space:nowrap} }
 @media (min-width:700px){ .rp-blad{padding:40px 44px} .rp-twee{display:grid; grid-template-columns:1fr 1fr; gap:32px} .rapport{padding-bottom:40px} }
 @page{size:A4; margin:11mm 14mm}
 @media print{

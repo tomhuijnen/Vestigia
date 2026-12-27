@@ -2781,6 +2781,8 @@ const TESTS = [
       t.klopt(/Vierde kwartaal 2026/.test(r.tekst) && /5 oktober t\/m 3 januari 2027/.test(r.tekst) && /10 van 12/.test(r.tekst) && /1\.286/.test(r.tekst) && /Het sterkst in reptielen/.test(r.tekst) && /\(n = 9\)/.test(r.tekst) && /Te weinig spelers voor een score: libellen en kevers/.test(r.tekst), "het rapport klopt niet: " + r.tekst);
       t.klopt(!/undefined|NaN|null|bewezen|losse speler/i.test(r.tekst), "er staat iets in het rapport dat er niet hoort");
       t.klopt(r.papier === "rgb(255, 255, 255)" && r.th === "rgb(86, 99, 91)" && r.breed && r.focus === "rpH", "papier, breedte of focus klopt niet: " + JSON.stringify([r.papier, r.th, r.breed, r.focus]));
+      if (t.info.apparaat === "telefoon"){ await t.page.setViewportSize({ width: 320, height: 640 }); await t.wacht(100);
+        t.klopt(await t.app(() => { const b = document.querySelector(".rp-blad").getBoundingClientRect(); return [...document.querySelectorAll(".rp-blad *")].every(e => e.getBoundingClientRect().right <= b.right + 1) && [...document.querySelectorAll(".rp-kern li")].every(e => e.scrollWidth <= e.clientWidth + 1); }), "op 320 px valt er iets buiten het papier"); await t.beeld("rapport-320"); await t.page.setViewportSize({ width: 390, height: 844 }); }
       await t.page.keyboard.press("Escape"); await t.wacht(200); await t.nietZie("#orgRapport", "het rapport na Escape");
       t.klopt(await t.app(() => document.activeElement.dataset.rapport === "2026-10-05" && !document.documentElement.classList.contains("met-rapport")), "je staat niet terug bij de knop");
       await t.klik("[data-rapport]"); await t.app(() => { window.print = () => { window.geprint = document.title; dispatchEvent(new Event("afterprint")); }; }); await t.klik("#rpPdf");
