@@ -21,7 +21,7 @@ export const VET = nieuw => { // bestaande speler, elke dag gespeeld t/m 30 dece
   for (let i = 5; i <= 54; i++){ const t = Date.parse("2026-11-06T12:00:00+01:00") + i * 864e5; const s = daily(i).id; st.log.push({ t, m:"daily", d:i, s, k:0, x:false, w:true, p:1, c:2, up:1 }); st.dex[s] = { w:1, seen:1, ks:[0] }; }
   ids.slice(0, 40).forEach((s, i) => { st.log.push({ t: Date.parse("2026-12-10T12:00:00+01:00") + i * 6e4, m:"free", d:null, s, k:0, x:false, w:true, p:1, c:1, up:1 }); st.dex[s] = { w:2, seen:2, ks:[0,1] }; });
   st.log.sort((a, b) => a.t - b.t); store.set(st);
-  for (const k of ["tutorial","nav-b","welcomeLater","welcomeLater:app","eerstegok","tweelingUitleg","wissel-n"]) localStorage.setItem("vestigia:" + k, "1");
+  for (const k of ["tutorial","nav-b","welcomeLater","welcomeLater:app","eerstegok","tweelingUitleg","wissel-n"]) localStorage.setItem("vestigia:" + k, "1"); localStorage.setItem("vestigia:xpLevelGezien", "23");
   const src = nieuw.alle; for (const id of src) if (!(nieuw.open || []).includes(id)) localStorage.setItem("vestigia:nieuw:" + id, "1");
 };
 export const NW = [...fs.readFileSync(ROOT + "/js/nieuw.js", "utf8").split("const VANAF = {")[1].split("};")[0].matchAll(/^\s*([a-z0-9]+):/gmi)].map(m => m[1]).filter(k => !["vitrine"].includes(k)).concat(["dexweergave"]);
