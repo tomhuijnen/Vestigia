@@ -6,3 +6,4 @@ case $1 in
  1) doe bekend app light;; 2) doe bekend safari dark;; 3) doe nieuw app light; doe nieuw klein light;; 4) doe lang app light; doe druk safari light;;
  5) doe wissel app light; doe wisselcasus app light;; 6) doe duel app light; doe offline app light; doe duel klein light;;
 esac
+node repetitie/vel.mjs

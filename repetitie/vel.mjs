@@ -1,0 +1,9 @@
+import fs from "fs"; import { createRequire } from "module"; const { webkit } = createRequire(import.meta.url)(process.env.NPM_GLOBAL + "/playwright");
+const V = { "bekend-app":["31-p01","1u10-p01","1u10-p02","1u10-p03","1u10-p07","1u10-p13","1u10-p14","1u10-uit","1u10-dex-p01","1u10-vitrine","1u10-vitrine2","1u10-rank","4u10-p01","4u10-uit"], "bekend-safari":["1u10-p01","1u10-p03","1u10-p14","1u10-uit","1u10-dex-p01","1u10-vitrine","1u10-rank","1u18-p01","4u10-p01","4u10-uit"],
+ "nieuw-app":["d1-p01","d1-p03","d1-p04","d1-p06","d1-uit","d2-dex","d2-vitrine","eind"], "nieuw-klein":["d1-p01","d1-p03","d1-p04","d1-p05","d1-p06","d1-uit","d2-vitrine"], "lang-app":["d1-p15","d1-p16","d2-p01","d4-p01"], "druk-safari":["d1b-p01","d1b-p02","d4-p02"],
+ "wissel-app":["na-p01","eind"], "wisselcasus-app":["na-p01","eind"], "duel-app":["d1-p15","d1b-p01","d4-p01"], "offline-app":["d1-p01","d1-p02"], "duel-klein":["d1-p01","d1-p13","d1b-p01","d4-p01","d4-p02"] };
+const b = await webkit.launch(), p = await b.newPage({ viewport:{ width:1500, height:600 } });
+for (const map of fs.readdirSync("uit")){ const n = map.split("-")[0], fs_ = (V[map] || []).map(x => `uit/${map}/${n}-${x}.png`).filter(f => fs.existsSync(f));
+  for (let i = 0; i < fs_.length; i += 5){ const deel = fs_.slice(i, i + 5); await p.setContent(`<body style="margin:0;display:flex;align-items:flex-start;gap:6px;background:#c00">${deel.map(f => `<img style="width:295px" src="data:image/png;base64,${fs.readFileSync(f).toString("base64")}">`).join("")}</body>`); await p.waitForTimeout(400);
+    const j = await p.screenshot({ type:"jpeg", quality:62, fullPage:true }); const s = j.toString("base64"); console.log(`BEELD ${map}-${i / 5} ${deel.map(f => f.split("/")[2]).join(",")}`); for (let k = 0; k < s.length; k += 4000) console.log("B64 " + s.slice(k, k + 4000)); console.log("EINDBEELD"); } }
+await b.close();
