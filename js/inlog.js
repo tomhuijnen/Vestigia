@@ -13,7 +13,7 @@
 
 const Inlog = (() => {
   const CFG = window.VESTIGIA_CONFIG || {}, aan = !!CFG.inloggen && online.enabled, test = !!CFG.test;
-  const K = { stand: "vestigia:mailStand", vraag: "vestigia:mailVraag", later: "vestigia:mailLater", vorige: "vestigia:vorigeSpeler", toast: "vestigia:inlogToast", uit: "vestigia:inlogUit" };
+  const K = { stand: "vestigia:mailStand", vraag: "vestigia:mailVraag", later: "vestigia:mailLater", uit: "vestigia:inlogUit" };
   const lees = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
   const zet = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
   const sleutel = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), x => x.toString(16).padStart(2, "0")).join("");
@@ -51,9 +51,8 @@ const Inlog = (() => {
   }
 
   /* ---------- Mijn profiel ---------- */
-  const vorige = () => { const v = lees(K.vorige), p = online.player(); return v && v.schoon && p && !String(v.code).includes(p.id) ? v : null; };
   function binnen(){
-    const s = stand(), v = vorige();
+    const s = stand();
     return `<h3 id="pfMailH">Inloggen</h3>
       ${!s ? `<p class="fine">Deze gegevens laden zodra je internet hebt.</p>`
         : s.mail ? `<p>Je logt in met <b class="inmail">${esc(s.mail)}</b>.</p>
@@ -61,8 +60,7 @@ const Inlog = (() => {
           <div class="actions"><button class="btn line" id="pfMail" type="button" aria-haspopup="dialog">Ander adres</button><button class="linklike" id="pfMailWeg" type="button" aria-haspopup="dialog">Adres weghalen</button></div>
           <p class="fine">Telefoon kwijt, of kent iemand je spelerscode? <button class="linklike" id="pfAlleen" type="button" aria-haspopup="dialog">Log andere apparaten uit</button></p>`
         : `<p class="fine">Voeg je e-mailadres toe. Dan log je op elk apparaat in met een code uit je mail en raak je je voortgang niet kwijt.</p>
-          <div class="actions"><button class="btn" id="pfMail" type="button" aria-haspopup="dialog">E-mailadres toevoegen</button></div>`}
-      ${v ? `<p class="fine">Je speelde hier eerder als <b>${esc(v.name)}</b>. <button class="linklike" id="pfTerug" type="button">Speel weer als ${esc(v.name)}</button></p><span class="msg" id="pfTerugMsg" aria-live="polite"></span>` : ""}`;
+          <div class="actions"><button class="btn" id="pfMail" type="button" aria-haspopup="dialog">E-mailadres toevoegen</button></div>`}`;
   }
   const sectie = () => aan ? `<section class="pfsec" id="pfMailSec" aria-labelledby="pfMailH">${binnen()}</section>` : "";
   function bind(){
@@ -71,7 +69,6 @@ const Inlog = (() => {
     if ($("pfMail")) $("pfMail").onclick = () => vraagMail("koppel");
     if ($("pfMailWeg")) $("pfMailWeg").onclick = weghalen;
     if ($("pfAlleen")) $("pfAlleen").onclick = () => vraagMail("alleen");
-    if ($("pfTerug")) $("pfTerug").onclick = terug;
   }
   function teken(){ if ($("pfMailSec")){ $("pfMailSec").innerHTML = binnen(); bind(); } }
 
@@ -197,7 +194,7 @@ const Inlog = (() => {
     if (!r || !r.ok) throw new Error("fout");
     const p = online.player();
     if (p && p.id === r.id){ nieuw = null; return alHier(pas, r.naam); }
-    if (p) return wissel(p, { id: r.id, key: k, name: r.naam });
+    if (p) return online.wissel({ id: r.id, key: k });      // js/online.js: eerst alles opslaan, dan schoon verder
     const naam = await online.koppel("VSP-" + r.id + "." + k);
     klaarMet(pas); nieuw = null; sluit(); online.naKoppel(naam); haalStand(); Apparaat.meld(true).catch(() => {});
     if (VIEW === "profiel") Profiel.naNaam();
@@ -226,31 +223,6 @@ const Inlog = (() => {
     if (!ok){ haalStand(); setTimeout(() => toast("Je e-mailadres is nog niet toegevoegd. Dat kan opnieuw in Mijn profiel, onder Inloggen.", { duur: 7000 }), 3500); }      // na het welkom
   }
 
-  /* Van account A naar B op dit apparaat. Volgorde: A helemaal op de server, controleren of B echt werkt, dan pas wissen. */
-  async function wissel(a, b){
-    try { await online.allesOpgeslagen(); } catch(e){ throw new Error("bewaar"); }
-    await online.rpc("player_name", { p_id: b.id, p_key: b.key });
-    if (typeof Push !== "undefined") await online.rpc("push_uit", { p_id: a.id, p_key: a.key, p_apparaat: Apparaat.nummer() }).catch(() => {});
-    /* een half gespeelde dagcasus staat alleen op dit apparaat: bewaren voor als je terugkomt */
-    const half = Object.fromEntries(Object.entries(store.get().games || {}).filter(([, g]) => g && g.status === "playing" && ((g.guesses || []).length || (g.revealed || 1) > 1)));
-    const v = lees(K.vorige), mee = v && String(v.code).includes(b.id) && v.half || null;
-    wisLokaal(["vestigia:tutorial", "vestigia:nav-b", "vestigia:apparaat"], [
-      [localStorage, "vestigia:player", JSON.stringify(b)],
-      [localStorage, K.vorige, JSON.stringify({ name: a.name, code: "VSP-" + a.id + "." + a.key, op: new Date().toISOString(), schoon: true, half })],
-      ...(mee ? [[localStorage, STORE_KEY, JSON.stringify({ v: STORE_V, games: mee })]] : []),
-      [sessionStorage, K.toast, `Je speelt hier nu als ${b.name}.`]]);
-    location.reload();
-    return new Promise(() => {});                        // de pagina gaat weg
-  }
-  async function terug(){
-    const v = vorige(), p = online.player(), m = v && String(v.code).match(/^VSP-([0-9a-f-]{36})\.([0-9a-f]{64})$/i), msg = $("pfTerugMsg"), knop = $("pfTerug");
-    if (!m || !p) return;
-    knop.disabled = true; msg.textContent = "Even geduld…";
-    try { await wissel(p, { id: m[1], key: m[2], name: v.name }); }
-    catch(e){ knop.disabled = false;
-      if (e.message !== "bewaar" && typeof Account !== "undefined" && Account.onbekend(e)){ zet(K.vorige, null); msg.textContent = `Het account ${v.name} bestaat niet meer.`; }
-      else msg.textContent = fout(e, "Dat lukte niet. Probeer het opnieuw."); }
-  }
   /* ---------- log andere apparaten uit ---------- */
   async function alleenHier(mail, pas){
     const p = online.player(), k = nieuw || (nieuw = sleutel());
@@ -308,7 +280,6 @@ const Inlog = (() => {
   const link = (id, voor) => aan ? `${voor || ""}<button class="linklike" id="${id}" type="button">Log in met je e-mail</button>` : "";
   function start(){
     if (!aan) return;
-    try { const t = sessionStorage.getItem(K.toast); if (t){ sessionStorage.removeItem(K.toast); toast(t); } } catch(e){}
     if (online.player()) try { sessionStorage.removeItem(K.uit); } catch(e){}
     haalStand();
   }

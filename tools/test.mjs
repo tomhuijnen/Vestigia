@@ -264,7 +264,6 @@ const alsIphoneApp = t => t.page.addInitScript(() => {
   Object.defineProperty(navigator, "standalone", { get: () => true });
 });
 const TESTS = [
-const TESTS = [
   { naam: "verhuizen-uit-verandert-niets", op: ["telefoon"], stappen: async t => {
       t.klopt(await t.app(() => $("verhuisBalk").hidden && !Verhuis.balk() && !Verhuis.basis() && APP_URL === location.origin + "/"), "de verhuizing is al te zien");
   } },
