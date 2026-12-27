@@ -577,7 +577,7 @@ const Profiel = (() => {
     if (vl) return `${esc(vl[1])}<br>${vl[2]}`;
     return BREUK.reduce((t, w) => t.split(w.replace(/\|/g, "")).join(w.replace(/\|/g, "&shy;")), esc(label));
   };
-  const knop = (waarde, inhoud, label, staat, item) => `<button class="pfopt${staat === "aan" ? " aan" : ""}${staat === "dicht" ? " dicht" : ""}${item && item.price >= PRESTIGE ? " prestige" : ""}" data-v="${esc(waarde)}"${item ? ` data-item="${esc(item.item)}" data-prijs="${item.price}"` : ""}${staat === "dicht" ? " disabled" : ""}>
+  const knop = (waarde, inhoud, label, staat, item) => `<button class="pfopt${staat === "aan" ? " aan" : ""}${staat === "dicht" ? " dicht" : ""}${item && item.price >= PRESTIGE ? " prestige" : ""}" data-v="${esc(waarde)}"${nieuwUi() ? ` title="${esc(label)}"` : ""}${item ? ` data-item="${esc(item.item)}" data-prijs="${item.price}"` : ""}${staat === "dicht" ? " disabled" : ""}>
       ${inhoud}<span class="pl">${naamHTML(label, item)}</span><span class="ps">${staat === "aan" ? "in gebruik" : staat === "koop" ? `${EIKEL} ${prijsTekst(item.price)}` : staat === "heb" ? "in bezit" : staat === "verdiend" ? "verdiend" : staat === "gratis" ? "gratis" : staat === "dicht" ? "te verdienen" : ""}</span></button>`;
   const heeft = (own, i) => own.has(i.item) || (i.price === 0 && i.for_sale);
   const waardeVan = i => i.item.slice(i.item.indexOf(":") + 1);
@@ -589,7 +589,7 @@ const Profiel = (() => {
   const niveauVan = a => a && bezit().has(`avatar:${a}:2`) ? 2 : 1;
   function teken(){
     const body = $("profielBody"), me = mijn(), w = wallet();
-    $("pfSaldo").innerHTML = saldoHtml(w);
+    $("pfSaldo").innerHTML = nieuwUi() ? `${w ? w.saldo : "–"}<small>eikels</small>` : saldoHtml(w);      // nieuw: alleen voor schermlezers, dus zonder knop erin
     const geenDb = beschikbaar === false;
     body.innerHTML = nieuwUi() ? profielNieuw(me, w, geenDb) : `
       <div class="pfkaart">${metLaurier(Levels.mijnRing(avatarSVG(me, "avatar groot", true), "groot"), me, "groot")}<div><h3>${esc(me.name)}</h3><p class="pfsub">${me.subtitle ? esc(me.subtitle) : "Nog geen ondertitel"}</p>${typeof Spelerskaart !== "undefined" && !geenDb ? `<button class="btn line klein" id="pfKaart" type="button" aria-haspopup="dialog">Bekijk je profielkaart</button>` : ""}</div></div>
@@ -633,6 +633,8 @@ const Profiel = (() => {
     if (!geenDb){
       $("pfTabs").querySelectorAll(".chipbtn").forEach(b => b.onclick = () => { tab = b.dataset.t; allesOpen = false; teken(); });
     if ($("pfNaarVitrine")) $("pfNaarVitrine").onclick = () => Vitrine.toon();
+      const nu = $("pfTabs").querySelector('[aria-pressed="true"]'), rij = $("pfTabs");      // de gekozen knop in beeld houden als de rij niet past
+      if (nu && nu.offsetLeft + nu.offsetWidth > rij.offsetLeft + rij.clientWidth) rij.scrollLeft = nu.offsetLeft + nu.offsetWidth - rij.offsetLeft - rij.clientWidth;
       if ($("pfNaarShop")) $("pfNaarShop").onclick = () => showShop(tab);
       if ($("pfKaart")) $("pfKaart").onclick = () => Spelerskaart.open(mijn().name, $("pfKaart"), { eigen: true });   // update 75
       n2ProfielBind();
@@ -647,7 +649,7 @@ const Profiel = (() => {
   const regelKnop = (id, label, klein, popup) => `<li><button class="nw-regel" id="${id}" type="button"${popup ? ` aria-haspopup="dialog"` : ""}><b>${label}</b>${klein ? `<small>${klein}</small>` : ""}</button></li>`;
   const regelKlap = (k, label, klein, inhoud) => `<li><details class="nw-regel" data-k="${k}"${klapOpen[k] ? " open" : ""}><summary><b>${label}</b>${klein ? `<small>${klein}</small>` : ""}</summary><div class="nw-regel-in">${inhoud}</div></details></li>`;
   function profielNieuw(me, w, geenDb){
-    const lv = Levels.stand(), tok = Levels.tokens(), kaart = typeof Spelerskaart !== "undefined" && !geenDb, app = typeof Apparaat !== "undefined", acc = typeof Account !== "undefined";
+    const lv = Levels.zichtbaar() ? Levels.stand() : null, tok = Levels.tokens(), kaart = typeof Spelerskaart !== "undefined" && !geenDb, app = typeof Apparaat !== "undefined", acc = typeof Account !== "undefined";
     const st = app ? Apparaat.stand() : null, rest = lv ? lv.stap - lv.in_level : 0, week = lv ? Object.values(lv.week || {}).reduce((a, n) => a + (+n || 0), 0) : 0;
     const vanJou = geenDb ? "" : [
       eenmaligHeet() ? regelKnop("pfNaarVitrine", "Vitrine") : "",
@@ -657,8 +659,8 @@ const Profiel = (() => {
     const account = [
       !geenDb && naamRest !== null ? regelKlap("naam", "Spelersnaam", esc(me.name), `<p class="fine" id="pfNaamUitleg">${naamUitleg()}</p>
         ${naamRest > 0 ? `<div class="row2"><input id="pfNaamIn" maxlength="20" autocomplete="nickname" value="${esc(me.name)}" aria-label="Nieuwe spelersnaam"><button class="btn line" id="pfNaamBtn">Wijzig</button></div>` : ""}<span class="msg" id="pfNaamMsg"></span>`) : "",
-      app ? regelKnop("pfKoppel", "Apparaten koppelen", st && st.n >= 2 ? `${st.n} apparaten` : "", true) : "",
-      app && !Apparaat.isApp() ? regelKnop("pfApp", "Op je beginscherm zetten", "", true) : "",
+      app ? regelKnop("pfKoppel", "Koppel je apparaten", st && st.n >= 2 ? `${st.n} apparaten` : "", true) : "",
+      app && !Apparaat.isApp() ? regelKnop("pfApp", "Gebruik de app", "op je beginscherm", true) : "",
       regelKlap("code", "Spelerscode bewaren", "", `<p class="fine">Met je spelerscode haal je alles terug als je browsergegevens gewist zijn. Bewaar hem op een veilige plek en deel hem met niemand: met deze code speel je als jou.</p>
         <div class="actions"><button class="btn line" id="pfCode">Kopieer spelerscode</button><span class="msg" id="pfCodeMsg"></span></div>`),
       acc ? regelKlap("gegevens", "Je gegevens", "", Account.gegevens()) : ""].join("");
@@ -669,7 +671,7 @@ const Profiel = (() => {
         ${metLaurier(Levels.mijnRing(avatarSVG(me, "avatar groot", true), "groot"), me, "groot")}
         <h3>${esc(me.name)}</h3>${me.subtitle || lv ? `<p class="pfsub">${[me.subtitle, lv && lv.rang].filter(Boolean).map(esc).join(" · ")}</p>` : ""}
         ${rest > 0 ? `<p class="nw-xp">Nog ${rest.toLocaleString("nl-NL")} XP tot level ${lv.level + 1}</p>` : ""}</div>
-      <p class="vraagwolk" id="pfUitleg"${uitlegOpen ? "" : " hidden"}>Je naam, avatar, ondertitel, lijst en kleur zien andere spelers in de ranglijst en in je leagues. Nieuwe koop je met eikels in de shop.</p>
+      <p class="vraagwolk" id="pfUitleg"${uitlegOpen ? "" : " hidden"}>Je naam, avatar, ondertitel, lijst en kleur zien andere spelers in de ranglijst en in je leagues. Nieuwe koop je met eikels in de shop. Eikels verdien je met spelen, platen, prestaties en levels. Je saldo wordt steeds opnieuw uitgerekend uit wat je gespeeld hebt, dus het raakt nooit kwijt.</p>
       ${typeof Veld !== "undefined" && Veld.aan() ? `<p class="rankempty"><b>Veldmodus.</b> Zonder internet laden je eikels, de shop en je prestaties niet. Je speelt gewoon verder; alles wordt bijgewerkt zodra je weer online bent.</p>` : ""}
       ${geenDb ? `<p class="rankempty">Eikels, de shop en prestaties komen beschikbaar zodra de database van Vestigia is bijgewerkt.</p>` : `
       <section class="nw-deel" aria-labelledby="pfUitH"><h3 id="pfUitH">Uiterlijk</h3>

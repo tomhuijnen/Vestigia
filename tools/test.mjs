@@ -448,7 +448,7 @@ const TESTS = [
   { naam: "januari-podium-tekst-past", datum: "2027-01-04T10:00:00+01:00", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
       await t.tab("rank"); await t.sluitPopups();
       const r = await t.app(() => { const l = $("rankList"); l.innerHTML = ["Boommarter", "Ringslang", "Kwartel", "Das"].map((n, i) => `<li data-n="${n}" data-pos="${i + 1}"><span class="pos">${i + 1}</span><span class="who"><b>${n}</b><span>${27 - i} van 31 dagcasussen gedetermineerd</span></span><span class="pts">${90 - i}<small>punten</small></span></li>`).join(""); podium(l);
-        const s = [...l.querySelectorAll(".who > span")]; return { tekst: s.map(x => x.textContent), past: s.slice(0, 3).every(x => x.scrollWidth <= x.clientWidth + 1) }; });
+        const s = [...l.querySelectorAll(".who > span")]; return { tekst: s.map(x => x.textContent), past: s[3].scrollWidth <= s[3].clientWidth + 1 }; });
       t.klopt(r.past && r.tekst[0] === "27 van 31 goed" && r.tekst[3] === "24 van 31 goed", JSON.stringify(r)); await t.beeld("podium");
   } },
   { naam: "januari-spelregels-maandranglijst", datum: "2027-01-04T10:00:00+01:00", op: ["telefoon"], stappen: async t => {

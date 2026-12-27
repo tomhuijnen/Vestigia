@@ -95,7 +95,7 @@ const Uiterlijk = (() => {
       $("dexView").classList.toggle("nw-leeg", +m[1] === 0);      /* de uitleg onder de titel staat er tot je eerste plaat */
       const sm = c.querySelector("small"); if (sm && !sm.dataset.nw){ sm.dataset.nw = "1"; sm.textContent = `van ${m[2]}`; c.setAttribute("aria-label", `${m[1]} van ${m[2]} gedetermineerd`); }
     }
-    const fk = $("nwFilter"); if (fk) fk.classList.toggle("aan", dexOnlyFound);
+    const fk = $("nwFilter"); if (fk){ fk.classList.toggle("aan", dexOnlyFound); fk.setAttribute("aria-label", "Weergave van de platen" + (dexOnlyFound ? ", alleen gedetermineerd staat aan" : "")); }
     document.querySelectorAll("#dexGrid .plate .band").forEach(b => {
       const k = /var\(--g-(\w+)\)/.exec(b.getAttribute("style") || "");
       if (k) b.closest(".plate").style.setProperty("--gk", `var(--g-${k[1]})`);
@@ -181,7 +181,11 @@ const Uiterlijk = (() => {
         list.classList.toggle("nw-podium", ja);
         const plek = ja && list.querySelectorAll(":scope > li.podium.p1").length === 1 ? [2, 1, 3] : [1, 2, 3];
         top.forEach((li, i) => { for (const k of [1, 2, 3]) li.classList.toggle("nw-k" + k, ja && plek[i] === k); });
-        if (ja && !html.style.getPropertyValue("--nw-lijnen")) html.style.setProperty("--nw-lijnen", `url("data:image/svg+xml,${encodeURIComponent(Spelen.heuvelLijnen().replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace("currentColor", "#000"))}")`);
+        /* de hoogtelijnen als gewone achtergrond (geen masker): dat kost een telefoon niets terwijl de vleugels bewegen */
+        if (ja && !html.style.getPropertyValue("--nw-lijnen")){
+          const groen = getComputedStyle(html).getPropertyValue("--bos").trim(), svg = d => `url("data:image/svg+xml,${encodeURIComponent(Spelen.heuvelLijnen().replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" stroke-opacity="${d}" `).replace("currentColor", groen))}")`;
+          html.style.setProperty("--nw-lijnen", svg(.2)); html.style.setProperty("--nw-lijnen-d", svg(.6));
+        }
         /* ‘6 van 7 dagcasussen gedetermineerd’ is lang voor een telefoon; overal kort */
         [...list.children].forEach(li => li.querySelectorAll(".who > span").forEach(x => { const m = /^(\d+ van \d+) dagcasus(sen)? gedetermineerd$/.exec(x.textContent.trim()); if (m){ x.title = x.textContent.trim(); x.textContent = m[1] + " goed"; } }));
       } catch(e){}
