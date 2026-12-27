@@ -197,6 +197,7 @@ function progressData(st, withLog){
     /* update 82 (b): de open oefencasus, zodat een ander apparaat dezelfde teruggeeft */
     if (st.oefen) out.oefen = st.oefen;
     if (st.oefenKlaar) out.oefenKlaar = st.oefenKlaar;
+    if (st.herhaal) out.herhaal = st.herhaal;          // rij 65: de herhaalset van vandaag
   }
   return out;
 }
@@ -220,6 +221,7 @@ function mergeProgressData(data){
     if (!st.awards[key] || (typeof d === "string" && d < st.awards[key])) st.awards[key] = d;
   }
   if (Array.isArray(data.log)) st.log = mergeLog(st.log, data.log);
+  if (data.herhaal && typeof Herhaal !== "undefined") st.herhaal = Herhaal.samen(st.herhaal, data.herhaal);
   if (data.games && typeof data.games === "object"){
     st.games = st.games || {};
     for (const [k, g] of Object.entries(data.games)) if (g && g.status && g.status !== "playing" && (!st.games[k] || st.games[k].status === "playing" && !(st.games[k].guesses || []).length)) st.games[k] = g;
@@ -328,7 +330,9 @@ function nextAward(){
   $("awardNext").focus();
   $("awardNext").onclick = nextAward;
   /* update 75: ‘Bekijk Vestiarium’ scrollt naar de titel of medaille die je net verdiende en licht hem uit */
-  $("awardDex").onclick = () => { awardQueue = []; $("awardPop").hidden = true; naAwards(); showDex(); if ($("trofRij")) $("trofRij").open = true;
+  $("awardDex").onclick = () => { awardQueue = []; $("awardPop").hidden = true; naAwards();
+    if (typeof Vitrine !== "undefined" && Vitrine.toon(k.replace(/^W:/, ""))) return;      // rij 65 stap 2
+    showDex(); if ($("trofRij")) $("trofRij").open = true;
     lichtUitEl(document.querySelector(`.trophies [data-award="${CSS.escape(k.replace(/^W:/, ""))}"]`)); };
   if ($("awardProf")) $("awardProf").onclick = () => { awardQueue = []; $("awardPop").hidden = true; naAwards(); showProfiel(); };
 }

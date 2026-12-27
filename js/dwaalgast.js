@@ -207,7 +207,7 @@ const Dwaalgast = (() => {
     $("dgDicht").onclick = sluit;
     /* update 11: net als bij een nieuwe soort: naar het Vestiarium, rustig naar de dwaalgast scrollen en hem uitlichten */
     const welke = nu.gast;
-    $("dgDex").onclick = () => { sluit(); showDex(); lichtUitEl($("dwaalGrid") && $("dwaalGrid").querySelector(`[data-g="${CSS.escape(welke)}"]`)); };
+    $("dgDex").onclick = () => { sluit(); if (typeof Vitrine !== "undefined" && !isDemo && Vitrine.toon("D:" + welke)) return; showDex(); lichtUitEl($("dwaalGrid") && $("dwaalGrid").querySelector(`[data-g="${CSS.escape(welke)}"]`)); };
     /* voorbeeld: de uitkomst tijdelijk in het Vestiarium tonen (alleen in deze sessie, telt nergens mee) */
     if (isDemo){ try { const dv = JSON.parse(sessionStorage.getItem(DEMO + ":v")) || []; dv.push({ gast: welke, status: ok ? "gevonden" : "gevlogen" }); sessionStorage.setItem(DEMO + ":v", JSON.stringify(dv)); } catch(e){} }
     if (ok){
