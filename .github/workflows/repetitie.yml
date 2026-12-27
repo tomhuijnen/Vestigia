@@ -1,0 +1,17 @@
+name: Repetitie iPhone (tijdelijk)
+on:
+  push:
+    branches: [tijdelijk-iphone-repetitie]
+jobs:
+  wk:
+    strategy: { fail-fast: false, matrix: { deel: [1, 2, 3, 4, 5, 6] } }
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i -g playwright@1.63.0
+      - run: bash repetitie/alles.sh ${{ matrix.deel }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: beelden-${{ matrix.deel }}, path: uit/, retention-days: 3 }
