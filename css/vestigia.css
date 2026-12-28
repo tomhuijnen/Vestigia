@@ -2645,6 +2645,10 @@ html.donker .vesti-wolk{background:#f3eee2; color:#1d2620}
 
 /* ───────── update 64: uitslag in twee lagen (variant B, 23 november 2026) ───────── */
 #resultCard .sleutelbox, #resultCard .confuse{margin:0}
+/* het leerdeel van de uitslag: sleutelzin en verschil onder elkaar in één vak */
+#resultCard .confuse.herken{display:grid; grid-template-columns:minmax(0,1fr); gap:12px}
+#resultCard .herken > div + div{border-top:1px solid var(--rule); padding-top:12px}
+#resultCard .herken p{margin:2px 0 0; text-wrap:pretty}
 .ut-acties{display:flex; flex-wrap:wrap; gap:10px; margin-top:2px}
 /* rij 283: de tekst mag afbreken; ‘Oefen met reptielen, amfibieën en vissen’ maakte de kaart anders breder dan de telefoon */
 .ut-acties .btn{flex:1 1 200px; min-width:0; min-height:46px; line-height:1.25; text-wrap:balance}
