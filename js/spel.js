@@ -596,6 +596,16 @@ function boostNee(){
     return `Telt niet mee voor je XP-boost: van oefenen en duels tellen per dag de eerste 30 casussen mee. Morgen tellen ze weer.`;
   return null;
 }
+/* Het leerdeel van de uitslag: de sleutelzin van de casus, het verschil met je laatste gok in de juiste diergroep, en anders
+   ‘Verwar niet met’. Daarna het weetje. */
+function herkenBlok(t, lid){
+  const g = laatsteLijker(t, S.guesses), jij = g ? verschilMet(t, g) : "", vm = verwarMet(t), sl = curCase().sl, wj = weetje();
+  const typisch = sl ? `<span class="caps">Typisch ${esc(lid)}</span><p>${esc(sl.t)}</p>` : "";
+  const gok = jij ? `<span class="caps">Jij gokte ${esc(metLid(g))}</span><p>${esc(jij)}</p>` : "";
+  const verwar = `<span class="caps">Verwar niet met</span><p><b>${esc(vm.n)}.</b> ${esc(vm.t)}</p>`;
+  const weet = wj ? `<div class="sleutelbox weetje"><span class="caps">Wist je dat?</span><p>${esc(wj.t)}</p>${wj.bron ? `<span class="wjbron">Bron: ${esc(wj.bron)}</span>` : ""}</div>` : "";
+  return `<div class="confuse herken">${typisch ? `<div>${typisch}</div>` : ""}<div>${gok || verwar}</div></div>` + weet;
+}
 function renderResult(){
   const card = $("resultCard"), card2 = $("resultCard2"), wrap = $("resultWrap");
   /* Fix 23 november: eerst je determinaties en de vergelijking terugzetten. Werd de uitslag een tweede keer getekend
@@ -604,7 +614,7 @@ function renderResult(){
   tipsTerug();
   document.querySelector(".layout").classList.toggle("afgerond", S.status !== "playing");
   if (S.status === "playing"){ wrap.hidden = true; card.innerHTML = card2.innerHTML = ""; uitslagTab = "soort"; return; }
-  const t = BY_ID.get(S.target), won = S.status === "won", xs = BY_ID.get(t.x);
+  const t = BY_ID.get(S.target), won = S.status === "won";
   const lid = /^Europese/.test(t.n) ? t.n : t.n.toLowerCase();
   const traits = [["Leefgebied","h"],["Activiteit","a"],["Voedsel","v"],["Verblijf","b"],["Winter","w"]]
     .map(([lab,k]) => `<div><dt>${lab}</dt><dd>${t[k].map(x => LABELS[k][x]).join(", ")}</dd></div>`).join("")
@@ -646,9 +656,7 @@ function renderResult(){
       : `telt niet voor de ranglijst: je speelde deze casus vandaag al in ${S.expert ? "klassiek" : "expert"}`}</span>` : ""}</p>
     ${boostNee() ? `<p class="boostnee">${boostNee()}</p>` : ""}
     ${ontdek && S.mode === "daily" ? ontdekPlaat(t) : ""}
-    ${weetje() ? `<div class="sleutelbox weetje"><span class="caps">Wist je dat?</span><p>${esc(weetje().t)}</p>${weetje().bron ? `<span class="wjbron">Bron: ${esc(weetje().bron)}</span>` : ""}</div>`
-      : curCase().sl ? `<div class="sleutelbox"><span class="caps">Typisch ${esc(lid)}</span><p>${esc(curCase().sl.t)}</p></div>` : ""}
-    <div class="confuse"><span class="caps">Verwar niet met</span><p><b>${esc(xs.n)}.</b> ${S.guesses.includes(t.x) ? "Die soort heb je in deze casus ook geprobeerd. " : ""}${esc(t.t)}</p></div>
+    ${herkenBlok(t, lid)}
     ${bronRij(t)}
     ${(S.newAwards || []).map(k => { const [kind, name] = awardLabel(k); return `<div class="awardnote"><span class="caps">${k.startsWith("W:") ? "Weer compleet" : "Nieuwe " + kind.toLowerCase()}</span><b>${esc(name)}</b></div>`; }).join("")}
     ${S.mode === "duel" ? `<section class="xpblok" id="xpBlok" aria-label="Ervaringspunten" hidden></section>${Duel.vervolg()}` : acties}

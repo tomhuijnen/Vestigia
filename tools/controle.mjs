@@ -211,6 +211,29 @@ if (gelijk.length) INFO(`Identiek kenmerkenprofiel, ook met nevenwaarden (telt i
   }
 }
 
+/* ---------- 4d. verschillen tussen soorten (data/verwar.js) ---------- */
+{
+  const { DUBBEL, PAREN } = laad();
+  const BRON_OK = /^(Zodion|RAVON|Vogelbescherming|De Vlinderstichting|Sovon|BIJ12|EIS)/;
+  const kijk = (wat, p) => {
+    if (!p.t || p.t.length < 40) FOUT(`${wat}: tekst ontbreekt of is te kort`);
+    else { if (p.t.split(/\s+/).length > 45) LETOP(`${wat}: langer dan 45 woorden`); if (/deze (soort|vogel)/i.test(p.t)) FOUT(`${wat}: noem beide soorten bij naam, geen ‘deze soort’`); }
+    if (!BRON_OK.test(p.bron || "")) FOUT(`${wat}: bron ontbreekt of is geen goedgekeurde bron`);
+  };
+  for (const [id, d] of Object.entries(DUBBEL)){
+    if (!BY_ID.has(id)) FOUT(`dubbelganger "${id}" hoort bij geen bestaande soort`);
+    if (!d.n) FOUT(`dubbelganger "${id}": naam ontbreekt`);
+    kijk(`dubbelganger "${id}"`, d);
+  }
+  for (const [k, p] of Object.entries(PAREN)){
+    const [a, b] = k.split("|"), A = BY_ID.get(a), B = BY_ID.get(b);
+    if (!A || !B) { FOUT(`paar "${k}" noemt een onbekende soort`); continue; }
+    if (a >= b) FOUT(`paar "${k}" staat niet op alfabet`);
+    if (A.g !== B.g) FOUT(`paar "${k}": twee verschillende diergroepen`);
+    kijk(`paar "${k}"`, p);
+  }
+}
+
 /* ---------- 5. verraderwoorden ---------- */
 const STOP = new Set(("aan alle als bij dan dat die dit door een eens elke en er een geen het hier hij hun in is je kan langs maar met na naar niet nog of om onder op over tegen tot tussen uit van veel voor waar wat wel zijn ze zich zo zonder ook meer twee drie vier vijf eerste vooral").split(" "));
 const words = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z\s-]/g, " ").split(/\s+/).filter(w => w.length >= 5 && !STOP.has(w) && !V.MONTHS.includes(w));

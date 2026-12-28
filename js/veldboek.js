@@ -555,7 +555,7 @@ function casusSlotBlok(slot, n){
 
 let plateReturn = null;
 function openPlate(n, from){
-  const t = BY_ID.get(n), e = (store.get().dex || {})[n] || {}, xs = BY_ID.get(t.x);
+  const t = BY_ID.get(n), e = (store.get().dex || {})[n] || {}, vm = verwarMet(t);
   /* de casussen die je van deze soort hebt gespeeld; zonder gegevens casus 1 */
   const ks = (e.ks && e.ks.length ? e.ks : [0]).filter(k => t.cs[k]);
   const traits = [["Leefgebied","h"],["Activiteit","a"],["Voedsel","v"],["Verblijf","b"],["Winter","w"]]
@@ -571,7 +571,7 @@ function openPlate(n, from){
     <h3>Status</h3><p><b>${esc(LABELS.r[t.r])}.</b> ${esc(REGIME_INFO[t.r])}</p>
     <h3>Kenmerken</h3><dl class="traits">${traits}</dl>
     ${slot ? casusSlotBlok(slot, ks.length) : ks.map(k => `<h3>Waarnemingen uit ${ks.length > 1 ? "casus " + (k + 1) : "de casus"}</h3><ol class="cl">${t.cs[k].wn.map((c, i) => `<li><span class="caps" style="color:var(--ink-2)">${CLUE_TYPES[i]}</span><br>${esc(c)}</li>`).join("")}</ol>`).join("")}
-    <div class="confuse"><span class="caps">Verwar niet met</span><p><b>${esc(xs.n)}.</b> ${esc(t.t)}</p></div>
+    <div class="confuse"><span class="caps">Verwar niet met</span><p><b>${esc(vm.n)}.</b> ${esc(vm.t)}</p></div>
     ${bronRij(t)}
     <button class="reportbtn" id="repFromPlate">Klopt er iets niet? Meld een fout</button>`;
   plateReturn = from || null;
