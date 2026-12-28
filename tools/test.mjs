@@ -2836,6 +2836,13 @@ const TESTS = [
       await t.app(async () => { await Rapport.open(document.querySelector("[data-rapport]").dataset.rapport, null, r => { r.themas = [0, 1, 0, 1, 0, 1].map(i => Object.assign({}, r.themas[i])); r.groepen = ["ZV", ..."ZRAFBVLK"].map((g, i) => ({ g, spelers: 12, goed: 50 + i })); r.casussen = 12860; return r; }); });
       t.klopt(/Dit zijn de laatste drie van 6/.test(await t.app(() => document.querySelector(".rp-blad").innerText)), "de oudere thema's worden niet genoemd");
       t.klopt(await paginas() === 1, "een vol rapport past niet op één A4");
+      /* de iPhone print 1 px als 1 punt op een vel van ongeveer 558 bij 750 punten; alleen daar verkleint de css het rapport.
+         Chromium kent die regel niet, dus lees de verkleining eruit en meet het volle rapport op dat vel */
+      const zoom = await t.app(() => { for (const s of document.styleSheets) for (const m of s.cssRules) if (m.media) for (const r of m.cssRules) if (/touch-callout/.test(r.conditionText || "")) return +r.cssRules[0].style.zoom; return 1; });
+      await t.page.emulateMedia({ media: "print" }); await t.page.setViewportSize({ width: 558, height: 750 });
+      const hoog = await t.app(zoom => { const b = document.querySelector(".rp-blad"); b.style.zoom = zoom; const h = b.getBoundingClientRect().height; b.style.zoom = ""; return Math.round(h); }, zoom);
+      t.klopt(hoog <= 710, `op de iPhone past een vol rapport niet op één A4: ${hoog} van 750 punten (zoom ${zoom})`);
+      await t.page.emulateMedia({ media: null }); await t.page.setViewportSize({ width: 1366, height: 900 });
       await t.klik("#rpDicht"); await t.klik("[data-rapport]"); await t.page.addStyleTag({ content: "@page{margin:16mm 16mm!important}" }); t.klopt(await paginas() === 1, "met de bredere marges van een printer past het gewone rapport niet op één A4");
       await t.page.emulateMedia({ media: "print" }); t.klopt(await t.app(() => getComputedStyle(document.documentElement).colorScheme === "light" && getComputedStyle(document.documentElement).backgroundColor === "rgb(255, 255, 255)" && getComputedStyle(document.querySelector(".rp-bar")).display === "none"), "de pdf krijgt donkere randen of knoppen");
   } },
