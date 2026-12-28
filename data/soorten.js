@@ -2682,11 +2682,11 @@ const SPECIES = [
   x:"kerkuil",
   t:"Kerkuilbraakballen zijn groter, zwart en glanzend, en bevatten complete muizenschedels. Die van de steenuil zijn klein, grijs en zitten vol insectenresten.",
   cs:[
-    { sl:{ i:3, t:"Een klagend 'kiew' in de schemering, op erven met hoogstammen en knotwilgen. Bij onraad maakt hij knikbewegingen." }, bron:null, wn:[
-      "Achterhoek, maart.",
+    { sl:{ i:3, t:"Een laag, fluitend 'kiew' in de schemering, op erven met hoogstammen en knotwilgen." }, bron:null, wn:[
+      "Achterhoek, april.",
       "Kleinschalig agrarisch landschap met erven.",
       "Hoogstamboomgaarden, knotwilgen en kort begraasde weides.",
-      "Kleine braakballen met keverschildjes; in de schemering een klagend ‘kiew’.",
+      "Kleine braakballen met keverschildjes; in de schemering een laag, fluitend ‘kiew’.",
       "Gele ogen in een platte kop."
     ] },
     { bron:"Vogelbescherming, vogelgids steenuil", sl:{ i:3, t:"Vanaf een lage uitkijkpost, zoals een weidepaal, speurt hij naar muizen, insecten en regenwormen." }, wn:[
@@ -6017,5 +6017,6 @@ const CASUS_VERSIE = {
   "poelkikker#1": 2, "poelkikker#2": 2, "poelkikker#3": 2, "poelkikker#4": 2, "heikikker#1": 2,
   "heikikker#2": 2, "heikikker#3": 2, "heikikker#4": 2, "beekprik#2": 2,
   // duidelijkere waarnemingen (27 december 2026); vijf andere casussen staan hierboven met een hogere versie
-  "grote-vuurvlinder#2": 2, "grote-bosmuis#2": 2, "huisspitsmuis#1": 2, "steenuil#2": 2, "dwergspitsmuis#3": 2
+  "grote-vuurvlinder#2": 2, "grote-bosmuis#2": 2, "huisspitsmuis#1": 2, "steenuil#2": 2, "dwergspitsmuis#3": 2,
+  "steenuil#1": 2  // aangepast 28 december 2026
 };
