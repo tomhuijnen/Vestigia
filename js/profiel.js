@@ -592,7 +592,7 @@ const Profiel = (() => {
     $("pfSaldo").innerHTML = nieuwUi() ? `${w ? w.saldo : "–"}<small>eikels</small>` : saldoHtml(w);      // nieuw: alleen voor schermlezers, dus zonder knop erin
     const geenDb = beschikbaar === false;
     body.innerHTML = nieuwUi() ? profielNieuw(me, w, geenDb) : `
-      <div class="pfkaart">${metLaurier(Levels.mijnRing(avatarSVG(me, "avatar groot", true), "groot"), me, "groot")}<div><h3>${esc(me.name)}</h3><p class="pfsub">${me.subtitle ? esc(me.subtitle) : "Nog geen ondertitel"}</p>${typeof Spelerskaart !== "undefined" && !geenDb ? `<button class="btn line klein" id="pfKaart" type="button" aria-haspopup="dialog">Bekijk je profielkaart</button>` : ""}</div></div>
+      <div class="pfkaart">${metLaurier(Levels.mijnRing(avatarSVG(me, "avatar groot", true), "groot"), me, "groot")}<div><h3 style="--breed:${naamBreedte(me.name)}">${esc(me.name)}</h3><p class="pfsub">${me.subtitle ? esc(me.subtitle) : "Nog geen ondertitel"}</p>${typeof Spelerskaart !== "undefined" && !geenDb ? `<button class="btn line klein" id="pfKaart" type="button" aria-haspopup="dialog">Bekijk je profielkaart</button>` : ""}</div></div>
       ${typeof Apparaat !== "undefined" ? Apparaat.sectie() : ""}
       ${typeof Veld !== "undefined" && Veld.aan() ? `<p class="rankempty"><b>Veldmodus.</b> Zonder internet laden je eikels, de shop en je prestaties niet. Je speelt gewoon verder; alles wordt bijgewerkt zodra je weer online bent.</p>` : ""}
       ${geenDb ? `<p class="rankempty">Eikels, de shop en prestaties komen beschikbaar zodra de database van Vestigia is bijgewerkt.</p>` : `
@@ -669,7 +669,7 @@ const Profiel = (() => {
       <div class="pfkaart"><div class="nw-topo" aria-hidden="true">${typeof Uiterlijk !== "undefined" && Uiterlijk.hoogtelijnen ? Uiterlijk.hoogtelijnen() : ""}</div>
         <button type="button" class="vraag" id="pfVraag" aria-expanded="${uitlegOpen}" aria-controls="pfUitleg" aria-label="Wat zien andere spelers?">?</button>
         ${metLaurier(Levels.mijnRing(avatarSVG(me, "avatar groot", true), "groot"), me, "groot")}
-        <h3>${esc(me.name)}</h3>${me.subtitle || lv ? `<p class="pfsub">${[me.subtitle, lv && lv.rang].filter(Boolean).map(esc).join(" · ")}</p>` : ""}
+        <h3 style="--breed:${naamBreedte(me.name)}">${esc(me.name)}</h3>${me.subtitle || lv ? `<p class="pfsub">${[me.subtitle, lv && lv.rang].filter(Boolean).map(esc).join(" · ")}</p>` : ""}
         ${rest > 0 ? `<p class="nw-xp">Nog ${rest.toLocaleString("nl-NL")} XP tot level ${lv.level + 1}</p>` : ""}</div>
       <p class="vraagwolk" id="pfUitleg"${uitlegOpen ? "" : " hidden"}>Je naam, avatar, ondertitel, lijst en kleur zien andere spelers in de ranglijst en in je leagues. Nieuwe koop je met eikels in de shop. Eikels verdien je met spelen, platen, prestaties en levels. Je saldo wordt steeds opnieuw uitgerekend uit wat je gespeeld hebt, dus het raakt nooit kwijt.</p>
       ${typeof Veld !== "undefined" && Veld.aan() ? `<p class="rankempty"><b>Veldmodus.</b> Zonder internet laden je eikels, de shop en je prestaties niet. Je speelt gewoon verder; alles wordt bijgewerkt zodra je weer online bent.</p>` : ""}

@@ -965,10 +965,10 @@ html.nieuw #rankList.nw-podium > li.podium.me .who b{color:var(--green)}
 
 /* ── Mijn profiel ── */
 html.nieuw #profielView:has(.pfkaart) > .dexhead{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
-html.nieuw #profielView .pfkaart{display:grid; justify-items:center; gap:0; margin:0 0 6px; padding:26px 18px 20px; text-align:center}
+html.nieuw #profielView .pfkaart{display:grid; grid-template-columns:minmax(0,1fr); container-type:inline-size; justify-items:center; gap:0; margin:0 0 6px; padding:26px 18px 20px; text-align:center}
 html.nieuw .pfkaart > *{position:relative} html.nieuw .pfkaart > .nw-topo{position:absolute}
 html.nieuw .pfkaart .nw-topo svg{right:-60px; top:-110px; width:125%; min-width:760px; overflow:visible}
-html.nieuw #profielView .pfkaart h3{margin:14px 0 0; font-family:var(--lees); font-weight:700; font-size:1.9rem; line-height:1.15; overflow-wrap:anywhere}
+html.nieuw #profielView .pfkaart h3{margin:14px 0 0; font-family:var(--lees); font-weight:700; font-size:min(1.9rem, calc(100cqi / var(--breed, 8))); line-height:1.15; overflow-wrap:anywhere}
 html.nieuw #profielView .pfkaart .pfsub{margin:4px 0 0; font-family:var(--body); font-style:normal; font-weight:700; font-size:1rem}
 html.nieuw .pfkaart .nw-xp{margin:6px 0 0; font-size:.9rem; font-weight:700; color:var(--wit-5)}
 html.nieuw .pfkaart .vraag{position:absolute; right:12px; top:12px; border-color:var(--wit-4); color:var(--wit)}

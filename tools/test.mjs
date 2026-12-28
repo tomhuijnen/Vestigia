@@ -1889,6 +1889,40 @@ const TESTS = [
       db.weg = false; db.log.length = 0; await t.app(() => online.syncSoon()); await t.wacht(3000);
       t.klopt(db.prog && db.prog.dexId.das && db.log.indexOf("save_progress begin") > db.log.indexOf("submit_games"), "na de verbinding komt niet eerst het spel en dan de voortgang: " + db.log.join(", "));
   } },
+  { naam: "lange-spelersnaam-past", op: ["telefoon", "laptop"], kern: true, stappen: async t => {
+      /* rij 310: 20 tekens zonder spatie, de langste die kan */
+      const NAAM = "WWWWWWWWWWWWWWWWWWWW", P = { id: "11111111-1111-4111-8111-111111111111", key: "a".repeat(64), name: NAAM };
+      const rij = (name, points) => ({ name, points, won: 1, played: 1, tries: 1, clues: 1, expert: true });
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
+        const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, geef = d => r.fulfill({ contentType: "application/json", headers: kop, body: JSON.stringify(d) });
+        if (r.request().method() === "OPTIONS") return geef({});
+        const fn = r.request().url().split("/rpc/")[1];
+        if (/^leaderboard/.test(fn)) return geef([rij("Aa", 900), rij("Bb", 800), rij("Cc", 700), rij(NAAM, 600), rij("MMMMMMMMMMMMMMMMMMMM", 500)]);
+        if (fn === "player_name") return geef(NAAM);
+        if (fn === "get_progress") return geef(null);
+        if (fn === "wallet") return geef({ saldo: 5, verdiend: 5 });
+        if (fn === "save_progress" || fn === "submit_games") return geef(null);
+        return geef([]);
+      });
+      await t.app(P => { localStorage.setItem("vestigia:player", JSON.stringify(P)); localStorage.setItem("vestigia:codeBewaard", "1"); }, P);
+      const breed = t.page.viewportSize().width < 700 ? [320, 360, 390] : [t.page.viewportSize().width];
+      for (const donker of [false, true]) for (const br of breed){
+        await t.page.setViewportSize({ width: br, height: 800 });
+        await t.page.reload({ waitUntil: "load" }); await t.wacht(1200); await t.sluitPopups();
+        await t.app(donker => { document.documentElement.classList.toggle("donker", donker); showRank("week"); }, donker);
+        await t.wacht(1500); await t.sluitPopups();
+        const fout = await t.app(() => [...document.querySelectorAll("#rankList > li[data-n]")].filter(li => !li.classList.contains("podium")).flatMap(li => {
+          const b = li.querySelector(".who b"), pts = li.querySelector(".pts"), r = document.createRange(); r.selectNodeContents(b);
+          const w = li.querySelector(".who").getBoundingClientRect(), zicht = Math.min(r.getBoundingClientRect().right, getComputedStyle(b).overflow === "hidden" ? b.getBoundingClientRect().right : 1e9);
+          return zicht > pts.getBoundingClientRect().left - 2 || pts.getBoundingClientRect().right > li.getBoundingClientRect().right || zicht > w.right + 1 ? [b.textContent] : [];
+        }));
+        t.klopt(await t.app(() => document.querySelectorAll("#rankList > li[data-n]:not(.podium)").length === 2), "de ranglijst staat er niet");
+        t.klopt(!fout.length, `${br}px${donker ? " donker" : ""}: naam loopt onder de punten: ${fout}`);
+        await t.app(() => showProfiel()); await t.wacht(1500); await t.sluitPopups();
+        const regels = await t.app(() => [...document.querySelectorAll("#profielView .pfkaart h3")].map(h => Math.round(h.offsetHeight / parseFloat(getComputedStyle(h).lineHeight)) + (h.scrollWidth > h.clientWidth + 1 ? 10 : 0)));
+        t.klopt(regels.length === 1 && regels[0] === 1, `${br}px${donker ? " donker" : ""}: de naam in Mijn profiel staat niet op één regel (${regels})`);
+      }
+  } },
   { naam: "soortencheck-met-server", op: ["telefoon"], datum: "2027-01-22T10:00:00", stappen: async t => {
       const log = []; let uit = false, getoond = 0;
       await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
