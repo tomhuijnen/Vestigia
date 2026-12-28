@@ -2008,6 +2008,18 @@ const TESTS = [
       await t.klik("#pfTerug"); await t.page.waitForFunction(() => typeof online !== "undefined" && (online.player() || {}).name === "Speler A"); await t.wacht(3500);
       const w = await db.nu(); t.klopt(w.dex.split(",").includes("das") && !w.dex.includes("egel"), "terugwisselen klopt niet: " + JSON.stringify(w));
   } },
+  /* twee tabbladen: in het ene wissel je van speler, in het andere stond nog een halve casus van de vorige */
+  { naam: "wisselen-tweede-tabblad", kern: true, op: ["telefoon"], stappen: async t => {
+      const db = await tweeSpelers(t); await db.speelAls(SP.A, ["das"]); await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups(); const B = db[SP.B.id];
+      const twee = await t.page.context().newPage(); await twee.goto(t.page.url(), { waitUntil: "load" }); await twee.waitForTimeout(2500);
+      await twee.evaluate(() => submitGuess(KIESBAAR.find(s => s.id !== S.target && !isTwin(s.id)).id));
+      await twee.waitForTimeout(600); t.klopt(await twee.evaluate(() => S.guesses.length) === 1, "de gok van speler A kwam niet aan");
+      await t.app(() => Apparaat.invoer()); await t.page.fill("#apIn", "ABC234"); await t.klik("#apGo"); await t.wacht(300); await t.klik("#apGo");
+      await t.page.waitForFunction(() => typeof online !== "undefined" && (online.player() || {}).name === "Speler B"); await t.wacht(3500);
+      t.klopt(await twee.evaluate(() => S.guesses.length) === 0, "het tweede tabblad speelt verder met de casus van speler A");
+      t.klopt((await db.nu()).dex === "egel" && !B.dagen.length && !B.spellen.length, "speler B kreeg iets van speler A: " + JSON.stringify([await db.nu(), B.dagen, B.spellen]));
+      await twee.close();
+  } },
   /* de app op het iPhone-beginscherm start elke keer op hetzelfde adres, met dezelfde code */
   { naam: "beginscherm-code-komt-niet-terug", kern: true, op: ["telefoon"], stappen: async t => {
       const adres = t.page.url().split("?")[0] + "?koppel=ABC234"; await tweeSpelers(t); await alsIphoneApp(t); await t.app(() => localStorage.clear());

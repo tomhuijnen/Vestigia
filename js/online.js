@@ -6,7 +6,8 @@ const online = (() => {
   const enabled = !!(CFG.supabaseUrl && CFG.supabaseKey);
   const PKEY = "vestigia:player";
   const player = () => { try { return JSON.parse(localStorage.getItem(PKEY)); } catch(e){ return null; } };
-  const setPlayer = p => { try { p ? localStorage.setItem(PKEY, JSON.stringify(p)) : localStorage.removeItem(PKEY); } catch(e){} };
+  let hierSpeelt = (player() || {}).id || null;                 // de speler in het geheugen van dit tabblad (andereSpelerHier)
+  const setPlayer = p => { hierSpeelt = p ? p.id : null; try { p ? localStorage.setItem(PKEY, JSON.stringify(p)) : localStorage.removeItem(PKEY); } catch(e){} };
   /* Koppeling zonder naam: een verborgen account (niet in de ranglijst) waarmee je apparaten gelijk blijven.
      account() = het account waarmee gesynchroniseerd wordt: je spelersnaam, anders de koppeling. */
   const KKEY = "vestigia:sync";
@@ -185,6 +186,16 @@ const online = (() => {
       return m && p && m[1] !== p.id ? { name: v.name, id: m[1], key: m[2] } : null;
     } catch(e){ return null; }
   }
+  /* Vestigia staat ook in een ander tabblad open en daar is van speler gewisseld: dit tabblad heeft de casus van de vorige speler nog in
+     zijn geheugen en zou die bij de nieuwe bewaren. Dus niets meer opslaan en opnieuw laden. */
+  function andereSpelerHier(){
+    const nu = (player() || {}).id || null;
+    if (!nu || nu === hierSpeelt || (typeof Account !== "undefined" && Account.dicht())) return;
+    if (!hierSpeelt){ hierSpeelt = nu; return; }            // hier speelde nog niemand met een naam
+    schrijfstop(); location.reload();
+  }
+  window.addEventListener("storage", e => { if (e.key === PKEY) andereSpelerHier(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") andereSpelerHier(); });
   function wisselMelding(){ try { const t = sessionStorage.getItem(WISSELTOAST); if (t){ sessionStorage.removeItem(WISSELTOAST); toast(t, { duur: 5000 }); } } catch(e){} }
   function syncSoon(){
     if (!enabled || !account()) return;

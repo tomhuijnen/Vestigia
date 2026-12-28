@@ -85,7 +85,7 @@ Casussen voor het spelersduel: de server kiest ze uit de tabel `duel_casussen`. 
 
 - `node tools/test.mjs dagcasus` draait alleen de tests met ‘dagcasus’ in de naam; `--lijst` toont alle namen.
 - `node tools/test.mjs --beelden` bewaart ook schermafbeeldingen in `test-uit/` (staat niet in git), om zelf na te kijken.
-- GitHub verdeelt de tests over 3 machines (`--deel=1/3`, `2/3`, `3/3`). Samen is dat de hele testset.
+- GitHub verdeelt de tests over 4 machines (`--deel=1/4` t/m `4/4`). Samen is dat de hele testset.
 - De tests praten **nooit** met Supabase: alle verzoeken naar de database worden geblokkeerd, en de datum staat vast (`VANDAAG` bovenin het script).
 - `node tools/casusversie.mjs` vergelijkt de casussen met main en faalt als een tekst veranderde zonder hogere `CASUS_VERSIE`; GitHub draait dit bij elke PR. Alleen een tikfout? Zet `Tikfout: soort#nummer` in een commit.
 - `node tools/casus.mjs soort nummer --zoek=woord` toont alles wat bij een casus hoort en waar een woord nog meer staat.

@@ -10,14 +10,14 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
-    # update 229: de testset is over 3 machines verdeeld, die tegelijk draaien. Faalt er één, dan lopen de andere door.
-    name: test (deel ${{ matrix.deel }} van 3)
+    # update 229: de testset is over 4 machines verdeeld, die tegelijk draaien. Faalt er één, dan lopen de andere door.
+    name: test (deel ${{ matrix.deel }} van 4)
     strategy:
       fail-fast: false
       matrix:
-        deel: [1, 2, 3]
+        deel: [1, 2, 3, 4]
     runs-on: ubuntu-latest
-    timeout-minutes: 25          # per deel rond de 10 minuten
+    timeout-minutes: 25          # per deel rond de 18 minuten
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,7 +47,7 @@ jobs:
         if: github.event_name == 'pull_request' && matrix.deel == 1
         run: node tools/casusversie.mjs "origin/${{ github.base_ref }}"
       - name: Tests in de browser
-        run: NPM_GLOBAL="$(npm root -g)" node tools/test.mjs --beelden --deel=${{ matrix.deel }}/3
+        run: NPM_GLOBAL="$(npm root -g)" node tools/test.mjs --beelden --deel=${{ matrix.deel }}/4
       - name: Schermafbeeldingen bewaren
         if: always()
         uses: actions/upload-artifact@v4
