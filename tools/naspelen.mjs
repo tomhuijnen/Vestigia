@@ -21,7 +21,7 @@ export async function wereld({ datum = "2027-02-15T09:00:00+01:00", db = true } 
   const { chromium } = playwright(), web = await webserver(), browser = await chromium.launch();
   let nu = Date.parse(datum); const server = db ? await nepserver(nu) : null, toestellen = [], verslag = [];
   const w = {
-    server, verslag, nu: () => nu,
+    toestellen, server, verslag, nu: () => nu,
     zeg: (soort, tekst) => { verslag.push({ soort, tekst }); console.log({ goed: "  ✓ ", mis: "  ✗ ", let: "  ! ", stap: "\n" }[soort] + tekst); },
     klopt: (ok, tekst) => (w.zeg(ok ? "goed" : "mis", tekst), !!ok),
     /* de klok van alle toestellen en de database vooruit */
@@ -31,7 +31,8 @@ export async function wereld({ datum = "2027-02-15T09:00:00+01:00", db = true } 
       const ctx = await browser.newContext({ ...APPARATEN[vorm], colorScheme: donker ? "dark" : "light", locale: "nl-NL", timezoneId: "Europe/Amsterdam", serviceWorkers: "block", ...(iphoneApp ? { userAgent: IPHONE } : {}) });
       if (iphoneApp) await ctx.addInitScript(() => Object.defineProperty(navigator, "standalone", { get: () => true }));
       /* config: schakelaars die in de echte app nog uit staan, zoals { inloggen: true, organisatie: true } */
-      if (config) await ctx.route(/\/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(ROOT, "config.js"), "utf8") + `\nObject.assign(window.VESTIGIA_CONFIG, ${JSON.stringify(config)});` }));
+      /* en altijd een adres dat niet bestaat: valt een verzoek bij het sluiten buiten de route, dan gaat het nooit naar de echte database */
+      await ctx.route(/\/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.join(ROOT, "config.js"), "utf8") + `\nObject.assign(window.VESTIGIA_CONFIG, ${JSON.stringify({ supabaseUrl: "https://nep.supabase.co", ...config })});` }));
       await ctx.route(/supabase\.co/, r => server ? server.route(r) : r.abort("internetdisconnected"));
       const t = {
         naam, ctx, page: null,
@@ -62,6 +63,7 @@ export async function wereld({ datum = "2027-02-15T09:00:00+01:00", db = true } 
         /* dagcasus spelen met zoveel missers; het verslag noemt de soort niet */
         dagcasus: async (missers = 1) => {
           if (await t.page.locator(".overlay:visible, .pop:visible, #wachtPop:visible").count()) await t.onderbrekingen();       // iets kwam pas laat in beeld
+          await t.app(() => { if (VIEW !== "game") goDaily(); });      // een melding kan naar Mijn profiel leiden
           for (let i = 0; i < missers; i++) await t.gok(await t.app(n => KIESBAAR.filter(s => s.id !== S.target && !isTwin(s.id) && !S.guesses.includes(s.id))[n * 7 + 3].n, i));
           await t.gok(await t.app(() => BY_ID.get(S.target).n)); await t.wacht(1800);
           const s = await t.app(() => ({ mode: S.mode, status: S.status }));
@@ -202,6 +204,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href){
   const f = /\.mjs$/.test(naam) ? (await import(pathToFileURL(path.resolve(naam)).href)).default : SCENARIOS[naam] && SCENARIOS[naam][1];
   if (!f){ console.error(`Scenario ‘${naam}’ bestaat niet`); process.exit(1); }
   const w = await wereld({ datum: optie("datum") ? optie("datum") + "T09:00:00+01:00" : undefined, db: optie("db") !== "nee" });
-  try { await f(w); } catch(e){ w.zeg("mis", "gestopt: " + String(e.message || e).split("\n").slice(0, 3).join(" ")); }
+  try { await f(w); } catch(e){ for (const t of w.toestellen) if (t.page) await t.beeld("gestopt").catch(() => {}); w.zeg("mis", "gestopt: " + String(e.message || e).split("\n").slice(0, 3).join(" ")); }
   process.exit(await w.klaar() ? 1 : 0);
 }
