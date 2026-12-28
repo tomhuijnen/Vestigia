@@ -83,6 +83,10 @@ Casussen voor het spelersduel: de server kiest ze uit de tabel `duel_casussen`. 
 - `node tools/test.mjs --beelden` bewaart ook schermafbeeldingen in `test-uit/` (staat niet in git), om zelf na te kijken.
 - GitHub verdeelt de tests over 3 machines (`--deel=1/3`, `2/3`, `3/3`). Samen is dat de hele testset.
 - De tests praten **nooit** met Supabase: alle verzoeken naar de database worden geblokkeerd, en de datum staat vast (`VANDAAG` bovenin het script).
+- `node tools/casusversie.mjs` vergelijkt de casussen met main en faalt als een tekst veranderde zonder hogere `CASUS_VERSIE`; GitHub draait dit bij elke PR. Alleen een tikfout? Zet `Tikfout: soort#nummer` in een commit.
+- `node tools/casus.mjs soort nummer --zoek=woord` toont alles wat bij een casus hoort en waar een woord nog meer staat.
+- `node tools/naspelen.mjs` speelt een situatie over meerdere dagen en apparaten na, met een lokale database en nepspelers (`tools/nepserver.mjs`).
+- `node tools/schermen.mjs` maakt vaste schermafbeeldingen (telefoon en laptop, licht en donker); `--tegen=origin/main` toont alleen wat anders is.
 - Iets nieuws gebouwd? Zet er een test bij in `TESTS` onderaan `tools/test.mjs`; de uitleg staat bovenin het bestand. Een fout die een speler vond, krijgt een test die hem nabootst (zoals `oefenen-na-dagcasus-geen-oude-uitslag` voor update 111).
 - Nodig: Node en Playwright (`npm i -g playwright`, eenmalig `npx playwright install chromium`).
 - Op GitHub draaien de controle en de tests vanzelf bij elke pull request (`.github/workflows/test.yml`); de schermafbeeldingen staan dan bij die run onder ‘Artifacts’.
