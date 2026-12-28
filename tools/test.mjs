@@ -2719,11 +2719,18 @@ const TESTS = [
       await t.klik("#menuBtn"); await t.beeld("menu"); await t.klik("#menuOrg");
       await t.zie("#orgKennis"); await t.beeld("overzicht");
       const tekst = await t.app(() => $("orgBody").innerText);
+      const kennis = await t.app(() => $("orgKennis").innerText.replace(/\s+/g, " "));
+      t.klopt(/‘Goed’ is: gevonden binnen vijf pogingen/.test(kennis) && /Vleermuizen 8 spelers na 4,1 waarnemingen 49%/.test(kennis) && /Overige zoogdieren 12 spelers na 3,1 waarnemingen/.test(kennis) && /Het meest te winnen bij vleermuizen en vlinders/.test(kennis) && !/ Zoogdieren/.test(kennis), "kennis per soortgroep klopt niet: " + kennis);
+      t.klopt(/Lastigste soortgroep: vleermuizen/.test(tekst) && /alleen de eerste keer dat iemand hem speelt/.test(tekst), "de kaart of de uitleg bij het thema klopt niet");
       t.klopt(/9 van 12/.test(tekst) && /Nog te weinig spelers: libellen, kevers/.test(tekst) && /Onze week in Vestigia, 11 januari t\/m 17 januari/.test(tekst), "overzicht klopt niet: " + tekst.slice(0, 900));
       t.klopt(!/undefined|NaN|null/.test(tekst), "er staat iets leegs in het overzicht");
       await t.app(() => $("orgKennis").scrollIntoView()); await t.beeld("overzicht-kennis"); await t.app(() => $("orgEffect").scrollIntoView()); await t.beeld("overzicht-onder");
       await t.klik('#orgTabs [data-t="instellen"]'); await t.zie("#orgStop"); await t.beeld("instellen");
-      await t.app(() => document.querySelector(".orgknoppen").scrollIntoView()); await t.beeld("instellen-onder");
+      /* alleen de drie standen en het focusthema; de vijf losse knoppen achter ‘Meer’ */
+      t.klopt(await t.app(() => document.querySelectorAll("[data-stand]").length === 3 && !document.querySelector("[data-knop]") && $("orgMeer").getAttribute("aria-expanded") === "false" && !/af van de stand/.test($("orgMeer").innerText)), "de losse knoppen staan niet achter ‘Meer’");
+      await t.klik("#orgMeer"); t.klopt(await t.app(() => document.querySelectorAll("[data-knop]").length === 5 && document.activeElement === $("orgMeer")), "‘Meer’ toont de vijf knoppen niet");
+      await t.klik('[data-knop="duels"]'); t.klopt(await t.app(() => /1 knop wijkt af van de stand/.test($("orgMeer").innerText) && !!document.querySelector("[data-knop]")), "een aangepaste knop is bij ‘Meer’ niet te zien, of ‘Meer’ klapt dicht");
+      await t.klik('[data-knop="duels"]'); await t.app(() => $("orgLos").scrollIntoView()); await t.beeld("instellen-onder");
       await t.klik('[data-stand="rustig"]'); await t.zie("#orgToch"); await t.beeld("rustig-vraag");
       await t.klik("#orgBlijf"); t.klopt(await t.app(() => $("leaguePop").hidden && document.querySelector('[data-stand="standaard"]').getAttribute("aria-checked") === "true"), "‘Houd Standaard’ veranderde toch iets");
       await t.klik('[data-stand="rustig"]'); await t.klik("#orgToch");
@@ -2826,7 +2833,7 @@ const TESTS = [
       await t.app(() => { Org.data().naam = "Stichting Samenwerkende Terreinbeheerders Noordoost-Brabant"; Org.toon(); }); await t.zie("[data-rapport]");
       const paginas = async () => { const b = await t.page.pdf({ preferCSSPageSize: true, printBackground: true }); return (b.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length; };
       await t.klik("[data-rapport]"); t.klopt(await paginas() === 1, "het gewone rapport past niet op één A4"); await t.klik("#rpDicht");
-      await t.app(async () => { await Rapport.open(document.querySelector("[data-rapport]").dataset.rapport, null, r => { r.themas = [0, 1, 0, 1, 0, 1].map(i => Object.assign({}, r.themas[i])); r.groepen = [..."ZRAFBVLK"].map((g, i) => ({ g, spelers: 12, goed: 50 + i })); r.casussen = 12860; return r; }); });
+      await t.app(async () => { await Rapport.open(document.querySelector("[data-rapport]").dataset.rapport, null, r => { r.themas = [0, 1, 0, 1, 0, 1].map(i => Object.assign({}, r.themas[i])); r.groepen = ["ZV", ..."ZRAFBVLK"].map((g, i) => ({ g, spelers: 12, goed: 50 + i })); r.casussen = 12860; return r; }); });
       t.klopt(/Dit zijn de laatste drie van 6/.test(await t.app(() => document.querySelector(".rp-blad").innerText)), "de oudere thema's worden niet genoemd");
       t.klopt(await paginas() === 1, "een vol rapport past niet op één A4");
       await t.klik("#rpDicht"); await t.klik("[data-rapport]"); await t.page.addStyleTag({ content: "@page{margin:16mm 16mm!important}" }); t.klopt(await paginas() === 1, "met de bredere marges van een printer past het gewone rapport niet op één A4");
@@ -2840,9 +2847,22 @@ const TESTS = [
   } },
   /* het advies noemt alleen thema's die een manager echt kan kiezen */
   { naam: "organisatie-rapport-advies", url: "?org=demo&uiterlijk=nieuw", op: ["telefoon"], stappen: async t => {
-      const zin = laag => t.app(async laag => { await Rapport.open("2026-10-05", null, r => { r.groepen = ["Z", "B", "V", "L", "K", "R", "A", "F"].map(g => ({ g, spelers: 9, goed: g === laag ? 40 : 80 })); return r; }); const x = document.querySelector(".rp-tip li").textContent; Rapport.sluit(); return x; }, laag);
-      for (const [g, hoort] of [["Z", /zoogdieren.*vleermuizen, marterachtigen of knaagdieren/], ["B", /vogels.*roofvogels, uilen of zangvogels/], ["V", /^Kies vlinders als focusthema/], ["F", /^Kies vissen als focusthema/], ["K", /kevers.*geen focusthema.*oefenen/i]]){ const z = await zin(g); t.klopt(hoort.test(z), `advies bij ${g}: ${z}`); }
+      const zin = laag => t.app(async laag => { await Rapport.open("2026-10-05", null, r => { r.groepen = ["ZV", "Z", "B", "V", "L", "K", "R", "A", "F"].map(g => ({ g, spelers: 9, goed: g === laag ? 40 : 80 })); return r; }); const x = document.querySelector(".rp-tip li").textContent; Rapport.sluit(); return x; }, laag);
+      for (const [g, hoort] of [["ZV", /^Kies vleermuizen als focusthema/], ["Z", /overige zoogdieren.*zoals marterachtigen of knaagdieren/], ["B", /vogels.*roofvogels, uilen of zangvogels/], ["V", /^Kies vlinders als focusthema/], ["F", /^Kies vissen als focusthema/], ["K", /kevers.*geen focusthema.*oefenen/i]]){ const z = await zin(g); t.klopt(hoort.test(z), `advies bij ${g}: ${z}`); }
   } },
+  /* een rapport dat vóór de splitsing is vastgelegd, ziet er uit als toen: ‘Zoogdieren’ met de vleermuizen erin */
+  { naam: "organisatie-rapport-oud", url: "?org=demo&uiterlijk=nieuw", op: ["telefoon"], stappen: async t => {
+      const x = await t.app(async () => { await Rapport.open("2026-10-05", null, r => { delete r.indeling; r.groepen = [{ g: "Z", spelers: 12, goed: 40 }, { g: "B", spelers: 9, goed: 80 }, { g: "A", spelers: 9, goed: 70 }]; return r; }); return document.querySelector(".rp-blad").textContent.replace(/\s+/g, " "); });
+      t.klopt(/meest te winnen bij zoogdieren/.test(x) && /zoals vleermuizen, marterachtigen of knaagdieren/.test(x) && /dat goed werd opgelost/.test(x) && !/Overige|vijf pogingen|eerste keer/.test(x), "een oud rapport is veranderd: " + x);
+  } },
+  /* het voorbeeld: overzicht en ledenlijst tellen dezelfde leden */
+  ...["", "&klein=1"].map(q => ({ naam: "organisatie-leden-gelijk" + (q && "-klein"), url: "?org=demo" + q, op: ["telefoon"], stappen: async t => {
+      await t.app(() => Org.toon()); await t.zie("#orgActief");
+      const boven = await t.app(() => +/\d+ van (\d+)/.exec($("orgActief").innerText)[1]);
+      await t.klik('#orgTabs [data-t="leden"]'); await t.zie("#ndLeden");
+      const rijen = await t.app(() => $("ndLeden").querySelectorAll("li").length);
+      t.klopt(boven === (q ? 3 : 12) && rijen === boven, `overzicht zegt ${boven} leden, de lijst toont er ${rijen}`);
+  } })),
   /* alle breedtes van een telefoon: de weken blijven binnen de kaart, even breed, en de datums raken elkaar niet */
   { naam: "organisatie-weekgrafiek-smal", url: "?org=demo&uiterlijk=nieuw", op: ["telefoon"], stappen: async t => {
       await t.app(() => Org.toon()); await t.zie(".orgweken");

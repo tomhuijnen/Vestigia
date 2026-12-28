@@ -5,6 +5,7 @@
      Een kwartaal bestaat uit hele weken: van de eerste maandag in het kwartaal tot en met de zondag vóór de eerste maandag van het volgende.
      Het is er pas als het kwartaal voorbij is. Alleen groepscijfers; scores vanaf 5 spelers (dat bewaakt de server).
    - Het papier is altijd licht, ook als de app donker staat. Bewaren als pdf gaat via het printvenster van het toestel.
+   - Nieuwe rapporten (indeling 2, SQL 125) hebben vleermuizen als eigen groep. Een rapport van vóór die tijd ziet er precies zo uit als toen.
    - Leerwinst staat er pas in als de server hem meegeeft: genoeg spelers die de check aan het begin én aan het eind deden.
    Voorbeeld: ?org=demo, tab Overzicht; met &klein=1 zijn er te weinig spelers voor scores. */
 "use strict";
@@ -55,10 +56,11 @@ const Rapport = (() => {
   }
   function kennis(r){
     const z = r.groepen.filter(g => g.goed !== undefined).slice().sort((a, b) => b.goed - a.goed);
+    const nieuw = r.indeling === 2, naam = g => Org.groepNaam(g, nieuw), alle = Object.keys(GROUPS).length + (nieuw ? 1 : 0);
     return `<section><h2>Welke soortgroepen gaan goed?</h2>
-      ${z.length ? `${z.length > 2 ? `<p>Het sterkst in <b>${GROUPS[z[0].g].toLowerCase()}</b>. Het meest te winnen bij <b>${GROUPS[z[z.length - 1].g].toLowerCase()}</b>.</p>` : ""}
-      <ul class="rp-groepen">${z.map(g => `<li><span>${GROUPS[g.g]}</span>${balk(g.goed)}<b>${g.goed}%</b><small>${spelers(g.spelers)}</small></li>`).join("")}</ul>
-      <p class="rp-klein">Deel van de casussen dat goed werd opgelost.${z.length < Object.keys(GROUPS).length ? ` Een groep staat erbij vanaf ${r.drempel} spelers.` : ""}</p>`
+      ${z.length ? `${z.length > 2 ? `<p>Het sterkst in <b>${naam(z[0].g).toLowerCase()}</b>. Het meest te winnen bij <b>${naam(z[z.length - 1].g).toLowerCase()}</b>.</p>` : ""}
+      <ul class="rp-groepen">${z.map(g => `<li><span>${naam(g.g)}</span>${balk(g.goed)}<b>${g.goed}%</b><small>${spelers(g.spelers)}</small></li>`).join("")}</ul>
+      <p class="rp-klein">${nieuw ? "Deel van de casussen dat binnen vijf pogingen werd gevonden." : "Deel van de casussen dat goed werd opgelost."}${z.length < alle ? ` Een groep staat erbij vanaf ${r.drempel} spelers.` : ""}</p>`
       : `<p>Er waren te weinig spelers voor scores. Een score verschijnt pas vanaf ${r.drempel} spelers, zodat niemand te herkennen is.</p>`}</section>`;
   }
   function themas(r){
@@ -68,7 +70,7 @@ const Rapport = (() => {
       <p>Een focusthema is een groep soorten die een of twee weken vaker langskomt bij het oefenen.</p>
       <table class="rp-themas"><thead><tr><th>Thema</th><th>Geoefend</th><th>Goed ervoor</th><th>Goed tijdens</th></tr></thead><tbody>${laatste.map(t => `<tr><td><b>${esc(t.naam)}</b><small>${lang(t.van)} t/m ${lang(t.tot)}</small></td>
         ${t.teller === undefined ? `<td colspan="3" class="rp-weinig">te weinig spelers voor cijfers</td>` : `<td>${t.teller} ${t.teller === 1 ? "casus" : "casussen"}</td>`}${t.teller === undefined ? "" : t.na !== undefined ? `<td>${t.voor}%<small>${spelers(t.spelers_voor)}</small></td><td><b>${t.na}%</b><small>${spelers(t.spelers_na)}</small></td>` : `<td colspan="2" class="rp-weinig">te weinig spelers voor een score</td>`}</tr>`).join("")}</tbody></table>
-      <p class="rp-klein">${meer ? `Dit zijn de laatste drie van ${r.themas.length}. ` : ""}${laatste.some(t => t.na !== undefined) ? "Een aanwijzing, want het zijn niet precies dezelfde spelers en casussen." : ""}</p></section>`;
+      <p class="rp-klein">${meer ? `Dit zijn de laatste drie van ${r.themas.length}. ` : ""}${laatste.some(t => t.na !== undefined) ? (r.indeling === 2 ? "Elke casus telt alleen de eerste keer. " : "") + "Een aanwijzing, want het zijn niet precies dezelfde spelers en casussen." : ""}</p></section>`;
   }
   function leerwinst(r){
     const l = r.leerwinst; if (!l) return "";
@@ -79,9 +81,9 @@ const Rapport = (() => {
   /* welke focusthema’s er per soortgroep zijn (tabel organisatie_themas); true = het thema heet net als de groep, kevers hebben er geen */
   const THEMAS = { Z: "vleermuizen, marterachtigen of knaagdieren", B: "roofvogels, uilen of zangvogels", V: true, L: true, A: true, R: true, F: true };
   function tip(r){
-    const z = r.groepen.filter(g => g.goed !== undefined).sort((a, b) => a.goed - b.goed);
+    const nieuw = r.indeling === 2, themasVan = nieuw ? Object.assign({}, THEMAS, { Z: "marterachtigen of knaagdieren", ZV: true }) : THEMAS, z = r.groepen.filter(g => g.goed !== undefined).sort((a, b) => a.goed - b.goed);
     const t = [];
-    if (z.length > 2){ const g = GROUPS[z[0].g].toLowerCase(), th = THEMAS[z[0].g];
+    if (z.length > 2){ const g = Org.groepNaam(z[0].g, nieuw).toLowerCase(), th = themasVan[z[0].g];
       t.push(!th ? `Bij ${g} is het meest te winnen. Daar is geen focusthema voor, maar je kunt ze wel als groep oefenen.`
         : th === true ? `Kies ${g} als focusthema: daar is het meest te winnen.` : `Bij ${g} is het meest te winnen. Kies daarvoor een focusthema, zoals ${th}.`); }
     if (r.leden && r.gemiddeld < r.leden / 2) t.push("Speel samen een dagcasus aan het begin van een teamoverleg. Dan doen er meestal weer meer mensen mee.");

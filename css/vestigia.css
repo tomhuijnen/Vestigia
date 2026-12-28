@@ -2027,7 +2027,7 @@ html.donker .bel.spelersduel:not(.later) .bol{box-shadow:0 6px 18px rgba(0,0,0,.
 .wkdelta.op{background:#e3f3e6; color:#2e6b43}
 .wkdelta.af{background:#f6e6df; color:#9a4a2c}
 .wkdelta.gelijk{background:var(--none); color:var(--ink-2)}
-.orgdag .sr, .wkdelta .sr, .wkmeer .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+.orgdag .sr, .wkdelta .sr, .wkmeer .sr, .orggroepen .sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 .wkmeer{justify-self:start; margin:-2px 0 0 4px; font-size:.9rem}
 .wkkroonnoot, .wkuitleg{margin:0; text-align:left; width:100%}
 .wkkroonnoot .lgkroon{display:inline-block; width:18px; height:12px; vertical-align:-1px; margin-right:4px}
@@ -3419,6 +3419,8 @@ html.donker .verhuisbalk{background:#18241d}
 .orggroepen .og-n{font-weight:700; line-height:1.2}
 .orggroepen .og-n small{display:block; font-weight:500; font-size:.8rem; color:var(--ink-2)}
 .orggroepen b{text-align:right; font-variant-numeric:tabular-nums}
+.orggroepen .og-mid{display:grid; gap:3px; min-width:0}
+.orggroepen .og-mid small{font-size:.8rem; line-height:1.2; color:var(--ink-2); white-space:nowrap}
 .orgeffect{display:flex; align-items:center; gap:18px}
 .orgeffect > i{font-style:normal; font-size:1.5rem; color:var(--ink-2)}
 .orgeffect b{display:block; font-family:var(--display); font-size:1.7rem; font-weight:900; line-height:1.1}
@@ -3432,6 +3434,10 @@ html.donker .verhuisbalk{background:#18241d}
 .orgstand[aria-checked="true"]{border-color:var(--green); background:var(--mint)}
 .orgstand[aria-checked="true"]::before{border:6px solid var(--green)}
 .orgstand:focus-visible,.orgknoppen button:focus-visible{outline:3px solid var(--green); outline-offset:2px}
+.orgmeer{all:unset; box-sizing:border-box; width:100%; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:48px; margin-top:16px; padding:10px 18px; border-block:1px solid var(--rule); font-weight:800}
+.orgmeer small{display:block; font-weight:500; font-size:.85rem; color:var(--ink-2)}
+.orgmeer svg{flex:none} .orgmeer[aria-expanded="true"] svg{transform:rotate(180deg)}
+.orgmeer:focus-visible{outline:3px solid var(--green); outline-offset:2px}
 .orgknoppen{display:grid}
 .orgknoppen button{all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 0; border-top:1px solid var(--rule); font-weight:700}
 .orgknoppen button:first-child{border-top:0}
@@ -3527,7 +3533,7 @@ html.nieuw .mh-bar:has(> .orgkop) .mh-title{margin-right:0 !important}
   .met-rapport .rapport{position:static; overflow:visible; padding:0; background:none} .rp-bar,.rp-hulp{display:none}
   .rp-blad{max-width:none; padding:0; box-shadow:none; font-size:10.5pt; line-height:1.38; -webkit-print-color-adjust:exact; print-color-adjust:exact}
   .rp-blad section{margin-top:11px} .rp-twee{display:grid; grid-template-columns:1fr 1fr; gap:28px}
-  .rp-blad h1{margin-top:12px; font-size:1.7rem} .rp-blad header{padding-bottom:10px} .rp-kern{margin-top:11px!important} .rp-kern li{padding:9px 12px} .rp-weken span{height:58px} .rp-groepen{gap:2px; margin-top:8px!important} .rp-weken{margin-top:8px!important}
+  .rp-blad h1{margin-top:12px; font-size:1.7rem} .rp-blad header{padding-bottom:10px} .rp-kern{margin-top:11px!important} .rp-kern li{padding:9px 12px} .rp-weken span{height:58px} .rp-groepen{gap:0; margin-top:6px!important} .rp-groepen li{line-height:1.3} .rp-weken{margin-top:8px!important}
   .rp-blad .rp-themas{margin-top:4px} .rp-blad .rp-themas :is(th,td){padding-top:4px; padding-bottom:4px} .rp-blad .rp-themas small{display:inline; margin-left:8px} .rp-klein{margin-top:5px!important}
   .rp-winst > div{padding:8px 14px} .rp-blad footer{margin-top:13px; padding-top:8px; flex-wrap:nowrap}
 }
