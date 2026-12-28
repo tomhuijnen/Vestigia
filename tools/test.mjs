@@ -1922,7 +1922,7 @@ const TESTS = [
       await t.beeld("dubbelganger");
       u = await uitslag("rosse-woelmuis", ["aardmuis"]);
       t.klopt(/Jij gokte de aardmuis/.test(u.tekst), "het paar hoort in beide richtingen te werken");
-      const fout = await t.app(() => TARGETS.flatMap(a => KIESBAAR.filter(b => b.g === a.g && b.id !== a.id).map(b => [a, b, verschilMet(a, b)])).filter(([a, b, v]) => /undefined|NaN/.test(v) || (a.x !== b.id && /deze (soort|vogel)/i.test(v))).map(([a, b]) => a.id + "|" + b.id));
+      const fout = await t.app(() => TARGETS.flatMap(a => KIESBAAR.filter(b => b.g === a.g && b.id !== a.id).map(b => [a, b, verschilMet(a, b)])).filter(([a, b, v]) => /undefined|NaN/.test(v) || /deze (soort|vogel)/i.test(v) || (a.g === "V" && /cm lang/.test(v))).map(([a, b]) => a.id + "|" + b.id));
       t.klopt(!fout.length, "tekst klopt niet bij " + fout.slice(0, 5));
   } },
   /* rij 283: de knop ‘Oefen met reptielen, amfibieën en vissen’ maakte de uitslag breder dan de telefoon */

@@ -497,12 +497,16 @@ function laatsteLijker(t, gokken){
 function verschilMet(t, g){
   const paar = typeof PAREN !== "undefined" && PAREN[[t.id, g.id].sort().join("|")];
   if (paar) return paar.t;
-  if (t.x === g.id) return t.t;
-  if (g.x === t.id) return g.t.replace(/Deze (soort|vogel)/g, () => { const s = metLid(g); return s[0].toUpperCase() + s.slice(1); }).replace(/deze soort/g, () => metLid(g));
+  const metNaam = s => s.t.replace(/Deze (soort|vogel)/g, () => { const n = metLid(s); return n[0].toUpperCase() + n.slice(1); }).replace(/deze soort/g, () => metLid(s));
+  if (t.x === g.id) return metNaam(t);
+  if (g.x === t.id) return metNaam(g);
   const c = compare(g, t), ks = ["v", "b", "h", "w", "a"].filter(k => c[k].cls === "no").slice(0, 2);
   const zinnen = s => ks.map((k, i) => { const z = VERSCHIL_ZIN[k](s[k][0]); return i ? z.replace(" vooral ", " meestal ") : z; });   // niet twee keer ‘vooral’
   const A = zinnen(t), B = zinnen(g);
-  if (ks.length < 2 && c.l.cls === "no"){ A.push(`is ongeveer ${t.l.toLocaleString("nl-NL")} cm lang`); B.push(`is ongeveer ${g.l.toLocaleString("nl-NL")} cm lang`); }
+  if (ks.length < 2 && c.l.cls === "no"){
+    const maat = s => { const cm = s.l.toLocaleString("nl-NL"); return s.g === "V" ? `heeft een spanwijdte van ongeveer ${cm} cm` : `is ongeveer ${cm} cm lang`; };   // bij vlinders is l de spanwijdte
+    A.push(maat(t)); B.push(maat(g));
+  }
   if (!A.length) return "";
   const kop = s => { const n = metLid(s); return n[0].toUpperCase() + n.slice(1); };
   return `${kop(t)} ${A.join(" en ")}. ${kop(g)} ${B.join(" en ")}.`;
