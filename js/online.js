@@ -280,6 +280,7 @@ const online = (() => {
     $("rankRule").textContent = lg
       ? `Alleen de ${lg.members} ${+lg.members === 1 ? "lid" : "leden"} van ${lg.name}. Iedereen telt mee vanaf de dag dat hij of zij lid werd. ` + RANK_RULE[rankMode]
       : RANK_RULE[rankMode];
+    list.classList.remove("nw-podium", "met-av", "met-vl");     // anders staat een melding achter de heuvel van de vorige lijst; podium() zet hem terug
     const eigen = scope === "org";
     if (eigen) $("rankRule").textContent = `Alleen ${Org.data().naam}. Punten uit de dagcasussen van deze ${rankMode === "week" ? "week (vanaf maandag)" : "maand (vanaf de 1e)"}. Oefenen telt niet mee.`;
     if (!enabled && !eigen){ list.innerHTML = `<li class="rankempty" style="display:block">De ranglijst is nog niet ingesteld voor deze versie van Vestigia.</li>`; return; }

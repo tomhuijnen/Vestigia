@@ -14,6 +14,8 @@ Openbare repo van de webapp: gewone HTML, CSS en JavaScript, zonder framework. L
 
 ## Testen
 - Tijdens het bouwen: `node tools/controle.mjs` en alleen de tests van wat veranderde (`node tools/test.mjs <naam>`). GitHub draait de hele testset bij elke PR; kijk die run na vóór live.
+- Casus herzien: `node tools/casus.mjs soort nummer` toont elke plek waar de tekst terugkomt; `tools/casusversie.mjs` (ook in GitHub) bewaakt de versie.
+- Naspelen over dagen en apparaten: `node tools/naspelen.mjs`. Vaste schermafbeeldingen, met voor en na: `node tools/schermen.mjs`.
 - Een fout repareren: eerst een test die de fout laat zien en faalt, dan pas de reparatie.
 - Hangt de uitkomst van de soort af, gebruik dan een vaste soort en geen willekeurige.
 

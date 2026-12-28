@@ -259,5 +259,5 @@ const Spelen = (() => {
     TAB[b.dataset.tab]();
   });
 
-  return { keuze, bewaar, compleet, eersteMelding, omschrijving, open, sluit, oefenKader, wijzig, kiesEerst, kiest, klaarMetKiezen, tweeling, tweelingEersteKeer };
+  return { heuvelLijnen, keuze, bewaar, compleet, eersteMelding, omschrijving, open, sluit, oefenKader, wijzig, kiesEerst, kiest, klaarMetKiezen, tweeling, tweelingEersteKeer };
 })();

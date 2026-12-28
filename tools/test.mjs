@@ -677,8 +677,8 @@ const TESTS = [
   { naam: "januari-podium-tekst-past", datum: "2027-01-04T10:00:00+01:00", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
       await t.tab("rank"); await t.sluitPopups();
       const r = await t.app(() => { const l = $("rankList"); l.innerHTML = ["Boommarter", "Ringslang", "Kwartel", "Das"].map((n, i) => `<li data-n="${n}" data-pos="${i + 1}"><span class="pos">${i + 1}</span><span class="who"><b>${n}</b><span>${27 - i} van 31 dagcasussen gedetermineerd</span></span><span class="pts">${90 - i}<small>punten</small></span></li>`).join(""); podium(l);
-        const s = [...l.querySelectorAll(".who > span")]; return { tekst: s.map(x => x.textContent), past: s.slice(0, 3).every(x => x.scrollWidth <= x.clientWidth + 1) }; });
-      t.klopt(r.past && r.tekst[0] === "27 van 31 goed" && /dagcasussen gedetermineerd/.test(r.tekst[3]), JSON.stringify(r)); await t.beeld("podium");
+        const s = [...l.querySelectorAll(".who > span")]; return { tekst: s.map(x => x.textContent), past: s[3].scrollWidth <= s[3].clientWidth + 1 }; });
+      t.klopt(r.past && r.tekst[0] === "27 van 31 goed" && r.tekst[3] === "24 van 31 goed", JSON.stringify(r)); await t.beeld("podium");
   } },
   { naam: "januari-spelregels-maandranglijst", datum: "2027-01-04T10:00:00+01:00", op: ["telefoon"], stappen: async t => {
       t.klopt(await t.app(() => !$("helpMaand").hidden), "de maandranglijst ontbreekt in de Spelregels");
@@ -1429,8 +1429,8 @@ const TESTS = [
   /* update 187 + 176 (SQL 083): elk gespeeld spel krijgt in het logboek de casusversie (v) en het begin van de casus (b).
      Een dagcasus die je opent, wegklikt en later afmaakt, houdt het begin van de eerste keer (via de bewaarde stand). */
   { naam: "logboek-casusversie-en-begin", op: ["telefoon"], stappen: async t => {
-      t.klopt(await t.app(() => casusVersie("aardmuis", 2) === 3 && casusVersie("aardmuis", 0) === 1 && casusVersie("das", 3) === 1),
-        "casusVersie: aardmuis casus 3 hoort versie 3, de casussen zonder wijziging versie 1");
+      t.klopt(await t.app(() => casusVersie("aardmuis", 2) === 4 && casusVersie("aardmuis", 0) === 1 && casusVersie("das", 3) === 1),
+        "casusVersie: aardmuis casus 3 hoort versie 4, de casussen zonder wijziging versie 1");
       const b0 = await t.app(() => S.b);
       await t.gok(await t.fout(0)); await t.sluitPopups();
       await t.page.clock.runFor(90 * 1000); await t.wacht(200);
@@ -1648,6 +1648,7 @@ const TESTS = [
       await t.gok(await t.doel()); await t.sluitPopups();
       await t.tab("dex"); await t.sluitPopups();
       await t.zie("#dexView", "het Vestiarium"); await t.zie("#dexGrid", "de platen");
+      await t.nietZie("#dexWeerg", "Groot/Compact zonder op de knop te tikken"); await t.klik("#nwFilter");
       for (const w of ["Groot", "Compact"]){
         const b = t.page.locator("#dexWeerg .weergseg button", { hasText: w });
         if (await b.count()){ await b.click(); await t.wacht(200); }
@@ -1656,6 +1657,43 @@ const TESTS = [
       await t.beeld("vestiarium");
   } },
 
+  /* de balkjes in het Vestiarium zijn ook de filterknoppen; elke diergroep heeft een kop met zijn stand */
+  { naam: "vestiarium-balkjes-filteren", thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => { const st = store.get(); st.dex = {}; for (const s of TARGETS.filter(s => s.g === "R").slice(0, 3)) st.dex[s.id] = { w: 1, seen: 1, ks: [0], b: 4 }; store.set(st); });
+      await t.tab("dex"); await t.sluitPopups();
+      const stand = () => t.app(() => ({ f: dexFilter, koppen: [...document.querySelectorAll("#dexGrid .nw-groep h3")].map(x => x.textContent), platen: document.querySelectorAll("#dexGrid .plate").length, aan: [...document.querySelectorAll("#groupBars [aria-pressed=true]")].map(x => x.dataset.g).join(), breed: document.documentElement.scrollWidth - innerWidth }));
+      let r = await stand(); t.klopt(r.koppen.length === 8 && !r.aan && r.breed <= 0, "begin: " + JSON.stringify(r));
+      await t.nietZie("#dexFilters", "de oude rij filterknoppen");
+      await t.klik('#groupBars [data-g="R"]'); r = await stand();
+      t.klopt(r.f === "R" && r.aan === "R" && r.koppen.length === 1 && r.platen === await t.app(() => TARGETS.filter(s => s.g === "R").length), "na het kiezen van een balkje: " + JSON.stringify(r));
+      t.klopt(await t.app(() => document.activeElement.dataset.g === "R" && /3 van/.test(document.querySelector(".nw-groep span").textContent)), "de focus of de stand in de kop klopt niet");
+      await t.beeld("gekozen");
+      await t.klik('#groupBars [data-g="R"]'); t.klopt((await stand()).koppen.length === 8, "nog een tik zet het filter niet uit");
+      await t.klik('#groupBars [data-g="V"]'); await t.klik("#dexAlleGroepen"); t.klopt((await stand()).f === "ALL", "‘Alle groepen’ zet het filter niet uit");
+      await t.klik("#nwFilter"); await t.app(() => $("onlyFound").click()); r = await stand();
+      t.klopt(r.platen === 3 && r.koppen.length === 1 && await t.app(() => $("nwFilter").classList.contains("aan")), "alleen gedetermineerd: " + JSON.stringify(r));
+      await t.app(() => $("onlyFound").click()); await t.page.locator("#dexQ").fill("a"); await t.wacht(300);
+      t.klopt(!(await stand()).koppen.length, "bij zoeken horen er geen groepskoppen te staan");
+  } },
+  /* Mijn profiel en de uitleg van de ranglijst: alles achter een regel of een vraagteken blijft te bereiken */
+  { naam: "profiel-regels-klappen-open", thema: ["licht", "donker"], stappen: async t => {
+      const AV = ["das", "egel", "eekhoorn", "vos", "otter", "bever", "ree", "ijsvogel", "kerkuil", "oehoe", "adder", "boomkikker"];
+      const DATA = { wallet: [{ saldo: 40 }], my_items: AV.map(a => "avatar:" + a), shop: AV.map((a, i) => ({ item: "avatar:" + a, kind: "avatar", label: a, price: 50 + i, for_sale: true, sort: i })), my_prestaties: [], name_changes_left: 2,
+        player_profiles: [{ name: "<b>Test</b>", avatar: "boomkikker", subtitle: null, niveau: 1, level: 17, pct: 50 }], xp_status: { actief: true, level: 17, in_level: 210, stap: 340, xp: 4210, tokens: 1, rang: "Junior ecoloog", week: { dagcasus: 120 } } };
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, r => { const fn = r.request().url().split("/rpc/")[1];
+        return r.fulfill({ status: fn in DATA ? 200 : 404, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(DATA[fn] ?? { message: "x" }) }); });
+      await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-1111-1111-111111111111", key: "a".repeat(64), name: "<b>Test</b>" })); return showProfiel(); });
+      await t.wacht(900); await t.sluitPopups();
+      let r = await t.app(() => ({ naam: document.querySelector(".pfkaart h3").textContent, sub: document.querySelector(".pfkaart .pfsub").textContent, xp: document.querySelector(".nw-xp").textContent, n: document.querySelectorAll("#pfOpties .pfopt:not(.pfshop)").length, eerste: document.querySelector("#pfOpties .pfopt").className, breed: document.documentElement.scrollWidth - innerWidth }));
+      t.klopt(r.naam === "<b>Test</b>" && r.sub === "Junior ecoloog" && /130 XP tot level 18/.test(r.xp) && r.n === 7 && /aan/.test(r.eerste) && r.breed <= 0, "de kaart of de korte rij klopt niet: " + JSON.stringify(r));
+      await t.beeld("dicht");
+      await t.klik("#pfAlles"); t.klopt(await t.app(() => document.querySelectorAll("#pfOpties .pfopt:not(.pfshop)").length) === 12, "‘Toon alle’ toont niet alles");
+      for (const [k, doel] of [["xp", ".lvherkomst"], ["token", ".fine"], ["naam", "#pfNaamBtn"], ["code", "#pfCode"], ["gegevens", "#pfVerz"]]){ await t.klik(`[data-k="${k}"] > summary`); await t.zie(`[data-k="${k}"] ${doel}`, "de inhoud van regel " + k); }
+      await t.app(() => Profiel.herteken()); t.klopt(await t.app(() => document.querySelectorAll("details.nw-regel[open]").length) === 5, "na opnieuw tekenen zijn de regels weer dicht");
+      for (const id of ["pfKoppel", "pfApp", "pfKaart", "pfWeg", "pfNaarVitrine"]) await t.zie("#" + id, id);
+      await t.klik("#pfVraag"); await t.zie("#pfUitleg", "de uitleg achter het vraagteken"); await t.beeld("open");
+      await t.tab("rank"); await t.sluitPopups(); await t.nietZie("#rankRule", "de spelregels boven de ranglijst"); await t.klik("#rankVraag"); await t.zie("#rankRule", "de spelregels na een tik op het vraagteken");
+  } },
   { naam: "ranglijst-zonder-internet", stappen: async t => {
       await t.tab("rank"); await t.sluitPopups();
       await t.zie("#rankView", "de ranglijst"); await t.beeld("ranglijst");
@@ -1842,13 +1880,39 @@ const TESTS = [
           l.innerHTML = [...pos].map((p, i) => `<li data-n="Speler ${i}" data-pos="${p}"><span class="pos">${p}</span><span class="who"><b>Speler ${i}</b><span>5 van 5</span></span><span class="pts">${20 - p}<small>punten</small></span></li>`).join("");
           podium(l);
           const top = [...l.querySelectorAll(":scope > li")].slice(0, 3), b = top.map(li => li.getBoundingClientRect());
-          return { aan: l.classList.contains("nw-podium"), kol: top.map(li => [1, 2, 3].find(k => li.classList.contains("nw-k" + k)) || "").join(""), rij: Math.max(...b.map(x => x.bottom)) - Math.min(...b.map(x => x.bottom)) < 2, kop: b.map(x => Math.round(x.top)) };
+          return { aan: l.classList.contains("nw-podium"), kol: top.map(li => [1, 2, 3].find(k => li.classList.contains("nw-k" + k)) || "").join(""), kop: b.map(x => Math.round(x.top)) };
         }, pos);
         t.klopt(r.aan === !!kolommen && r.kol === kolommen, `stand ${pos}: podium ${r.aan}, kolommen ${r.kol}, verwacht ${kolommen || "geen podium"}`);
-        if (kolommen) t.klopt(r.rij, `stand ${pos}: het podium staat niet op één lijn`);
+        if (pos === "1234") t.klopt(r.kop[0] < r.kop[1] && r.kop[1] < r.kop[2], "op de heuvel hoort 1 hoger dan 2, en 2 hoger dan 3");
         if (pos === "1134") t.klopt(r.kop[0] === r.kop[1] && r.kop[0] < r.kop[2], "gedeelde 1e plaats hoort even hoog, en hoger dan de 3e");
         if (pos === "1224") t.klopt(r.kop[1] === r.kop[2] && r.kop[0] < r.kop[1], "gedeelde 2e plaats hoort even hoog, en lager dan de 1e");
       }
+  } },
+  /* wisselen van tab of een storing: de tekst staat in beeld en niet achter de heuvel van de vorige lijst */
+  { naam: "ranglijst-melding-zonder-heuvel", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], stappen: async t => {
+      let stuk = false, vrij = null;
+      const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+      const rijen = [0, 1, 2, 3].map(i => ({ name: "Speler " + (i + 1), points: 20 - i, won: 5, played: 5, tries: 1, clues: 1, expert: false }));
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
+        const lijst = /leaderboard_/.test(r.request().url());
+        if (lijst && r.request().method() !== "OPTIONS" && vrij) await vrij;
+        if (lijst && stuk) return r.fulfill({ status: 500, contentType: "application/json", headers: kop, body: "{}" });
+        return r.fulfill({ status: 200, contentType: "application/json", headers: kop, body: JSON.stringify(lijst ? rijen : []) }); });
+      const kijk = () => t.app(() => { const l = $("rankList"), p = l.querySelector(".rankempty");
+        return { heuvel: ["nw-podium", "met-av", "met-vl"].filter(k => l.classList.contains(k)).join(" "), tekst: p ? p.textContent : "", rijen: l.querySelectorAll(":scope > li[data-n]").length }; });
+      const tik = r => t.app(r => document.querySelector(`#rankTabs [data-r="${r}"]`).click(), r);
+      await t.tab("rank"); await t.wacht(1200); await t.sluitPopups();
+      let k = await kijk();
+      t.klopt(k.heuvel.includes("nw-podium") && k.rijen === 4, "eerst hoort het podium er te staan: " + JSON.stringify(k));
+      let los; vrij = new Promise(ok => los = ok);
+      await tik("month"); await t.wacht(300); k = await kijk();
+      t.klopt(/laden/.test(k.tekst) && !k.heuvel, "tijdens het laden staat de heuvel er nog: " + JSON.stringify(k));
+      await t.beeld("laden");
+      stuk = true; los(); vrij = null; await t.wacht(800); k = await kijk();
+      t.klopt(k.tekst && !/laden/.test(k.tekst) && !k.rijen && !k.heuvel, "bij een storing staat de heuvel er nog: " + JSON.stringify(k));
+      await t.beeld("storing");
+      stuk = false; await tik("week"); await t.wacht(1000); k = await kijk();
+      t.klopt(k.heuvel.includes("nw-podium") && k.rijen === 4, "na de storing hoort het podium terug te komen: " + JSON.stringify(k));
   } },
   /* rij 249 (Tom, 22 dec): Vesti nooit in beeld vóór de Wrapped waarin hij zich voorstelt, ook niet tussen 8 en 15 januari */
   { naam: "vesti-wacht-op-wrapped", op: ["telefoon"], datum: "2027-01-09T12:00:00", stappen: async t => {
@@ -2118,6 +2182,27 @@ const TESTS = [
       /* laatste dag: ook binnen de drie dagen rust */
       tot = "2027-01-18"; await later(1); await open(); await t.zie("#soortencheck", "de check op de laatste dag");
   } },
+  /* de uitslag legt je eigen verwarring uit (data/verwar.js) en toont de sleutelzin van de casus */
+  { naam: "uitslag-verschil", url: "?uiterlijk=nieuw", op: ["telefoon", "laptop"], thema: ["licht", "donker"], stappen: async t => {
+      if (BEELDEN) await t.wacht(4000);      // de opening uit beeld
+      const uitslag = (id, gokken) => t.app(([id, gokken]) => { S = newGame("free", false, id, 0, 0); S.guesses = gokken; S.status = gokken.includes(id) ? "won" : "lost"; render();
+        const h = document.querySelector("#resultCard .herken"); h.scrollIntoView({ block: "center" });
+        return { tekst: h.textContent, sleutel: h.textContent.includes(BY_ID.get(id).cs[0].sl.t), breed: h.getBoundingClientRect().right <= innerWidth && document.documentElement.scrollWidth <= innerWidth }; }, [id, gokken]);
+      let u = await uitslag("aardmuis", ["wolf", "rosse-woelmuis", "steenuil", "aardmuis"]);
+      t.klopt(u.sleutel, "de sleutelzin ontbreekt"); t.klopt(u.breed, "het vak past niet op het scherm");
+      t.klopt(/Jij gokte de rosse woelmuis/.test(u.tekst) && /tweekleurige staart/.test(u.tekst), "het verschil met de laatste gok in de juiste diergroep ontbreekt");
+      await t.beeld("paar");
+      u = await uitslag("huisspitsmuis", ["steenuil", "egel", "wezel", "das", "bunzing"]);
+      t.klopt(/De huisspitsmuis eet vooral ongewervelden.*De bunzing eet vooral gewervelde dieren/.test(u.tekst), "zonder eigen tekst horen de kenmerken het verschil te geven");
+      await t.beeld("kenmerken");
+      u = await uitslag("glanskop", ["das", "glanskop"]);
+      t.klopt(!/Jij gokte/.test(u.tekst) && /Verwar niet met\s*Matkop\./.test(u.tekst), "gok uit een andere diergroep: gewoon ‘Verwar niet met’, met de echte dubbelganger");
+      await t.beeld("dubbelganger");
+      u = await uitslag("rosse-woelmuis", ["aardmuis"]);
+      t.klopt(/Jij gokte de aardmuis/.test(u.tekst), "het paar hoort in beide richtingen te werken");
+      const fout = await t.app(() => TARGETS.flatMap(a => KIESBAAR.filter(b => b.g === a.g && b.id !== a.id).map(b => [a, b, verschilMet(a, b)])).filter(([a, b, v]) => /undefined|NaN/.test(v) || /deze (soort|vogel)/i.test(v) || (a.g === "V" && /cm lang/.test(v))).map(([a, b]) => a.id + "|" + b.id));
+      t.klopt(!fout.length, "tekst klopt niet bij " + fout.slice(0, 5));
+  } },
   /* rij 283: de knop ‘Oefen met reptielen, amfibieën en vissen’ maakte de uitslag breder dan de telefoon */
   { naam: "uitslag-past-op-telefoon", op: ["telefoon"], stappen: async t => {
       for (const nieuw of [false, true]) for (const b of [360, 390, 430]){
@@ -2127,6 +2212,15 @@ const TESTS = [
             S.guesses = w ? [x.id] : KIESBAAR.filter(s => s.id !== x.id && !isTwin(s.id)).slice(0, 5).map(s => s.id); S.status = w ? "won" : "lost"; render();
             const r = $("resultCard").getBoundingClientRect(); return r.right > innerWidth || [...$("resultCard").querySelectorAll(".btn")].some(k => k.getBoundingClientRect().right > r.right || k.scrollWidth > k.clientWidth + 1) ? g + (w ? "+" : "-") : null; })).filter(Boolean); }, nieuw);
         t.klopt(!mis.length, `${nieuw ? "nieuw" : "oud"} uiterlijk, ${b} px: uitslag past niet bij ${mis}`);
+        /* elke soort, niet alleen de eerste per diergroep: een lange naam blijft binnen de kaart en breekt nooit midden in een woord */
+        const lang = await t.app(() => { const uit = []; for (const x of TARGETS){ S = newGame("daily", false, x.id, 0, todayIndex() + 1); S.guesses = [x.id]; S.status = "won"; render();
+          const h = $("resultCard").querySelector("h3"), k = $("resultWrap").getBoundingClientRect().right, tekst = h.firstChild; let mis = $("resultCard").getBoundingClientRect().right > k + 1;
+          for (const m of tekst.data.matchAll(/[^\s-]+/g)){ const r = document.createRange(); r.setStart(tekst, m.index); r.setEnd(tekst, m.index + m[0].length); if (r.getClientRects().length > 1) mis = true; }
+          if (mis) uit.push(x.n); } return uit; });
+        t.klopt(!lang.length, `${nieuw ? "nieuw" : "oud"} uiterlijk, ${b} px: de naam past niet bij ${lang.join(", ")}`);
+        const plaat = await t.app(() => { const uit = TARGETS.filter(x => { openPlate(x.id); const h = $("plateH"), r = document.createRange(), d = h.firstChild; let mis = $("plateSheet").getBoundingClientRect().right > innerWidth;
+          for (const m of d.data.matchAll(/[^\s-]+/g)){ r.setStart(d, m.index); r.setEnd(d, m.index + m[0].length); if (r.getClientRects().length > 1) mis = true; } return mis; }).map(x => x.n); $("plateView").hidden = true; return uit; });
+        t.klopt(!plaat.length, `${nieuw ? "nieuw" : "oud"} uiterlijk, ${b} px: de plaat past niet bij ${plaat.join(", ")}`);
       }
   } },
   /* rij 280: ook bij goed schuift de pagina na de dagcasus naar de uitslag, met de nieuwe plaat bovenaan; bij oefenen niet */
@@ -2464,6 +2558,7 @@ const TESTS = [
       await t.page.route(/rpc\/verzoek_doen/, r => { const b = JSON.parse(r.request().postData()); gestuurd.push(b); lijst = [{ id: 1, soort: b.p_soort, op: "2026-11-24T10:00:00Z", uiterlijk: "2026-12-24T10:00:00Z" }]; return r.fulfill({ status: 204, body: "", ...K }); });
       await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Testmees" })); navigator.canShare = undefined; showProfiel(); });
       await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });
+      await t.klik('[data-k="gegevens"] > summary');
       await t.klik("#pfDown"); await t.klik("#accLees"); t.klopt(/lukte niet/.test(await t.page.locator("#accMsg").innerText()), "geen melding als ophalen mislukt");
       stuk = false;
       const bestand = async knop => { await t.klik(knop); await t.zie("#accBewaar", "‘Je bestand staat klaar’");
@@ -2945,8 +3040,10 @@ const TESTS = [
         return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: JSON.stringify(DATA[fn] || []) }); });
       await t.tab("rank"); await t.wacht(1500); await t.sluitPopups();
       const r = await t.app(() => { const an = document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest("#rankList .vleugels"));
-        return { n: document.querySelectorAll("#rankList .vleugels.klein").length, an: an.filter(a => a.effect.target instanceof HTMLElement).length, svg: an.filter(a => a.effect.target instanceof SVGElement && a.effect.target.closest(".vleugel-laag")).length, breed: document.documentElement.scrollWidth <= innerWidth }; });
-      t.klopt(r.n === 6 && r.an === 24 && r.svg === 0 && r.breed, "vleugels in de ranglijst: " + JSON.stringify(r));
+        return { n: document.querySelectorAll("#rankList .vleugels.klein").length, an: an.filter(a => a.effect.target instanceof HTMLElement).length, svg: an.filter(a => a.effect.target instanceof SVGElement && a.effect.target.closest(".vleugel-laag")).length, breed: document.documentElement.scrollWidth <= innerWidth,
+        filter: [...document.querySelectorAll("#rankList .vleugels.klein > .vleugel-laag")].filter(e => getComputedStyle(e).filter !== "none").length }; });
+      /* een schaduw-filter op bewegende vleugels laat Safari elk beeldje opnieuw tekenen, ook in donker */
+      t.klopt(r.n === 6 && r.an === 24 && r.svg === 0 && r.breed && r.filter === 0, "vleugels in de ranglijst: " + JSON.stringify(r));
       await t.beeld("ranglijst");
   } },
   { naam: "actieve-speeltijd-oefenen-heropenen", op: ["telefoon"], stappen: async t => {

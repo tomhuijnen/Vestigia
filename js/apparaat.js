@@ -116,13 +116,15 @@ const Apparaat = (() => {
   };
 
   /* ---------- in Mijn profiel ---------- */
+  /* de regel ‘Speel weer als …’, ook voor de eigen opbouw van Mijn profiel in het nieuwe uiterlijk (profielNieuw) */
+  const vorige = () => online.enabled && online.vorigeSpeler() ? `<p class="fine apvorige">Je speelde hier eerder als <b>${esc(online.vorigeSpeler().name)}</b>. <button class="linklike" id="pfTerug" type="button">Speel weer als ${esc(online.vorigeSpeler().name)}</button></p><span class="msg" id="pfTerugMsg" aria-live="polite" hidden></span>` : "";
   function sectie(){
     const s = stand(), app = isApp();
     const sub = s && s.n >= 2 ? `Je speelt op ${s.n} apparaten` : "Telefoon en laptop altijd gelijk";
     return `<section class="pfsec apsec" aria-label="Vestigia als app en je apparaten"><div class="apknoppen${app ? " een" : ""}">
       ${app ? "" : `<button class="apknop" id="pfApp" type="button"><span class="apic">${IC.app}</span><span><b>Gebruik de app!</b><small>Op je beginscherm, met één tik open</small></span></button>`}
       <button class="apknop" id="pfKoppel" type="button"><span class="apic">${IC.koppel}</span><span><b>Koppel je apparaten</b><small>${esc(sub)}</small></span></button></div>
-      ${online.enabled && online.vorigeSpeler() ? `<p class="fine apvorige">Je speelde hier eerder als <b>${esc(online.vorigeSpeler().name)}</b>. <button class="linklike" id="pfTerug" type="button">Speel weer als ${esc(online.vorigeSpeler().name)}</button></p><span class="msg" id="pfTerugMsg" aria-live="polite" hidden></span>` : ""}</section>`;
+      ${vorige()}</section>`;
   }
   async function terug(){
     const v = online.vorigeSpeler(), knop = $("pfTerug"), msg = $("pfTerugMsg"); if (!v) return;
@@ -448,5 +450,5 @@ const Apparaat = (() => {
   }
   const linkWacht = () => { try { return !!sessionStorage.getItem(K.in); } catch(e){ return false; } };
   const blad = (titel, caps, html) => toon(kop(titel, caps) + html);      // voor het verhuisloket (js/verhuis.js)
-  return { blad, toon, kop, sluit, start, meld, sectie, bind, app, koppel, invoer, verwerkLink, linkWacht, nummer, isApp, stand };
+  return { blad, toon, kop, sluit, start, meld, sectie, vorige, bind, app, koppel, invoer, verwerkLink, linkWacht, nummer, isApp, stand };
 })();

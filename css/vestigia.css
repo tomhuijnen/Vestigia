@@ -268,6 +268,8 @@ tr.enter td:nth-child(7){animation-delay:.65s} tr.enter td:nth-child(8){animatio
 .account.lost{border-top-color:#b5553c}
 .account .verdict{color:var(--ink-2)}
 .account h3{font-family:var(--display); font-weight:800; font-size:clamp(2rem,4vw,2.8rem); line-height:1; margin:0}
+/* een lange soortnaam wordt kleiner tot het langste woord op één regel past (66px = marge en binnenruimte op de telefoon) */
+#resultCard h3{font-size:min(clamp(2rem,4vw,2.8rem), calc((100vw - 66px) / (var(--letters, 12) * .6))); overflow-wrap:anywhere}
 .account h3 i{display:block; font-weight:400; font-size:1.15rem; margin-top:6px; color:var(--ink-2)}
 .account p{margin:0; max-width:68ch}
 .status-line summary{list-style:none; cursor:pointer; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
@@ -303,6 +305,7 @@ details.register[open] summary .caps::after{content:" ↑"}
 .sheet{background:#fff; border-radius:8px; max-width:700px; max-height:88vh; overflow:auto; padding:26px 28px; display:grid; gap:12px; border-top:6px solid var(--green)}
 .sheet .top{display:flex; justify-content:space-between; align-items:baseline}
 .sheet h2{font-family:var(--display); font-weight:800; font-size:2rem; margin:0}
+#plateH{font-size:min(2rem, calc((100vw - 68px) / (var(--letters, 12) * .65))); overflow-wrap:anywhere}
 .sheet h3{font-family:var(--caps); text-transform:uppercase; letter-spacing:.08em; font-size:.88rem; margin:8px 0 0; color:var(--ochre)}
 .sheet p,.sheet li{margin:0; max-width:64ch}
 .sheet ul{margin:0; padding-left:20px; display:grid; gap:4px}
@@ -2653,6 +2656,10 @@ html.donker .vesti-wolk{background:#f3eee2; color:#1d2620}
 
 /* ───────── update 64: uitslag in twee lagen (variant B, 23 november 2026) ───────── */
 #resultCard .sleutelbox, #resultCard .confuse{margin:0}
+/* het leerdeel van de uitslag: sleutelzin en verschil onder elkaar in één vak */
+#resultCard .confuse.herken{display:grid; grid-template-columns:minmax(0,1fr); gap:12px}
+#resultCard .herken > div + div{border-top:1px solid var(--rule); padding-top:12px}
+#resultCard .herken p{margin:2px 0 0; text-wrap:pretty}
 .ut-acties{display:flex; flex-wrap:wrap; gap:10px; margin-top:2px}
 /* rij 283: de tekst mag afbreken; ‘Oefen met reptielen, amfibieën en vissen’ maakte de kaart anders breder dan de telefoon */
 .ut-acties .btn{flex:1 1 200px; min-width:0; min-height:46px; line-height:1.25; text-wrap:balance}
@@ -3014,7 +3021,7 @@ html.donker .wr-tik.verder{background:transparent}   /* anders wint ‘html.donk
 html.donker .vleugels > .vleugel-laag{filter:drop-shadow(0 0 .7px rgba(237,251,226,.45)) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .vleugels :is(.vl-schouder, .vl-pols){transform-origin:0 0; animation:10s linear infinite; animation-delay:var(--d, 0s)}
 /* update 152 (a): ook in de ranglijst, league en duel bewegen de vleugels (alleen de slag zelf, geen details); de schaduw-filter valt daar weg, want die laat Safari elk beeldje opnieuw tekenen */
-.vleugels.klein > .vleugel-laag{filter:none}
+.vleugels.klein > .vleugel-laag, html.donker .vleugels.klein > .vleugel-laag{filter:none}
 /* rij 290: in de lijst zijn arm en hand gewone HTML-lagen met een stilstaande tekening erin. De telefoon tekent ze één keer
    en draait ze op de grafische chip; bewegende delen ín een svg tekent Safari elk beeldje opnieuw, en dat haperde. */
 .vleugels.klein .vleugel-laag :is(.vl-zij, .vl-schouder, .vl-pols){position:absolute; inset:0; display:block}
