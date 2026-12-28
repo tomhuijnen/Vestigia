@@ -57,10 +57,16 @@ const online = (() => {
      Verstuurde spellen krijgen up: 1. Lukt het niet (geen verbinding, of de functie staat nog niet in Supabase),
      dan gewoon de volgende keer opnieuw; de server negeert dubbele spellen. */
   const GAME = { daily: "dagcasus", free: "oefenen", raadsel: "raadsel", soortenduel: "soortenduel", spelersduel: "spelersduel" };
-  let logBusy = false;
+  /* rij 310: loopt er al een verzending, dan wachten we daarop en sturen daarna wat er intussen bij kwam. Zo weet wie
+     hierop wacht zeker dat de spellen van nu aangekomen (of mislukt) zijn. */
+  let logBezig = null;
   async function uploadLog(p){
-    if (logBusy || !p) return;
-    logBusy = true;
+    if (!p) return;
+    while (logBezig) await logBezig;
+    logBezig = stuurLog(p);
+    try { await logBezig; } finally { logBezig = null; }
+  }
+  async function stuurLog(p){
     try {
       for (let ronde = 0; ronde < 10; ronde++){
         const open = (store.get().log || []).filter(e => !e.up && GAME[e.m]).slice(0, 200);
@@ -79,7 +85,7 @@ const online = (() => {
         st.log = (st.log || []).map(e => sent.has(logKey(e)) ? Object.assign({}, e, { up: 1 }) : e);
         store.set(st);
       }
-    } catch(e){} finally { logBusy = false; }
+    } catch(e){}
   }
   let syncT, opslagGemeld = false;
   /* bugcheck 15 december (C3): online.js laadt vóór profiel.js; een snel RPC-antwoord bij de eerste keer laden van een
@@ -120,6 +126,10 @@ const online = (() => {
     const p = account(); if (!enabled || !p) return;
     clearTimeout(syncT);
     if (haalBezig) await haalBezig.catch(() => {});
+    /* rij 310: eerst de spellen, dan de voortgang, anders telt de server een nieuwe plaat pas de volgende keer. Vóór het
+       ophalen, zodat er tussen ophalen en opslaan niets wacht waarin een ander apparaat kan schrijven. Mislukt het, dan
+       slaan we toch op. */
+    await uploadLog(p);
     try { if (!(await haalErbij(p))) return; }
     catch(e){
       if (!(await zelfVerwijderd(e, p)) && e && e.status >= 400 && e.status < 500 && !opslagGemeld && typeof window.__meldFout === "function"){
@@ -146,8 +156,7 @@ const online = (() => {
   async function allesOpgeslagen(){
     const p = account(); await haalErbij(p);
     queueRecentDaily(); await flush();
-    for (let i = 0; i < 20 && logBusy; i++) await new Promise(r => setTimeout(r, 250));
-    if (logBusy || queue().length || (store.get().log || []).some(e => !e.up && GAME[e.m])) throw new Error("bewaar");
+    if (logBezig || queue().length || (store.get().log || []).some(e => !e.up && GAME[e.m])) throw new Error("bewaar");
     await haalErbij(p);
     const st = store.get(), dex = st.dex || {};
     clearTimeout(syncT);

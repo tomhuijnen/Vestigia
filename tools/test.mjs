@@ -1849,6 +1849,46 @@ const TESTS = [
       stuk = false; await t.app(() => online.syncSoon()); await t.wacht(1500);
       const l = opgeslagen.at(-1); t.klopt(l && l.dexId.egel && l.dexId.otter && l.dexId.das, "niet alles is samengevoegd opgeslagen: " + JSON.stringify(l && l.dexId));
   } },
+  /* rij 310 fout 4: de spellen komen eerst aan, dan pas de voortgang (anders telt de server een nieuwe plaat pas de volgende keer)
+     en dan pas het saldo. In beide volgordes van aankomst, bij een fout, zonder internet en met een tweede apparaat. */
+  { naam: "nieuwe-plaat-spellen-voor-voortgang", op: ["telefoon"], kern: true, stappen: async t => {
+      const P = { id: "11111111-1111-4111-8111-111111111111", key: "a".repeat(64), name: "Speler A" };
+      const db = { prog: null, log: [], traag: { submit_games: 0, save_progress: 0, submit_result: 0 }, stuk: false, weg: false, ander: false };
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
+        const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, geef = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: kop, body: JSON.stringify(d) });
+        if (r.request().method() === "OPTIONS") return geef({});
+        const fn = r.request().url().split("/rpc/")[1], a = r.request().postDataJSON() || {};
+        if (db.weg) return r.abort("internetdisconnected");
+        db.log.push(fn + " begin");
+        if (db.traag[fn]) await new Promise(k => setTimeout(k, db.traag[fn]));
+        db.log.push(fn);
+        if (fn === "get_progress") return geef(db.prog);
+        if (fn === "save_progress"){ db.prog = a.p_progress; return geef(null); }
+        if (fn === "submit_games"){ if (db.stuk) return geef({ message: "vol" }, 500);
+          if (db.ander){ db.ander = false; db.prog = { v: 2, dexId: { egel: { w: 1, seen: 1, ks: [0] } } }; }   // de laptop slaat intussen iets op
+          return geef(a.p_games.length); }
+        if (fn === "submit_result") return geef(5);
+        if (fn === "wallet") return geef({ saldo: 5, verdiend: 5 });
+        if (fn === "player_name") return geef(P.name);
+        return geef([]);
+      });
+      await t.app(P => { localStorage.setItem("vestigia:player", JSON.stringify(P)); localStorage.setItem("vestigia:codeBewaard", "1"); }, P);
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups();
+      const speel = async () => { db.log.length = 0; await t.app(() => { const st = store.get(); st.log = (st.log || []).concat({ t: Date.now(), m: "free", d: null, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }); st.dex.das = { w: 1, seen: 1, ks: [0] }; store.set(st); online.afterGame(); }); };
+      const volgorde = () => { const i = n => db.log.indexOf(n); return i("submit_games") >= 0 && i("save_progress begin") > i("submit_games") && db.log.lastIndexOf("wallet") > i("save_progress"); };
+      for (const [wat, traag] of [["trage spellen", { submit_games: 1500 }], ["trage voortgang", { save_progress: 800 }]]){
+        db.traag = traag; await speel(); await t.wacht(4000);
+        t.klopt(volgorde(), `${wat}: verkeerde volgorde: ${db.log.filter(x => !x.endsWith("begin")).join(", ")}`);
+      }
+      db.traag = { submit_games: 1500 }; db.ander = true; await speel(); await t.wacht(4000);
+      t.klopt(db.prog.dexId.egel && db.prog.dexId.das, "wat het andere apparaat opsloeg is overschreven: " + Object.keys(db.prog.dexId));
+      db.traag = {}; db.stuk = true; db.prog = null; await speel(); await t.wacht(3000);
+      t.klopt(db.prog && db.prog.dexId.das, "bij een fout van de server is de voortgang niet bewaard");
+      db.stuk = false; db.weg = true; db.prog = null; await speel(); await t.wacht(2500);
+      t.klopt(await t.app(() => !!store.get().dex.das && store.get().log.some(e => !e.up)), "zonder internet is er iets van dit toestel verdwenen");
+      db.weg = false; db.log.length = 0; await t.app(() => online.syncSoon()); await t.wacht(3000);
+      t.klopt(db.prog && db.prog.dexId.das && db.log.indexOf("save_progress begin") > db.log.indexOf("submit_games"), "na de verbinding komt niet eerst het spel en dan de voortgang: " + db.log.join(", "));
+  } },
   { naam: "soortencheck-met-server", op: ["telefoon"], datum: "2027-01-22T10:00:00", stappen: async t => {
       const log = []; let uit = false, getoond = 0;
       await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
