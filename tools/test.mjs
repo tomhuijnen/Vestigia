@@ -1940,6 +1940,9 @@ const TESTS = [
           for (const m of tekst.data.matchAll(/[^\s-]+/g)){ const r = document.createRange(); r.setStart(tekst, m.index); r.setEnd(tekst, m.index + m[0].length); if (r.getClientRects().length > 1) mis = true; }
           if (mis) uit.push(x.n); } return uit; });
         t.klopt(!lang.length, `${nieuw ? "nieuw" : "oud"} uiterlijk, ${b} px: de naam past niet bij ${lang.join(", ")}`);
+        const plaat = await t.app(() => { const uit = TARGETS.filter(x => { openPlate(x.id); const h = $("plateH"), r = document.createRange(), d = h.firstChild; let mis = $("plateSheet").getBoundingClientRect().right > innerWidth;
+          for (const m of d.data.matchAll(/[^\s-]+/g)){ r.setStart(d, m.index); r.setEnd(d, m.index + m[0].length); if (r.getClientRects().length > 1) mis = true; } return mis; }).map(x => x.n); $("plateView").hidden = true; return uit; });
+        t.klopt(!plaat.length, `${nieuw ? "nieuw" : "oud"} uiterlijk, ${b} px: de plaat past niet bij ${plaat.join(", ")}`);
       }
   } },
   /* rij 280: ook bij goed schuift de pagina na de dagcasus naar de uitslag, met de nieuwe plaat bovenaan; bij oefenen niet */

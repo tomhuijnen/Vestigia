@@ -565,7 +565,7 @@ function openPlate(n, from){
   const fd = e.f ? new Date(e.f + "T12:00:00").toLocaleDateString("nl-NL", { day:"numeric", month:"long", year:"numeric" }) : null;
   $("plateSheet").innerHTML = `
     <div class="top"><span class="grp" style="background:var(--g-${t.g})">${GROUPS[t.g]} · nº ${dexNo(n)}</span><button class="closebtn" id="closePlate">Sluiten</button></div>
-    <h2 id="plateH">${esc(t.n)}</h2>
+    <h2 id="plateH" style="--letters:${langsteWoord(t.n)}">${esc(t.n)}</h2>
     <p style="margin-top:-8px"><i>${esc(t.s)}</i></p>
     <p class="dexnote">${fd ? `Voor het eerst gedetermineerd op ${fd}. ` : "Nog niet gedetermineerd. "}${e.w ? `${e.w}× gedetermineerd${e.b ? `, beste score ${e.b}/${MAX}` : ""}${e.bx ? `, in expertmodus na ${e.bx} waarneming${e.bx > 1 ? "en" : ""}` : ""}.` : ""}</p>
     <h3>Status</h3><p><b>${esc(LABELS.r[t.r])}.</b> ${esc(REGIME_INFO[t.r])}</p>
