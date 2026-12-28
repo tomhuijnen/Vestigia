@@ -50,6 +50,8 @@ const Wachtrij = (() => {
     /* update 86 (Tom, 22 november): de uitleg voor nieuwe spelers komt altijd eerst. js/app.js start de wachtrij pas na
        Uitleg.automatisch(); staat de uitleg toch nog niet als gezien bewaard, dan nu geen pop-ups. */
     try { if (!localStorage.getItem("vestigia:tutorial")) return; } catch(e){}
+    /* rij 310: wacht er een melding die eerst hoort te komen (de Wrapped zonder internet), dan niets anders */
+    if (kandidaten.some(k => { try { return !!k.wacht && k.wacht(); } catch(e){ return false; } })) return;
     /* Wie via een duellink binnenkomt, ziet die uitdaging meteen (er staat dan al iets open) en krijgt geen vervolg-pop-up. */
     /* update 86: wat verloopt en los blijft (dwaalgast, advent, duel) eerst, dan de rest op prio */
     const los = k => !k.combi && k.prio < 2;

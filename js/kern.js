@@ -45,6 +45,8 @@ const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replac
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* letters in het langste woord; de css maakt een lange soortnaam zo klein dat dat woord op één regel past */
 const langsteWoord = n => Math.max(...n.split(/[\s-]/).map(w => w.length));
+/* geschatte breedte van het langste woord van een spelersnaam, in em van de kop (rij 310): een W is bijna twee keer zo breed als een a */
+const naamBreedte = n => Math.max(1, ...String(n || "").split(/[\s-]/).map(w => [...w].reduce((b, c) => b + (/[MWmw@%]/.test(c) ? 1.1 : /[A-Z0-9]/.test(c) ? .75 : .6), 0)));
 /* Lange soortnamen netjes afbreken. Safari kent hyphenate-limit-chars niet en brak daarom midden in een woord af, zonder streepje
    (‘Huisspitsmui/s’). Op elke | komt een zacht afbreekstreepje: alleen te zien als de naam niet past. Een nieuwe soort met een
    woord van 11 letters of meer hoort hier ook in; de test namen-breken-netjes kijkt dat na. */

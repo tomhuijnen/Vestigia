@@ -58,10 +58,17 @@ const online = (() => {
      Verstuurde spellen krijgen up: 1. Lukt het niet (geen verbinding, of de functie staat nog niet in Supabase),
      dan gewoon de volgende keer opnieuw; de server negeert dubbele spellen. */
   const GAME = { daily: "dagcasus", free: "oefenen", raadsel: "raadsel", soortenduel: "soortenduel", spelersduel: "spelersduel" };
-  let logBusy = false;
+  /* rij 310: loopt er al een verzending, dan wachten we daarop en sturen daarna wat er intussen bij kwam. Zo weet wie
+     hierop wacht zeker dat de spellen van nu aangekomen (of mislukt) zijn. */
+  let logBezig = null;
   async function uploadLog(p){
-    if (logBusy || !p) return;
-    logBusy = true; let verstuurd = false;
+    if (!p) return;
+    while (logBezig) await logBezig;
+    logBezig = stuurLog(p);
+    try { await logBezig; } finally { logBezig = null; }
+  }
+  async function stuurLog(p){
+    let verstuurd = false;
     try {
       for (let ronde = 0; ronde < 10; ronde++){
         const open = (store.get().log || []).filter(e => !e.up && GAME[e.m]).slice(0, 200);
@@ -80,7 +87,7 @@ const online = (() => {
         st.log = (st.log || []).map(e => sent.has(logKey(e)) ? Object.assign({}, e, { up: 1 }) : e);
         store.set(st);
       }
-    } catch(e){} finally { logBusy = false; }
+    } catch(e){}
     if (verstuurd && typeof Org !== "undefined" && Org.data()) Org.haal();      // rij 190: je eigen casus telt meteen mee in het groepsdoel
   }
   let syncT, opslagGemeld = false;
@@ -123,6 +130,10 @@ const online = (() => {
     const p = account(); if (!enabled || !p) return;
     clearTimeout(syncT);
     if (haalBezig) await haalBezig.catch(() => {});
+    /* rij 310: eerst de spellen, dan de voortgang, anders telt de server een nieuwe plaat pas de volgende keer. Vóór het
+       ophalen, zodat er tussen ophalen en opslaan niets wacht waarin een ander apparaat kan schrijven. Mislukt het, dan
+       slaan we toch op. */
+    await uploadLog(p);
     try { if (!(await haalErbij(p))) return; }
     catch(e){
       if (!(await zelfVerwijderd(e, p)) && e && e.status >= 400 && e.status < 500 && !opslagGemeld && typeof window.__meldFout === "function"){
@@ -150,8 +161,7 @@ const online = (() => {
   async function allesOpgeslagen(){
     const p = account(); await haalErbij(p);
     queueRecentDaily(); await flush();
-    for (let i = 0; i < 20 && logBusy; i++) await new Promise(r => setTimeout(r, 250));
-    if (logBusy || queue().length || (store.get().log || []).some(e => !e.up && GAME[e.m])) throw new Error("bewaar");
+    if (logBezig || queue().length || (store.get().log || []).some(e => !e.up && GAME[e.m])) throw new Error("bewaar");
     await haalErbij(p);
     const st = store.get(), dex = st.dex || {};
     clearTimeout(syncT);
@@ -803,11 +813,27 @@ const Veld = (() => {
   /* rij 248: zonder internet gaat de veldmodus al aan terwijl de pagina nog laadt. toast() staat in app.js, het laatste
      bestand; roep je hem eerder aan, dan stopt zet() met een fout. Dan wacht de melding tot alles geladen is, en vervalt
      hij als de stand intussen weer veranderd is. */
+  /* rij 310: de balk ‘Geen verbinding’ ligt nooit over de knoppen van een venster. Staat er een open, dan wacht hij;
+     opent er een terwijl hij in beeld staat, dan gaat hij weg en komt hij daarna terug. */
+  const venster = () => [...document.querySelectorAll('[role="dialog"], .overlay, .uitleg, #wrapped, #soortencheck')].some(el => el.getClientRects().length > 0);
+  function buitenVensters(tekst, duur){
+    const stand = aan;
+    (function probeer(){
+      if (aan !== stand) return;                       // intussen weer online: deze melding klopt niet meer
+      if (venster()){ setTimeout(probeer, 500); return; }
+      toast(tekst, { duur });
+      const balk = $("toast"), eigen = balk.firstElementChild, sinds = Date.now();
+      const kijk = setInterval(() => {
+        if (balk.hidden || balk.firstElementChild !== eigen) return clearInterval(kijk);   // weg, of een andere melding
+        if (venster()){ clearInterval(kijk); balk.hidden = true; if (Date.now() - sinds < 3000) probeer(); }   // al even gelezen: niet nog eens
+      }, 100);
+    })();
+  }
   function meld(tekst, duur){
-    if (typeof toast === "function"){ toast(tekst, { duur }); return; }
+    if (typeof toast === "function"){ aan ? buitenVensters(tekst, duur) : toast(tekst, { duur }); return; }
     const stand = aan;
     /* 3 seconden langer: zo lang ligt de openingsanimatie er nog overheen */
-    document.addEventListener("DOMContentLoaded", () => { if (aan === stand && typeof toast === "function") toast(tekst, { duur: duur + 3000 }); }, { once: true });
+    document.addEventListener("DOMContentLoaded", () => { if (aan === stand && typeof toast === "function") aan ? buitenVensters(tekst, duur + 3000) : toast(tekst, { duur: duur + 3000 }); }, { once: true });
   }
   function zet(v){
     if (v === aan) return;

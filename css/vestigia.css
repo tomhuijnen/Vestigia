@@ -507,6 +507,9 @@ details.carry summary{padding:10px 14px; cursor:pointer; font-weight:700; color:
 .opts li.optgroep.los, .opts li.optgroep.neven{border-top:1px solid var(--rule); margin-top:4px}
 .opts li.optgroep.los span{color:var(--ink-2, #5b6b60); text-transform:none; letter-spacing:0; font-family:var(--body); font-weight:600; font-size:.8rem}
 .ranklist .who b{font-family:var(--display); font-weight:600}
+/* rij 310: een lange spelersnaam zonder spatie krijgt puntjes in plaats van onder de punten te lopen */
+.ranklist .who{min-width:0}
+.ranklist li:not(.podium) .who b{display:inline-block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom}
 .ranklist .who span{display:block; font-size:.85rem; color:var(--ink-2)}
 .ranklist .pts{font-family:var(--display); font-weight:700; font-size:1.25rem; color:var(--green); text-align:right; font-variant-numeric:tabular-nums}
 .ranklist .pts small{display:block; font-family:var(--caps); text-transform:uppercase; font-size:var(--fs-xs); letter-spacing:.05em; color:var(--ink-2); font-weight:500}
@@ -626,6 +629,9 @@ svg.avatar.groot{width:104px; height:104px; flex:0 0 104px}
 #pfSaldo .eikel{width:22px; height:22px}
 .pfkaart{display:flex; align-items:center; gap:18px; margin:20px 0 6px}
 .pfkaart h3{margin:0; font-family:var(--display); font-size:1.6rem; font-weight:700}
+/* rij 310: een lange spelersnaam wordt kleiner in plaats van een losse letter op de volgende regel */
+.pfkaart > div{flex:1; container-type:inline-size}
+.pfkaart h3{font-size:min(1.6rem, calc(100cqi / var(--breed, 8))); overflow-wrap:anywhere}
 .pfsub{margin:2px 0 0; color:var(--green-d); font-style:italic}
 .pfsec{margin-top:22px; display:grid; gap:10px}
 .pfsec > h3{margin:0; font-family:var(--caps); text-transform:uppercase; letter-spacing:.08em; font-size:.88rem; color:var(--ochre); border-bottom:1px solid var(--rule); padding-bottom:6px}
@@ -821,10 +827,20 @@ html.donker .spterug{color:#d6aa6e}
 .sleutelbox{border-left:3px solid var(--moss); background:var(--mint); padding:8px 12px; border-radius:0 6px 6px 0; margin:10px 0}
 .sleutelbox p{margin:2px 0 0}
 .wjbron{display:block; margin-top:4px; font-size:.78rem; color:var(--ink-2)}
-.ontdek{display:grid; grid-template-columns:156px 1fr; gap:14px; align-items:center; margin:12px 0; padding:12px; background:var(--leaf); border-radius:10px}
+.ontdek{display:grid; grid-template-columns:minmax(0,clamp(144px,40vw,156px)) minmax(0,1fr); gap:14px; align-items:center; margin:12px 0; padding:12px; background:var(--leaf); border-radius:10px}
 .ontdek p{margin:2px 0 4px}
+/* rij 310: op een smalle telefoon iets minder rand, zodat plaat en naam allebei passen; het stempel blijft onder de namen */
+@media (max-width:420px){
+  .ontdek{gap:10px; padding:10px}
+  .ontdek .ontdekplaat .band{flex-wrap:wrap; column-gap:4px; row-gap:0; padding:6px 7px; letter-spacing:0; font-size:.68rem} .ontdek .ontdekplaat .band b{font-size:.84rem}
+  .ontdek .ontdekplaat .mid{padding:10px 10px 28px}
+  .ontdek .ontdekplaat .nm{font-size:.95rem}
+}
+/* rij 310: een lange soortnaam wordt kleiner, zodat het langste woord heel naast de plaat past */
+.ontdek > div:last-child{min-width:0; container-type:inline-size}
+.ontdek p b{font-size:min(1em, calc(100cqi / (var(--letters, 12) * .58)))}
 .ontdekplaat{min-height:150px; cursor:default; pointer-events:none}
-.ontdekplaat .nm{font-size:1rem}
+.ontdek .ontdekplaat .nm{font-size:1rem; -webkit-hyphens:manual; hyphens:manual}   /* rij 310: alleen afbreken tussen woorddelen (naamBreuk) */
 .ontdekplaat .stamp{bottom:12px; right:8px; color:#a3341f; border-color:#a3341f; font-size:var(--fs-xs)}
 .ontdekplaat .sluier{position:absolute; inset:0; background:repeating-linear-gradient(-45deg, var(--leaf) 0 7px, #ebeae1 7px 14px); opacity:0}
 .resultin .ontdekplaat .sluier{animation:sluierWeg 1.6s .5s ease both}

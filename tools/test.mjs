@@ -574,6 +574,25 @@ const TESTS = [
       await t.zie(".nw-blokje", "de uitleg over de Vitrine"); await t.beeld("uitleg");
       await t.klik(".nw-blokje .nw-volg"); await t.tab("rank"); await t.tab("dex"); await t.wacht(1800); await t.nietZie(".nw-blokje", "de uitleg een tweede keer");
   } },
+  /* rij 310 fout 1: in januari krijgt het uitlegblokje een eigen rij in de kop, mét tekst en zonder iets te overlappen.
+     Ook als tegelijk het blokje over de compacte platen staat (tweede ronde). */
+  { naam: "vitrine-uitleg-past-in-de-kop", url: "?uiterlijk=nieuw", datum: "2027-01-08T12:00:00", op: ["telefoon", "laptop"], thema: ["licht", "donker"], kern: true, stappen: async t => {
+      await t.app(HISTORIE); await t.app(() => { const st = store.get(); st.log.push({ t: Date.parse("2026-11-10T12:00:00Z"), m: "daily", d: 4, s: st.log[0].s, k: 0, x: false, w: true, p: 1, c: 1 }); store.set(st); });
+      for (const samen of [false, true]){
+        await t.app(samen => { for (const k of ["wrapped-gezien", "nieuw:leerwinst2027"]) localStorage.setItem("vestigia:" + k, "1");
+          localStorage.removeItem("vestigia:nieuw:vitrine"); if (samen) localStorage.removeItem("vestigia:nieuw:dexweergave"); else localStorage.setItem("vestigia:nieuw:dexweergave", "1"); }, samen);
+        await t.page.reload(); await t.wacht(1500); await t.sluitPopups(); await t.tab("dex"); await t.wacht(2200);
+        const wat = samen ? "met twee blokjes" : "met één blokje";
+        await t.zie("#dexView .dexhead > .nw-blokje", "de uitleg over de Vitrine");
+        if (samen) t.klopt(await t.app(() => document.querySelectorAll("#dexView .nw-blokje").length === 2), "het tweede blokje ontbreekt");
+        await t.zie("#dexView .dexhead > .nw-blokje p", "de tekst van de uitleg " + wat);
+        const mis = await t.app(() => { const d = [...document.querySelectorAll("#dexView .dexhead > *")].map(e => [e.id || e.className || e.tagName, e.getBoundingClientRect()]).filter(x => x[1].width && x[1].height), uit = [];
+          for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++){ const [a, b] = [d[i][1], d[j][1]]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) uit.push(d[i][0] + " over " + d[j][0]); }
+          return uit; });
+        t.klopt(!mis.length, `de kop van het Vestiarium ${wat}: ${mis.join(", ")}`);
+        await t.beeld(samen ? "twee" : "een");
+      }
+  } },
   { naam: "vitrine-pas-vanaf-1-januari", url: "?uiterlijk=nieuw", datum: "2026-12-31T12:00:00", op: ["telefoon"], stappen: async t => {
       await t.app(HISTORIE); await t.page.reload(); await t.wacht(800); await t.sluitPopups(); await t.tab("dex"); await t.sluitPopups();
       await t.nietZie("#vtTabs", "de tabbladen vóór 1 januari"); await t.zie("#trofRij", "het trofeeënblok"); await t.zie("#nwSnel", "‘Spring naar’");
@@ -2139,6 +2158,116 @@ const TESTS = [
       await t.klik("#utMailLater"); await t.app(() => renderResult()); t.klopt(!(await t.page.locator("#utMail").count()), "de vraag kwam terug na ‘Later’");
       await t.app(() => showProfiel()); await t.wacht(600); await t.sluitPopups(); await t.page.locator("#pfMailSec").scrollIntoViewIfNeeded(); await t.beeld("profiel"); await t.klik("#pfMail"); await t.wacht(400); await t.beeld("adres");
   } },
+  /* rij 310 fout 4: de spellen komen eerst aan, dan pas de voortgang (anders telt de server een nieuwe plaat pas de volgende keer)
+     en dan pas het saldo. In beide volgordes van aankomst, bij een fout, zonder internet en met een tweede apparaat. */
+  { naam: "nieuwe-plaat-spellen-voor-voortgang", op: ["telefoon"], kern: true, stappen: async t => {
+      const P = { id: "11111111-1111-4111-8111-111111111111", key: "a".repeat(64), name: "Speler A" };
+      const db = { prog: null, log: [], traag: { submit_games: 0, save_progress: 0, submit_result: 0 }, stuk: false, weg: false, ander: false };
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
+        const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, geef = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: kop, body: JSON.stringify(d) });
+        if (r.request().method() === "OPTIONS") return geef({});
+        const fn = r.request().url().split("/rpc/")[1], a = r.request().postDataJSON() || {};
+        if (db.weg) return r.abort("internetdisconnected");
+        db.log.push(fn + " begin");
+        if (db.traag[fn]) await new Promise(k => setTimeout(k, db.traag[fn]));
+        db.log.push(fn);
+        if (fn === "get_progress") return geef(db.prog);
+        if (fn === "save_progress"){ db.prog = a.p_progress; return geef(null); }
+        if (fn === "submit_games"){ if (db.stuk) return geef({ message: "vol" }, 500);
+          if (db.ander){ db.ander = false; db.prog = { v: 2, dexId: { egel: { w: 1, seen: 1, ks: [0] } } }; }   // de laptop slaat intussen iets op
+          return geef(a.p_games.length); }
+        if (fn === "submit_result") return geef(5);
+        if (fn === "wallet") return geef({ saldo: 5, verdiend: 5 });
+        if (fn === "player_name") return geef(P.name);
+        return geef([]);
+      });
+      await t.app(P => { localStorage.setItem("vestigia:player", JSON.stringify(P)); localStorage.setItem("vestigia:codeBewaard", "1"); }, P);
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups();
+      const speel = async () => { db.log.length = 0; await t.app(() => { const st = store.get(); st.log = (st.log || []).concat({ t: Date.now(), m: "free", d: null, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }); st.dex.das = { w: 1, seen: 1, ks: [0] }; store.set(st); online.afterGame(); }); };
+      const volgorde = () => { const i = n => db.log.indexOf(n); return i("submit_games") >= 0 && i("save_progress begin") > i("submit_games") && db.log.lastIndexOf("wallet") > i("save_progress"); };
+      for (const [wat, traag] of [["trage spellen", { submit_games: 1500 }], ["trage voortgang", { save_progress: 800 }]]){
+        db.traag = traag; await speel(); await t.wacht(4000);
+        t.klopt(volgorde(), `${wat}: verkeerde volgorde: ${db.log.filter(x => !x.endsWith("begin")).join(", ")}`);
+      }
+      db.traag = { submit_games: 1500 }; db.ander = true; await speel(); await t.wacht(4000);
+      t.klopt(db.prog.dexId.egel && db.prog.dexId.das, "wat het andere apparaat opsloeg is overschreven: " + Object.keys(db.prog.dexId));
+      db.traag = {}; db.stuk = true; db.prog = null; await speel(); await t.wacht(3000);
+      t.klopt(db.prog && db.prog.dexId.das, "bij een fout van de server is de voortgang niet bewaard");
+      db.stuk = false; db.weg = true; db.prog = null; await speel(); await t.wacht(2500);
+      t.klopt(await t.app(() => !!store.get().dex.das && store.get().log.some(e => !e.up)), "zonder internet is er iets van dit toestel verdwenen");
+      db.weg = false; db.log.length = 0; await t.app(() => online.syncSoon()); await t.wacht(3000);
+      t.klopt(db.prog && db.prog.dexId.das && db.log.indexOf("save_progress begin") > db.log.indexOf("submit_games"), "na de verbinding komt niet eerst het spel en dan de voortgang: " + db.log.join(", "));
+  } },
+  { naam: "lange-spelersnaam-past", op: ["telefoon", "laptop"], kern: true, stappen: async t => {
+      /* rij 310: 20 tekens zonder spatie, de langste die kan */
+      const NAAM = "WWWWWWWWWWWWWWWWWWWW", P = { id: "11111111-1111-4111-8111-111111111111", key: "a".repeat(64), name: NAAM };
+      const rij = (name, points) => ({ name, points, won: 1, played: 1, tries: 1, clues: 1, expert: true });
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
+        const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, geef = d => r.fulfill({ contentType: "application/json", headers: kop, body: JSON.stringify(d) });
+        if (r.request().method() === "OPTIONS") return geef({});
+        const fn = r.request().url().split("/rpc/")[1];
+        if (/^leaderboard/.test(fn)) return geef([rij("Aa", 900), rij("Bb", 800), rij("Cc", 700), rij(NAAM, 600), rij("MMMMMMMMMMMMMMMMMMMM", 500)]);
+        if (fn === "player_name") return geef(NAAM);
+        if (fn === "get_progress") return geef(null);
+        if (fn === "wallet") return geef({ saldo: 5, verdiend: 5 });
+        if (fn === "save_progress" || fn === "submit_games") return geef(null);
+        return geef([]);
+      });
+      await t.app(P => { localStorage.setItem("vestigia:player", JSON.stringify(P)); localStorage.setItem("vestigia:codeBewaard", "1"); }, P);
+      const breed = t.page.viewportSize().width < 700 ? [320, 360, 390] : [t.page.viewportSize().width];
+      for (const donker of [false, true]) for (const br of breed){
+        await t.page.setViewportSize({ width: br, height: 800 });
+        await t.page.reload({ waitUntil: "load" }); await t.wacht(1200); await t.sluitPopups();
+        await t.app(donker => { document.documentElement.classList.toggle("donker", donker); showRank("week"); }, donker);
+        await t.wacht(1500); await t.sluitPopups();
+        const fout = await t.app(() => [...document.querySelectorAll("#rankList > li[data-n]")].filter(li => !li.classList.contains("podium")).flatMap(li => {
+          const b = li.querySelector(".who b"), pts = li.querySelector(".pts"), r = document.createRange(); r.selectNodeContents(b);
+          const w = li.querySelector(".who").getBoundingClientRect(), zicht = Math.min(r.getBoundingClientRect().right, getComputedStyle(b).overflow === "hidden" ? b.getBoundingClientRect().right : 1e9);
+          return zicht > pts.getBoundingClientRect().left - 2 || pts.getBoundingClientRect().right > li.getBoundingClientRect().right || zicht > w.right + 1 ? [b.textContent] : [];
+        }));
+        t.klopt(await t.app(() => document.querySelectorAll("#rankList > li[data-n]:not(.podium)").length === 2), "de ranglijst staat er niet");
+        t.klopt(!fout.length, `${br}px${donker ? " donker" : ""}: naam loopt onder de punten: ${fout}`);
+        await t.app(() => showProfiel()); await t.wacht(1500); await t.sluitPopups();
+        const regels = await t.app(() => [...document.querySelectorAll("#profielView .pfkaart h3")].map(h => Math.round(h.offsetHeight / parseFloat(getComputedStyle(h).lineHeight)) + (h.scrollWidth > h.clientWidth + 1 ? 10 : 0)));
+        t.klopt(regels.length === 1 && regels[0] === 1, `${br}px${donker ? " donker" : ""}: de naam in Mijn profiel staat niet op één regel (${regels})`);
+      }
+  } },
+  { naam: "wrapped-niet-in-menu-zonder-2026", op: ["telefoon", "laptop"], datum: "2027-01-10T12:00:00", stappen: async t => {
+      /* rij 310: wie in 2026 niet speelde, krijgt de tegel niet; wie wel speelde houdt hem, ook zonder naam */
+      await t.sluitPopups();
+      const tegel = log => t.app(log => { const st = store.get(); st.log = log; st.dex = log.length ? { das: { w: 1, seen: 1, ks: [0] } } : {}; store.set(st);
+        closeMenu(true); openMenu(); const zien = !document.getElementById("menuWrappedRij").hidden; closeMenu(true); return zien; }, log);
+      const spel = d => ({ t: Date.parse(d), m: "free", d: null, s: "das", k: 0, x: false, w: true, p: 1, c: 1 });
+      t.klopt(!(await tegel([])), "‘Wrapped 2026’ staat in het menu van wie nog nooit speelde");
+      t.klopt(!(await tegel([spel("2027-01-03T12:00:00+01:00")])), "‘Wrapped 2026’ staat in het menu van wie pas in 2027 begon");
+      t.klopt(await tegel([spel("2026-12-03T12:00:00+01:00"), spel("2027-01-03T12:00:00+01:00")]), "wie in 2026 speelde, is de tegel kwijt");
+  } },
+  { naam: "wrapped-wacht-zonder-internet", op: ["telefoon"], datum: "2027-01-03T12:00:00", stappen: async t => {
+      /* rij 310: staat de Wrapped nog te wachten, dan gaat zonder internet geen andere melding vóór; de balk ligt niet over een venster */
+      await t.sluitPopups(); await t.wacht(1500);
+      await t.app(() => { const st = store.get(); st.log = [{ t: Date.parse("2026-12-03T12:00:00+01:00"), m: "free", d: null, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }]; st.dex = { das: { w: 1, seen: 1, ks: [0] } }; store.set(st);
+        ["vestigia:wrapped-gezien", "vestigia:wrapped-dag"].forEach(k => localStorage.removeItem(k)); localStorage.setItem("vestigia:nieuw:vesti", "1");
+        window.__ander = 0; Wachtrij.voeg({ id: "proef", prio: 1, kan: () => true, toon: () => { window.__ander++; } }); });
+      /* terugkomen na een nacht weg: de wachtrij draait opnieuw */
+      const terug = async () => { await t.page.clock.fastForward("24:00:00"); await t.wacht(2500); };
+      await t.page.context().setOffline(true); await terug();
+      t.klopt(await t.app(() => window.__ander === 0 && !document.querySelector("#wrUitpakken")), "zonder internet ging er een andere melding vóór de Wrapped");
+      await t.page.context().setOffline(false); await terug();
+      t.klopt(await t.app(() => !!document.querySelector("#wrUitpakken") && window.__ander === 0), "met internet komt de Wrapped niet alsnog vanzelf");
+  } },
+  { naam: "geen-verbinding-niet-over-venster", op: ["telefoon"], stappen: async t => {
+      await t.sluitPopups();
+      const balk = () => t.app(() => { const b = document.getElementById("toast"); return !b.hidden && /Geen verbinding/.test(b.textContent); });
+      await t.app(() => { document.getElementById("help").hidden = false; });
+      await t.page.context().setOffline(true);
+      await t.app(() => online.rpc("shop").catch(() => {})); await t.wacht(1500);
+      t.klopt(!(await balk()), "de balk ‘Geen verbinding’ ligt over een venster");
+      await t.app(() => { document.getElementById("help").hidden = true; }); await t.wacht(1500);
+      t.klopt(await balk(), "na het sluiten van het venster komt de balk niet");
+      await t.app(() => { document.getElementById("help").hidden = false; }); await t.wacht(800);
+      t.klopt(!(await balk()), "een venster dat daarna opent, heeft de balk over zich heen");
+      await t.page.context().setOffline(false);
+  } },
   { naam: "soortencheck-met-server", op: ["telefoon"], datum: "2027-01-22T10:00:00", stappen: async t => {
       const log = []; let uit = false, getoond = 0;
       await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
@@ -2216,8 +2345,8 @@ const TESTS = [
       t.klopt(!fout.length, "tekst klopt niet bij " + fout.slice(0, 5));
   } },
   /* rij 283: de knop ‘Oefen met reptielen, amfibieën en vissen’ maakte de uitslag breder dan de telefoon */
-  { naam: "uitslag-past-op-telefoon", op: ["telefoon"], stappen: async t => {
-      for (const nieuw of [false, true]) for (const b of [360, 390, 430]){
+  { naam: "uitslag-past-op-telefoon", op: ["telefoon"], kern: true, stappen: async t => {
+      for (const nieuw of [false, true]) for (const b of [360, 375, 390, 430]){
         await t.page.setViewportSize({ width: b, height: 844 });
         const mis = await t.app(n => { document.documentElement.classList.toggle("nieuw", n);
           return [...new Set(TARGETS.map(x => x.g))].flatMap(g => [true, false].map(w => { const x = TARGETS.find(x => x.g === g); S = newGame("daily", false, x.id, 0, todayIndex() + 1);
@@ -2233,6 +2362,15 @@ const TESTS = [
         const plaat = await t.app(() => { const uit = TARGETS.filter(x => { openPlate(x.id); const h = $("plateH"), r = document.createRange(), d = h.firstChild; let mis = $("plateSheet").getBoundingClientRect().right > innerWidth;
           for (const m of d.data.matchAll(/[^\s-]+/g)){ r.setStart(d, m.index); r.setEnd(d, m.index + m[0].length); if (r.getClientRects().length > 1) mis = true; } return mis; }).map(x => x.n); $("plateView").hidden = true; return uit; });
         t.klopt(!plaat.length, `${nieuw ? "nieuw" : "oud"} uiterlijk, ${b} px: de plaat past niet bij ${plaat.join(", ")}`);
+        /* rij 310 fout 2: elke soort als nieuwe plaat in de uitslag: alles binnen beeld en nooit midden in een woord */
+        const ontdek = await t.app(() => TARGETS.filter(x => { S = newGame("daily", false, x.id, 0, todayIndex() + 1); S.guesses = [x.id]; S.status = "won"; S.nieuwePlaat = true; freshResult = true; render();
+          const o = $("resultCard").querySelector(".ontdek"); if (!o) return true; const rand = o.getBoundingClientRect().right;
+          let mis = rand > $("resultWrap").getBoundingClientRect().right + 1 || [...o.querySelectorAll("*")].some(e => !e.matches(".sluier, .stamp") && e.getBoundingClientRect().right > rand + 1) || [...o.querySelectorAll(".band, .mid")].some(e => e.scrollWidth > e.clientWidth + 1);
+          const plaat = o.querySelector(".ontdekplaat").getBoundingClientRect(); if ([...o.querySelectorAll(".band > *, .nm, .sc")].some(e => e.getBoundingClientRect().right > plaat.right + 1)) mis = true;   // niets van de plaat valt weg
+          for (const el of o.querySelectorAll("p b, .nm")) for (const tekst of el.childNodes) if (tekst.nodeType === 3) for (const m of tekst.data.matchAll(/[^\s\u00AD-]+/g)){ const r = document.createRange(); const top = i => { r.setStart(tekst, i); r.setEnd(tekst, i + 1); const q = [...r.getClientRects()]; return Math.round(q[q.length - 1].top); };   // laatste vak: een afbreekstreepje op de regel erboven telt niet
+            if (top(m.index) !== top(m.index + m[0].length - 1)) mis = true; }
+          return mis; }).map(x => x.n));
+        t.klopt(!ontdek.length, `${nieuw ? "nieuw" : "oud"} uiterlijk, ${b} px: ‘Nieuwe soort!’ past niet bij ${ontdek.length} soorten, o.a. ${ontdek.slice(0, 4).join(", ")}`);
       }
   } },
   /* rij 280: ook bij goed schuift de pagina na de dagcasus naar de uitslag, met de nieuwe plaat bovenaan; bij oefenen niet */
@@ -2252,6 +2390,7 @@ const TESTS = [
   { naam: "wrapped-menu-januari-zonder-internet", datum: "2027-01-20T10:00:00", stappen: async t => {
       await t.sluitPopups();
       await t.nietZie("#wrapped", "de Wrapped die na 15 januari nog vanzelf opent");
+      await t.app(() => { const st = store.get(); st.log = [{ t: Date.parse("2026-12-03T12:00:00+01:00"), m: "free", d: null, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }]; store.set(st); });   // wie in 2026 speelde
       await t.klik("#menuBtn");
       await t.zie("#menuWrapped", "‘Wrapped 2026’ in het menu");
       await t.klik("#menuWrapped");
@@ -2569,7 +2708,7 @@ const TESTS = [
       await t.page.route(/rpc\/verzoek_gezien/, r => { lijst = lijst.map(x => ({ ...x, gezien: !!x.antwoord })); return r.fulfill({ status: 204, body: "", ...K }); });
       await t.page.route(/rpc\/verzoek_doen/, r => { const b = JSON.parse(r.request().postData()); gestuurd.push(b); lijst = [{ id: 1, soort: b.p_soort, op: "2026-11-24T10:00:00Z", uiterlijk: "2026-12-24T10:00:00Z" }]; return r.fulfill({ status: 204, body: "", ...K }); });
       await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Testmees" })); navigator.canShare = undefined; showProfiel(); });
-      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });
+      await t.wacht(600); await t.sluitPopups(); await t.wacht(700); await t.app(() => { $("toast").hidden = true; });
       await t.klik('[data-k="gegevens"] > summary');
       await t.klik("#pfDown"); await t.klik("#accLees"); t.klopt(/lukte niet/.test(await t.page.locator("#accMsg").innerText()), "geen melding als ophalen mislukt");
       stuk = false;
@@ -2603,7 +2742,7 @@ const TESTS = [
         localStorage.setItem("andere-site", "blijft"); localStorage.setItem("vestigia:thema", document.documentElement.classList.contains("donker") ? "donker" : "licht");
         const st = store.get(); st.dex = { das: { w: 1, seen: 1 } }; store.set(st); showProfiel();
       });
-      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });   // ‘geen verbinding’: hier hoort dat
+      await t.wacht(600); await t.sluitPopups(); await t.wacht(700); await t.app(() => { $("toast").hidden = true; });   // ‘geen verbinding’: hier hoort dat
       await t.page.locator("#pfWeg").scrollIntoViewIfNeeded(); await t.beeld("profiel");
       await t.klik("#pfWeg"); await t.zie("#accDoor", "stap 1 van account verwijderen"); await t.beeld("stap1");
       await t.klik("#accNee"); await t.nietZie("#accPop", "het venster na ‘Toch niet’");
@@ -2633,7 +2772,7 @@ const TESTS = [
       await t.page.route(/rpc\/account_verwijderen/, r => r.fulfill({ status: 204, body: "", ...kop }));
       const speler = naam => JSON.stringify({ id: "00000000-0000-4000-8000-00000000000" + naam.length, key: "x", name: naam });
       await t.app(s => { localStorage.setItem("vestigia:player", s); showProfiel(); }, speler("Testmees"));
-      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });
+      await t.wacht(600); await t.sluitPopups(); await t.wacht(700); await t.app(() => { $("toast").hidden = true; });
       const twee = await t.page.context().newPage(); await twee.goto(t.page.url(), { waitUntil: "load" }); await twee.waitForTimeout(1500);
       await t.klik("#pfWeg"); await t.klik("#accDoor"); await t.page.locator("#accIn").fill("Testmees"); await t.klik("#accWeg"); await t.zie("#accOpnieuw", "het slotscherm");
       await twee.evaluate(s => { localStorage.setItem("vestigia:player", s); const st = store.get(); st.dex = { das: { w: 1, seen: 1 } }; store.set(st); }, speler("Nieuweling"));
@@ -2649,7 +2788,7 @@ const TESTS = [
       await t.page.route(/rpc\/account_verwijderen/, r => na === "weg" ? r.abort() : r.fulfill({ status: 403, body: JSON.stringify({ code: "28000", message: "Onbekende speler" }), ...kop }));
       await t.page.route(/rpc\/account_is_verwijderd/, r => na === "weg" ? r.abort() : r.fulfill({ status: 200, body: "true", ...kop }));
       await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Testmees" })); showProfiel(); });
-      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });
+      await t.wacht(600); await t.sluitPopups(); await t.wacht(700); await t.app(() => { $("toast").hidden = true; });
       await t.klik("#pfWeg"); await t.klik("#accDoor"); await t.page.locator("#accIn").fill("Testmees"); await t.klik("#accWeg"); await t.wacht(400);
       t.klopt(/weten niet of het gelukt is/.test(await t.page.locator("#accMsg").innerText()), "zonder antwoord zegt de app toch dat het mislukt is");
       na = "terug"; await t.klik("#accWeg"); await t.zie("#accOpnieuw", "het slotscherm bij de tweede poging");
