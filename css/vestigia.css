@@ -268,6 +268,8 @@ tr.enter td:nth-child(7){animation-delay:.65s} tr.enter td:nth-child(8){animatio
 .account.lost{border-top-color:#b5553c}
 .account .verdict{color:var(--ink-2)}
 .account h3{font-family:var(--display); font-weight:800; font-size:clamp(2rem,4vw,2.8rem); line-height:1; margin:0}
+/* een lange soortnaam wordt kleiner tot het langste woord op één regel past (66px = marge en binnenruimte op de telefoon) */
+#resultCard h3{font-size:min(clamp(2rem,4vw,2.8rem), calc((100vw - 66px) / (var(--letters, 12) * .6))); overflow-wrap:anywhere}
 .account h3 i{display:block; font-weight:400; font-size:1.15rem; margin-top:6px; color:var(--ink-2)}
 .account p{margin:0; max-width:68ch}
 .status-line summary{list-style:none; cursor:pointer; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
@@ -303,6 +305,7 @@ details.register[open] summary .caps::after{content:" ↑"}
 .sheet{background:#fff; border-radius:8px; max-width:700px; max-height:88vh; overflow:auto; padding:26px 28px; display:grid; gap:12px; border-top:6px solid var(--green)}
 .sheet .top{display:flex; justify-content:space-between; align-items:baseline}
 .sheet h2{font-family:var(--display); font-weight:800; font-size:2rem; margin:0}
+#plateH{font-size:min(2rem, calc((100vw - 68px) / (var(--letters, 12) * .65))); overflow-wrap:anywhere}
 .sheet h3{font-family:var(--caps); text-transform:uppercase; letter-spacing:.08em; font-size:.88rem; margin:8px 0 0; color:var(--ochre)}
 .sheet p,.sheet li{margin:0; max-width:64ch}
 .sheet ul{margin:0; padding-left:20px; display:grid; gap:4px}

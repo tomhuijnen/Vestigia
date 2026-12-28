@@ -43,6 +43,8 @@ const $ = id => document.getElementById(id);
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 /* ook de enkele aanhaling (bugjacht 24 november): spelersnamen mogen een ' bevatten, en een tekst tussen '…' in HTML breekt daar anders af */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* letters in het langste woord; de css maakt een lange soortnaam zo klein dat dat woord op één regel past */
+const langsteWoord = n => Math.max(...n.split(/[\s-]/).map(w => w.length));
 /* Lange soortnamen netjes afbreken. Safari kent hyphenate-limit-chars niet en brak daarom midden in een woord af, zonder streepje
    (‘Huisspitsmui/s’). Op elke | komt een zacht afbreekstreepje: alleen te zien als de naam niet past. Een nieuwe soort met een
    woord van 11 letters of meer hoort hier ook in; de test namen-breken-netjes kijkt dat na. */
