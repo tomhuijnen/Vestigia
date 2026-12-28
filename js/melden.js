@@ -21,7 +21,7 @@ function openReport(id, from, k){
 function partQuote(t, part){
   const m = part.match(/^w(\d+)-(\d+)$/);
   if (m) return t.cs[+m[1]].wn[+m[2]];
-  if (part === "tip") return `Verwar niet met ${BY_ID.get(t.x).n}. ${t.t}`;
+  if (part === "tip") { const v = verwarMet(t); return `Verwar niet met ${v.n}. ${v.t}`; }
   if (part === "regime") return LABELS.r[t.r];
   if (part === "kenmerken") return ["h","a","v","b","w"].map(k => `${COL_LABEL[k]}: ${t[k].map(x => LABELS[k][x]).join(", ")}`).join("; ") + `; Lengte: ${t.l} cm`;
   return "";

@@ -1904,6 +1904,27 @@ const TESTS = [
       /* laatste dag: ook binnen de drie dagen rust */
       tot = "2027-01-18"; await later(1); await open(); await t.zie("#soortencheck", "de check op de laatste dag");
   } },
+  /* de uitslag legt je eigen verwarring uit (data/verwar.js) en toont de sleutelzin van de casus */
+  { naam: "uitslag-verschil", url: "?uiterlijk=nieuw", op: ["telefoon", "laptop"], thema: ["licht", "donker"], stappen: async t => {
+      if (BEELDEN) await t.wacht(4000);      // de opening uit beeld
+      const uitslag = (id, gokken) => t.app(([id, gokken]) => { S = newGame("free", false, id, 0, 0); S.guesses = gokken; S.status = gokken.includes(id) ? "won" : "lost"; render();
+        const h = document.querySelector("#resultCard .herken"); h.scrollIntoView({ block: "center" });
+        return { tekst: h.textContent, sleutel: h.textContent.includes(BY_ID.get(id).cs[0].sl.t), breed: h.getBoundingClientRect().right <= innerWidth && document.documentElement.scrollWidth <= innerWidth }; }, [id, gokken]);
+      let u = await uitslag("aardmuis", ["wolf", "rosse-woelmuis", "steenuil", "aardmuis"]);
+      t.klopt(u.sleutel, "de sleutelzin ontbreekt"); t.klopt(u.breed, "het vak past niet op het scherm");
+      t.klopt(/Jij gokte de rosse woelmuis/.test(u.tekst) && /tweekleurige staart/.test(u.tekst), "het verschil met de laatste gok in de juiste diergroep ontbreekt");
+      await t.beeld("paar");
+      u = await uitslag("huisspitsmuis", ["steenuil", "egel", "wezel", "das", "bunzing"]);
+      t.klopt(/De huisspitsmuis eet vooral ongewervelden.*De bunzing eet vooral gewervelde dieren/.test(u.tekst), "zonder eigen tekst horen de kenmerken het verschil te geven");
+      await t.beeld("kenmerken");
+      u = await uitslag("glanskop", ["das", "glanskop"]);
+      t.klopt(!/Jij gokte/.test(u.tekst) && /Verwar niet met\s*Matkop\./.test(u.tekst), "gok uit een andere diergroep: gewoon ‘Verwar niet met’, met de echte dubbelganger");
+      await t.beeld("dubbelganger");
+      u = await uitslag("rosse-woelmuis", ["aardmuis"]);
+      t.klopt(/Jij gokte de aardmuis/.test(u.tekst), "het paar hoort in beide richtingen te werken");
+      const fout = await t.app(() => TARGETS.flatMap(a => KIESBAAR.filter(b => b.g === a.g && b.id !== a.id).map(b => [a, b, verschilMet(a, b)])).filter(([a, b, v]) => /undefined|NaN/.test(v) || /deze (soort|vogel)/i.test(v) || (a.g === "V" && /cm lang/.test(v))).map(([a, b]) => a.id + "|" + b.id));
+      t.klopt(!fout.length, "tekst klopt niet bij " + fout.slice(0, 5));
+  } },
   /* rij 283: de knop ‘Oefen met reptielen, amfibieën en vissen’ maakte de uitslag breder dan de telefoon */
   { naam: "uitslag-past-op-telefoon", op: ["telefoon"], stappen: async t => {
       for (const nieuw of [false, true]) for (const b of [360, 390, 430]){
