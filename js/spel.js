@@ -638,7 +638,7 @@ function renderResult(){
     ${S.mode === "free" ? `<p class="ut-zin oefenkeuze">Je oefent met ${esc(Spelen.omschrijving({ g: S.groep, nieuw: S.nieuw, ids: S.ids }))}. <button class="linklike" id="oefenWijzig">Wijzig</button></p>` : ""}`;
   card.innerHTML = `
     <span class="verdict caps">${won ? "Goed gedetermineerd" : "Niet gedetermineerd · het was"}</span>
-    <h3>${esc(t.n)}<i>${esc(t.s)}</i></h3>
+    <h3 style="--letters:${Math.max(...t.n.split(/[\s-]/).map(w => w.length))}">${esc(t.n)}<i>${esc(t.s)}</i></h3>
     ${!won && S.mode === "daily" ? `<p class="jammer">Jammer, niet gelukt vandaag. Kom morgen terug voor een nieuwe dagcasus!</p>` : ""}
     <p class="eikelline" id="eikelGain" hidden></p>
     <p>${score}${S.mode === "duel" ? ` <span class="ptsline">${points() ? "+" + points() + " punt" + (points() > 1 ? "en" : "") : "0 punten"} in het duel</span>` : ""}${S.mode === "daily" ? ` <span class="ptsline">${eersteModus(store.get(), S.caseNo - 1) === !!S.expert

@@ -1913,6 +1913,12 @@ const TESTS = [
             S.guesses = w ? [x.id] : KIESBAAR.filter(s => s.id !== x.id && !isTwin(s.id)).slice(0, 5).map(s => s.id); S.status = w ? "won" : "lost"; render();
             const r = $("resultCard").getBoundingClientRect(); return r.right > innerWidth || [...$("resultCard").querySelectorAll(".btn")].some(k => k.getBoundingClientRect().right > r.right || k.scrollWidth > k.clientWidth + 1) ? g + (w ? "+" : "-") : null; })).filter(Boolean); }, nieuw);
         t.klopt(!mis.length, `${nieuw ? "nieuw" : "oud"} uiterlijk, ${b} px: uitslag past niet bij ${mis}`);
+        /* elke soort, niet alleen de eerste per diergroep: een lange naam blijft binnen de kaart en breekt nooit midden in een woord */
+        const lang = await t.app(() => { const uit = []; for (const x of TARGETS){ S = newGame("daily", false, x.id, 0, todayIndex() + 1); S.guesses = [x.id]; S.status = "won"; render();
+          const h = $("resultCard").querySelector("h3"), k = $("resultWrap").getBoundingClientRect().right, tekst = h.firstChild; let mis = $("resultCard").getBoundingClientRect().right > k + 1;
+          for (const m of tekst.data.matchAll(/[^\s-]+/g)){ const r = document.createRange(); r.setStart(tekst, m.index); r.setEnd(tekst, m.index + m[0].length); if (r.getClientRects().length > 1) mis = true; }
+          if (mis) uit.push(x.n); } return uit; });
+        t.klopt(!lang.length, `${nieuw ? "nieuw" : "oud"} uiterlijk, ${b} px: de naam past niet bij ${lang.join(", ")}`);
       }
   } },
   /* rij 280: ook bij goed schuift de pagina na de dagcasus naar de uitslag, met de nieuwe plaat bovenaan; bij oefenen niet */
