@@ -102,29 +102,32 @@ const online = (() => {
     if (typeof Account === "undefined" || !Account.onbekend(e)) return false;
     return await Account.elders(p) || (typeof Inlog !== "undefined" && await Inlog.uitgelogd(p));      // rij 185: elders ‘log andere apparaten uit’
   }
-  /* 24 december 2026 (controle bij rij 185): nooit opslaan vóórdat de voortgang van dit account één keer is opgehaald. Haperde dat
-     ophalen (net gekoppeld, slechte verbinding), dan schreef een bijna leeg apparaat over alles op de server heen. */
-  let opgehaald = null;                              /* het account waarvan de voortgang sinds het openen binnen is */
+  /* 27 december 2026: vóór elke keer opslaan eerst ophalen en samenvoegen. De app deed dat één keer per keer openen; stond hij op
+     twee apparaten open, dan schreef het ene over de nieuwere voortgang van het andere heen. Hapert het ophalen, dan slaan we niet
+     op: lokaal blijft alles staan, de volgende keer opnieuw. Geeft false als er intussen een ander account speelt. */
   async function haalOp(id, key){
     const prog = await rpc("get_progress", { p_id: id, p_key: key });
     return prog && (prog.dex || prog.dexId) ? prog : null;
   }
+  async function haalErbij(p){
+    const prog = await haalOp(p.id, p.key);
+    if ((account() || {}).id !== p.id) return false;
+    if (!prog) return true;
+    const eerst = JSON.stringify(store.get());
+    mergeProgressData(prog);
+    if (JSON.stringify(store.get()) !== eerst) naSamenvoegen();
+    return true;
+  }
   async function syncNu(){
     const p = account(); if (!enabled || !p) return;
     clearTimeout(syncT);
-    if (opgehaald !== p.id){
-      if (haalBezig) await haalBezig.catch(() => {});
-      if (opgehaald !== p.id) try {
-        const prog = await haalOp(p.id, p.key);
-        if ((account() || {}).id !== p.id) return;   // intussen een ander account
-        if (prog) mergeProgressData(prog);
-        opgehaald = p.id; if (prog) naSamenvoegen();
-      } catch(e){                                    // niet opslaan; lokaal blijft alles, de volgende keer opnieuw
-        if (!(await zelfVerwijderd(e, p)) && e && e.status >= 400 && e.status < 500 && !opslagGemeld && typeof window.__meldFout === "function"){
-          opslagGemeld = true; window.__meldFout("get_progress " + e.status + ": " + (e.message || ""), "syncNu");
-        }
-        return;
+    if (haalBezig) await haalBezig.catch(() => {});
+    try { if (!(await haalErbij(p))) return; }
+    catch(e){
+      if (!(await zelfVerwijderd(e, p)) && e && e.status >= 400 && e.status < 500 && !opslagGemeld && typeof window.__meldFout === "function"){
+        opslagGemeld = true; window.__meldFout("get_progress " + e.status + ": " + (e.message || ""), "syncNu");
       }
+      return;
     }
     const st = store.get(), dex = st.dex || {};
     const found = TARGETS.filter(t => dex[t.id] && dex[t.id].w > 0).length;
@@ -142,18 +145,47 @@ const online = (() => {
     }
   }
   const zetSleutel = key => { const p = player(); if (p) setPlayer(Object.assign({}, p, { key })); };      // rij 185: na ‘log andere apparaten uit’
-  /* rij 185: alles van dit account op de server zetten en een fout wél laten horen; pas daarna mag dit apparaat leeg */
+  /* Alles van dit account op de server zetten en een fout wél laten horen; pas daarna mag dit apparaat leeg. */
   async function allesOpgeslagen(){
-    const p = account(), prog = await haalOp(p.id, p.key);
-    if (prog) mergeProgressData(prog);      // wat je intussen elders speelde niet overschrijven
+    const p = account(); await haalErbij(p);
     queueRecentDaily(); await flush();
     for (let i = 0; i < 20 && logBusy; i++) await new Promise(r => setTimeout(r, 250));
     if (logBusy || queue().length || (store.get().log || []).some(e => !e.up && GAME[e.m])) throw new Error("bewaar");
+    await haalErbij(p);
     const st = store.get(), dex = st.dex || {};
     clearTimeout(syncT);
     await rpc("save_progress", { p_id: p.id, p_key: p.key, p_progress: voortgangVoorServer(progressData(st, true)),
       p_found: TARGETS.filter(t => dex[t.id] && dex[t.id].w > 0).length, p_trophies: earned(st).length });
   }
+  /* Van de speler die hier nu speelt naar speler b ({ id, key }). Twee spelers worden nooit gemengd: anders kreeg b de platen en de
+     dagcasus van de ander, en zag de server platen zonder spellen. Volgorde: kijken of b bestaat, alles van nu op de server, dan
+     pas wissen en opnieuw laden. Lukt er iets niet, dan verandert er niets. extra = wat er na het wissen nog bij moet staan. */
+  const VORIGE = "vestigia:vorigeSpeler", WISSELTOAST = "vestigia:wisselToast";
+  async function wissel(b, extra){
+    const a = player(), name = await rpc("player_name", { p_id: b.id, p_key: b.key });
+    if (String(name).startsWith("~")) throw new Error("naam");
+    try { await allesOpgeslagen(); } catch(e){ throw new Error("bewaar"); }
+    if (typeof Push !== "undefined") await rpc("push_uit", { p_id: a.id, p_key: a.key, p_apparaat: Apparaat.nummer() }).catch(() => {});
+    /* een half gespeelde dagcasus staat alleen op dit apparaat: bewaren voor als je terugkomt */
+    const half = Object.fromEntries(Object.entries(store.get().games || {}).filter(([, g]) => g && g.status === "playing" && ((g.guesses || []).length || (g.revealed || 1) > 1)));
+    let v = null; try { v = JSON.parse(localStorage.getItem(VORIGE)); } catch(e){}
+    const mee = v && String(v.code).includes(b.id) && v.half || null;
+    wisLokaal(["vestigia:tutorial", "vestigia:nav-b", "vestigia:apparaat"], [
+      [localStorage, PKEY, JSON.stringify({ id: b.id, key: b.key, name })],
+      [localStorage, VORIGE, JSON.stringify({ name: a.name, code: "VSP-" + a.id + "." + a.key, op: new Date().toISOString(), schoon: true, half })],
+      ...(mee ? [[localStorage, STORE_KEY, JSON.stringify({ v: STORE_V, games: mee })]] : []),
+      [sessionStorage, WISSELTOAST, `Je speelt hier nu als ${name}.`], ...(extra || [])]);
+    location.reload();
+    return new Promise(() => {});                        // de pagina gaat weg
+  }
+  /* de speler die hier vóór de laatste wissel speelde ({ name, id, key }), of null */
+  function vorigeSpeler(){
+    try {
+      const v = JSON.parse(localStorage.getItem(VORIGE)), p = player(), m = v && v.schoon && String(v.code).match(/^VSP-([0-9a-f-]{36})\.([0-9a-f]{64})$/i);
+      return m && p && m[1] !== p.id ? { name: v.name, id: m[1], key: m[2] } : null;
+    } catch(e){ return null; }
+  }
+  function wisselMelding(){ try { const t = sessionStorage.getItem(WISSELTOAST); if (t){ sessionStorage.removeItem(WISSELTOAST); toast(t, { duur: 5000 }); } } catch(e){} }
   function syncSoon(){
     if (!enabled || !account()) return;
     clearTimeout(syncT);
@@ -492,7 +524,6 @@ const online = (() => {
       const prog = await haalOp(p.id, p.key);
       if ((account() || {}).id !== p.id) return;
       if (prog) mergeProgressData(prog);
-      opgehaald = p.id;
       if (prog){ naSamenvoegen(); syncSoon(); }
     } catch(e){
       /* rij 195: op een ander apparaat je account verwijderd? */
@@ -531,9 +562,8 @@ const online = (() => {
      eerst op wat er al staat: speelde je intussen op het nieuwe adres, dan mag dit oude apparaat dat niet overschrijven. */
   async function bewaarZeker(){
     if (!account()) await koppelcode();
-    const a = account(), prog = await rpc("get_progress", { p_id: a.id, p_key: a.key });
-    if (prog && (prog.dex || prog.dexId)) mergeProgressData(prog);
-    await flush();
+    const a = account();
+    await haalErbij(a); await flush(); await haalErbij(a);
     const st = store.get(), dex = st.dex || {};
     clearTimeout(syncT);
     await rpc("save_progress", { p_id: a.id, p_key: a.key, p_progress: voortgangVoorServer(progressData(st, true)),
@@ -547,12 +577,19 @@ const online = (() => {
     const zonderNaam = String(name).startsWith("~");
     if (zonderNaam && player()) throw new Error("naam");
     /* eerst de voortgang binnen, dan pas dit account worden: lukt het niet, dan verandert er niets op dit apparaat */
-    const prog = await haalOp(m[1], m[2]);
+    const prog = await haalOp(m[1], m[2]), los = koppeling();
+    /* zonder naam gespeeld op een verborgen account: de server verhuist die spellen naar deze speler (SQL 108). Alleen de platen
+       meenemen mag niet: de server kent de spellen er dan niet bij, en dat lijkt op vals spelen */
+    if (!zonderNaam && los && los.id !== m[1]){
+      await flush();
+      const r = await rpc("verhuis_samenvoegen", { p_id: m[1], p_key: m[2], p_van: los.id, p_van_key: los.key });
+      if (!r || !r.ok) throw new Error("opgegaan");
+    }
     if (zonderNaam){
       setKoppeling({ id: m[1], key: m[2] });
     } else { setPlayer({ id: m[1], key: m[2], name }); setKoppeling(null); }
+    try { localStorage.removeItem("vestigia:koppelWacht"); } catch(e){}
     if (prog) mergeProgressData(prog);
-    opgehaald = m[1];
     if (prog) Verhuis.pakUit(prog.verhuis);
     laatsteHaal = Date.now();
     queueRecentDaily(); await syncNu(); flush(); naSamenvoegen();
@@ -593,7 +630,7 @@ const online = (() => {
       rpc("lw_bekeken_log", { p_id: p.id, p_key: p.key, p_soort: soort, p_waar: waar }).catch(() => {});
     } catch(e){}
   }
-  return { enabled, rpc, meldAan, allesOpgeslagen, zetSleutel, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, bewaarZeker, codeNaarSleutel, koppel, neemOver, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
+  return { enabled, rpc, meldAan, allesOpgeslagen, zetSleutel, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, bewaarZeker, codeNaarSleutel, koppel, neemOver, wissel, vorigeSpeler, wisselMelding, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
            setMode: (m, s) => { rankMode = m; if (s !== undefined) setScope(s); else renderRank(); } };
 })();
 
@@ -662,8 +699,10 @@ $("welcomeLater").addEventListener("click", () => { $("welcome").hidden = true; 
 function koppelregel(){
   $("koppelregel").hidden = !online.enabled || !!online.player() || !$("welcome").hidden;
   $("krCode").hidden = !!online.koppeling();
+  $("krOud").hidden = !Verhuis.opNieuw() || !!online.koppeling();
 }
 $("krCode").addEventListener("click", () => Apparaat.invoer());
+$("krOud").addEventListener("click", () => Verhuis.haalOp());
 $("krNaam").addEventListener("click", () => $("welcomeGo").click());
 /* update 207: een lege app (nieuwe telefoon, het iPhone-beginscherm, opgeruimde opslag) toonde eerst ‘Welkom bij Vestigia!’ en
    vijf uitlegstappen, en pas daarna ‘Ben je al speler?’. Wie al speelde, dacht dan dat hij uitgelogd was en kwam niet aan de
@@ -671,9 +710,12 @@ $("krNaam").addEventListener("click", () => $("welcomeGo").click());
    geslaagde koppeling heeft de speler voortgang en vervalt de uitleg vanzelf. */
 function vraagEerst(){
   return new Promise(klaar => {
+    let wacht = false;
+    const oudAdres = Verhuis.opNieuw();                          // rij 188: hier begin je leeg, dus eerst de weg naar je voortgang
     try {
       if (!online.enabled || online.player() || online.koppeling() || Apparaat.linkWacht()) return klaar();
-      if (Object.keys(store.get().games || {}).length || localStorage.getItem("vestigia:tutorial")) return klaar();   // al gespeeld of de uitleg al gezien: geen lege app
+      wacht = !!localStorage.getItem("vestigia:koppelWacht");      // je kwam met een code, maar het koppelen is nooit gelukt
+      if (Object.keys(store.get().games || {}).length || (localStorage.getItem("vestigia:tutorial") && !wacht)) return klaar();   // al gespeeld of de uitleg al gezien: geen lege app
       /* uitnodigingslink: die heeft een eigen vraag. Niet in de app op het iPhone-beginscherm: daar kan de uitnodiging zijn meegekomen
          terwijl je in Safari al een naam koos (rij 219), dus daar altijd eerst vragen of je al speelt */
       if (!online.appApart() && ((typeof Duel !== "undefined" && Duel.welkomTekst()) || League.welkomTekst())) return klaar();
@@ -683,13 +725,17 @@ function vraagEerst(){
     const mail = typeof Inlog !== "undefined" && Inlog.aan, uit = mail && Inlog.isUit();      // uit: elders ‘log andere apparaten uit’ gekozen (rij 185)
     el.innerHTML = `<div class="wk-kaart" role="dialog" aria-modal="true" aria-labelledby="eerstH">
         <h2 id="eerstH">${uit ? "Je bent hier uitgelogd" : "Speel je al Vestigia?"}</h2>
-        <p>${uit ? "Dat gebeurde vanaf een ander apparaat. Log in met een code uit je mail, dan staan je naam en voortgang er meteen weer in." : `Heb je Vestigia al eerder gespeeld, op een ander apparaat of in je browser, en ben je hier uitgelogd? ${typeof Inlog !== "undefined" && Inlog.aan ? "Gebruik een koppelcode of log in met je e-mail" : "Koppel dan met een koppelcode"}, dan staan je naam en voortgang er meteen weer in.`}</p>
-        <button class="btn${uit ? " line" : ""} wk-door" id="eerstKoppel" type="button">Ja, ik heb een koppelcode</button>
+        <p>${uit ? "Dat gebeurde vanaf een ander apparaat. Log in met een code uit je mail, dan staan je naam en voortgang er meteen weer in." : oudAdres ? `Vestigia is verhuisd naar <b>${esc(Verhuis.adres())}</b>. Speelde je op het oude adres? Haal dan eerst je naam en voortgang op.` : `Heb je Vestigia al eerder gespeeld, op een ander apparaat of in je browser, en ben je hier uitgelogd? ${typeof Inlog !== "undefined" && Inlog.aan ? "Gebruik een koppelcode of log in met je e-mail" : "Koppel dan met een koppelcode"}, dan staan je naam en voortgang er meteen weer in.`}</p>
+        ${oudAdres && !uit ? `<button class="btn wk-door" id="eerstOud" type="button">Ja, haal alles op</button>` : ""}
+        <button class="btn${uit || oudAdres ? " line" : ""} wk-door" id="eerstKoppel" type="button">Ja, ik heb een koppelcode</button>
         ${mail ? `<button class="btn${uit ? "" : " line"} wk-door" id="eerstMail" type="button">Ja, log in met mijn e-mail</button>` : ""}
         <button class="btn line wk-door" id="eerstNieuw" type="button">Nee, ik ben nieuw</button>
       </div>`;
     document.body.appendChild(el);
-    $("eerstNieuw").onclick = () => { el.remove(); klaar(); };
+    $("eerstNieuw").onclick = () => {
+      if (wacht) try { localStorage.removeItem("vestigia:koppelWacht"); localStorage.removeItem("vestigia:tutorial"); } catch(e){}      // dan toch de uitleg
+      el.remove(); klaar();
+    };
     const verder = open => {
       el.remove();
       open();
@@ -701,7 +747,8 @@ function vraagEerst(){
     };
     $("eerstKoppel").onclick = () => verder(() => Apparaat.invoer());
     if ($("eerstMail")) $("eerstMail").onclick = () => verder(() => Inlog.login());
-    $(uit ? "eerstMail" : "eerstKoppel").focus({ preventScroll: true });
+    if ($("eerstOud")) $("eerstOud").onclick = () => verder(() => Verhuis.haalOp());
+    $(uit ? "eerstMail" : oudAdres ? "eerstOud" : "eerstKoppel").focus({ preventScroll: true });
   });
 }
 /* De vraag om een spelersnaam komt na de openingsanimatie en de uitleg (zie start() in js/app.js).
