@@ -213,7 +213,7 @@ const Org = (() => {
           <div class="actions"><button class="btn" type="button" id="orgStart"${kies.thema ? "" : " disabled"}>Start thema</button></div>`)
       /* de losse knoppen achter ‘Meer’: de meeste managers hebben genoeg aan een stand */
       + `<button type="button" class="orgmeer" id="orgMeer" aria-expanded="${meer}"><span>Meer${anders ? `<small>${anders} ${anders === 1 ? "knop wijkt" : "knoppen wijken"} af van de stand</small>` : ""}</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l5 5 5-5"/></svg></button>`
-      + (meer ? sec("Losse knoppen", `<p class="fine">Wijk hier af van de stand. Kies je een andere stand, dan gaan de knoppen daarin mee.</p>
+      + (meer ? sec("Losse knoppen", `<p class="fine">Wijk hier af van de stand. Kies je een andere stand, dan gaan de knoppen daarin mee, behalve de openbare ranglijst.</p>
         <div class="orgknoppen">${KNOPPEN.map(([id, naam, uitleg]) => { const dicht = (id === "weekprijzen" || id === "openbaar") && !s.ranglijst;
           return `<button type="button" role="switch" data-knop="${id}" aria-checked="${!dicht && aan(id)}"${dicht ? " disabled" : ""}><span>${naam}<small>${dicht ? "Hoort bij de ranglijst, en die staat uit." : uitleg}</small></span><i class="schakel" aria-hidden="true"><b></b></i></button>`; }).join("")}</div>`, "orgLos") : "");
   }
