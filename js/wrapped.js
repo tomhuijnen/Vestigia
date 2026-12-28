@@ -31,7 +31,7 @@ const Wrapped = (() => {
   const GETOOND = "vestigia:wrapped-dag";   // de dag waarop hij het laatst vanzelf kwam (alleen op dit apparaat)
   const lees = k => { try { return localStorage.getItem(k); } catch(e){ return null; } };
   const zet = (k, v) => { try { localStorage.setItem(k, v); } catch(e){} };
-  const beschikbaar = () => demo || Date.now() >= VANAF;
+  const beschikbaar = () => demo || (Date.now() >= VANAF && speeldeAl());   // rij 281b en 310: alleen met iets uit 2026
   const fmtDag = new Intl.DateTimeFormat("nl-NL", { day: "numeric", month: "long", timeZone: "UTC" });
   const datum = d => fmtDag.format(new Date(START + d * DAY));
   const nr = n => Number(n || 0).toLocaleString("nl-NL");

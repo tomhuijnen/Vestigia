@@ -1923,6 +1923,16 @@ const TESTS = [
         t.klopt(regels.length === 1 && regels[0] === 1, `${br}px${donker ? " donker" : ""}: de naam in Mijn profiel staat niet op één regel (${regels})`);
       }
   } },
+  { naam: "wrapped-niet-in-menu-zonder-2026", op: ["telefoon", "laptop"], datum: "2027-01-10T12:00:00", stappen: async t => {
+      /* rij 310: wie in 2026 niet speelde, krijgt de tegel niet; wie wel speelde houdt hem, ook zonder naam */
+      await t.sluitPopups();
+      const tegel = log => t.app(log => { const st = store.get(); st.log = log; st.dex = log.length ? { das: { w: 1, seen: 1, ks: [0] } } : {}; store.set(st);
+        closeMenu(true); openMenu(); const zien = !document.getElementById("menuWrappedRij").hidden; closeMenu(true); return zien; }, log);
+      const spel = d => ({ t: Date.parse(d), m: "free", d: null, s: "das", k: 0, x: false, w: true, p: 1, c: 1 });
+      t.klopt(!(await tegel([])), "‘Wrapped 2026’ staat in het menu van wie nog nooit speelde");
+      t.klopt(!(await tegel([spel("2027-01-03T12:00:00+01:00")])), "‘Wrapped 2026’ staat in het menu van wie pas in 2027 begon");
+      t.klopt(await tegel([spel("2026-12-03T12:00:00+01:00"), spel("2027-01-03T12:00:00+01:00")]), "wie in 2026 speelde, is de tegel kwijt");
+  } },
   { naam: "soortencheck-met-server", op: ["telefoon"], datum: "2027-01-22T10:00:00", stappen: async t => {
       const log = []; let uit = false, getoond = 0;
       await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
@@ -2036,6 +2046,7 @@ const TESTS = [
   { naam: "wrapped-menu-januari-zonder-internet", datum: "2027-01-20T10:00:00", stappen: async t => {
       await t.sluitPopups();
       await t.nietZie("#wrapped", "de Wrapped die na 15 januari nog vanzelf opent");
+      await t.app(() => { const st = store.get(); st.log = [{ t: Date.parse("2026-12-03T12:00:00+01:00"), m: "free", d: null, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }]; store.set(st); });   // wie in 2026 speelde
       await t.klik("#menuBtn");
       await t.zie("#menuWrapped", "‘Wrapped 2026’ in het menu");
       await t.klik("#menuWrapped");
