@@ -733,17 +733,17 @@ const Veld = (() => {
      hij als de stand intussen weer veranderd is. */
   /* rij 310: de balk ‘Geen verbinding’ ligt nooit over de knoppen van een venster. Staat er een open, dan wacht hij;
      opent er een terwijl hij in beeld staat, dan gaat hij weg en komt hij daarna terug. */
-  const venster = () => [...document.querySelectorAll('[role="dialog"], .overlay, .uitleg, #opening, #wrapped, #soortencheck')].some(el => el.getClientRects().length > 0);
+  const venster = () => [...document.querySelectorAll('[role="dialog"], .overlay, .uitleg, #wrapped, #soortencheck')].some(el => el.getClientRects().length > 0);
   function buitenVensters(tekst, duur){
     const stand = aan;
     (function probeer(){
       if (aan !== stand) return;                       // intussen weer online: deze melding klopt niet meer
       if (venster()){ setTimeout(probeer, 500); return; }
       toast(tekst, { duur });
-      const balk = $("toast"), eigen = balk.firstElementChild;
+      const balk = $("toast"), eigen = balk.firstElementChild, sinds = Date.now();
       const kijk = setInterval(() => {
         if (balk.hidden || balk.firstElementChild !== eigen) return clearInterval(kijk);   // weg, of een andere melding
-        if (venster()){ clearInterval(kijk); balk.hidden = true; probeer(); }
+        if (venster()){ clearInterval(kijk); balk.hidden = true; if (Date.now() - sinds < 3000) probeer(); }   // al even gelezen: niet nog eens
       }, 100);
     })();
   }

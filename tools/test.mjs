@@ -2352,7 +2352,7 @@ const TESTS = [
       await t.page.route(/rpc\/verzoek_gezien/, r => { lijst = lijst.map(x => ({ ...x, gezien: !!x.antwoord })); return r.fulfill({ status: 204, body: "", ...K }); });
       await t.page.route(/rpc\/verzoek_doen/, r => { const b = JSON.parse(r.request().postData()); gestuurd.push(b); lijst = [{ id: 1, soort: b.p_soort, op: "2026-11-24T10:00:00Z", uiterlijk: "2026-12-24T10:00:00Z" }]; return r.fulfill({ status: 204, body: "", ...K }); });
       await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Testmees" })); navigator.canShare = undefined; showProfiel(); });
-      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });
+      await t.wacht(600); await t.sluitPopups(); await t.wacht(700); await t.app(() => { $("toast").hidden = true; });
       await t.klik('[data-k="gegevens"] > summary');
       await t.klik("#pfDown"); await t.klik("#accLees"); t.klopt(/lukte niet/.test(await t.page.locator("#accMsg").innerText()), "geen melding als ophalen mislukt");
       stuk = false;
@@ -2386,7 +2386,7 @@ const TESTS = [
         localStorage.setItem("andere-site", "blijft"); localStorage.setItem("vestigia:thema", document.documentElement.classList.contains("donker") ? "donker" : "licht");
         const st = store.get(); st.dex = { das: { w: 1, seen: 1 } }; store.set(st); showProfiel();
       });
-      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });   // ‘geen verbinding’: hier hoort dat
+      await t.wacht(600); await t.sluitPopups(); await t.wacht(700); await t.app(() => { $("toast").hidden = true; });   // ‘geen verbinding’: hier hoort dat
       await t.page.locator("#pfWeg").scrollIntoViewIfNeeded(); await t.beeld("profiel");
       await t.klik("#pfWeg"); await t.zie("#accDoor", "stap 1 van account verwijderen"); await t.beeld("stap1");
       await t.klik("#accNee"); await t.nietZie("#accPop", "het venster na ‘Toch niet’");
@@ -2416,7 +2416,7 @@ const TESTS = [
       await t.page.route(/rpc\/account_verwijderen/, r => r.fulfill({ status: 204, body: "", ...kop }));
       const speler = naam => JSON.stringify({ id: "00000000-0000-4000-8000-00000000000" + naam.length, key: "x", name: naam });
       await t.app(s => { localStorage.setItem("vestigia:player", s); showProfiel(); }, speler("Testmees"));
-      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });
+      await t.wacht(600); await t.sluitPopups(); await t.wacht(700); await t.app(() => { $("toast").hidden = true; });
       const twee = await t.page.context().newPage(); await twee.goto(t.page.url(), { waitUntil: "load" }); await twee.waitForTimeout(1500);
       await t.klik("#pfWeg"); await t.klik("#accDoor"); await t.page.locator("#accIn").fill("Testmees"); await t.klik("#accWeg"); await t.zie("#accOpnieuw", "het slotscherm");
       await twee.evaluate(s => { localStorage.setItem("vestigia:player", s); const st = store.get(); st.dex = { das: { w: 1, seen: 1 } }; store.set(st); }, speler("Nieuweling"));
@@ -2432,7 +2432,7 @@ const TESTS = [
       await t.page.route(/rpc\/account_verwijderen/, r => na === "weg" ? r.abort() : r.fulfill({ status: 403, body: JSON.stringify({ code: "28000", message: "Onbekende speler" }), ...kop }));
       await t.page.route(/rpc\/account_is_verwijderd/, r => na === "weg" ? r.abort() : r.fulfill({ status: 200, body: "true", ...kop }));
       await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Testmees" })); showProfiel(); });
-      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });
+      await t.wacht(600); await t.sluitPopups(); await t.wacht(700); await t.app(() => { $("toast").hidden = true; });
       await t.klik("#pfWeg"); await t.klik("#accDoor"); await t.page.locator("#accIn").fill("Testmees"); await t.klik("#accWeg"); await t.wacht(400);
       t.klopt(/weten niet of het gelukt is/.test(await t.page.locator("#accMsg").innerText()), "zonder antwoord zegt de app toch dat het mislukt is");
       na = "terug"; await t.klik("#accWeg"); await t.zie("#accOpnieuw", "het slotscherm bij de tweede poging");
