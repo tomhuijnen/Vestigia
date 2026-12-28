@@ -17,7 +17,7 @@ jobs:
       matrix:
         deel: [1, 2, 3, 4]
     runs-on: ubuntu-latest
-    timeout-minutes: 25          # per deel rond de 18 minuten
+    timeout-minutes: 35          # per deel rond de 20 minuten
     steps:
       - uses: actions/checkout@v4
         with:
