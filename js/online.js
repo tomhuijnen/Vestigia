@@ -731,11 +731,27 @@ const Veld = (() => {
   /* rij 248: zonder internet gaat de veldmodus al aan terwijl de pagina nog laadt. toast() staat in app.js, het laatste
      bestand; roep je hem eerder aan, dan stopt zet() met een fout. Dan wacht de melding tot alles geladen is, en vervalt
      hij als de stand intussen weer veranderd is. */
+  /* rij 310: de balk ‘Geen verbinding’ ligt nooit over de knoppen van een venster. Staat er een open, dan wacht hij;
+     opent er een terwijl hij in beeld staat, dan gaat hij weg en komt hij daarna terug. */
+  const venster = () => [...document.querySelectorAll('[role="dialog"], .overlay, .uitleg, #opening, #wrapped, #soortencheck')].some(el => el.getClientRects().length > 0);
+  function buitenVensters(tekst, duur){
+    const stand = aan;
+    (function probeer(){
+      if (aan !== stand) return;                       // intussen weer online: deze melding klopt niet meer
+      if (venster()){ setTimeout(probeer, 500); return; }
+      toast(tekst, { duur });
+      const balk = $("toast"), eigen = balk.firstElementChild;
+      const kijk = setInterval(() => {
+        if (balk.hidden || balk.firstElementChild !== eigen) return clearInterval(kijk);   // weg, of een andere melding
+        if (venster()){ clearInterval(kijk); balk.hidden = true; probeer(); }
+      }, 100);
+    })();
+  }
   function meld(tekst, duur){
-    if (typeof toast === "function"){ toast(tekst, { duur }); return; }
+    if (typeof toast === "function"){ aan ? buitenVensters(tekst, duur) : toast(tekst, { duur }); return; }
     const stand = aan;
     /* 3 seconden langer: zo lang ligt de openingsanimatie er nog overheen */
-    document.addEventListener("DOMContentLoaded", () => { if (aan === stand && typeof toast === "function") toast(tekst, { duur: duur + 3000 }); }, { once: true });
+    document.addEventListener("DOMContentLoaded", () => { if (aan === stand && typeof toast === "function") aan ? buitenVensters(tekst, duur + 3000) : toast(tekst, { duur: duur + 3000 }); }, { once: true });
   }
   function zet(v){
     if (v === aan) return;

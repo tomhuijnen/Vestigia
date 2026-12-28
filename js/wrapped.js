@@ -498,11 +498,14 @@ const Wrapped = (() => {
   }
   function vanzelfNodig(){
     if (demo) return u.get("vanzelf") === "1";
-    if (navigator.onLine === false) return false;               // zonder internet valt er niets uit te pakken: volgende keer
+    return navigator.onLine !== false && staatKlaar();          // zonder internet valt er niets uit te pakken: volgende keer
+  }
+  function staatKlaar(){
     if (lees(GETOOND) === String(todayIndex())) return false;   // weggeklikt vóór ‘Uitpakken’: morgen weer
     return Date.now() >= VANAF && Date.now() < VANZELF_TOT && !lees(GEZIEN) && speeldeAl();
   }
   if (typeof Wachtrij !== "undefined") Wachtrij.voeg({ id: "wrapped", prio: 0.8, kan: vanzelfNodig,
+    wacht: () => !demo && navigator.onLine === false && staatKlaar(),   // rij 310: dan gaat er ook niets anders vóór
     toon: () => new Promise(ok => { klaarBelofte = ok; if (!demo) zet(GETOOND, String(todayIndex())); open(); }) });
   function menu(){
     const rij = $("menuWrappedRij"); if (rij) rij.hidden = !beschikbaar();

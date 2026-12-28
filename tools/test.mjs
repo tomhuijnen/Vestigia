@@ -1933,6 +1933,32 @@ const TESTS = [
       t.klopt(!(await tegel([spel("2027-01-03T12:00:00+01:00")])), "‘Wrapped 2026’ staat in het menu van wie pas in 2027 begon");
       t.klopt(await tegel([spel("2026-12-03T12:00:00+01:00"), spel("2027-01-03T12:00:00+01:00")]), "wie in 2026 speelde, is de tegel kwijt");
   } },
+  { naam: "wrapped-wacht-zonder-internet", op: ["telefoon"], datum: "2027-01-03T12:00:00", stappen: async t => {
+      /* rij 310: staat de Wrapped nog te wachten, dan gaat zonder internet geen andere melding vóór; de balk ligt niet over een venster */
+      await t.sluitPopups(); await t.wacht(1500);
+      await t.app(() => { const st = store.get(); st.log = [{ t: Date.parse("2026-12-03T12:00:00+01:00"), m: "free", d: null, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }]; st.dex = { das: { w: 1, seen: 1, ks: [0] } }; store.set(st);
+        ["vestigia:wrapped-gezien", "vestigia:wrapped-dag"].forEach(k => localStorage.removeItem(k)); localStorage.setItem("vestigia:nieuw:vesti", "1");
+        window.__ander = 0; Wachtrij.voeg({ id: "proef", prio: 1, kan: () => true, toon: () => { window.__ander++; } }); });
+      /* terugkomen na een nacht weg: de wachtrij draait opnieuw */
+      const terug = async () => { await t.page.clock.fastForward("24:00:00"); await t.wacht(2500); };
+      await t.page.context().setOffline(true); await terug();
+      t.klopt(await t.app(() => window.__ander === 0 && !document.querySelector("#wrUitpakken")), "zonder internet ging er een andere melding vóór de Wrapped");
+      await t.page.context().setOffline(false); await terug();
+      t.klopt(await t.app(() => !!document.querySelector("#wrUitpakken") && window.__ander === 0), "met internet komt de Wrapped niet alsnog vanzelf");
+  } },
+  { naam: "geen-verbinding-niet-over-venster", op: ["telefoon"], stappen: async t => {
+      await t.sluitPopups();
+      const balk = () => t.app(() => { const b = document.getElementById("toast"); return !b.hidden && /Geen verbinding/.test(b.textContent); });
+      await t.app(() => { document.getElementById("help").hidden = false; });
+      await t.page.context().setOffline(true);
+      await t.app(() => online.rpc("shop").catch(() => {})); await t.wacht(1500);
+      t.klopt(!(await balk()), "de balk ‘Geen verbinding’ ligt over een venster");
+      await t.app(() => { document.getElementById("help").hidden = true; }); await t.wacht(1500);
+      t.klopt(await balk(), "na het sluiten van het venster komt de balk niet");
+      await t.app(() => { document.getElementById("help").hidden = false; }); await t.wacht(800);
+      t.klopt(!(await balk()), "een venster dat daarna opent, heeft de balk over zich heen");
+      await t.page.context().setOffline(false);
+  } },
   { naam: "soortencheck-met-server", op: ["telefoon"], datum: "2027-01-22T10:00:00", stappen: async t => {
       const log = []; let uit = false, getoond = 0;
       await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
