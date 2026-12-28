@@ -372,6 +372,25 @@ const TESTS = [
       await t.zie(".nw-blokje", "de uitleg over de Vitrine"); await t.beeld("uitleg");
       await t.klik(".nw-blokje .nw-volg"); await t.tab("rank"); await t.tab("dex"); await t.wacht(1800); await t.nietZie(".nw-blokje", "de uitleg een tweede keer");
   } },
+  /* rij 310 fout 1: in januari krijgt het uitlegblokje een eigen rij in de kop, mét tekst en zonder iets te overlappen.
+     Ook als tegelijk het blokje over de compacte platen staat (tweede ronde). */
+  { naam: "vitrine-uitleg-past-in-de-kop", url: "?uiterlijk=nieuw", datum: "2027-01-08T12:00:00", op: ["telefoon", "laptop"], thema: ["licht", "donker"], kern: true, stappen: async t => {
+      await t.app(HISTORIE); await t.app(() => { const st = store.get(); st.log.push({ t: Date.parse("2026-11-10T12:00:00Z"), m: "daily", d: 4, s: st.log[0].s, k: 0, x: false, w: true, p: 1, c: 1 }); store.set(st); });
+      for (const samen of [false, true]){
+        await t.app(samen => { for (const k of ["wrapped-gezien", "nieuw:leerwinst2027"]) localStorage.setItem("vestigia:" + k, "1");
+          localStorage.removeItem("vestigia:nieuw:vitrine"); if (samen) localStorage.removeItem("vestigia:nieuw:dexweergave"); else localStorage.setItem("vestigia:nieuw:dexweergave", "1"); }, samen);
+        await t.page.reload(); await t.wacht(1500); await t.sluitPopups(); await t.tab("dex"); await t.wacht(2200);
+        const wat = samen ? "met twee blokjes" : "met één blokje";
+        await t.zie("#dexView .dexhead > .nw-blokje", "de uitleg over de Vitrine");
+        if (samen) t.klopt(await t.app(() => document.querySelectorAll("#dexView .nw-blokje").length === 2), "het tweede blokje ontbreekt");
+        await t.zie("#dexView .dexhead > .nw-blokje p", "de tekst van de uitleg " + wat);
+        const mis = await t.app(() => { const d = [...document.querySelectorAll("#dexView .dexhead > *")].map(e => [e.id || e.className || e.tagName, e.getBoundingClientRect()]).filter(x => x[1].width && x[1].height), uit = [];
+          for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++){ const [a, b] = [d[i][1], d[j][1]]; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) uit.push(d[i][0] + " over " + d[j][0]); }
+          return uit; });
+        t.klopt(!mis.length, `de kop van het Vestiarium ${wat}: ${mis.join(", ")}`);
+        await t.beeld(samen ? "twee" : "een");
+      }
+  } },
   { naam: "vitrine-pas-vanaf-1-januari", url: "?uiterlijk=nieuw", datum: "2026-12-31T12:00:00", op: ["telefoon"], stappen: async t => {
       await t.app(HISTORIE); await t.page.reload(); await t.wacht(800); await t.sluitPopups(); await t.tab("dex"); await t.sluitPopups();
       await t.nietZie("#vtTabs", "de tabbladen vóór 1 januari"); await t.zie("#trofRij", "het trofeeënblok"); await t.zie("#nwSnel", "‘Spring naar’");
@@ -1926,8 +1945,8 @@ const TESTS = [
       t.klopt(!fout.length, "tekst klopt niet bij " + fout.slice(0, 5));
   } },
   /* rij 283: de knop ‘Oefen met reptielen, amfibieën en vissen’ maakte de uitslag breder dan de telefoon */
-  { naam: "uitslag-past-op-telefoon", op: ["telefoon"], stappen: async t => {
-      for (const nieuw of [false, true]) for (const b of [360, 390, 430]){
+  { naam: "uitslag-past-op-telefoon", op: ["telefoon"], kern: true, stappen: async t => {
+      for (const nieuw of [false, true]) for (const b of [360, 375, 390, 430]){
         await t.page.setViewportSize({ width: b, height: 844 });
         const mis = await t.app(n => { document.documentElement.classList.toggle("nieuw", n);
           return [...new Set(TARGETS.map(x => x.g))].flatMap(g => [true, false].map(w => { const x = TARGETS.find(x => x.g === g); S = newGame("daily", false, x.id, 0, todayIndex() + 1);
@@ -1943,6 +1962,15 @@ const TESTS = [
         const plaat = await t.app(() => { const uit = TARGETS.filter(x => { openPlate(x.id); const h = $("plateH"), r = document.createRange(), d = h.firstChild; let mis = $("plateSheet").getBoundingClientRect().right > innerWidth;
           for (const m of d.data.matchAll(/[^\s-]+/g)){ r.setStart(d, m.index); r.setEnd(d, m.index + m[0].length); if (r.getClientRects().length > 1) mis = true; } return mis; }).map(x => x.n); $("plateView").hidden = true; return uit; });
         t.klopt(!plaat.length, `${nieuw ? "nieuw" : "oud"} uiterlijk, ${b} px: de plaat past niet bij ${plaat.join(", ")}`);
+        /* rij 310 fout 2: elke soort als nieuwe plaat in de uitslag: alles binnen beeld en nooit midden in een woord */
+        const ontdek = await t.app(() => TARGETS.filter(x => { S = newGame("daily", false, x.id, 0, todayIndex() + 1); S.guesses = [x.id]; S.status = "won"; S.nieuwePlaat = true; freshResult = true; render();
+          const o = $("resultCard").querySelector(".ontdek"); if (!o) return true; const rand = o.getBoundingClientRect().right;
+          let mis = rand > $("resultWrap").getBoundingClientRect().right + 1 || [...o.querySelectorAll("*")].some(e => !e.matches(".sluier, .stamp") && e.getBoundingClientRect().right > rand + 1) || [...o.querySelectorAll(".band, .mid")].some(e => e.scrollWidth > e.clientWidth + 1);
+          const plaat = o.querySelector(".ontdekplaat").getBoundingClientRect(); if ([...o.querySelectorAll(".band > *, .nm, .sc")].some(e => e.getBoundingClientRect().right > plaat.right + 1)) mis = true;   // niets van de plaat valt weg
+          for (const el of o.querySelectorAll("p b, .nm")) for (const tekst of el.childNodes) if (tekst.nodeType === 3) for (const m of tekst.data.matchAll(/[^\s\u00AD-]+/g)){ const r = document.createRange(); const top = i => { r.setStart(tekst, i); r.setEnd(tekst, i + 1); const q = [...r.getClientRects()]; return Math.round(q[q.length - 1].top); };   // laatste vak: een afbreekstreepje op de regel erboven telt niet
+            if (top(m.index) !== top(m.index + m[0].length - 1)) mis = true; }
+          return mis; }).map(x => x.n));
+        t.klopt(!ontdek.length, `${nieuw ? "nieuw" : "oud"} uiterlijk, ${b} px: ‘Nieuwe soort!’ past niet bij ${ontdek.length} soorten, o.a. ${ontdek.slice(0, 4).join(", ")}`);
       }
   } },
   /* rij 280: ook bij goed schuift de pagina na de dagcasus naar de uitslag, met de nieuwe plaat bovenaan; bij oefenen niet */
