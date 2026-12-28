@@ -1006,7 +1006,9 @@ html.nieuw .nw-weg{margin:20px 0 0; text-align:center}
 
 /* ── Vestiarium · platen ── */
 html.nieuw #dexView:not(.vt-open) .dexhead,html.nieuw.vt #dexView:not(.vt-open) .dexhead{grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"t c" "s s" "b b"; gap:14px; align-items:baseline}
-html.nieuw #dexView:not(.vt-open):not(.nw-leeg) .dexhead p{display:none}
+html.nieuw #dexView:not(.vt-open):not(.nw-leeg) .dexhead > div:first-child p{display:none}
+/* rij 310: het uitlegblokje in de kop houdt zijn eigen rij (en zijn tekst: hierboven gaat alleen de uitleg onder de titel weg) */
+html.nieuw.vt #dexView:not(.vt-open) .dexhead:has(> .nw-blokje){grid-template-areas:"t c" "s s" "n n" "b b"}
 html.nieuw #dexView .dexcount{width:auto; height:auto; display:block; font-size:1.35rem; line-height:1.2; white-space:nowrap}
 html.nieuw #dexView .dexcount::before{display:none}
 html.nieuw #dexView .dexcount small{display:inline; margin:0 0 0 5px; max-width:none; font-size:1rem; font-weight:700; letter-spacing:0; color:var(--ink-2)}
