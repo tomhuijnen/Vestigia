@@ -1868,6 +1868,116 @@ const TESTS = [
       stuk = false; await t.app(() => online.syncSoon()); await t.wacht(1500);
       const l = opgeslagen.at(-1); t.klopt(l && l.dexId.egel && l.dexId.otter && l.dexId.das, "niet alles is samengevoegd opgeslagen: " + JSON.stringify(l && l.dexId));
   } },
+  /* rij 310 fout 4: de spellen komen eerst aan, dan pas de voortgang (anders telt de server een nieuwe plaat pas de volgende keer)
+     en dan pas het saldo. In beide volgordes van aankomst, bij een fout, zonder internet en met een tweede apparaat. */
+  { naam: "nieuwe-plaat-spellen-voor-voortgang", op: ["telefoon"], kern: true, stappen: async t => {
+      const P = { id: "11111111-1111-4111-8111-111111111111", key: "a".repeat(64), name: "Speler A" };
+      const db = { prog: null, log: [], traag: { submit_games: 0, save_progress: 0, submit_result: 0 }, stuk: false, weg: false, ander: false };
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
+        const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, geef = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: kop, body: JSON.stringify(d) });
+        if (r.request().method() === "OPTIONS") return geef({});
+        const fn = r.request().url().split("/rpc/")[1], a = r.request().postDataJSON() || {};
+        if (db.weg) return r.abort("internetdisconnected");
+        db.log.push(fn + " begin");
+        if (db.traag[fn]) await new Promise(k => setTimeout(k, db.traag[fn]));
+        db.log.push(fn);
+        if (fn === "get_progress") return geef(db.prog);
+        if (fn === "save_progress"){ db.prog = a.p_progress; return geef(null); }
+        if (fn === "submit_games"){ if (db.stuk) return geef({ message: "vol" }, 500);
+          if (db.ander){ db.ander = false; db.prog = { v: 2, dexId: { egel: { w: 1, seen: 1, ks: [0] } } }; }   // de laptop slaat intussen iets op
+          return geef(a.p_games.length); }
+        if (fn === "submit_result") return geef(5);
+        if (fn === "wallet") return geef({ saldo: 5, verdiend: 5 });
+        if (fn === "player_name") return geef(P.name);
+        return geef([]);
+      });
+      await t.app(P => { localStorage.setItem("vestigia:player", JSON.stringify(P)); localStorage.setItem("vestigia:codeBewaard", "1"); }, P);
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups();
+      const speel = async () => { db.log.length = 0; await t.app(() => { const st = store.get(); st.log = (st.log || []).concat({ t: Date.now(), m: "free", d: null, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }); st.dex.das = { w: 1, seen: 1, ks: [0] }; store.set(st); online.afterGame(); }); };
+      const volgorde = () => { const i = n => db.log.indexOf(n); return i("submit_games") >= 0 && i("save_progress begin") > i("submit_games") && db.log.lastIndexOf("wallet") > i("save_progress"); };
+      for (const [wat, traag] of [["trage spellen", { submit_games: 1500 }], ["trage voortgang", { save_progress: 800 }]]){
+        db.traag = traag; await speel(); await t.wacht(4000);
+        t.klopt(volgorde(), `${wat}: verkeerde volgorde: ${db.log.filter(x => !x.endsWith("begin")).join(", ")}`);
+      }
+      db.traag = { submit_games: 1500 }; db.ander = true; await speel(); await t.wacht(4000);
+      t.klopt(db.prog.dexId.egel && db.prog.dexId.das, "wat het andere apparaat opsloeg is overschreven: " + Object.keys(db.prog.dexId));
+      db.traag = {}; db.stuk = true; db.prog = null; await speel(); await t.wacht(3000);
+      t.klopt(db.prog && db.prog.dexId.das, "bij een fout van de server is de voortgang niet bewaard");
+      db.stuk = false; db.weg = true; db.prog = null; await speel(); await t.wacht(2500);
+      t.klopt(await t.app(() => !!store.get().dex.das && store.get().log.some(e => !e.up)), "zonder internet is er iets van dit toestel verdwenen");
+      db.weg = false; db.log.length = 0; await t.app(() => online.syncSoon()); await t.wacht(3000);
+      t.klopt(db.prog && db.prog.dexId.das && db.log.indexOf("save_progress begin") > db.log.indexOf("submit_games"), "na de verbinding komt niet eerst het spel en dan de voortgang: " + db.log.join(", "));
+  } },
+  { naam: "lange-spelersnaam-past", op: ["telefoon", "laptop"], kern: true, stappen: async t => {
+      /* rij 310: 20 tekens zonder spatie, de langste die kan */
+      const NAAM = "WWWWWWWWWWWWWWWWWWWW", P = { id: "11111111-1111-4111-8111-111111111111", key: "a".repeat(64), name: NAAM };
+      const rij = (name, points) => ({ name, points, won: 1, played: 1, tries: 1, clues: 1, expert: true });
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
+        const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, geef = d => r.fulfill({ contentType: "application/json", headers: kop, body: JSON.stringify(d) });
+        if (r.request().method() === "OPTIONS") return geef({});
+        const fn = r.request().url().split("/rpc/")[1];
+        if (/^leaderboard/.test(fn)) return geef([rij("Aa", 900), rij("Bb", 800), rij("Cc", 700), rij(NAAM, 600), rij("MMMMMMMMMMMMMMMMMMMM", 500)]);
+        if (fn === "player_name") return geef(NAAM);
+        if (fn === "get_progress") return geef(null);
+        if (fn === "wallet") return geef({ saldo: 5, verdiend: 5 });
+        if (fn === "save_progress" || fn === "submit_games") return geef(null);
+        return geef([]);
+      });
+      await t.app(P => { localStorage.setItem("vestigia:player", JSON.stringify(P)); localStorage.setItem("vestigia:codeBewaard", "1"); }, P);
+      const breed = t.page.viewportSize().width < 700 ? [320, 360, 390] : [t.page.viewportSize().width];
+      for (const donker of [false, true]) for (const br of breed){
+        await t.page.setViewportSize({ width: br, height: 800 });
+        await t.page.reload({ waitUntil: "load" }); await t.wacht(1200); await t.sluitPopups();
+        await t.app(donker => { document.documentElement.classList.toggle("donker", donker); showRank("week"); }, donker);
+        await t.wacht(1500); await t.sluitPopups();
+        const fout = await t.app(() => [...document.querySelectorAll("#rankList > li[data-n]")].filter(li => !li.classList.contains("podium")).flatMap(li => {
+          const b = li.querySelector(".who b"), pts = li.querySelector(".pts"), r = document.createRange(); r.selectNodeContents(b);
+          const w = li.querySelector(".who").getBoundingClientRect(), zicht = Math.min(r.getBoundingClientRect().right, getComputedStyle(b).overflow === "hidden" ? b.getBoundingClientRect().right : 1e9);
+          return zicht > pts.getBoundingClientRect().left - 2 || pts.getBoundingClientRect().right > li.getBoundingClientRect().right || zicht > w.right + 1 ? [b.textContent] : [];
+        }));
+        t.klopt(await t.app(() => document.querySelectorAll("#rankList > li[data-n]:not(.podium)").length === 2), "de ranglijst staat er niet");
+        t.klopt(!fout.length, `${br}px${donker ? " donker" : ""}: naam loopt onder de punten: ${fout}`);
+        await t.app(() => showProfiel()); await t.wacht(1500); await t.sluitPopups();
+        const regels = await t.app(() => [...document.querySelectorAll("#profielView .pfkaart h3")].map(h => Math.round(h.offsetHeight / parseFloat(getComputedStyle(h).lineHeight)) + (h.scrollWidth > h.clientWidth + 1 ? 10 : 0)));
+        t.klopt(regels.length === 1 && regels[0] === 1, `${br}px${donker ? " donker" : ""}: de naam in Mijn profiel staat niet op één regel (${regels})`);
+      }
+  } },
+  { naam: "wrapped-niet-in-menu-zonder-2026", op: ["telefoon", "laptop"], datum: "2027-01-10T12:00:00", stappen: async t => {
+      /* rij 310: wie in 2026 niet speelde, krijgt de tegel niet; wie wel speelde houdt hem, ook zonder naam */
+      await t.sluitPopups();
+      const tegel = log => t.app(log => { const st = store.get(); st.log = log; st.dex = log.length ? { das: { w: 1, seen: 1, ks: [0] } } : {}; store.set(st);
+        closeMenu(true); openMenu(); const zien = !document.getElementById("menuWrappedRij").hidden; closeMenu(true); return zien; }, log);
+      const spel = d => ({ t: Date.parse(d), m: "free", d: null, s: "das", k: 0, x: false, w: true, p: 1, c: 1 });
+      t.klopt(!(await tegel([])), "‘Wrapped 2026’ staat in het menu van wie nog nooit speelde");
+      t.klopt(!(await tegel([spel("2027-01-03T12:00:00+01:00")])), "‘Wrapped 2026’ staat in het menu van wie pas in 2027 begon");
+      t.klopt(await tegel([spel("2026-12-03T12:00:00+01:00"), spel("2027-01-03T12:00:00+01:00")]), "wie in 2026 speelde, is de tegel kwijt");
+  } },
+  { naam: "wrapped-wacht-zonder-internet", op: ["telefoon"], datum: "2027-01-03T12:00:00", stappen: async t => {
+      /* rij 310: staat de Wrapped nog te wachten, dan gaat zonder internet geen andere melding vóór; de balk ligt niet over een venster */
+      await t.sluitPopups(); await t.wacht(1500);
+      await t.app(() => { const st = store.get(); st.log = [{ t: Date.parse("2026-12-03T12:00:00+01:00"), m: "free", d: null, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }]; st.dex = { das: { w: 1, seen: 1, ks: [0] } }; store.set(st);
+        ["vestigia:wrapped-gezien", "vestigia:wrapped-dag"].forEach(k => localStorage.removeItem(k)); localStorage.setItem("vestigia:nieuw:vesti", "1");
+        window.__ander = 0; Wachtrij.voeg({ id: "proef", prio: 1, kan: () => true, toon: () => { window.__ander++; } }); });
+      /* terugkomen na een nacht weg: de wachtrij draait opnieuw */
+      const terug = async () => { await t.page.clock.fastForward("24:00:00"); await t.wacht(2500); };
+      await t.page.context().setOffline(true); await terug();
+      t.klopt(await t.app(() => window.__ander === 0 && !document.querySelector("#wrUitpakken")), "zonder internet ging er een andere melding vóór de Wrapped");
+      await t.page.context().setOffline(false); await terug();
+      t.klopt(await t.app(() => !!document.querySelector("#wrUitpakken") && window.__ander === 0), "met internet komt de Wrapped niet alsnog vanzelf");
+  } },
+  { naam: "geen-verbinding-niet-over-venster", op: ["telefoon"], stappen: async t => {
+      await t.sluitPopups();
+      const balk = () => t.app(() => { const b = document.getElementById("toast"); return !b.hidden && /Geen verbinding/.test(b.textContent); });
+      await t.app(() => { document.getElementById("help").hidden = false; });
+      await t.page.context().setOffline(true);
+      await t.app(() => online.rpc("shop").catch(() => {})); await t.wacht(1500);
+      t.klopt(!(await balk()), "de balk ‘Geen verbinding’ ligt over een venster");
+      await t.app(() => { document.getElementById("help").hidden = true; }); await t.wacht(1500);
+      t.klopt(await balk(), "na het sluiten van het venster komt de balk niet");
+      await t.app(() => { document.getElementById("help").hidden = false; }); await t.wacht(800);
+      t.klopt(!(await balk()), "een venster dat daarna opent, heeft de balk over zich heen");
+      await t.page.context().setOffline(false);
+  } },
   { naam: "soortencheck-met-server", op: ["telefoon"], datum: "2027-01-22T10:00:00", stappen: async t => {
       const log = []; let uit = false, getoond = 0;
       await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
@@ -1990,6 +2100,7 @@ const TESTS = [
   { naam: "wrapped-menu-januari-zonder-internet", datum: "2027-01-20T10:00:00", stappen: async t => {
       await t.sluitPopups();
       await t.nietZie("#wrapped", "de Wrapped die na 15 januari nog vanzelf opent");
+      await t.app(() => { const st = store.get(); st.log = [{ t: Date.parse("2026-12-03T12:00:00+01:00"), m: "free", d: null, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }]; store.set(st); });   // wie in 2026 speelde
       await t.klik("#menuBtn");
       await t.zie("#menuWrapped", "‘Wrapped 2026’ in het menu");
       await t.klik("#menuWrapped");
@@ -2269,7 +2380,7 @@ const TESTS = [
       await t.page.route(/rpc\/verzoek_gezien/, r => { lijst = lijst.map(x => ({ ...x, gezien: !!x.antwoord })); return r.fulfill({ status: 204, body: "", ...K }); });
       await t.page.route(/rpc\/verzoek_doen/, r => { const b = JSON.parse(r.request().postData()); gestuurd.push(b); lijst = [{ id: 1, soort: b.p_soort, op: "2026-11-24T10:00:00Z", uiterlijk: "2026-12-24T10:00:00Z" }]; return r.fulfill({ status: 204, body: "", ...K }); });
       await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Testmees" })); navigator.canShare = undefined; showProfiel(); });
-      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });
+      await t.wacht(600); await t.sluitPopups(); await t.wacht(700); await t.app(() => { $("toast").hidden = true; });
       await t.klik('[data-k="gegevens"] > summary');
       await t.klik("#pfDown"); await t.klik("#accLees"); t.klopt(/lukte niet/.test(await t.page.locator("#accMsg").innerText()), "geen melding als ophalen mislukt");
       stuk = false;
@@ -2303,7 +2414,7 @@ const TESTS = [
         localStorage.setItem("andere-site", "blijft"); localStorage.setItem("vestigia:thema", document.documentElement.classList.contains("donker") ? "donker" : "licht");
         const st = store.get(); st.dex = { das: { w: 1, seen: 1 } }; store.set(st); showProfiel();
       });
-      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });   // ‘geen verbinding’: hier hoort dat
+      await t.wacht(600); await t.sluitPopups(); await t.wacht(700); await t.app(() => { $("toast").hidden = true; });   // ‘geen verbinding’: hier hoort dat
       await t.page.locator("#pfWeg").scrollIntoViewIfNeeded(); await t.beeld("profiel");
       await t.klik("#pfWeg"); await t.zie("#accDoor", "stap 1 van account verwijderen"); await t.beeld("stap1");
       await t.klik("#accNee"); await t.nietZie("#accPop", "het venster na ‘Toch niet’");
@@ -2333,7 +2444,7 @@ const TESTS = [
       await t.page.route(/rpc\/account_verwijderen/, r => r.fulfill({ status: 204, body: "", ...kop }));
       const speler = naam => JSON.stringify({ id: "00000000-0000-4000-8000-00000000000" + naam.length, key: "x", name: naam });
       await t.app(s => { localStorage.setItem("vestigia:player", s); showProfiel(); }, speler("Testmees"));
-      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });
+      await t.wacht(600); await t.sluitPopups(); await t.wacht(700); await t.app(() => { $("toast").hidden = true; });
       const twee = await t.page.context().newPage(); await twee.goto(t.page.url(), { waitUntil: "load" }); await twee.waitForTimeout(1500);
       await t.klik("#pfWeg"); await t.klik("#accDoor"); await t.page.locator("#accIn").fill("Testmees"); await t.klik("#accWeg"); await t.zie("#accOpnieuw", "het slotscherm");
       await twee.evaluate(s => { localStorage.setItem("vestigia:player", s); const st = store.get(); st.dex = { das: { w: 1, seen: 1 } }; store.set(st); }, speler("Nieuweling"));
@@ -2349,7 +2460,7 @@ const TESTS = [
       await t.page.route(/rpc\/account_verwijderen/, r => na === "weg" ? r.abort() : r.fulfill({ status: 403, body: JSON.stringify({ code: "28000", message: "Onbekende speler" }), ...kop }));
       await t.page.route(/rpc\/account_is_verwijderd/, r => na === "weg" ? r.abort() : r.fulfill({ status: 200, body: "true", ...kop }));
       await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000000", key: "x", name: "Testmees" })); showProfiel(); });
-      await t.wacht(600); await t.sluitPopups(); await t.app(() => { $("toast").hidden = true; });
+      await t.wacht(600); await t.sluitPopups(); await t.wacht(700); await t.app(() => { $("toast").hidden = true; });
       await t.klik("#pfWeg"); await t.klik("#accDoor"); await t.page.locator("#accIn").fill("Testmees"); await t.klik("#accWeg"); await t.wacht(400);
       t.klopt(/weten niet of het gelukt is/.test(await t.page.locator("#accMsg").innerText()), "zonder antwoord zegt de app toch dat het mislukt is");
       na = "terug"; await t.klik("#accWeg"); await t.zie("#accOpnieuw", "het slotscherm bij de tweede poging");
