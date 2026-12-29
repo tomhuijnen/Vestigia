@@ -174,7 +174,7 @@ const online = (() => {
      pas wissen en opnieuw laden. Lukt er iets niet, dan verandert er niets. extra = wat er na het wissen nog bij moet staan. */
   const WISSELTOAST = "vestigia:wisselToast";
   /* Wie hier eerder speelde, de laatste vooraan: { id, key, name, half, duels }. Een sleutel hier kan de enige van die speler zijn, dus
-     er valt nooit iemand vanzelf af. Alleen wie zelf elders is uitgelogd of zijn account verwijderde, gaat eruit (houdVorige, snoei).
+     er valt nooit iemand vanzelf af. Alleen wie zelf elders is uitgelogd of zijn account verwijderde, gaat eruit (houdVorige, waaromWeg).
      vestigia:vorigeSpeler is de oude vorm, voor één speler; zonder ‘schoon’ (van vóór het schone wisselen) blijft hij staan en doet hij niet mee. */
   const VORIGE = "vestigia:vorigeSpeler", VORIGEN = "vestigia:vorigeSpelers";
   function vorigen(){
@@ -194,14 +194,25 @@ const online = (() => {
     const op = houdVorige(id);
     try { localStorage.removeItem(VORIGE); localStorage.removeItem(VORIGEN); for (const [bak, k, v] of op) bak.setItem(k, v); } catch(e){}
   }
+  /* wat er afgemaakt is. alAfgemaakt(): alles opslaan, en opnieuw zolang er onder het opslaan nog een casus bij komt; geeft de laatste stand */
+  const merk = () => { const st = store.get(); return [(st.log || []).length, queue().length, Object.values(st.games || {}).filter(g => g && g.status !== "playing").length].join(); };
+  async function alAfgemaakt(duel){
+    for (let i = 0; i < 4; i++){
+      const voor = merk(); await allesOpgeslagen(); if (duel) await duel.verstuurAlles();
+      if (merk() === voor) return voor;
+    }
+    throw new Error("bewaar");
+  }
   async function wissel(b, extra){
     const name = await rpc("player_name", { p_id: b.id, p_key: b.key });
     if (String(name).startsWith("~")) throw new Error("naam");
     const duel = typeof Duel !== "undefined" ? Duel : null;
     /* ook een gespeelde duelcasus moet bij de server zijn, anders kun je hem na het wisselen overdoen */
-    try { await allesOpgeslagen(); if (duel) await duel.verstuurAlles(); } catch(e){ throw new Error("bewaar"); }
+    let zegel; try { zegel = await alAfgemaakt(duel); } catch(e){ throw new Error("bewaar"); }
     const a = player();                                  // pas nu: het opslaan kan een nieuwe sleutel hebben gezet
     if (typeof Push !== "undefined") await rpc("push_uit", { p_id: a.id, p_key: a.key, p_apparaat: Apparaat.nummer() }).catch(() => {});
+    /* intussen nog een casus afgemaakt: die moet ook eerst bij de server zijn. Hierna wacht er niets meer tot het wissen */
+    if (merk() !== zegel) try { await alAfgemaakt(duel); } catch(e){ throw new Error("bewaar"); }
     /* een half gespeelde dagcasus staat alleen op dit apparaat: bewaren voor als je terugkomt */
     const half = Object.fromEntries(Object.entries(store.get().games || {}).filter(([, g]) => g && g.status === "playing" && ((g.guesses || []).length || (g.revealed || 1) > 1)));
     /* net op het laatste moment nog een duelcasus afgemaakt: niet wissen, de speler probeert het zo opnieuw */
@@ -221,7 +232,7 @@ const online = (() => {
   const vorigeSpelers = () => { const p = player(); return enabled ? vorigen().filter(x => !p || x.id !== p.id).map(({ name, id, key }) => ({ name, id, key })) : []; };
   const vorigeSpeler = () => player() && vorigeSpelers()[0] || null;
   /* staat hier iets van iemand zonder naam? Dan kiest de speler eerst van wie dat is (Apparaat.vorige) */
-  const losGespeeld = () => { const st = store.get(); return !player() && (!!koppeling() || (st.log || []).length > 0 || Object.keys(st.dex || {}).length > 0 || Object.values(st.games || {}).some(g => g && ((g.guesses || []).length || g.status !== "playing"))); };
+  const losGespeeld = () => { const st = store.get(); return !player() && (!!koppeling() || (st.log || []).length > 0 || Object.keys(st.dex || {}).length > 0 || !!st.oefen || Object.values(st.games || {}).some(g => g && ((g.guesses || []).length || (g.revealed || 1) > 1 || g.status !== "playing"))); };
   /* weer verder als een vorige speler. Speelt hier al iemand met een naam, dan via wissel(); anders komt die speler gewoon terug.
      Kent de server zijn sleutel niet meer en bevestigt hij waarom, dan bewaren we die ook niet langer. */
   async function terugNaar(v){

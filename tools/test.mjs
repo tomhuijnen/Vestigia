@@ -2053,6 +2053,17 @@ const TESTS = [
       t.klopt((await db.nu()).dex === "egel" && !B.dagen.length && !B.spellen.length, "speler B kreeg iets van speler A: " + JSON.stringify([await db.nu(), B.dagen, B.spellen]));
       await twee.close();
   } },
+  /* de dagcasus afgemaakt terwijl het wisselen nog loopt: eerst bij de server, anders niet wisselen */
+  { naam: "wisselen-tijdens-dagcasus", kern: true, op: ["telefoon"], stappen: async t => {
+      const db = await tweeSpelers(t); await db.speelAls(SP.A, ["das"]); await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups(); const A = db[SP.A.id]; let bezig = 0;
+      await t.page.route(/\/rpc\/push_uit/, async r => { if (r.request().method() !== "OPTIONS"){ bezig++; await new Promise(k => setTimeout(k, 2500)); } r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: "null" }).catch(() => {}); });
+      const wissel = () => t.app(b => { window.__uit = null; window.__oud = true; online.wissel(b).catch(e => { window.__uit = e.message; }); }, SP.B), wacht = async n => { for (let i = 0; i < 60 && bezig < n; i++) await t.wacht(100); };
+      await wissel(); await wacht(1); db.weiger = true; const soort = await t.app(() => S.target); await t.gok(await t.doel()); await t.wacht(5000);
+      t.klopt((await db.nu()).naam === "Speler A" && await t.app(() => window.__uit) === "bewaar", "gewisseld terwijl de dagcasus niet op de server stond");
+      db.weiger = false; await t.sluitPopups(); await wissel(); await t.page.waitForFunction(() => typeof online !== "undefined" && !window.__oud && (online.player() || {}).name === "Speler B"); await t.wacht(1500);
+      t.klopt(A.dagen.length && A.spellen.includes(soort) && A.prog.dexId[soort], "de dagcasus van A staat niet op de server");
+      t.klopt(!db[SP.B.id].dagen.length && !db[SP.B.id].spellen.length, "de dagcasus van A staat bij B");
+  } },
   /* een duelcasus die nog niet verstuurd is, gaat eerst naar de server; een halve duelcasus staat er nog als je terugkomt */
   { naam: "wisselen-met-duel", kern: true, op: ["telefoon"], stappen: async t => {
       const db = await tweeSpelers(t), D1 = "33333333-3333-4333-8333-333333333333", D2 = "44444444-4444-4444-8444-444444444444", rondes = []; let hapert = true;
@@ -2100,7 +2111,7 @@ const TESTS = [
   { naam: "vorige-spelers-toon-alle", thema: ["licht", "donker"], stappen: async t => {
       const db = await tweeSpelers(t); await db.speelAls(SP.A, ["das"]);
       await t.app(() => localStorage.setItem("vestigia:vorigeSpelers", JSON.stringify(["Dassenburcht", "Merel <b>", "Otterspoor", "Veldmuisje", "Zwaluw"].map((name, i) => ({ id: `4444444${i}-4444-4444-8444-444444444444`, key: String(i).repeat(64), name })))));
-      await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups(); await t.app(() => showProfiel()); await t.wacht(500);
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups(); await t.app(() => showProfiel()); await t.wacht(500); await t.sluitPopups(); await t.zie("[data-terugmeer]", "‘Toon alle’");
       const zicht = () => t.page.locator("[data-terug]").filter({ visible: true }).count(); await t.app(() => document.querySelector(".apvorige").scrollIntoView({ block: "center" })); await t.beeld("profiel");
       t.klopt(await zicht() === 3, "niet precies drie vorige spelers in beeld"); await t.klik("[data-terugmeer]"); t.klopt(await zicht() === 5 && !(await t.page.locator("[data-terugmeer]").count()), "‘Toon alle’ laat ze niet allemaal zien");
   } },
@@ -2113,6 +2124,13 @@ const TESTS = [
       await t.klik("#vsNee"); await t.wacht(300); t.klopt(!(await db.nu()).naam && (await db.nu()).dex === "otter", "‘Nee’ verandert toch iets"); await t.beeld("3-nee");
       await t.app(() => Apparaat.invoer()); await t.klik("#appPop [data-terug]"); await t.klik("#vsJa"); await t.wacht(2500);
       const n = await db.nu(); t.klopt(n.naam === "Speler A" && n.dex === "otter" && db[SP.A.id].prog.dexId.otter, "‘Ja’ neemt de casussen niet mee: " + JSON.stringify(n));
+  } },
+  /* ook alleen extra waarnemingen, of alleen een halve oefencasus, is van iemand: eerst vragen */
+  { naam: "vorige-speler-na-half-spelen", kern: true, op: ["telefoon"], stappen: async t => {
+      await tweeSpelers(t); const zet = f => t.app(([f, a]) => { const st = store.get(); st.games = {}; st.dex = {}; st.log = []; delete st.oefen; if (f === "waarneming") st.games["d" + todayIndex() + "x"] = { target: S.target, k: S.k, guesses: [], revealed: 4, status: "playing" };
+        if (f === "oefen") st.oefen = { t: Date.now(), target: "das", k: 0, expert: false, guesses: ["egel"], revealed: 2 }; store.set(st); localStorage.setItem("vestigia:vorigeSpelers", JSON.stringify([{ id: a.id, key: a.key, name: a.name }])); }, [f, SP.A]);
+      for (const f of ["waarneming", "oefen"]){ await zet(f); t.klopt(await t.app(() => online.losGespeeld()), "niet gevraagd van wie dit is: " + f); await t.app(() => Apparaat.invoer()); await t.klik("#appPop [data-terug]"); await t.zie("#vsNee", "de vraag bij " + f); await t.app(() => Apparaat.sluit()); }
+      await zet("niets"); t.klopt(!(await t.app(() => online.losGespeeld())), "gevraagd terwijl hier niets gespeeld is");
   } },
   /* rij 190: de voortgang van dit apparaat zonder naam ging al naar een speler. Dan geen eigen naam, wel de weg naar koppelen; en eerlijke meldingen als samenvoegen niet kan */
   { naam: "naam-kiezen-na-opgaan", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
