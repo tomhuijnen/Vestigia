@@ -3304,6 +3304,11 @@ html.donker .l2-plaat{background:#2a362e}
 .n2niv{display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px; border:1.5px solid var(--rule); border-radius:10px; background:#fff; font:inherit; font-weight:700; font-size:.85rem; color:var(--ink); cursor:pointer}
 .n2niv[aria-pressed="true"]{border-color:var(--green); background:var(--mint)}
 .n2niv[aria-pressed="true"] span::after{content:" · in gebruik"; font-weight:400; color:var(--ink-2)}
+/* rij 313: teller naar niveau 3, onder de keuze tussen niveau 1 en 2 */
+.n3blok{display:grid; gap:4px; padding-top:10px; border-top:1px solid var(--rule); font-size:.82rem; color:var(--ink-2)}
+.n3blok b{font-size:.92rem; color:var(--ink)}
+.n3blok .n2balk{max-width:none; height:8px; margin:2px 0 4px}
+.n3blok .n3noot{font-size:.76rem}
 .n2stand{display:grid; justify-items:center; gap:4px; width:100%; font-size:.82rem; color:var(--ink-2)}
 .n2stand .n2balk{max-width:200px; height:8px}
 .n2stand[hidden], .shoppop-prijs[hidden]{display:none}
