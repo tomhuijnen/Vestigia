@@ -167,13 +167,24 @@ const online = (() => {
      dagcasus van de ander, en zag de server platen zonder spellen. Volgorde: kijken of b bestaat, alles van nu op de server, dan
      pas wissen en opnieuw laden. Lukt er iets niet, dan verandert er niets. extra = wat er na het wissen nog bij moet staan. */
   const VORIGE = "vestigia:vorigeSpeler", WISSELTOAST = "vestigia:wisselToast";
+  /* wat er afgemaakt is. alAfgemaakt(): alles opslaan, en opnieuw zolang er onder het opslaan nog een casus bij komt; geeft de laatste stand */
+  const merk = () => { const st = store.get(); return [(st.log || []).length, queue().length, Object.values(st.games || {}).filter(g => g && g.status !== "playing").length].join(); };
+  async function alAfgemaakt(duel){
+    for (let i = 0; i < 4; i++){
+      const voor = merk(); await allesOpgeslagen(); if (duel) await duel.verstuurAlles();
+      if (merk() === voor) return voor;
+    }
+    throw new Error("bewaar");
+  }
   async function wissel(b, extra){
     const a = player(), name = await rpc("player_name", { p_id: b.id, p_key: b.key });
     if (String(name).startsWith("~")) throw new Error("naam");
     const duel = typeof Duel !== "undefined" ? Duel : null;
     /* ook een gespeelde duelcasus moet bij de server zijn, anders kun je hem na het wisselen overdoen */
-    try { await allesOpgeslagen(); if (duel) await duel.verstuurAlles(); } catch(e){ throw new Error("bewaar"); }
+    let zegel; try { zegel = await alAfgemaakt(duel); } catch(e){ throw new Error("bewaar"); }
     if (typeof Push !== "undefined") await rpc("push_uit", { p_id: a.id, p_key: a.key, p_apparaat: Apparaat.nummer() }).catch(() => {});
+    /* intussen nog een casus afgemaakt: die moet ook eerst bij de server zijn. Hierna wacht er niets meer tot het wissen */
+    if (merk() !== zegel) try { await alAfgemaakt(duel); } catch(e){ throw new Error("bewaar"); }
     /* een half gespeelde dagcasus staat alleen op dit apparaat: bewaren voor als je terugkomt */
     const half = Object.fromEntries(Object.entries(store.get().games || {}).filter(([, g]) => g && g.status === "playing" && ((g.guesses || []).length || (g.revealed || 1) > 1)));
     /* net op het laatste moment nog een duelcasus afgemaakt: niet wissen, de speler probeert het zo opnieuw */

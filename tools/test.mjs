@@ -1825,6 +1825,17 @@ const TESTS = [
       await t.klik("#pfTerug"); await t.page.waitForFunction(() => typeof online !== "undefined" && (online.player() || {}).name === "Speler A"); await t.wacht(3500);
       const w = await db.nu(); t.klopt(w.dex.split(",").includes("das") && !w.dex.includes("egel"), "terugwisselen klopt niet: " + JSON.stringify(w));
   } },
+  /* de dagcasus afgemaakt terwijl het wisselen nog loopt: eerst bij de server, anders niet wisselen */
+  { naam: "wisselen-tijdens-dagcasus", kern: true, op: ["telefoon"], stappen: async t => {
+      const db = await tweeSpelers(t); await db.speelAls(SP.A, ["das"]); await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups(); const A = db[SP.A.id]; let bezig = 0;
+      await t.page.route(/\/rpc\/push_uit/, async r => { if (r.request().method() !== "OPTIONS"){ bezig++; await new Promise(k => setTimeout(k, 2500)); } r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: "null" }).catch(() => {}); });
+      const wissel = () => t.app(b => { window.__uit = null; window.__oud = true; online.wissel(b).catch(e => { window.__uit = e.message; }); }, SP.B), wacht = async n => { for (let i = 0; i < 60 && bezig < n; i++) await t.wacht(100); };
+      await wissel(); await wacht(1); db.weiger = true; const soort = await t.app(() => S.target); await t.gok(await t.doel()); await t.wacht(5000);
+      t.klopt((await db.nu()).naam === "Speler A" && await t.app(() => window.__uit) === "bewaar", "gewisseld terwijl de dagcasus niet op de server stond");
+      db.weiger = false; await t.sluitPopups(); await wissel(); await t.page.waitForFunction(() => typeof online !== "undefined" && !window.__oud && (online.player() || {}).name === "Speler B"); await t.wacht(1500);
+      t.klopt(A.dagen.length && A.spellen.includes(soort) && A.prog.dexId[soort], "de dagcasus van A staat niet op de server");
+      t.klopt(!db[SP.B.id].dagen.length && !db[SP.B.id].spellen.length, "de dagcasus van A staat bij B");
+  } },
   /* een duelcasus die nog niet verstuurd is, gaat eerst naar de server; een halve duelcasus staat er nog als je terugkomt */
   { naam: "wisselen-met-duel", kern: true, op: ["telefoon"], stappen: async t => {
       const db = await tweeSpelers(t), D1 = "33333333-3333-4333-8333-333333333333", D2 = "44444444-4444-4444-8444-444444444444", rondes = []; let hapert = true;
