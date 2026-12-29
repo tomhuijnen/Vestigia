@@ -3235,6 +3235,31 @@ const TESTS = [
       const k = await t.app(() => { const w = document.querySelector(".wrapped"), b = document.createElement("button"), d = document.createElement("i"); b.className = "btn ghost"; d.style.color = "var(--wr-ink)"; w.append(b, d); return [getComputedStyle(b).color, getComputedStyle(d).color]; });
       t.klopt(k[0] === k[1], `de knop ‘Klaar’ hoort de inktkleur van de kaart te hebben: ${k}`);
   } },
+  /* rij 313: met niveau 2 loopt de teller naar niveau 3; zonder n3 van de server (oudere database) staat er niets */
+  { naam: "avatar-teller-niveau3", thema: ["licht", "donker"], stappen: async t => {
+      const w = (a, label) => ({ item: "avatar:" + a, kind: "avatar", label, price: 0, for_sale: true, sort: 0 });
+      const av = (n3_dagen, dagen = 20) => ({ dagen, prijs: 750, heb: n3_dagen !== null, n3_dagen });
+      const DATA = { wallet: [{ saldo: 995 }], my_items: ["avatar:vos:2", "avatar:das:2"], shop: [w("vos", "Vos"), w("das", "Das"), w("egel", "Egel")],
+        player_profiles: [{ name: "Testspeler", avatar: "vos", subtitle: null, frame: null, color: "groen", niveau: 2, level: 41, pct: 50 }],
+        avatar_niveaus: { actief: true, nodig: 20, niveau: 2, n3: { nodig: 60, level: 50, jouw: 41 }, avatars: { vos: av(1), das: av(75), egel: av(null, 7) } } };
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, r => { const fn = r.request().url().split("/rpc/")[1];
+        return r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(DATA[fn] || []) }); });
+      await t.app(() => localStorage.setItem("vestigia:player", JSON.stringify({ name: "Testspeler", id: "11111111-1111-1111-1111-111111111111", key: "a".repeat(64) })));
+      const profiel = async () => { await t.app(() => showProfiel()); await t.wacht(1200); await t.sluitPopups();
+        return t.app(() => { const b = document.querySelector("#profielBody .n3blok"); if (b) b.scrollIntoView({ block: "center" }); return b && { tekst: b.textContent.replace(/\s+/g, " "), balk: b.querySelector(".n2balk i").style.width }; }); };
+      let b = await profiel();
+      t.klopt(b && b.balk === "2%" && /1 van 60 dagcasussen met de vos/.test(b.tekst) && /Level 50 nodig, je bent nu level 41/.test(b.tekst), "profiel: " + JSON.stringify(b));
+      await t.beeld("profiel");
+      await t.app(() => showShop("avatar")); await t.wacht(900); await t.sluitPopups();
+      const s = await t.app(() => [...document.querySelectorAll("#shopOpties .n2opt")].map(e => e.dataset.n2 + ":" + (e.querySelector(".n3ps") || { textContent: "" }).textContent));
+      t.klopt(JSON.stringify(s) === JSON.stringify(["vos:1 van 60 naar niveau 3", "egel:", "das:60 van 60 naar niveau 3"]), "shop: " + JSON.stringify(s));
+      await t.beeld("shop");
+      DATA.avatar_niveaus.n3.jouw = 52; DATA.avatar_niveaus.avatars.vos.n3_dagen = 63;
+      b = await profiel(); t.klopt(b && b.balk === "100%" && /✓ 60 van 60/.test(b.tekst) && /✓ Level 50 gehaald/.test(b.tekst) && /klaar voor/.test(b.tekst), "alles gehaald: " + JSON.stringify(b));
+      await t.beeld("gehaald");
+      delete DATA.avatar_niveaus.n3; delete DATA.avatar_niveaus.avatars.vos.n3_dagen;
+      b = await profiel(); t.klopt(b === null && await t.app(() => !!document.querySelector("#profielBody .n2kies")), "zonder n3 hoort er alleen de keuze tussen niveau 1 en 2 te staan");
+  } },
   { naam: "shop-in-bezit", stappen: async t => {
       const w = (item, label, price, for_sale) => ({ item, kind: item.split(":")[0], label, price, for_sale, sort: 0 });
       const DATA = { wallet: [{ saldo: 995 }], my_items: ["lijst:goud", "lijst:sneeuwvlokken", "lijst:kerst", "lijst:dwaalgast", "lijst:meester", "titel:Spoorzoeker", "titel:Dwaalgastjager"],

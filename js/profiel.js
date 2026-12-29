@@ -942,7 +942,9 @@ const Profiel = (() => {
      Per avatar telt de server de dagcasussen die je ermee op speelt (vanaf de lancering). Bij 20 kun je hem upgraden
      voor 750 eikels (prestige-avatars 1.500). Tot je hem koopt, blijft niveau 2 verhuld; bij de aankoop volgt het
      onthulmoment. Terug naar niveau 1 kan altijd, in Mijn profiel. Alles wat telt of kost, rekent de server uit
-     (avatar_niveaus, koop_avatar_niveau, set_avatar_niveau; supabase 081). */
+     (avatar_niveaus, koop_avatar_niveau, set_avatar_niveau; supabase 081).
+     Heb je niveau 2, dan loopt de teller naar niveau 3 (rij 313, supabase 126). Dat niveau is nog niet te koop: alleen tonen.
+     Geeft de database geen n3 terug (oudere versie, of uitgezet), dan staat er niets. */
   let niv = null;              // { actief, nodig, niveau, avatars: { id: { dagen, prijs, heb } } }; null = onbekend of nog niet in de database
   async function haalNiveaus(){
     try { niv = await online.rpc("avatar_niveaus", args()); } catch(e){ niv = null; }
@@ -956,6 +958,17 @@ const Profiel = (() => {
   const avNaam = a => { const i = (winkel || []).find(x => x.item === "avatar:" + a); if (i) return i.label; const n = String(a).replace(/^dg-/, "").replace(/-/g, " "); return n.charAt(0).toUpperCase() + n.slice(1); };
   const lidwoord = a => `de ${avNaam(a).toLowerCase()}`;
   const n2Balk = s => `<span class="n2balk" aria-hidden="true"><i style="width:${Math.min(100, Math.round(100 * s.dagen / niv.nodig))}%"></i></span>`;
+  const n3Van = s => niv && niv.n3 && s && s.heb && s.n3_dagen != null ? { dagen: Math.min(s.n3_dagen, niv.n3.nodig), nodig: niv.n3.nodig, level: niv.n3.level, jouw: niv.n3.jouw } : null;
+  const n3Balk = d => `<span class="n2balk" aria-hidden="true"><i style="width:${Math.round(100 * d.dagen / d.nodig)}%"></i></span>`;
+  /* Mijn profiel: wat je al hebt voor niveau 3, zonder prijs of datum */
+  function n3Blok(a, s){
+    const d = n3Van(s); if (!d) return "";
+    const vol = d.dagen >= d.nodig, lvl = d.jouw != null && d.jouw >= d.level;
+    return `<div class="n3blok"><b>Op weg naar niveau 3</b>
+      <span>${vol ? "✓ " : ""}${d.dagen} van ${d.nodig} dagcasussen met ${esc(lidwoord(a))}</span>${n3Balk(d)}
+      <span>${lvl ? `✓ Level ${d.level} gehaald` : `Level ${d.level} nodig${d.jouw != null ? `, je bent nu level ${d.jouw}` : ""}`}</span>
+      <span class="n3noot">${vol && lvl ? "Je bent er klaar voor. Niveau 3 is nog in de maak." : "Niveau 3 is nog in de maak, maar je dagcasussen tellen nu al mee."}</span></div>`;
+  }
   const n2Teller = s => `${Math.min(s.dagen, niv.nodig)} van ${niv.nodig} dagcasussen`;
   const n2Beeld = (a, cls, open) => metKrans(Object.assign({}, mijn(), { avatar: a, vleugels: null }, open ? { niveau: 2 } : { niveau: 1, silhouet: true }), cls, "klein", "mid");
   /* shop, tab Avatars: bovenaan je upgrades; je huidige avatar eerst, dan wat je kunt kopen, dan wie het verst is */
@@ -968,10 +981,10 @@ const Profiel = (() => {
     ids.sort((a, b) => rang(a) - rang(b) || avNaam(a).localeCompare(avNaam(b), "nl"));
     return `<h4 class="shopkop">Upgrades · niveau 2</h4>
       <p class="fine pfnoot shopnoot">Speel ${niv.nodig} dagcasussen met een avatar, dan kun je hem upgraden naar niveau 2: je dier in topvorm. Hoe hij eruitziet, blijft een verrassing tot je hem koopt. Hier staan je huidige avatar en de avatars waarmee je al speelde.</p>`
-      + ids.map(a => { const s = niv.avatars[a], aan = s.heb && a === me.avatar && me.niveau === 2;
+      + ids.map(a => { const s = niv.avatars[a], d3 = n3Van(s), aan = s.heb && a === me.avatar && me.niveau === 2;
           return `<button class="pfopt n2opt${aan ? " aan" : ""}${s.prijs >= PRESTIGE ? " prestige" : ""}${!s.heb && n2Klaar(s) ? " n2klaar" : ""}" data-n2="${esc(a)}" type="button">
             ${n2Beeld(a, "avatar mid", s.heb)}<span class="pl">${esc(avNaam(a))}</span>
-            <span class="ps">${aan ? "in gebruik" : s.heb ? "in bezit" : n2Klaar(s) ? `${EIKEL} ${prijsTekst(s.prijs)}` : n2Teller(s)}</span>${!s.heb && !n2Klaar(s) ? n2Balk(s) : ""}</button>`; }).join("")
+            <span class="ps">${aan ? "in gebruik" : s.heb ? "in bezit" : n2Klaar(s) ? `${EIKEL} ${prijsTekst(s.prijs)}` : n2Teller(s)}</span>${!s.heb && !n2Klaar(s) ? n2Balk(s) : ""}${d3 ? `<span class="ps n3ps">${d3.dagen} van ${d3.nodig} naar niveau 3</span>${n3Balk(d3)}` : ""}</button>`; }).join("")
       + `<h4 class="shopkop">Avatars</h4>`;
   }
   /* Mijn profiel, tab Avatar: het niveau van de avatar die je nu draagt */
@@ -980,7 +993,7 @@ const Profiel = (() => {
     if (!s) return "";
     if (s.heb) return `<div class="n2blok heb"><span class="n2kop">Niveau van ${esc(lidwoord(me.avatar))}</span>
       <div class="n2kies" role="group" aria-label="Niveau">${[1, 2].map(n => `<button class="n2niv" type="button" data-niv="${n}" aria-pressed="${(me.niveau || 1) === n}">${metKrans(Object.assign({}, me, { niveau: n, vleugels: null }), "avatar mid", "klein", "mid")}<span>Niveau ${n}</span></button>`).join("")}</div>
-      <span class="msg" id="pfN2Msg"></span></div>`;
+      <span class="msg" id="pfN2Msg"></span>${n3Blok(me.avatar, s)}</div>`;
     const klaar = n2Klaar(s);
     return `<div class="n2blok"><div class="n2pijl">${metKrans(Object.assign({}, me, { vleugels: null }), "avatar mid", "klein", "mid")}<span aria-hidden="true">→</span>${n2Beeld(me.avatar, "avatar mid", false)}</div>
       <div class="n2tekst"><b>Niveau 2 van ${esc(lidwoord(me.avatar))}</b>
