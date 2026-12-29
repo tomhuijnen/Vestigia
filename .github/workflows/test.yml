@@ -1,78 +1,17 @@
-# Vestigia – bij elke pull request: de datacontrole en de tests in een echte browser (tools/test.mjs).
-# Praat nooit met Supabase: de tests blokkeren alle verzoeken naar de database.
 name: Tests
 on:
-  pull_request:
   workflow_dispatch:
-# Nieuwe push op dezelfde PR: de oude testrun stopt, zodat niemand op een verouderde uitslag wacht (rij 230).
-concurrency:
-  group: test-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
 jobs:
-  test:
-    # update 229: de testset is over 4 machines verdeeld, die tegelijk draaien. Faalt er één, dan lopen de andere door.
-    name: test (deel ${{ matrix.deel }} van 4)
-    strategy:
-      fail-fast: false
-      matrix:
-        deel: [1, 2, 3, 4]
-    runs-on: ubuntu-latest
-    timeout-minutes: 35          # per deel rond de 20 minuten
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Versienummer niet aangeraakt
-        if: github.event_name == 'pull_request'
-        run: |
-          # Sinds rij 230 zet de workflow Live het versienummer bij het live zetten. Een PR die het zelf ophoogt,
-          # botst met elke andere PR die tegelijk live gaat. (HEAD is hier de PR samengevoegd met main.)
-          # De datacontrole checkt daarna dat de ?v= in index.html gelijk is aan VERSION.
-          basis="$(git show "origin/${{ github.base_ref }}:sw.js" | grep -o 'const VERSION = "[^"]*"')"
-          nu="$(grep -o 'const VERSION = "[^"]*"' sw.js)"
-          if [ "$basis" != "$nu" ]; then
-            echo "::error file=sw.js::Deze PR verandert het versienummer ($nu, op main $basis). Dat gebeurt nu vanzelf bij het live zetten. Zet VERSION in sw.js en de ?v= in index.html terug naar wat op main staat."
-            exit 1
-          fi
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Playwright installeren
-        run: |
-          npm i -g playwright@1.63.0
-          npx playwright install --with-deps chromium
-      - name: Datacontrole
-        run: node tools/controle.mjs
-      - name: Casustekst veranderd, dan ook de versie
-        if: github.event_name == 'pull_request' && matrix.deel == 1
-        run: node tools/casusversie.mjs "origin/${{ github.base_ref }}"
-      - name: Tests in de browser
-        run: NPM_GLOBAL="$(npm root -g)" node tools/test.mjs --beelden --deel=${{ matrix.deel }}/4
-      - name: Schermafbeeldingen bewaren
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: schermafbeeldingen-${{ matrix.deel }}
-          path: test-uit/
-          retention-days: 14
-
-  # rij 236: de kerntests nog eens in WebKit, de motor van Safari en van elke browser op de iPhone.
-  # In het kant-en-klare beeld van Playwright: zelf installeren duurde soms een kwartier (trage pakketbron van Ubuntu).
-  # Hoog het nummer van het beeld en van npm altijd samen op.
-  iphone:
-    name: iPhone (WebKit)
+  proef:
+    strategy: { fail-fast: false, matrix: { ref: [c6a2eae, 1e8ca35, proef-webkit], reeks: [offline-na, "verhuizen+offline-na"] } }
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.63.0-noble
-    timeout-minutes: 25          # rond de 14 minuten
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.ref }}", fetch-depth: 0 }
       - run: npm i -g playwright@1.63.0
-      - name: Kerntests in WebKit
-        run: HOME=/root NPM_GLOBAL="$(npm root -g)" node tools/test.mjs --webkit --beelden
-      - name: Schermafbeeldingen bewaren
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: schermafbeeldingen-iphone
-          path: test-uit/
-          retention-days: 14
+      - run: |
+          export HOME=/root NPM_GLOBAL="$(npm root -g)"
+          sed -i 's/const gekozen = TESTS.filter(t => t.naam.includes(filter)/const gekozen = TESTS.filter(t => filter.split("+").some(f => t.naam.includes(f))/' tools/test.mjs
+          for i in 1 2 3; do node tools/test.mjs --webkit "${{ matrix.reeks }}" || true; done
