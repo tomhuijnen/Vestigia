@@ -1825,6 +1825,40 @@ const TESTS = [
       await t.klik("#pfTerug"); await t.page.waitForFunction(() => typeof online !== "undefined" && (online.player() || {}).name === "Speler A"); await t.wacht(3500);
       const w = await db.nu(); t.klopt(w.dex.split(",").includes("das") && !w.dex.includes("egel"), "terugwisselen klopt niet: " + JSON.stringify(w));
   } },
+  /* de dagcasus afgemaakt terwijl het wisselen nog loopt: eerst bij de server, anders niet wisselen */
+  { naam: "wisselen-tijdens-dagcasus", kern: true, op: ["telefoon"], stappen: async t => {
+      const db = await tweeSpelers(t); await db.speelAls(SP.A, ["das"]); await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups(); const A = db[SP.A.id]; let bezig = 0;
+      await t.page.route(/\/rpc\/push_uit/, async r => { if (r.request().method() !== "OPTIONS"){ bezig++; await new Promise(k => setTimeout(k, 2500)); } r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, body: "null" }).catch(() => {}); });
+      const wissel = () => t.app(b => { window.__uit = null; window.__oud = true; online.wissel(b).catch(e => { window.__uit = e.message; }); }, SP.B), wacht = async n => { for (let i = 0; i < 60 && bezig < n; i++) await t.wacht(100); };
+      await wissel(); await wacht(1); db.weiger = true; const soort = await t.app(() => S.target); await t.gok(await t.doel()); await t.wacht(5000);
+      t.klopt((await db.nu()).naam === "Speler A" && await t.app(() => window.__uit) === "bewaar", "gewisseld terwijl de dagcasus niet op de server stond");
+      db.weiger = false; await t.sluitPopups(); await wissel(); await t.page.waitForFunction(() => typeof online !== "undefined" && !window.__oud && (online.player() || {}).name === "Speler B"); await t.wacht(1500);
+      t.klopt(A.dagen.length && A.spellen.includes(soort) && A.prog.dexId[soort], "de dagcasus van A staat niet op de server");
+      t.klopt(!db[SP.B.id].dagen.length && !db[SP.B.id].spellen.length, "de dagcasus van A staat bij B");
+  } },
+  /* een duelcasus die nog niet verstuurd is, gaat eerst naar de server; een halve duelcasus staat er nog als je terugkomt */
+  { naam: "wisselen-met-duel", kern: true, op: ["telefoon"], stappen: async t => {
+      const db = await tweeSpelers(t), D1 = "33333333-3333-4333-8333-333333333333", D2 = "44444444-4444-4444-8444-444444444444", rondes = []; let hapert = true;
+      await t.page.route(/\/rpc\/(duel_ronde|koppel_gebruik)/, r => {
+        const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, geef = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: kop, body: JSON.stringify(d) }), p = r.request().postDataJSON() || {};
+        if (r.request().method() === "OPTIONS") return geef({});
+        if (/koppel_gebruik/.test(r.request().url())) return geef({ ok: true, id: SP.B.id, key: SP.B.key });
+        if (hapert) return geef({ message: "vol" }, 503);
+        rondes.push([p.p_id, p.p_duel, p.p_ronde]); return geef({ id: p.p_duel, status: "bezig", mijn: [1], rondes: [] });
+      });
+      await db.speelAls(SP.A, ["das"]);
+      await t.app(([a, b]) => localStorage.setItem("vestigia:duels", JSON.stringify({ [a]: { stuur: [{ r: 0, won: true, tries: 1, clues: 1, ms: 9000 }], klaar: 1 }, [b]: { r: 0, t0: 1, g: { s: "das", status: "playing", guesses: ["egel"], revealed: 2 } } })), [D1, D2]);
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups();
+      const wissel = async () => { await t.app(() => Apparaat.invoer()); await t.page.fill("#apIn", "ABC234"); await t.klik("#apGo"); await t.wacht(300); await t.klik("#apGo"); };
+      await wissel(); await t.wacht(2500);
+      t.klopt((await db.nu()).naam === "Speler A" && await t.app(id => !!JSON.parse(localStorage.getItem("vestigia:duels"))[id].stuur.length, D1), "gewisseld terwijl een duelcasus nog niet op de server stond");
+      hapert = false; await wissel();
+      await t.page.waitForFunction(() => typeof online !== "undefined" && (online.player() || {}).name === "Speler B"); await t.wacht(1500); await t.sluitPopups();
+      t.klopt(rondes.some(x => x.join() === [SP.A.id, D1, 0].join()) && !rondes.some(x => x[0] !== SP.A.id), "de duelcasus van A kwam niet (goed) aan: " + JSON.stringify(rondes));
+      t.klopt(await t.app(() => !localStorage.getItem("vestigia:duels")), "de duels van A staan bij B");
+      await t.app(() => { online.wissel(online.vorigeSpeler()).catch(() => {}); }); await t.page.waitForFunction(() => typeof online !== "undefined" && (online.player() || {}).name === "Speler A"); await t.wacht(1000);
+      t.klopt(await t.app(id => ((JSON.parse(localStorage.getItem("vestigia:duels")) || {})[id] || { g: {} }).g.revealed === 2, D2), "de halve duelcasus van A is weg na terugwisselen");
+  } },
   /* de app op het iPhone-beginscherm start elke keer op hetzelfde adres, met dezelfde code */
   { naam: "beginscherm-code-komt-niet-terug", kern: true, op: ["telefoon"], stappen: async t => {
       const adres = t.page.url().split("?")[0] + "?koppel=ABC234"; await tweeSpelers(t); await alsIphoneApp(t); await t.app(() => localStorage.clear());
