@@ -648,7 +648,7 @@ const online = (() => {
   function opgegaan(r, bij){
     const vanaf = r && r.vanaf ? new Date(r.vanaf).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" }) : "";
     return Object.assign(new Error("opgegaan"), { uitleg: r && r.reden === "veel"
-      ? `Bij ${bij} kwamen net al drie apparaten zonder naam.${vanaf ? ` Vanaf ${vanaf} kan dit apparaat er ook bij.` : " Probeer het later opnieuw."} Wat je hier speelde, blijft gewoon staan.`
+      ? `Bij ${bij} kwamen de afgelopen 30 dagen al drie apparaten zonder naam.${vanaf ? ` Vanaf ${vanaf} kan dit apparaat er ook bij.` : " Probeer het later opnieuw."} Wat je hier speelde, blijft gewoon staan.`
       : `Wat je hier speelde, hoort al bij ${r && r.naam || "een andere speler"}. Gebruik een koppelcode van die speler. Er is niets veranderd.` });
   }
   /* een code van een ander apparaat gebruiken: spelerscode = verder spelen als die speler, koppelcode = koppelen */

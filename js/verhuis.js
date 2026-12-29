@@ -40,7 +40,10 @@ const Verhuis = (() => {
   const naar = hash => nieuw.origin + nieuw.pathname + zoek + (hash || "");
   /* staat hier iets dat mee moet? Een naam, een koppeling, een aanmelding die onderweg is, of voortgang. Die laatste staat
      onder veldcasus:… (STORE_KEY in js/kern.js), ook van wie nooit een naam koos. */
-  function leeg(){
+  function leeg(){ return !vorigeHier() && leegNu(); }
+  /* de sleutel van wie hier eerder speelde (js/online.js): kan de enige zijn, dus dan nooit vanzelf doorsturen */
+  function vorigeHier(){ const l = lees("vestigia:vorigeSpelers"), v = lees("vestigia:vorigeSpeler"); return Array.isArray(l) && l.length > 0 || !!(v && v.schoon); }
+  function leegNu(){
     try {
       if (["vestigia:player", "vestigia:sync", "vestigia:aanmelding"].some(k => localStorage.getItem(k))) return false;
       for (let i = 0; i < localStorage.length; i++){
@@ -255,6 +258,12 @@ const Verhuis = (() => {
   }
   function loketTekst(){
     const p = online.enabled && online.player(), niets = leeg(), al = !niets && verhuisd();
+    if (!niets && leegNu()){                                 // alleen wie hier eerder speelde
+      $("vhH").textContent = "Vestigia is verhuisd";
+      $("vhBody").innerHTML = `<p>Speelde je hier? Tik op je naam en verhuis daarna mee.</p>${Apparaat.vorige(true)}
+        <p class="fine">Ben je al verhuisd? <a class="linklike" href="${esc(naar())}">Naar ${esc(adres)}</a></p>`;
+      return Apparaat.bindVorige($("vhBody"), loketTekst);
+    }
     $("vhH").textContent = haal && niets ? "Hier staat geen voortgang" : "Vestigia is verhuisd";
     $("vhBody").innerHTML = haal && niets
       ? `<p>In deze browser is nog niet gespeeld. Er is niets kwijt: je voortgang staat waar je eerder speelde.</p>
@@ -265,6 +274,7 @@ const Verhuis = (() => {
          ${niets ? "" : `<p class="fine">Staan je naam en voortgang daar niet? <button class="linklike" id="vhGo2" type="button">Verhuis nog een keer</button></p>`}`
       : `<p>${p ? `Hoi ${esc(p.name)}! ` : ""}Je speelt voortaan op <b>${esc(adres)}</b>. ${p ? "Je naam, platen, eikels en reeks gaan mee." : "Je voortgang gaat mee."}</p>
          <div class="actions"><button class="btn groot" id="vhGo2" type="button">Verhuis mee</button></div>`;
+    if (p) $("vhBody").insertAdjacentHTML("beforeend", Apparaat.vorige()), Apparaat.bindVorige($("vhBody"));      // die wisselen hier en verhuizen dan zelf
     const b = $("vhGo2"), eerst = $("vhBody").querySelector(".btn"); if (b) b.onclick = open;
     if (eerst) eerst.focus({ preventScroll: true });
   }

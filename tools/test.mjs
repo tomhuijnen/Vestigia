@@ -410,6 +410,14 @@ const TESTS = [
       await t.klik("#vhGo2"); await t.page.waitForURL(u => u.href.startsWith(v.nieuw)); await t.zie("#apGo", "‘Speel verder’");
       t.klopt(await t.app(() => /ABC234/.test(localStorage.getItem("vestigia:duel-link") || "")), "het duel uit de link ging niet mee");
   } },
+  /* rij 190: staat op het oude adres alleen nog de sleutel van een vorige speler, dan niet doorsturen: anders kan die er nooit meer bij */
+  { naam: "verhuizen-vorige-speler", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      const v = await verhuizing(t, "loket"), LS = JSON.stringify([{ id: VH3.id, key: VH3.key, name: "Iemandanders" }]); await t.app(l => localStorage.setItem("vestigia:vorigeSpelers", l), LS);
+      await v.ga(v.oud); await t.zie("#verhuisLoket [data-terug]", "de vorige speler in het loket"); await t.beeld("1-met-speler");
+      await t.app(l => { localStorage.clear(); localStorage.setItem("vestigia:vorigeSpelers", l); }, LS);
+      await v.ga(v.oud); t.klopt(t.page.url().startsWith(v.oud), "doorgestuurd terwijl hier nog een vorige speler staat"); await t.zie("#verhuisLoket [data-terug]", "de vorige speler als enige"); await t.beeld("2-alleen-vorige");
+      await t.klik("#verhuisLoket [data-terug]"); await t.page.waitForFunction(() => (online.player() || {}).name === "Iemandanders"); await t.wacht(500); await t.zie("#verhuisLoket #vhGo2", "‘Verhuis mee’ voor die speler"); t.klopt(/Hoi Iemandanders/.test(await t.page.textContent("#vhBody")), "het loket kent de speler niet");
+  } },
   { naam: "verhuizen-nieuwe-speler-gaat-door", op: ["telefoon"], speler: false, stappen: async t => {
       const v = await verhuizing(t, "balk", { speler: false }); await t.app(() => localStorage.clear());
       await t.page.goto(v.oud + "?van=Dasje&league=DAS-7K2", { waitUntil: "load" }).catch(() => {}); await t.page.waitForURL(u => u.href.startsWith(v.nieuw)); await t.wacht(1500);
@@ -2088,6 +2096,13 @@ const TESTS = [
       /* B is intussen zelf elders uitgelogd: eerlijk zeggen, en zijn sleutel gaat weg */
       db.uit.add(SP.B.id); await t.klik("[data-terug]"); await t.wacht(1000);
       t.klopt(/uitgelogd/.test(await t.page.textContent(".wk-kaart .msg")) && !(await staat(SP.B)), "een uitgelogde vorige speler blijft staan");
+  } },
+  { naam: "vorige-spelers-toon-alle", thema: ["licht", "donker"], stappen: async t => {
+      const db = await tweeSpelers(t); await db.speelAls(SP.A, ["das"]);
+      await t.app(() => localStorage.setItem("vestigia:vorigeSpelers", JSON.stringify(["Dassenburcht", "Merel <b>", "Otterspoor", "Veldmuisje", "Zwaluw"].map((name, i) => ({ id: `4444444${i}-4444-4444-8444-444444444444`, key: String(i).repeat(64), name })))));
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups(); await t.app(() => showProfiel()); await t.wacht(500);
+      const zicht = () => t.page.locator("[data-terug]").filter({ visible: true }).count(); await t.app(() => document.querySelector(".apvorige").scrollIntoView({ block: "center" })); await t.beeld("profiel");
+      t.klopt(await zicht() === 3, "niet precies drie vorige spelers in beeld"); await t.klik("[data-terugmeer]"); t.klopt(await zicht() === 5 && !(await t.page.locator("[data-terugmeer]").count()), "‘Toon alle’ laat ze niet allemaal zien");
   } },
   /* er is hier intussen zonder naam gespeeld: eerst vragen van wie dat is, niets stilletjes samenvoegen */
   { naam: "vorige-speler-na-los-spelen", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
