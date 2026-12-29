@@ -937,7 +937,7 @@ const Profiel = (() => {
      voor 750 eikels (prestige-avatars 1.500). Tot je hem koopt, blijft niveau 2 verhuld; bij de aankoop volgt het
      onthulmoment. Terug naar niveau 1 kan altijd, in Mijn profiel. Alles wat telt of kost, rekent de server uit
      (avatar_niveaus, koop_avatar_niveau, set_avatar_niveau; supabase 081).
-     Heb je niveau 2, dan loopt de teller naar niveau 3 (rij 313, supabase 125). Dat niveau is nog niet te koop: alleen tonen.
+     Heb je niveau 2, dan loopt de teller naar niveau 3 (rij 313, supabase 126). Dat niveau is nog niet te koop: alleen tonen.
      Geeft de database geen n3 terug (oudere versie, of uitgezet), dan staat er niets. */
   let niv = null;              // { actief, nodig, niveau, avatars: { id: { dagen, prijs, heb } } }; null = onbekend of nog niet in de database
   async function haalNiveaus(){
