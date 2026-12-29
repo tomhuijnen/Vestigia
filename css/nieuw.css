@@ -313,8 +313,8 @@ html.nieuw .account{border:1px solid var(--rule); border-top:6px solid var(--act
 html.nieuw .account.lost{border-top-color:var(--fout)}
 html.nieuw .account.vervolg,html.nieuw .uitslagtabs{border-top:0}
 html.nieuw .account .verdict{font-weight:900}
-html.nieuw .account h3{font-weight:900}
-html.nieuw .account h3 i{font-family:var(--lees); font-weight:400}
+html.nieuw .account h3:not(.caps){font-weight:900}
+html.nieuw .account h3:not(.caps) i{font-family:var(--lees); font-weight:400}
 html.nieuw .confuse{background:var(--none); border-radius:var(--r-m); border-left:0}
 html.nieuw .confuse .caps{color:var(--green)}
 html.nieuw .ut-kaart{background:var(--leaf); border-radius:var(--r-l); box-shadow:0 0 0 1px var(--rule) inset, var(--schaduw); padding:14px}

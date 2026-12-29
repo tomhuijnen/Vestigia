@@ -267,10 +267,10 @@ tr.enter td:nth-child(7){animation-delay:.65s} tr.enter td:nth-child(8){animatio
 .account{background:var(--leaf); border-radius:6px; border-top:6px solid var(--moss); padding:22px 24px 22px; display:grid; gap:14px; box-shadow:0 1px 0 var(--rule)}
 .account.lost{border-top-color:#b5553c}
 .account .verdict{color:var(--ink-2)}
-.account h3{font-family:var(--display); font-weight:800; font-size:clamp(2rem,4vw,2.8rem); line-height:1; margin:0}
+.account h3:not(.caps){font-family:var(--display); font-weight:800; font-size:clamp(2rem,4vw,2.8rem); line-height:1; margin:0}
 /* een lange soortnaam wordt kleiner tot het langste woord op één regel past (66px = marge en binnenruimte op de telefoon) */
-#resultCard h3{font-size:min(clamp(2rem,4vw,2.8rem), calc((100vw - 66px) / (var(--letters, 12) * .6))); overflow-wrap:anywhere}
-.account h3 i{display:block; font-weight:400; font-size:1.15rem; margin-top:6px; color:var(--ink-2)}
+#resultCard h3:not(.caps){font-size:min(clamp(2rem,4vw,2.8rem), calc((100vw - 66px) / (var(--letters, 12) * .6))); overflow-wrap:anywhere}
+.account h3:not(.caps) i{display:block; font-weight:400; font-size:1.15rem; margin-top:6px; color:var(--ink-2)}
 .account p{margin:0; max-width:68ch}
 .status-line summary{list-style:none; cursor:pointer; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
 .status-line summary::-webkit-details-marker{display:none}
