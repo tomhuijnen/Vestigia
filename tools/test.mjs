@@ -2970,8 +2970,9 @@ const TESTS = [
       const mid = await meet("#pfOpties .vleugels.mid");
       t.klopt(mid.n === 3 && mid.svg === 0 && mid.filter === 0 && mid.slag === 6 && mid.vinger === 20 && mid.druppel === 5 && mid.dons === 1, "keuzekaartjes: " + JSON.stringify(mid));
       DATA.player_card = { name: "Proef", avatar: "das", color: "groen", vleugels: "kerkuil", niveau: 1, level: 17, pct: 50, reeks: 1, reeks_max: 2, dagcasussen: 5, platen: 3, eikels: 10 };
-      await t.app(() => { document.documentElement.classList.add("nieuw"); Spelerskaart.open("Proef", null, { eigen: true }); }); await t.wacht(900);
-      klopt(await meet(".spav .vleugels"), "kerkuil", 1, "profielkaart");
+      await t.app(() => { document.documentElement.classList.add("nieuw"); Spelerskaart.open("Proef", null, { eigen: true }); }); await t.page.waitForSelector(".spav .vleugels", { state: "attached", timeout: 8000 }).catch(() => {}); await t.wacht(300);
+      const kaart = await t.app(() => { const p = document.querySelector(".spav"), s = document.querySelector(".spleeg"); return p ? "kaart" : s ? s.textContent : "geen kaart"; });
+      klopt(await meet(".spav .vleugels"), "kerkuil", 1, "profielkaart [" + kaart + "]");
       DATA.my_items = [];
       await t.app(() => { document.querySelector("#kaartPop") && (document.querySelector("#kaartPop").hidden = true); return showShop("vleugels"); }); await t.wacht(900); await t.sluitPopups();
       const tegels = await meet("#shopOpties .vleugels.mid");
