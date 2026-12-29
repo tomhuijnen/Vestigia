@@ -226,12 +226,21 @@ const Nodig = (() => {
       wis(); return " " + REDEN(r);
     } catch(e){ return ""; }                                               // blijft bewaard; de kaart komt de volgende keer terug
   }
+  /* na wisselen van speler of op een ander apparaat weet dit apparaat niet dat er een aanvraag loopt: één keer per keer openen navragen.
+     Alleen ‘wacht’ telt; een besluit van eerder is al gemeld waar je het vroeg */
+  let gevraagd = null;
+  async function vraagWacht(ik){
+    if (gevraagd === ik.id) return; gevraagd = ik.id;
+    let r; try { r = await online.rpc("organisatie_aanvraag", { p_id: ik.id, p_key: ik.key }); } catch(e){ gevraagd = null; return; }
+    if (!r || r.stand !== "wacht" || lees(K.wacht) || (online.player() || {}).id !== ik.id || Org.data()) return;
+    zet(K.wacht, { id: ik.id, naam: r.naam }); teken();
+  }
   /* elke keer dat de stand van de organisatie binnenkomt: is er over mijn aanvraag beslist? */
   async function naHaal(d){
     const w = lees(K.wacht), ik = online.player(); if (demo || !ik) return;
     if (!d){ zet(K.link, null); if (!w) weerOpen(); }        // weg uit de organisatie: je oude link is dood, en een nieuwe uitnodiging mag weer
-    if (!w) return;
-    if (w.id !== ik.id) return zet(K.wacht, null);
+    if (w && w.id !== ik.id){ zet(K.wacht, null); return naHaal(d); }
+    if (!w) return d ? undefined : vraagWacht(ik);
     if (d){ zet(K.wacht, null); toast(`Je hoort nu bij ${d.naam}.`); return teken(); }
     let r; try { r = await online.rpc("organisatie_aanvraag", args()); } catch(e){ return; }
     if (r && r.stand === "wacht") return;

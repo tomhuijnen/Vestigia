@@ -3626,6 +3626,24 @@ const TESTS = [
       t.klopt(await t.app(() => !localStorage.getItem("vestigia:uitnodiging") && !/uitnodiging=/.test(location.href)), "de uitnodiging blijft hangen");
       await t.wacht(700); t.klopt(await t.app(() => !!document.querySelector(".uitleg") && $("welcome").hidden && $("koppelregel").hidden), "de uitleg mist, of er staat nog een balk om een naam te kiezen");
   } },
+  /* rij 190: een aanvraag die nog wacht, zie je ook na heen en weer wisselen of op een ander apparaat, en je kunt hem annuleren */
+  { naam: "uitnodigen-aanvraag-na-wisselen", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.page.route(/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: 'window.VESTIGIA_CONFIG = { supabaseUrl: "https://proef.supabase.co", supabaseKey: "sb_publishable_x", inloggen: true, organisatie: true };' }));
+      const db = await tweeSpelers(t); let stand = { naam: "Bureau Proef", stand: "wacht" }; const weg = [];
+      await t.page.route(/\/rpc\/(mijn_organisatie|organisatie_aanvraag)/, r => {
+        const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, geef = d => r.fulfill({ status: 200, contentType: "application/json", headers: kop, body: JSON.stringify(d) }), p = r.request().postDataJSON() || {};
+        if (r.request().method() === "OPTIONS" || /mijn_organisatie/.test(r.request().url())) return geef(null);
+        if (p.p_weg){ weg.push(p.p_id); stand = null; return geef(null); }
+        return geef(p.p_id === SP.A.id ? stand : null); });
+      await db.speelAls(SP.A, ["das"]); await t.app(a => localStorage.setItem("vestigia:uitnodigingWacht", JSON.stringify({ id: a.id, naam: "Bureau Proef" })), SP.A);
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups();
+      const naar = async x => { await t.app(x => { window.__oud = true; online.wissel(x).catch(() => {}); }, x); await t.page.waitForFunction(n => typeof online !== "undefined" && !window.__oud && (online.player() || {}).name === n, x.name); await t.wacht(3000); await t.sluitPopups(); await t.app(() => showProfiel()); await t.wacht(500); };
+      await naar(SP.B); t.klopt(!(await t.page.locator("#pfOrgIn").count()), "B ziet de aanvraag van A");
+      await naar(SP.A); await t.zie("#pfOrgIn", "de wachtende aanvraag na terugwisselen"); await t.app(() => $("pfOrgSec").scrollIntoView({ block: "center" })); await t.beeld("aanvraag");
+      await t.klik("#pfOrgIn"); await t.wacht(300); t.klopt(weg.join() === SP.A.id, "annuleren kwam niet aan"); await t.zie("#pfOrgCode", "het vak voor een code na annuleren");
+      /* een besluit van lang geleden geeft geen melding */
+      stand = { naam: "Bureau Proef", stand: "nee" }; await t.page.reload({ waitUntil: "load" }); await t.wacht(3000); t.klopt(!(await t.app(() => !$("toast").hidden && /niet goedgekeurd/.test($("toast").textContent))), "een oud besluit komt terug als melding");
+  } },
   /* de app op het iPhone-beginscherm start steeds met de link erin: een afgehandelde code komt niet terug, een nieuwe wel */
   { naam: "uitnodigen-startadres", kern: true, op: ["telefoon"], speler: false, stappen: async t => {
       const basis = t.page.url().split("?")[0], code = () => t.app(() => localStorage.getItem("vestigia:uitnodiging"));
