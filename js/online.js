@@ -485,6 +485,14 @@ const online = (() => {
     if (!bezet) $("pToch").onclick = () => { toch = mijnNaam; box.hidden = true; join(); };
     $("pMsg").textContent = "";
   }
+  /* de voortgang van dit apparaat hoort al bij een speler: geen tweede naam, wel de weg naar koppelen */
+  function alOpgegaan(naam){
+    const box = $("pAl"); if (!box) return;
+    box.hidden = false; $("pMsg").textContent = "";
+    box.innerHTML = `<p><b>Je voortgang hoort al bij ${esc(naam)}.</b> Met een tweede naam raakt hij verdeeld. Koppel dit apparaat, dan speel je hier ook als ${esc(naam)}.</p>
+      <div class="actions"><button class="btn" id="pOpKoppel" type="button">Koppel dit apparaat</button></div>`;
+    $("pOpKoppel").onclick = () => Apparaat.invoer();
+  }
   /* een naam vastleggen: het account ({ id, key, name }), of { reden, naam } als dat niet kan. Fouten van de server gaan door */
   async function kiesNaam(name){
     const k = koppeling();
@@ -497,6 +505,8 @@ const online = (() => {
     catch(e){
       /* kwam het antwoord de vorige keer niet aan, dan heeft dit account de naam al */
       const nu = /al een spelersnaam/i.test(e.message || "") ? await rpc("player_name", { p_id: k.id, p_key: k.key }).catch(() => null) : null;
+      const al = (e.message || "").match(/^Deze voortgang hoort al bij ‘(.+)’/);      // SQL 127: ging al op in een speler
+      if (al) return { reden: "opgegaan", naam: al[1] };
       if (!nu || !zelfdeNaam(nu, name)) throw e;
     }
     setKoppeling(null); return { id: k.id, key: k.key, name };
@@ -519,6 +529,7 @@ const online = (() => {
     if (!r.id){
       $("pJoin").disabled = false;
       if (r.reden === "bezet" || r.reden === "lijkt") alSpeler(r.naam, name, r.reden === "bezet");
+      else if (r.reden === "opgegaan") alOpgegaan(r.naam);
       else $("pMsg").textContent = "Aanmelden lukte niet. Probeer het nog eens.";
       return;
     }
@@ -529,7 +540,7 @@ const online = (() => {
     if (player()) return { ok: true };
     if (tochNaam) toch = name;
     let r; try { r = await kiesNaam(name); } catch(e){ return naamBezet(e) ? { reden: "bezet", naam: name } : { reden: "fout", tekst: naamFout(e) }; }
-    if (!r.id) return { reden: r.reden, naam: r.naam, tekst: "Aanmelden lukte niet. Probeer het nog eens." };
+    if (!r.id) return { reden: r.reden, naam: r.naam, tekst: r.reden === "opgegaan" ? `Wat hier gespeeld is, hoort al bij ${r.naam}. Kies ‘Ik speel al’ en koppel dit apparaat.` : "Aanmelden lukte niet. Probeer het nog eens." };
     await welkom(r); return { ok: true };
   }
   /* een koppelcode werkt op de server maar één keer. Lukte het koppelen daarna niet, dan mag je dezelfde code nog eens gebruiken */
@@ -549,11 +560,11 @@ const online = (() => {
         const r = await codeNaarSleutel(waarde);
         if (!r || !r.ok){ $("pMsg").textContent = r && r.reden === "druk" ? "Er werd net te vaak een foute code geprobeerd. Wacht een paar minuten." : "Deze koppelcode klopt niet of is verlopen. Maak op je andere apparaat een nieuwe."; return; }
         naKoppel(await koppel("VSP-" + r.id + "." + r.key));
-      } catch(e){ $("pMsg").textContent = e.status === 404 ? "Koppelen met een korte code werkt binnenkort. Gebruik tot dan je spelerscode." : foutTekst(e, "Koppelen lukte niet.", false); }
+      } catch(e){ $("pMsg").textContent = e.status === 404 ? "Koppelen met een korte code werkt binnenkort. Gebruik tot dan je spelerscode." : e.uitleg ? e.uitleg : foutTekst(e, "Koppelen lukte niet.", false); }
       return;
     }
     try { naKoppel(await koppel(waarde)); }
-    catch(e){ $("pMsg").textContent = e.message === "code" ? "Deze code klopt niet. Kopieer hem opnieuw op je andere apparaat." : "Deze code wordt niet herkend."; }
+    catch(e){ $("pMsg").textContent = e.message === "code" ? "Deze code klopt niet. Kopieer hem opnieuw op je andere apparaat." : e.uitleg || "Deze code wordt niet herkend."; }
   }
   /* na het koppelen met een code: welkom, en alles wat op een naam wacht */
   async function naKoppel(name){
@@ -633,6 +644,13 @@ const online = (() => {
     await rpc("save_progress", { p_id: a.id, p_key: a.key, p_progress: voortgangVoorServer(progressData(st, true)),
       p_found: TARGETS.filter(t => dex[t.id] && dex[t.id].w > 0).length, p_trophies: earned(st).length });
   }
+  /* samenvoegen kon niet (verhuis_samenvoegen, SQL 108 en 127): waarom, in gewone taal. Er is dan niets veranderd */
+  function opgegaan(r, bij){
+    const vanaf = r && r.vanaf ? new Date(r.vanaf).toLocaleDateString("nl-NL", { day: "numeric", month: "long", timeZone: "Europe/Amsterdam" }) : "";
+    return Object.assign(new Error("opgegaan"), { uitleg: r && r.reden === "veel"
+      ? `Bij ${bij} kwamen net al drie apparaten zonder naam.${vanaf ? ` Vanaf ${vanaf} kan dit apparaat er ook bij.` : " Probeer het later opnieuw."} Wat je hier speelde, blijft gewoon staan.`
+      : `Wat je hier speelde, hoort al bij ${r && r.naam || "een andere speler"}. Gebruik een koppelcode van die speler. Er is niets veranderd.` });
+  }
   /* een code van een ander apparaat gebruiken: spelerscode = verder spelen als die speler, koppelcode = koppelen */
   async function koppel(code){
     const m = String(code || "").trim().match(/^VSP-([0-9a-f-]{36})\.([0-9a-f]{64})$/i);
@@ -647,7 +665,7 @@ const online = (() => {
     if (!zonderNaam && los && los.id !== m[1]){
       await flush();
       const r = await rpc("verhuis_samenvoegen", { p_id: m[1], p_key: m[2], p_van: los.id, p_van_key: los.key });
-      if (!r || !r.ok) throw new Error("opgegaan");
+      if (!r || !r.ok) throw opgegaan(r, name);
     }
     if (zonderNaam){
       setKoppeling({ id: m[1], key: m[2] });
@@ -676,7 +694,7 @@ const online = (() => {
     if (!player() || !String(await rpc("player_name", a)).startsWith("~")) return false;
     const prog = await rpc("get_progress", a), ik = player();
     const r = await rpc("verhuis_samenvoegen", { p_id: ik.id, p_key: ik.key, p_van: id, p_van_key: key });
-    if (!r || !r.ok) throw new Error("opgegaan");
+    if (!r || !r.ok) throw opgegaan(r, ik.name);
     if (prog && (prog.dex || prog.dexId)) mergeProgressData(prog);
     if (prog) Verhuis.pakUit(prog.verhuis);
     queueRecentDaily(); await flush(); await syncNu(); naSamenvoegen();

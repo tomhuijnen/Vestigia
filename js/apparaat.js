@@ -433,7 +433,7 @@ const Apparaat = (() => {
       knop.disabled = false;
       if (!msg.isConnected){ sluit(); toast(e && e.offline ? "Daar is internet voor nodig. Er is niets veranderd." : "Dat lukte niet. Er is niets veranderd; probeer het opnieuw vanaf het oude adres.", { duur: 7000 }); return; }
       msg.textContent = e && e.message === "bewaar" ? "Je laatste spellen konden nog niet worden opgeslagen. Controleer je internet en probeer het zo opnieuw; er is niets veranderd."
-        : e && e.message === "opgegaan" ? "Deze voortgang hoort al bij een andere speler. Er is niets veranderd."
+        : e && e.uitleg ? e.uitleg
         : e && e.message === "naam" ? "Op dit apparaat heb je al een spelersnaam. Deze code hoort bij een apparaat zonder naam: maak de code liever op dit apparaat en gebruik hem op het andere."
         : e && e.message === "code" ? "Deze spelerscode klopt niet. Kopieer hem opnieuw op je andere apparaat."
         : e && e.status === 404 ? "Koppelen met een korte code werkt binnenkort. Gebruik tot dan je spelerscode."

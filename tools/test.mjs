@@ -2099,6 +2099,24 @@ const TESTS = [
       await t.app(() => Apparaat.invoer()); await t.klik("#appPop [data-terug]"); await t.klik("#vsJa"); await t.wacht(2500);
       const n = await db.nu(); t.klopt(n.naam === "Speler A" && n.dex === "otter" && db[SP.A.id].prog.dexId.otter, "‘Ja’ neemt de casussen niet mee: " + JSON.stringify(n));
   } },
+  /* rij 190: de voortgang van dit apparaat zonder naam ging al naar een speler. Dan geen eigen naam, wel de weg naar koppelen; en eerlijke meldingen als samenvoegen niet kan */
+  { naam: "naam-kiezen-na-opgaan", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      const db = await tweeSpelers(t), LOS = { id: "77777777-7777-4777-8777-777777777777", key: "7".repeat(64) }; let antwoord = { ok: false, reden: "veel", vanaf: "2027-02-12T10:00:00+00:00" };
+      await t.page.route(/\/rpc\/(claim_name|verhuis_samenvoegen|naam_lijkt|player_name|get_progress|koppel_gebruik)/, r => {
+        const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, geef = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: kop, body: JSON.stringify(d) }), p = r.request().postDataJSON() || {}, fn = r.request().url().split("/rpc/")[1];
+        if (r.request().method() === "OPTIONS") return geef({});
+        if (fn === "claim_name") return geef({ code: "P0001", message: "Deze voortgang hoort al bij ‘Speler <B>’. Koppel dit apparaat met een koppelcode van je andere apparaat." }, 400);
+        if (fn === "naam_lijkt") return geef(null); if (fn === "verhuis_samenvoegen") return geef(antwoord); if (fn === "koppel_gebruik") return geef({ ok: true, id: SP.B.id, key: SP.B.key });
+        if (p.p_id === LOS.id) return geef(fn === "player_name" ? "~7777" : null); return r.fallback(); });
+      await t.app(k => { localStorage.setItem("vestigia:sync", JSON.stringify(k)); const st = store.get(); st.dex = { otter: { w: 1, seen: 1, f: "2026-12-01", b: 1, ks: [0] } }; store.set(st); }, LOS);
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups();
+      await t.app(() => showRank()); await t.page.fill("#pName", "Eigenwijs"); await t.klik("#pJoin"); await t.zie("#pOpKoppel", "de knop om te koppelen"); await t.beeld("1-naam");
+      t.klopt(!(await db.nu()).naam && /Speler <B>/.test(await t.page.textContent("#pAl")), "toch een eigen naam, of de melding zegt niet van wie de voortgang is");
+      await t.klik("#pOpKoppel"); await t.page.fill("#apIn", "ABC234"); await t.klik("#apGo"); await t.wacht(800);
+      let m = await t.page.textContent("#apMsg"); t.klopt(/12 februari/.test(m) && /blijft/.test(m) && !(await db.nu()).naam, "het vierde apparaat leest: " + m); await t.beeld("2-vierde");
+      antwoord = { ok: false, reden: "elders", naam: "Speler C" }; await t.klik("#apGo"); await t.wacht(800);
+      m = await t.page.textContent("#apMsg"); t.klopt(/Speler C/.test(m) && (await db.nu()).dex === "otter", "voortgang van een ander: " + m);
+  } },
   /* ‘Log andere apparaten uit’ terwijl het antwoord kwijtraakt of lang onderweg is: dit apparaat blijft ingelogd en raakt niets kwijt */
   { naam: "alleen-hier-antwoord-kwijt", kern: true, op: ["telefoon"], stappen: async t => {
       const A = SP.A.id, OUD = SP.A.key, db = { key: OUD, dagen: [], hoe: "kwijt", alles: false };

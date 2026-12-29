@@ -75,7 +75,7 @@ const Inlog = (() => {
   /* ---------- het blad: adres, code, klaar ---------- */
   const kop = (titel, caps) => Apparaat.kop(titel, caps || "Inloggen"), toon = html => Apparaat.toon(html), sluit = () => Apparaat.sluit();
   const BEWAAR = "Je laatste spellen konden nog niet worden opgeslagen. Controleer je internet en probeer het zo opnieuw; er is niets veranderd.";
-  const fout = (e, wat) => e && e.message === "bewaar" ? BEWAAR : e && e.offline ? "Daar is internet voor nodig." : e && e.status === 429 ? "Er zijn net te veel codes gevraagd. Wacht een paar minuten en probeer het opnieuw."
+  const fout = (e, wat) => e && e.message === "bewaar" ? BEWAAR : e && e.uitleg ? e.uitleg : e && e.offline ? "Daar is internet voor nodig." : e && e.status === 429 ? "Er zijn net te veel codes gevraagd. Wacht een paar minuten en probeer het opnieuw."
     : e && e.status === 404 ? "Dat kan nu nog niet. Probeer het later opnieuw." : wat;
   const GELDIG = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
   let bewijs = null;                                     // { pas, tot }: net gecontroleerd, maar er was nog geen account
