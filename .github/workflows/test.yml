@@ -3,15 +3,16 @@ on:
   workflow_dispatch:
 jobs:
   proef:
-    strategy: { fail-fast: false, matrix: { ref: ["c6a2eaed6f8c8a314f12dd077adf02fd5b46767b", "62f3e25f64d37f0cb1aee6a5efccd56557010afe", proef-webkit], reeks: [offline-na] } }
+    strategy: { fail-fast: false, matrix: { ref: ["62f3e25f64d37f0cb1aee6a5efccd56557010afe", proef-webkit], reeks: [offline-na] } }
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.63.0-noble
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ matrix.ref }}", fetch-depth: 0 }
+      - run: curl -sfL https://raw.githubusercontent.com/tomhuijnen/Vestigia/proef-webkit/proef.mjs -o proef.mjs
       - run: npm i -g playwright@1.63.0
       - run: |
           export HOME=/root NPM_GLOBAL="$(npm root -g)"
-          sed -i 's/const gekozen = TESTS.filter(t => t.naam.includes(filter)/const gekozen = TESTS.filter(t => filter.split("+").some(f => t.naam.includes(f))/' tools/test.mjs
-          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do node tools/test.mjs --webkit "${{ matrix.reeks }}" || true; done
+          node proef.mjs
+          for i in $(seq 1 35); do node tools/test.mjs --webkit "${{ matrix.reeks }}" || true; done
