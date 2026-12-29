@@ -13,7 +13,7 @@
 
 const Inlog = (() => {
   const CFG = window.VESTIGIA_CONFIG || {}, aan = !!CFG.inloggen && online.enabled, test = !!CFG.test;
-  const K = { stand: "vestigia:mailStand", vraag: "vestigia:mailVraag", later: "vestigia:mailLater", uit: "vestigia:inlogUit" };
+  const K = { stand: "vestigia:mailStand", vraag: "vestigia:mailVraag", later: "vestigia:mailLater", uit: "vestigia:inlogUit", nieuw: "vestigia:nieuweSleutel" };
   const lees = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
   const zet = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
   const sleutel = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), x => x.toString(16).padStart(2, "0")).join("");
@@ -224,19 +224,40 @@ const Inlog = (() => {
   }
 
   /* ---------- log andere apparaten uit ---------- */
+  /* De nieuwe sleutel staat al op dit apparaat vóór het verzoek weggaat. Raakt het antwoord kwijt, dan kent de server alleen de nieuwe
+     en zou dit apparaat zichzelf uitloggen; nieuweToe() probeert hem dan. Geeft true als hij werkt, false als de server hem niet kent,
+     en een fout als dat niet te zeggen is (geen internet). */
+  let alleenBezig = false;
+  async function nieuweToe(){
+    const p = online.player(), n = lees(K.nieuw);
+    if (!aan || !p || !n || n.id !== p.id) return false;
+    if (n.key !== p.key){
+      try { await online.rpc("player_name", { p_id: n.id, p_key: n.key }); }
+      catch(e){ if (Account.onbekend(e)) return false; throw e; }
+      if ((online.player() || {}).id !== n.id) return false;
+      online.zetSleutel(n.key);
+    }
+    zet(K.nieuw, null); return true;
+  }
   async function alleenHier(mail, pas){
-    const p = online.player(), k = nieuw || (nieuw = sleutel());
     try { await online.allesOpgeslagen(); } catch(e){ throw new Error("bewaar"); }
-    const r = await roep("mail_alleen_hier", { p_id: p.id, p_nieuw: k, p_apparaat: Apparaat.nummer() }, pas);
+    const p = online.player(), w = lees(K.nieuw), k = w && w.id === p.id ? w.key : sleutel();
+    zet(K.nieuw, { id: p.id, key: k }); alleenBezig = true;
+    let r;
+    try { r = await roep("mail_alleen_hier", { p_id: p.id, p_nieuw: k, p_apparaat: Apparaat.nummer() }, pas); }
+    catch(e){ if (!(await nieuweToe().catch(() => false))) throw e; r = { ok: true }; }
+    finally { alleenBezig = false; }
     if (r && r.reden === "ander"){ vraagMail("alleen"); $("inMsg").textContent = "Dit adres hoort niet bij jouw account."; return; }
     if (!r || !r.ok) throw new Error("fout");
-    online.zetSleutel(k); nieuw = null; klaarMet(pas); sluit(); teken(); toast("Alleen dit apparaat is nog ingelogd.");
+    online.zetSleutel(k); zet(K.nieuw, null); klaarMet(pas); sluit(); teken(); toast("Alleen dit apparaat is nog ingelogd.");
   }
   /* dit apparaat is elders uitgelogd? Alleen als de server dat bevestigt; een fout wist nooit iets */
   let uitBezig = false;
   async function uitgelogd(p){
     if (uitBezig) return true;
     if (!aan || !p) return false;
+    if (alleenBezig) return true;                        // ons eigen verzoek is onderweg: niets wissen
+    try { if (await nieuweToe()) return true; } catch(e){ return false; }
     let ja = false; try { ja = (await online.rpc("sleutel_ingetrokken", { p_id: p.id, p_key: p.key })) === true; } catch(e){}
     const nu = online.account();
     if (!ja || !nu || nu.key !== p.key) return false;
@@ -283,5 +304,5 @@ const Inlog = (() => {
     if (online.player()) try { sessionStorage.removeItem(K.uit); } catch(e){}
     haalStand();
   }
-  return { aan, uitgelogd, isUit, start, sectie, bind, vraag, bindVraag, link, naNaam, mail: { stuur, bevestig, roep, klaarMet, fout, GELDIG }, login: mail => vraagMail("login", mail) };
+  return { aan, uitgelogd, nieuweToe, isUit, start, sectie, bind, vraag, bindVraag, link, naNaam, mail: { stuur, bevestig, roep, klaarMet, fout, GELDIG }, login: mail => vraagMail("login", mail) };
 })();

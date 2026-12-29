@@ -146,7 +146,8 @@ async function draai(browser, base, test, apparaat, thema){
   const fouten = [];
   const page = await ctx.newPage();
   page.setDefaultTimeout(5000);                                // niets in deze app hoort langer dan 5 s te duren
-  page.on("pageerror", e => { if (!(test.negeer && test.negeer.test(e.message))) fouten.push("JavaScript-fout: " + e.message); });
+  /* WebKit meldt een verzoek dat door herladen wordt afgebroken als JavaScript-fout; dat is geen fout van de app */
+  page.on("pageerror", e => { if (WEBKIT && /supabase\.co\/.* due to access control checks/.test(e.message)) return; if (!(test.negeer && test.negeer.test(e.message))) fouten.push("JavaScript-fout: " + e.message); });
   /* een bestand van de app zelf dat ontbreekt (404), bijv. een vergeten script of plaatje */
   page.on("response", r => { if (r.status() >= 400 && r.url().startsWith(base)) fouten.push(`Ontbreekt (${r.status()}): ${r.url().slice(base.length)}`); });
   page.on("console", m => {
@@ -2061,6 +2062,56 @@ const TESTS = [
       t.klopt(await t.app(() => !localStorage.getItem("vestigia:duels")), "de duels van A staan bij B");
       await t.app(() => { online.wissel(online.vorigeSpeler()).catch(() => {}); }); await t.page.waitForFunction(() => typeof online !== "undefined" && (online.player() || {}).name === "Speler A"); await t.wacht(1000);
       t.klopt(await t.app(id => ((JSON.parse(localStorage.getItem("vestigia:duels")) || {})[id] || { g: {} }).g.revealed === 2, D2), "de halve duelcasus van A is weg na terugwisselen");
+  } },
+  /* ‘Log andere apparaten uit’ terwijl het antwoord kwijtraakt of lang onderweg is: dit apparaat blijft ingelogd en raakt niets kwijt */
+  { naam: "alleen-hier-antwoord-kwijt", kern: true, op: ["telefoon"], stappen: async t => {
+      const A = SP.A.id, OUD = SP.A.key, db = { key: OUD, dagen: [], hoe: "kwijt", alles: false };
+      const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+      await t.page.route(/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: 'window.VESTIGIA_CONFIG = { supabaseUrl: "https://proef.supabase.co", supabaseKey: "sb_publishable_x", inloggen: true };' }));
+      await t.page.route(/proef\.supabase\.co/, async r => {
+        const geef = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: kop, body: JSON.stringify(d) }).catch(() => {}), a = r.request().postDataJSON() || {}, pad = r.request().url();
+        if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: kop });
+        if (/\/otp|\/logout/.test(pad)) return geef({});
+        if (/\/verify/.test(pad)) return geef({ access_token: "eyJproef" });
+        const fn = pad.split("/rpc/")[1];
+        if (fn === "mail_alleen_hier"){
+          db.key = a.p_nieuw;
+          if (db.hoe === "kwijt"){ db.weg = true; return r.abort("connectionreset"); }                       // aangekomen, antwoord weg, en daarna even geen internet
+          await new Promise(k => setTimeout(k, 3000)); return geef({ ok: true });
+        }
+        if (db.weg) return r.abort("internetdisconnected");
+        if (fn === "sleutel_ingetrokken") return geef(a.p_key !== db.key);
+        if (fn === "account_is_verwijderd") return geef(false);
+        if (a.p_key && a.p_key !== db.key) return geef({ code: "28000", message: "Onbekende speler" }, 403);
+        if (fn === "player_name") return geef("Speler A");
+        if (fn === "mail_stand") return geef({ mail: "b•••@voorbeeld.nl" });
+        if (fn === "get_progress") return geef(null);
+        if (fn === "submit_result"){ db.dagen.push(a.p_day); return geef(5); }
+        if (fn === "save_progress" || fn === "submit_games") return geef(null);
+        return geef({ message: "bestaat niet" }, 404);
+      });
+      await t.app(P => { localStorage.setItem("vestigia:player", JSON.stringify(P)); localStorage.setItem("vestigia:codeBewaard", "1"); const st = store.get(); st.dex = { das: { w: 1, seen: 1, ks: [0] } }; store.set(st); }, SP.A);
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups();
+      const doe = async () => { await t.app(() => showProfiel()); await t.zie("#pfAlleen"); await t.klik("#pfAlleen"); await t.page.fill("#inMail", "b@voorbeeld.nl"); await t.klik("#inStuur"); await t.zie("#inCijfers"); await t.page.fill("#inCijfers", "123456"); };
+      const hier = () => t.app(() => ({ key: (online.player() || {}).key, das: !!(store.get().dex || {}).das }));
+      await doe(); await t.wacht(1500); t.klopt((await hier()).key === OUD, "nieuwe sleutel terwijl de app het antwoord nog niet kent");
+      /* internet terug: spelen en opslaan gaat verder met de nieuwe sleutel */
+      db.weg = false; await t.app(() => { Apparaat.sluit(); goDaily(); }); await t.gok(await t.doel()); await t.wacht(5000);
+      let h = await hier(); t.klopt(h.key === db.key && h.das, "dit apparaat is zelf uitgelogd of heeft nog de oude sleutel");
+      t.klopt(db.dagen.length > 0, "de dagcasus van daarna kwam niet aan");
+      /* antwoord traag, en de app slaat intussen zelf op */
+      db.hoe = "traag"; await t.sluitPopups(); await doe(); await t.wacht(700); await t.app(() => online.syncSoon()); await t.wacht(6000);
+      h = await hier(); t.klopt(h.key === db.key && h.das, "uitgelogd door het eigen verzoek");
+  } },
+  /* het account is in een ander tabblad van dit apparaat gewist: dit tabblad speelt niet door met de casus van die speler */
+  { naam: "gewist-in-ander-tabblad", kern: true, op: ["telefoon"], stappen: async t => {
+      const db = await tweeSpelers(t); await db.speelAls(SP.A, ["das"]); await t.page.reload({ waitUntil: "load" }); await t.wacht(2000);
+      const twee = await t.page.context().newPage(); await twee.goto(t.page.url(), { waitUntil: "load" }); await twee.waitForTimeout(2500);
+      await twee.evaluate(() => submitGuess(KIESBAAR.find(s => s.id !== S.target && !isTwin(s.id)).id)); await twee.waitForTimeout(600);
+      await t.app(() => { wisLokaal(["vestigia:apparaat"]); location.reload(); }); await t.wacht(3000);
+      t.klopt(await twee.evaluate(() => S.guesses.length) === 0, "het andere tabblad speelt verder met de casus van de gewiste speler");
+      t.klopt(await t.app(() => !Object.values(store.get().games || {}).some(g => (g.guesses || []).length)), "er is iets van de gewiste speler teruggekomen");
+      await twee.close();
   } },
   /* de app op het iPhone-beginscherm start elke keer op hetzelfde adres, met dezelfde code */
   { naam: "beginscherm-code-komt-niet-terug", kern: true, op: ["telefoon"], stappen: async t => {

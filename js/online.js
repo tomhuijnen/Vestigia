@@ -7,7 +7,7 @@ const online = (() => {
   const PKEY = "vestigia:player";
   const player = () => { try { return JSON.parse(localStorage.getItem(PKEY)); } catch(e){ return null; } };
   let hierSpeelt = (player() || {}).id || null;                 // de speler in het geheugen van dit tabblad (andereSpelerHier)
-  const setPlayer = p => { hierSpeelt = p ? p.id : null; try { p ? localStorage.setItem(PKEY, JSON.stringify(p)) : localStorage.removeItem(PKEY); } catch(e){} };
+  const setPlayer = p => { try { p ? localStorage.setItem(PKEY, JSON.stringify(p)) : localStorage.removeItem(PKEY); } catch(e){} hierSpeelt = (player() || {}).id || null; };
   /* Koppeling zonder naam: een verborgen account (niet in de ranglijst) waarmee je apparaten gelijk blijven.
      account() = het account waarmee gesynchroniseerd wordt: je spelersnaam, anders de koppeling. */
   const KKEY = "vestigia:sync";
@@ -48,7 +48,7 @@ const online = (() => {
       const rest = [];
       for (const item of q){
         try { await rpc("submit_result", Object.assign({ p_id: p.id, p_key: p.key }, item)); }
-        catch(e){ if (!e.status || e.status >= 500) rest.push(item); }
+        catch(e){ if (!e.status || e.status >= 500 || (typeof Account !== "undefined" && Account.onbekend(e))) rest.push(item); }      // onbekend: de sleutel is net vervangen (rij 185)
       }
       setQueue(rest);
     }
@@ -156,9 +156,10 @@ const online = (() => {
       }
     }
   }
-  const zetSleutel = key => { const p = player(); if (p) setPlayer(Object.assign({}, p, { key })); };      // rij 185: na ‘log andere apparaten uit’
+  const zetSleutel = key => { const p = player(); if (p && p.key !== key){ setPlayer(Object.assign({}, p, { key })); setTimeout(() => { flush().catch(() => {}); syncSoon(); }, 300); } };      // rij 185: na ‘log andere apparaten uit’
   /* Alles van dit account op de server zetten en een fout wél laten horen; pas daarna mag dit apparaat leeg. */
   async function allesOpgeslagen(){
+    if (typeof Inlog !== "undefined") await Inlog.nieuweToe();
     const p = account(); await haalErbij(p);
     queueRecentDaily(); await flush();
     if (logBezig || queue().length || (store.get().log || []).some(e => !e.up && GAME[e.m])) throw new Error("bewaar");
@@ -173,11 +174,12 @@ const online = (() => {
      pas wissen en opnieuw laden. Lukt er iets niet, dan verandert er niets. extra = wat er na het wissen nog bij moet staan. */
   const VORIGE = "vestigia:vorigeSpeler", WISSELTOAST = "vestigia:wisselToast";
   async function wissel(b, extra){
-    const a = player(), name = await rpc("player_name", { p_id: b.id, p_key: b.key });
+    const name = await rpc("player_name", { p_id: b.id, p_key: b.key });
     if (String(name).startsWith("~")) throw new Error("naam");
     const duel = typeof Duel !== "undefined" ? Duel : null;
     /* ook een gespeelde duelcasus moet bij de server zijn, anders kun je hem na het wisselen overdoen */
     try { await allesOpgeslagen(); if (duel) await duel.verstuurAlles(); } catch(e){ throw new Error("bewaar"); }
+    const a = player();                                  // pas nu: het opslaan kan een nieuwe sleutel hebben gezet
     if (typeof Push !== "undefined") await rpc("push_uit", { p_id: a.id, p_key: a.key, p_apparaat: Apparaat.nummer() }).catch(() => {});
     /* een half gespeelde dagcasus staat alleen op dit apparaat: bewaren voor als je terugkomt */
     const half = Object.fromEntries(Object.entries(store.get().games || {}).filter(([, g]) => g && g.status === "playing" && ((g.guesses || []).length || (g.revealed || 1) > 1)));
@@ -203,14 +205,15 @@ const online = (() => {
     } catch(e){ return null; }
   }
   /* Vestigia staat ook in een ander tabblad open en daar is van speler gewisseld: dit tabblad heeft de casus van de vorige speler nog in
-     zijn geheugen en zou die bij de nieuwe bewaren. Dus niets meer opslaan en opnieuw laden. */
+     zijn geheugen en zou die bij de nieuwe bewaren. Dus niets meer opslaan en opnieuw laden. Ook als de speler daar gewist is
+     (elders uitgelogd of verwijderd): anders komt die casus als ‘zonder naam’ terecht bij wie hier daarna speelt. */
   function andereSpelerHier(){
     const nu = (player() || {}).id || null;
-    if (!nu || nu === hierSpeelt || (typeof Account !== "undefined" && Account.dicht())) return;
+    if (nu === hierSpeelt || (typeof Account !== "undefined" && Account.dicht())) return;
     if (!hierSpeelt){ hierSpeelt = nu; return; }            // hier speelde nog niemand met een naam
     schrijfstop(); location.reload();
   }
-  window.addEventListener("storage", e => { if (e.key === PKEY) andereSpelerHier(); });
+  window.addEventListener("storage", e => { if (e.key === PKEY || e.key === null) andereSpelerHier(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") andereSpelerHier(); });
   function wisselMelding(){ try { const t = sessionStorage.getItem(WISSELTOAST); if (t){ sessionStorage.removeItem(WISSELTOAST); toast(t, { duur: 5000 }); } } catch(e){} }
   function syncSoon(){

@@ -241,7 +241,7 @@ const Duel = (() => {
         const nu = spel(id); nu.stuur = (nu.stuur || []).filter(y => y.r !== x.r); spelZet(id, nu);
       }
     } catch(e){
-      if (e.status && e.status < 500){ const nu = spel(id); if (nu){ nu.stuur = []; spelZet(id, nu); } toast(fout(e), { duur: 6000 }); }
+      if (e.status && e.status < 500 && !Account.onbekend(e)){ const nu = spel(id); if (nu){ nu.stuur = []; spelZet(id, nu); } toast(fout(e), { duur: 6000 }); }
     } finally { versturen = false; }
     if (d){
       if (huidig && huidig.id === d.id) huidig = d;
