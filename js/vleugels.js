@@ -2,7 +2,7 @@
    Drie vogelvleugels, opgebouwd als een echte vleugel (handpennen, armpennen, dekveren, duimvleugeltje, voorrand),
    elk met een eigen slag: kerkuil (stille vlucht, donsveertje), ijsvogel (zoemend, schittering, waterdruppels) en
    zeearend (diepe slag, losse vingers). De tekening en de beweging worden hier in de app uitgerekend, één keer per
-   bezoek en pas als er vleugels in beeld komen; de vleugels zelf staan daarna als <use> in elke avatar.
+   bezoek en pas als er vleugels in beeld komen; de veren staan daarna als <use> in de lagen van elke avatar.
    Ontwerp en previews: claude.ai-project Vestigia, techniek/vleugels-49.mjs en techniek/vleugels-49-beweging.mjs.
    Gebruik: Vleugels.om(html, "zeearend", "groot" | "klein" | "mid"). Rangorde: avatar → levelring → vleugels → laurier. */
 "use strict";
@@ -185,8 +185,10 @@ const Vleugels = (() => {
           dekK: 5.6, dekKOpt: { W: 2.6, punt: "dek", k: k.m, baard: false, verm },
           alulaOpt: { W: 1.8, punt: "spits", k: k.c },
           rand: { vul: vl("vlKuR", [[0, "#eeb867"], [1, "#d9a45a"]]), licht: "#fff3d6" },
-          /* donsveertje: alleen links (een natuurlijke onregelmatigheid); valt bij de eerste neerslag */
-          extra: { l: `<g transform="translate(-22 58) scale(1.7)"><g class="vl-dons"><path d="M0 0c.4 1.6.2 3.4-.5 5" stroke="#c49a5c" stroke-width=".4" fill="none" stroke-linecap="round"/><path d="M-.1 .8c-1.2-.2-2-.9-2.3-1.7M.1 1.8c1.3-.1 2.1-.8 2.5-1.6M-.2 2.8c-1.3 0-2.2-.6-2.6-1.4M.1 3.6c1.2.1 2-.4 2.4-1.2M-.3 4.4c-.9.2-1.7-.2-2.1-.8" stroke="#f6e7c8" stroke-width=".42" fill="none" stroke-linecap="round" style="filter:drop-shadow(0 0 .25px #a07a46)"/></g></g>` }
+          /* donsveertje: alleen links (een natuurlijke onregelmatigheid); valt bij de eerste neerslag. De donkere rand is een
+             tweede lijn eronder en geen filter (rij 311). */
+          extra: { l: [{ klas: "vl-dons", x: -22, y: 58, k: 1.7, svg: ["#a07a46\" stroke-opacity=\".55", "#f6e7c8"].map((c, i) =>
+            `<path d="M0 0c.4 1.6.2 3.4-.5 5" stroke="#c49a5c" stroke-width=".4" fill="none" stroke-linecap="round"/><path d="M-.1 .8c-1.2-.2-2-.9-2.3-1.7M.1 1.8c1.3-.1 2.1-.8 2.5-1.6M-.2 2.8c-1.3 0-2.2-.6-2.6-1.4M.1 3.6c1.2.1 2-.4 2.4-1.2M-.3 4.4c-.9.2-1.7-.2-2.1-.8" stroke="${c}" stroke-width="${i ? .42 : .85}" fill="none" stroke-linecap="round"/>`).join("") }], r: [] }
         };
       })(),
       /* IJSVOGEL – korte, ronde vleugel; zwartbruine slagpennen met blauwgroene buitenvlag, dekveren blauwgroen
@@ -201,8 +203,8 @@ const Vleugels = (() => {
         const sp = [{ u: .78, v: .15, r: .5, c: "#8ff0ff", kans: .5 }];
         return {
           schouder: [20, 45], pols: [-24, 38], hand: [-36, 35], schaal: 1.18,
-          extra: (() => { const d = (x, y, n) => `<g transform="translate(${x} ${y}) scale(1.6)"><g class="vl-drup vl-drup${n}"><path d="M0 -1.5C.5 -.6 .95 0 .95 .55A.95 .95 0 0 1 -.95 .55C-.95 0 -.5 -.6 0 -1.5Z" fill="#c9f3ff" fill-opacity=".9" stroke="#5fc3e0" stroke-width=".18"/><circle cx="-.3" cy=".2" r=".25" fill="#fff"/></g></g>`;
-            return { l: d(-18, 62, 1) + d(-33, 58, 2) + d(-6, 64, 3), r: d(-26, 61, 4) + d(-12, 63, 5) }; })(),
+          extra: (() => { const d = (x, y, n) => ({ klas: "vl-drup vl-drup" + n, x, y, k: 1.6, svg: `<path d="M0 -1.5C.5 -.6 .95 0 .95 .55A.95 .95 0 0 1 -.95 .55C-.95 0 -.5 -.6 0 -1.5Z" fill="#c9f3ff" fill-opacity=".9" stroke="#5fc3e0" stroke-width=".18"/><circle cx="-.3" cy=".2" r=".25" fill="#fff"/>` });
+            return { l: [d(-18, 62, 1), d(-33, 58, 2), d(-6, 64, 3)], r: [d(-26, 61, 4), d(-12, 63, 5)] }; })(),
           hand: [-36, 35], pHoek: [106, 164], pLen: t => 20 + 9 * Math.sin(Math.PI * Math.min(1, .25 + t * .7)), nArm: 10,
           sHoek: [105, 95], sLen: t => 20.5 - t * 1.5,
           pOpt: { W: 3.2, punt: "rond", k: k.p }, sOpt: { W: 4.2, punt: "arm", buig: -.02, k: k.s },
@@ -242,26 +244,38 @@ const Vleugels = (() => {
 
       const naam = { kerkuil: "Ku", ijsvogel: "Ij", zeearend: "Za" };
       let sprite = "";
-      const INSTANTIE = {}, KLEIN = {};
+      const VOL = {}, KLEIN = {};
       for (const [soort, S] of Object.entries(SOORTEN)){
         const { pennen, hand, arm } = bouw(S), n = naam[soort];
         sprite += pennen.map((p, i) => `<g id="vl${n}P${i}">${p.veer}</g>`).join("") + `<g id="vl${n}H">${hand}</g><g id="vl${n}A">${arm}</g>`;
         const [sx, sy] = SCHOUDER, [px, py] = POLS, k = S.schaal || 1;
-        const pen = pennen.map((p, i) => `<g transform="translate(${r1(p.x)} ${r1(p.y)})"><g class="vl-p vl-p${i}"><g transform="rotate(${r1(p.a)})"><use href="#vl${n}P${i}"/></g></g></g>`).join("");
-        const een = `<g transform="translate(${sx} ${sy}) scale(${k})"><g class="vl-schouder"><g transform="translate(${-sx} ${-sy})">`
-          + `<g transform="translate(${px} ${py})"><g class="vl-pols"><g transform="translate(${-px} ${-py})">${pen}<use href="#vl${n}H"/></g></g></g>`
-          + `<use href="#vl${n}A"/></g></g></g>`;
-        /* rij 290: klein (ranglijst, league, duel) als HTML-lagen, zonder losse vingers, druppels of dons. Zelfde maten: de schaal k
-           om de schouder zit al in de tekening, dus de pols schuift mee. Draaipunten in % van de laag (viewBox −95 −25 290 150). */
+        const pen = (p, i) => `<g transform="translate(${r1(p.x)} ${r1(p.y)}) rotate(${r1(p.a)})"><use href="#vl${n}P${i}"/></g>`;
+        /* rij 290 en 311: elke vleugel is een stapel HTML-lagen met een stilstaande tekening erin. De schaal k om de schouder
+           zit al in de tekening, dus de pols (en de voet van elke vinger) schuift mee. Draaipunten in % van de laag
+           (viewBox −95 −25 290 150). */
         const oor = (x, y) => `transform-origin:${((x + 95) / 2.9).toFixed(3)}% ${((y + 25) / 1.5).toFixed(3)}%`;
-        const laag = inhoud => `<svg viewBox="-95 -25 290 150" aria-hidden="true" focusable="false"><g transform="translate(${sx} ${sy}) scale(${k}) translate(${-sx} ${-sy})">${inhoud}</g></svg>`;
-        const zij = kant => `<span class="vl-zij vl-${kant}"><span class="vl-schouder" style="${oor(sx, sy)}"><span class="vl-pols" style="${oor(sx + k * (px - sx), sy + k * (py - sy))}">${laag(pen + `<use href="#vl${n}H"/>`)}</span>${laag(`<use href="#vl${n}A"/>`)}</span></span>`;
-        KLEIN[soort] = zij("l") + zij("r");
-        const ex = S.extra || {};
-        INSTANTIE[soort] = `<g class="vl-l"><g class="vl-glans">${een}</g>${ex.l || ""}</g><g class="vl-r" transform="translate(100 0) scale(-1 1)"><g class="vl-glans">${een}</g>${ex.r || ""}</g>`;
+        const mee = (x, y) => oor(sx + k * (x - sx), sy + k * (y - sy));
+        const svg = inhoud => `<svg viewBox="-95 -25 290 150" aria-hidden="true" focusable="false">${inhoud}</svg>`;
+        const laag = inhoud => svg(`<g transform="translate(${sx} ${sy}) scale(${k}) translate(${-sx} ${-sy})">${inhoud}</g>`);
+        const stuk = vol => {
+          /* de ijsvogel krijgt op de grote vleugel een al gekleurde kopie bovenop, die met de slag zichtbaar wordt */
+          const verf = inhoud => laag(inhoud) + (vol && soort === "ijsvogel" ? `<span class="vl-glans">${laag(inhoud)}</span>` : "");
+          const handUse = `<use href="#vl${n}H"/>`;
+          /* de zeearend heeft op de grote vleugel losse vingers: elke handpen is dan een eigen laag */
+          const handDeel = vol && soort === "zeearend"
+            ? pennen.map((p, i) => `<span class="vl-p vl-p${i}" style="${mee(p.x, p.y)}">${laag(pen(p, i))}</span>`).join("") + laag(handUse)
+            : verf(pennen.map(pen).join("") + handUse);
+          return `<span class="vl-schouder" style="${oor(sx, sy)}"><span class="vl-pols" style="${mee(px, py)}">${handDeel}</span>${verf(`<use href="#vl${n}A"/>`)}</span>`;
+        };
+        /* druppels en donsveertje: elk een eigen laag zo groot als de vleugel, dus ze bewegen in % daarvan */
+        const los = lijst => lijst.map(e => `<span class="${e.klas}" style="${oor(e.x, e.y)}">${svg(`<g transform="translate(${e.x} ${e.y}) scale(${e.k})">${e.svg}</g>`)}</span>`).join("");
+        const beide = (vol) => { const d = stuk(vol), ex = vol && S.extra || { l: [], r: [] };
+          return `<span class="vl-zij vl-l">${d}${los(ex.l)}</span><span class="vl-zij vl-r">${d}${los(ex.r)}</span>`; };
+        KLEIN[soort] = beide(false);
+        VOL[soort] = beide(true);
       }
       sprite = `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>${verloopDefs.join("")}${sprite}</defs></svg>`;
-      return { sprite, INSTANTIE, KLEIN };
+      return { sprite, VOL, KLEIN };
 
   }
 
@@ -314,6 +328,8 @@ const Vleugels = (() => {
       for (let t = a; t <= z; t += fijn) ts.add(Math.round(t * 1000) / 1000);
       return [...ts].filter(t => t >= 0 && t <= CYCLUS).sort((x, y) => x - y);
     }
+    /* rij 311: een verschuiving in de tekening (viewBox 290 × 150) als percentage van de laag */
+    const procentX = v => Math.round(v / 2.9 * 1000) / 1000, procentY = v => Math.round(v / 1.5 * 1000) / 1000;
     const kf = (naam, ts, fn) => `@keyframes ${naam}{${ts.map(t => `${pc(t)}{${fn(t)}}`).join("")}}`;
     let css = "";
     for (const [n, S] of Object.entries(SOORT)){
@@ -342,8 +358,7 @@ const Vleugels = (() => {
     /* ---------- ijsvogel: schittering (structuurkleur) mee met de slagen ---------- */
     {
       const S = SOORT.Ij, ts = tijden(S, .04, .25);
-      css += kf("vlIjGlans", ts, t => { const q = stand(S, t), g = q.e * (.6 + .4 * Math.abs(q.hoek));
-        return `filter:hue-rotate(${f2(22 * g)}deg) brightness(${f2(1 + .2 * g)}) saturate(${f2(1 + .25 * g)})`; });
+      css += kf("vlIjGlans", ts, t => { const q = stand(S, t); return `opacity:${f2(q.e * (.6 + .4 * Math.abs(q.hoek)))}`; });
       css += `.vleugels[data-vl="ijsvogel"] .vl-glans{animation:vlIjGlans 10s linear infinite; animation-delay:var(--d, 0s)}\n`;
       /* waterdruppels: vallen vanaf de eerste neerslag, elk iets later, met zwaartekracht */
       const t0 = S.start + S.slag * .5;
@@ -354,7 +369,7 @@ const Vleugels = (() => {
         css += kf(`vlDrup${i + 1}`, pts, t => {
           if (t < a || t > a + duur) return "opacity:0;transform:translate(0,0) scale(1)";
           const u = (t - a) / duur;
-          return `opacity:${f2(u < .1 ? u * 10 : 1 - Math.max(0, u - .6) / .4)};transform:translate(${f2(dx * u)}px,${f2(val * u * u)}px) scale(${f2(1 - .3 * u)})`;
+          return `opacity:${f2(u < .1 ? u * 10 : 1 - Math.max(0, u - .6) / .4)};transform:translate(${procentX(dx * u * 1.6)}%,${procentY(val * u * u * 1.6)}%) scale(${f2(1 - .3 * u)})`;
         });
         css += `.vleugels[data-vl="ijsvogel"] .vl-drup${i + 1}{animation:vlDrup${i + 1} 10s linear infinite; animation-delay:var(--d, 0s)}\n`;
       });
@@ -369,16 +384,14 @@ const Vleugels = (() => {
         if (t < a || t > a + duur) return "opacity:0;transform:translate(0,0) rotate(0)";
         const u = (t - a) / duur;
         const x = -4 * u + 3.2 * Math.sin(u * Math.PI * 2.4), y = 9 * u + 22 * u * u, r = 35 * Math.sin(u * Math.PI * 2.4) - 20 * u;
-        return `opacity:${f2(u < .08 ? u / .08 : 1 - Math.max(0, u - .55) / .45)};transform:translate(${f2(x)}px,${f2(y)}px) rotate(${f2(r)}deg)`;
+        return `opacity:${f2(u < .08 ? u / .08 : 1 - Math.max(0, u - .55) / .45)};transform:translate(${procentX(x * 1.7)}%,${procentY(y * 1.7)}%) rotate(${f2(r)}deg)`;
       });
       css += `.vleugels[data-vl="kerkuil"] .vl-dons{animation:vlDons 10s linear infinite; animation-delay:var(--d, 0s)}\n`;
     }
 
-    css += `.vl-p, .vl-drup, .vl-dons{transform-origin:0 0; transform-box:view-box}
-    .vl-drup, .vl-dons{opacity:0}
-    .vleugels.klein :is(.vl-p, .vl-glans, .vl-drup, .vl-dons){animation:none}
+    css += `.vl-glans, .vl-drup, .vl-dons{opacity:0}
     .vleugels.nu :is(.vl-p, .vl-glans, .vl-drup, .vl-dons){animation-delay:var(--nu, -5s)}
-    @media (prefers-reduced-motion:reduce){ .vleugels :is(.vl-p, .vl-glans, .vl-drup, .vl-dons){animation:none} }
+    @media (prefers-reduced-motion:reduce){ .vleugels :is(.vl-p, .vl-glans, .vl-drup, .vl-dons){animation:none!important} }
     `;
       return css;
 
@@ -400,7 +413,7 @@ const Vleugels = (() => {
        de spreiding houdt een ranglijst vol vleugels ongelijk, daarna blijft het een rustige slag af en toe. */
     const fase = SLAG_START[soort] - (.3 + Math.random() * 1.7);
     const t = maak(), d = (-fase).toFixed(2);
-    return `<span class="vleugels ${maat || "groot"}" data-vl="${soort}" style="--d:${d}s">${maat === "klein" ? `<span class="vleugel-laag" aria-hidden="true">${t.KLEIN[soort]}</span>` : `<svg class="vleugel-laag" viewBox="-95 -25 290 150" aria-hidden="true" focusable="false">${t.INSTANTIE[soort]}</svg>`}${html}</span>`;
+    return `<span class="vleugels ${maat || "groot"}" data-vl="${soort}" style="--d:${d}s"><span class="vleugel-laag" aria-hidden="true">${(maat === "klein" ? t.KLEIN : t.VOL)[soort]}</span>${html}</span>`;
   }
   /* update 152 (a): vleugels buiten beeld staan stil (scheelt tekenwerk op de iPhone, vooral in lange ranglijsten) */
   if (typeof IntersectionObserver !== "undefined" && typeof document !== "undefined"){

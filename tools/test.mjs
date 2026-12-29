@@ -2935,6 +2935,50 @@ const TESTS = [
       /* een schaduw-filter op bewegende vleugels laat Safari elk beeldje opnieuw tekenen, ook in donker */
       t.klopt(r.n === 6 && r.an === 24 && r.svg === 0 && r.breed && r.filter === 0, "vleugels in de ranglijst: " + JSON.stringify(r));
       await t.beeld("ranglijst");
+      /* rij 311: hetzelfde voor de grote vleugels (Mijn profiel, profielkaart, shopvoorbeeld) en de middelgrote (keuzekaartjes).
+         De details blijven: losse vingers (zeearend), druppels en kleurverloop (ijsvogel), donsveertje (kerkuil). */
+      const meet = sel => t.app(sel => { const vl = [...document.querySelectorAll(sel)], an = document.getAnimations().filter(a => vl.some(v => v.contains(a.effect.target)));
+        const tel = k => an.filter(a => a.effect.target.classList && a.effect.target.classList.contains(k)).length;
+        return { n: vl.length, svg: an.filter(a => a.effect.target instanceof SVGElement).length, filter: vl.filter(v => [v.querySelector(".vleugel-laag"), ...v.querySelectorAll(".vl-zij, .vl-schouder, .vl-pols, .vl-p, .vl-glans, .vl-drup, .vl-dons")].some(e => getComputedStyle(e).filter !== "none")).length,
+          kf: an.some(a => a.effect.getKeyframes().some(k => "filter" in k)), slag: tel("vl-schouder"), pols: tel("vl-pols"), vinger: tel("vl-p"), druppel: tel("vl-drup"), dons: tel("vl-dons"), glans: tel("vl-glans"),
+          loopt: an.filter(a => a.playState === "running").length, breed: document.documentElement.scrollWidth <= innerWidth }; }, sel);
+      const HOORT = { zeearend: { vinger: 20 }, ijsvogel: { druppel: 5, glans: 4 }, kerkuil: { dons: 1 } };
+      const klopt = (r, soort, n, waar) => { const h = HOORT[soort];
+        t.klopt(r.n === n && r.svg === 0 && r.filter === 0 && !r.kf && r.slag === 2 * n && r.pols === 2 * n && r.breed && ["vinger", "druppel", "dons", "glans"].every(k => r[k] === n * (h[k] || 0)), `${waar} (${soort}): ${JSON.stringify(r)}`); };
+      DATA.wallet = [{ saldo: 4000 }]; DATA.name_changes_left = 2; DATA.my_items = Object.keys(HOORT).map(v => "vleugels:" + v);
+      DATA.shop = Object.keys(HOORT).map((v, i) => ({ item: "vleugels:" + v, kind: "vleugels", label: v + "vleugels", price: 1650 + i, for_sale: true, sort: i }));
+      DATA.xp_status = { actief: true, level: 17, in_level: 210, stap: 340, xp: 4210, tokens: 1, rang: "Junior ecoloog", week: {} };
+      for (const uiterlijk of ["nieuw", "oud"]) for (const soort of Object.keys(HOORT)){
+        DATA.player_profiles = [{ name: "Proef", avatar: "das", subtitle: "Spoorzoeker", frame: null, color: "groen", vleugels: soort, niveau: 1, level: 17, pct: 50 }];
+        await t.app(u => { document.documentElement.classList.toggle("nieuw", u === "nieuw"); localStorage.setItem("vestigia:player", JSON.stringify({ id: "11111111-1111-1111-1111-111111111111", key: "a".repeat(64), name: "Proef" })); return showProfiel(); }, uiterlijk);
+        await t.wacht(900); await t.sluitPopups(); await t.app(() => window.scrollTo(0, 0)); await t.wacht(200);
+        klopt(await meet("#profielView .pfkaart .vleugels.groot"), soort, 1, `Mijn profiel, ${uiterlijk}`);
+        if (uiterlijk === "nieuw") await t.beeld("profiel-" + soort);
+      }
+      /* minder beweging: alles stil, druppels, dons en kleurlaag onzichtbaar */
+      await t.page.emulateMedia({ reducedMotion: "reduce" }); await t.wacht(200);
+      const stil = await t.app(() => ({ an: document.getAnimations().filter(a => a.effect.target.closest && a.effect.target.closest(".vleugels")).length, zicht: [...document.querySelectorAll(".vleugels :is(.vl-glans, .vl-drup, .vl-dons)")].filter(e => getComputedStyle(e).opacity !== "0").length }));
+      t.klopt(stil.an === 0 && stil.zicht === 0, "minder beweging: " + JSON.stringify(stil));
+      await t.page.emulateMedia({ reducedMotion: "no-preference" });
+      /* buiten beeld: op pauze */
+      await t.app(() => window.scrollTo(0, document.body.scrollHeight)); await t.wacht(500);
+      const uit = await meet("#profielView .pfkaart .vleugels.groot");
+      t.klopt(uit.slag === 2 && uit.loopt === 0, "buiten beeld hoort de vleugel stil te staan: " + JSON.stringify(uit));
+      await t.app(() => window.scrollTo(0, 0)); await t.wacht(300);
+      /* keuzekaartjes, shopvoorbeeld en profielkaart (nu met de kerkuil) */
+      await t.klik('#pfTabs [data-t="vleugels"]'); await t.wacht(300);
+      const mid = await meet("#pfOpties .vleugels.mid");
+      t.klopt(mid.n === 3 && mid.svg === 0 && mid.filter === 0 && mid.slag === 6 && mid.vinger === 20 && mid.druppel === 5 && mid.dons === 1, "keuzekaartjes: " + JSON.stringify(mid));
+      DATA.player_card = { name: "Proef", avatar: "das", color: "groen", vleugels: "kerkuil", niveau: 1, level: 17, pct: 50, reeks: 1, reeks_max: 2, dagcasussen: 5, platen: 3, eikels: 10 };
+      await t.app(() => { document.documentElement.classList.add("nieuw"); Spelerskaart.open("Proef", null, { eigen: true }); }); await t.page.waitForSelector(".spav .vleugels", { state: "attached", timeout: 8000 }).catch(() => {}); await t.wacht(300);
+      const kaart = await t.app(() => { const p = document.querySelector(".spav"), s = document.querySelector(".spleeg"); return p ? "kaart" : s ? s.textContent : "geen kaart"; });
+      klopt(await meet(".spav .vleugels"), "kerkuil", 1, "profielkaart [" + kaart + "]");
+      DATA.my_items = [];
+      await t.app(() => { document.querySelector("#kaartPop") && (document.querySelector("#kaartPop").hidden = true); return showShop("vleugels"); }); await t.wacht(900); await t.sluitPopups();
+      const tegels = await meet("#shopOpties .vleugels.mid");
+      t.klopt(tegels.n === 3 && tegels.svg === 0 && tegels.filter === 0 && tegels.slag === 6 && tegels.vinger === 20 && tegels.druppel === 5 && tegels.dons === 1, "shopkaartjes: " + JSON.stringify(tegels));
+      await t.app(() => document.querySelector('#shopOpties .pfopt[data-v="ijsvogel"]').click()); await t.wacht(300);
+      klopt(await meet("#shopPopBeeld .vleugels"), "ijsvogel", 1, "shopvoorbeeld");
   } },
   { naam: "actieve-speeltijd-oefenen-heropenen", op: ["telefoon"], stappen: async t => {
       /* een oefencasus telt door na herladen, en een casus die je opgeeft terwijl hij niet in beeld is telt niets bij */
