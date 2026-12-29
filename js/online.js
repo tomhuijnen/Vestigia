@@ -170,16 +170,22 @@ const online = (() => {
   async function wissel(b, extra){
     const a = player(), name = await rpc("player_name", { p_id: b.id, p_key: b.key });
     if (String(name).startsWith("~")) throw new Error("naam");
-    try { await allesOpgeslagen(); } catch(e){ throw new Error("bewaar"); }
+    const duel = typeof Duel !== "undefined" ? Duel : null;
+    /* ook een gespeelde duelcasus moet bij de server zijn, anders kun je hem na het wisselen overdoen */
+    try { await allesOpgeslagen(); if (duel) await duel.verstuurAlles(); } catch(e){ throw new Error("bewaar"); }
     if (typeof Push !== "undefined") await rpc("push_uit", { p_id: a.id, p_key: a.key, p_apparaat: Apparaat.nummer() }).catch(() => {});
     /* een half gespeelde dagcasus staat alleen op dit apparaat: bewaren voor als je terugkomt */
     const half = Object.fromEntries(Object.entries(store.get().games || {}).filter(([, g]) => g && g.status === "playing" && ((g.guesses || []).length || (g.revealed || 1) > 1)));
+    /* net op het laatste moment nog een duelcasus afgemaakt: niet wissen, de speler probeert het zo opnieuw */
+    const duels = duel ? duel.standen() : {};
+    if (Object.values(duels).some(l => l && (l.stuur || []).length)) throw new Error("bewaar");
     let v = null; try { v = JSON.parse(localStorage.getItem(VORIGE)); } catch(e){}
-    const mee = v && String(v.code).includes(b.id) && v.half || null;
+    const terug = v && String(v.code).includes(b.id) ? v : {}, mee = terug.half || null;
     wisLokaal(["vestigia:tutorial", "vestigia:nav-b", "vestigia:apparaat"], [
       [localStorage, PKEY, JSON.stringify({ id: b.id, key: b.key, name })],
-      [localStorage, VORIGE, JSON.stringify({ name: a.name, code: "VSP-" + a.id + "." + a.key, op: new Date().toISOString(), schoon: true, half })],
+      [localStorage, VORIGE, JSON.stringify({ name: a.name, code: "VSP-" + a.id + "." + a.key, op: new Date().toISOString(), schoon: true, half, duels })],
       ...(mee ? [[localStorage, STORE_KEY, JSON.stringify({ v: STORE_V, games: mee })]] : []),
+      ...(terug.duels && Object.keys(terug.duels).length ? [[localStorage, "vestigia:duels", JSON.stringify(terug.duels)]] : []),
       [sessionStorage, WISSELTOAST, `Je speelt hier nu als ${name}.`], ...(extra || [])]);
     location.reload();
     return new Promise(() => {});                        // de pagina gaat weg
