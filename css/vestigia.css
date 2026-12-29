@@ -1965,6 +1965,9 @@ html.donker .accweg{color:#ff9a8a}
 .inknop{display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px}
 .inwie{margin:0; display:grid; gap:8px} .inwie dt{font-size:.86rem; color:var(--ink-2)} .inwie dd{margin:0} .inwie dd small{display:block; color:var(--ink-2)}
 .apkeus{display:grid; gap:10px}
+/* rij 190: wie hier eerder speelden (Apparaat.vorige) */
+.apvorige:not(.groot):not(.apkeus){margin-top:14px} .apvorige .fine{margin:0 0 4px} .apterug{display:flex; flex-wrap:wrap; gap:4px 18px} .apterug [hidden]{display:none}
+.apvorige.groot{width:100%} .apvorige.groot .apterug{flex-direction:column; align-items:stretch; gap:0} .apvorige.groot [data-terugmeer]{margin-top:10px}
 .apkeusknop{all:unset; box-sizing:border-box; cursor:pointer; display:block; padding:14px 16px; border-radius:12px; border:1.5px solid var(--rule); background:var(--leaf)}
 .apkeusknop:hover{border-color:var(--green)}
 .apkeusknop:focus-visible{outline:2px solid var(--green); outline-offset:2px}

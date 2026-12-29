@@ -116,8 +116,55 @@ const Apparaat = (() => {
   };
 
   /* ---------- in Mijn profiel ---------- */
-  /* de regel ‘Speel weer als …’, ook voor de eigen opbouw van Mijn profiel in het nieuwe uiterlijk (profielNieuw) */
-  const vorige = () => online.enabled && online.vorigeSpeler() ? `<p class="fine apvorige">Je speelde hier eerder als <b>${esc(online.vorigeSpeler().name)}</b>. <button class="linklike" id="pfTerug" type="button">Speel weer als ${esc(online.vorigeSpeler().name)}</button></p><span class="msg" id="pfTerugMsg" aria-live="polite" hidden></span>` : "";
+  /* ‘Speel weer als …’: de laatste drie die hier speelden, de rest achter ‘Toon alle’. In Mijn profiel (ook in het nieuwe uiterlijk,
+     profielNieuw), en zonder naam op de startkaart (vraagEerst in js/online.js) en bij de koppelcode */
+  const VS = 3;
+  function vorige(waar){
+    const ls = online.vorigeSpelers(); if (!ls.length) return "";
+    const knop = (v, i) => `<button${!waar && !i ? ` id="pfTerug"` : ""} class="${waar ? "btn line wk-door" : "linklike"}" data-terug="${esc(v.id)}" type="button"${i >= VS ? " hidden" : ""}>${waar || ls.length === 1 ? "Speel weer als " : ""}${esc(v.name)}</button>`;
+    const meer = ls.length > VS ? `<button class="linklike" data-terugmeer type="button">Toon alle (${ls.length})</button>` : "";
+    return `<div class="apvorige${waar ? " groot" : ""}">${waar ? "" : `<p class="fine">${ls.length === 1 ? `Je speelde hier eerder als <b>${esc(ls[0].name)}</b>.` : "Hier speelden eerder ook deze spelers. Tik op een naam om te wisselen."}</p>`}
+      <div class="apterug">${ls.map(knop).join("")}${meer}</div><span class="msg" data-terugmsg aria-live="polite" hidden></span></div>`;
+  }
+  function bindVorige(wortel, klaar){
+    const blok = wortel && wortel.querySelector(".apvorige"); if (!blok) return;
+    const knoppen = [...blok.querySelectorAll("[data-terug]")], meer = blok.querySelector("[data-terugmeer]");
+    if (meer) meer.onclick = () => { meer.remove(); knoppen.forEach(k => { k.hidden = false; }); knoppen[VS].focus({ preventScroll: true }); };
+    knoppen.forEach(k => { k.onclick = () => {
+      const v = online.vorigeSpelers().find(x => x.id === k.dataset.terug); if (!v) return;
+      if (online.losGespeeld()) return vraagLos(v);
+      terug(v, blok, klaar);
+    }; });
+  }
+  async function terug(v, blok, klaar){
+    const msg = blok.querySelector("[data-terugmsg]"), knoppen = [...blok.querySelectorAll("button")];
+    msg.hidden = false; knoppen.forEach(k => { k.disabled = true; }); msg.textContent = "Even geduld…";
+    try { await online.terugNaar(v); if (klaar) klaar(); }
+    catch(e){
+      knoppen.forEach(k => { k.disabled = false; });
+      if (e && e.weg) blok.querySelectorAll(`[data-terug="${v.id}"]`).forEach(k => k.remove());
+      msg.textContent = e && e.weg === "verwijderd" ? `Het account ${v.name} is verwijderd.`
+        : e && e.weg ? `${v.name} is hier uitgelogd vanaf een ander apparaat. ${typeof Inlog !== "undefined" && Inlog.aan ? "Log in met een code uit je mail of gebruik een koppelcode." : "Gebruik een koppelcode."}`
+        : e && e.uitleg ? e.uitleg
+        : e && e.message === "bewaar" ? "Je laatste spellen konden nog niet worden opgeslagen. Controleer je internet en probeer het zo opnieuw." : e && e.offline ? "Daar is internet voor nodig."
+        : "Dat lukte niet. Probeer het opnieuw.";
+    }
+  }
+  /* hier is intussen zonder naam gespeeld. Van wie is dat? Nooit vanzelf samenvoegen */
+  function vraagLos(v){
+    toon(kop("Van wie zijn deze casussen?", "Speel weer als " + v.name) + `
+      <p>Op dit apparaat is ook zonder naam gespeeld.</p>
+      <div class="apkeus apvorige"><button class="apkeusknop" id="vsJa" type="button"><b>Die zijn van ${esc(v.name)}</b><small>Ze komen bij je voortgang en je speelt verder als ${esc(v.name)}.</small></button>
+        <button class="apkeusknop" id="vsNee" type="button"><b>Die zijn van iemand anders</b><small>Er verandert niets.</small></button>
+        <span class="msg" data-terugmsg aria-live="polite" hidden></span></div>`);
+    const blok = body().querySelector(".apvorige");
+    $("vsJa").onclick = () => terug(v, blok, sluit);
+    $("vsNee").onclick = () => {
+      toon(kop("Kies eerst een naam", "Speel weer als " + v.name) + `<p>Met een spelersnaam blijven die casussen bewaard. Daarna wissel je via Mijn profiel naar ${esc(v.name)}, en komt er niets door elkaar.</p>
+        <div class="actions"><button class="btn" id="vsNaam" type="button">Kies een spelersnaam</button></div>`);
+      $("vsNaam").onclick = () => { sluit(); setTimeout(() => $("welcomeGo").click(), 450); };
+    };
+  }
   function sectie(){
     const s = stand(), app = isApp();
     const sub = s && s.n >= 2 ? `Je speelt op ${s.n} apparaten` : "Telefoon en laptop altijd gelijk";
@@ -126,20 +173,10 @@ const Apparaat = (() => {
       <button class="apknop" id="pfKoppel" type="button"><span class="apic">${IC.koppel}</span><span><b>Koppel je apparaten</b><small>${esc(sub)}</small></span></button></div>
       ${vorige()}</section>`;
   }
-  async function terug(){
-    const v = online.vorigeSpeler(), knop = $("pfTerug"), msg = $("pfTerugMsg"); if (!v) return;
-    msg.hidden = false; knop.disabled = true; msg.textContent = "Even geduld…";
-    try { await online.wissel(v); }
-    catch(e){
-      knop.disabled = false;
-      msg.textContent = e && e.message === "bewaar" ? "Je laatste spellen konden nog niet worden opgeslagen. Controleer je internet en probeer het zo opnieuw." : e && e.offline ? "Daar is internet voor nodig."
-        : typeof Account !== "undefined" && Account.onbekend(e) ? `Het account ${v.name} bestaat niet meer.` : "Dat lukte niet. Probeer het opnieuw.";
-    }
-  }
   function bind(){
     if ($("pfApp")) $("pfApp").onclick = () => app();
     if ($("pfKoppel")) $("pfKoppel").onclick = () => koppel();
-    if ($("pfTerug")) $("pfTerug").onclick = terug;
+    bindVorige($("profielBody") || document);
   }
 
   /* ---------- het blad (pop-up) ---------- */
@@ -337,7 +374,9 @@ const Apparaat = (() => {
       ${p ? `<p class="fine">Op dit apparaat speel je nu als <b>${esc(p.name)}</b>. Is de code van een andere speler, dan speel je hier daarna als die speler.</p>` : ""}
       <details class="aplang"><summary>Ik heb een lange spelerscode (VSP-…)</summary>
         <div class="row2"><input id="apLang" placeholder="VSP-…" spellcheck="false" autocomplete="off"><button class="btn line" id="apLangGo">Verder spelen</button></div></details>
-      ${typeof Inlog !== "undefined" && !code ? Inlog.link("apMail", `<p class="fine">Geen code bij de hand, maar wel je e-mailadres toegevoegd? `) + (Inlog.aan ? "</p>" : "") : ""}`);
+      ${typeof Inlog !== "undefined" && !code ? Inlog.link("apMail", `<p class="fine">Geen code bij de hand, maar wel je e-mailadres toegevoegd? `) + (Inlog.aan ? "</p>" : "") : ""}
+      ${!p && !code && online.enabled && online.vorigeSpelers().length ? `<p class="flab">Speelde je hier eerder?</p>${vorige(true)}` : ""}`);
+    bindVorige(body(), sluit);
     if ($("apMail")) $("apMail").onclick = () => Inlog.login();
     if (vh){ $("apGo").onclick = () => gebruik(); $("apGo").focus({ preventScroll: true }); return; }
     const inp = $("apIn");
@@ -450,5 +489,5 @@ const Apparaat = (() => {
   }
   const linkWacht = () => { try { return !!sessionStorage.getItem(K.in); } catch(e){ return false; } };
   const blad = (titel, caps, html) => toon(kop(titel, caps) + html);      // voor het verhuisloket (js/verhuis.js)
-  return { blad, toon, kop, sluit, start, meld, sectie, vorige, bind, app, koppel, invoer, verwerkLink, linkWacht, nummer, isApp, stand };
+  return { blad, toon, kop, sluit, start, meld, sectie, vorige, bind, app, koppel, invoer, verwerkLink, linkWacht, nummer, isApp, stand, bindVorige };
 })();

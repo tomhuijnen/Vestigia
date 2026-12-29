@@ -172,7 +172,28 @@ const online = (() => {
   /* Van de speler die hier nu speelt naar speler b ({ id, key }). Twee spelers worden nooit gemengd: anders kreeg b de platen en de
      dagcasus van de ander, en zag de server platen zonder spellen. Volgorde: kijken of b bestaat, alles van nu op de server, dan
      pas wissen en opnieuw laden. Lukt er iets niet, dan verandert er niets. extra = wat er na het wissen nog bij moet staan. */
-  const VORIGE = "vestigia:vorigeSpeler", WISSELTOAST = "vestigia:wisselToast";
+  const WISSELTOAST = "vestigia:wisselToast";
+  /* Wie hier eerder speelde, de laatste vooraan: { id, key, name, half, duels }. Een sleutel hier kan de enige van die speler zijn, dus
+     er valt nooit iemand vanzelf af. Alleen wie zelf elders is uitgelogd of zijn account verwijderde, gaat eruit (houdVorige, snoei).
+     vestigia:vorigeSpeler is de oude vorm, voor één speler; zonder ‘schoon’ (van vóór het schone wisselen) blijft hij staan en doet hij niet mee. */
+  const VORIGE = "vestigia:vorigeSpeler", VORIGEN = "vestigia:vorigeSpelers";
+  function vorigen(){
+    const lees = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
+    const l = lees(VORIGEN), ls = (Array.isArray(l) ? l : []).filter(x => x && x.id && x.key), v = lees(VORIGE);
+    const m = v && v.schoon && String(v.code).match(/^VSP-([0-9a-f-]{36})\.([0-9a-f]{64})$/i);
+    return m && !ls.some(x => x.id === m[1]) ? ls.concat({ id: m[1], key: m[2], name: v.name, half: v.half, duels: v.duels }) : ls;
+  }
+  /* wat er na het wissen weer bij moet staan: de vorige spelers, zonder deze ene */
+  function houdVorige(zonder, erbij){
+    const ls = (erbij ? [erbij] : []).concat(vorigen().filter(x => x.id !== zonder && !(erbij && x.id === erbij.id)));
+    let oud = null; try { oud = localStorage.getItem(VORIGE); } catch(e){}
+    return [...(ls.length ? [[localStorage, VORIGEN, JSON.stringify(ls)]] : []),
+      ...(oud && !/"schoon":true/.test(oud) && !(zonder && oud.includes(zonder)) ? [[localStorage, VORIGE, oud]] : [])];
+  }
+  function vergeetVorige(id){
+    const op = houdVorige(id);
+    try { localStorage.removeItem(VORIGE); localStorage.removeItem(VORIGEN); for (const [bak, k, v] of op) bak.setItem(k, v); } catch(e){}
+  }
   async function wissel(b, extra){
     const name = await rpc("player_name", { p_id: b.id, p_key: b.key });
     if (String(name).startsWith("~")) throw new Error("naam");
@@ -186,23 +207,35 @@ const online = (() => {
     /* net op het laatste moment nog een duelcasus afgemaakt: niet wissen, de speler probeert het zo opnieuw */
     const duels = duel ? duel.standen() : {};
     if (Object.values(duels).some(l => l && (l.stuur || []).length)) throw new Error("bewaar");
-    let v = null; try { v = JSON.parse(localStorage.getItem(VORIGE)); } catch(e){}
-    const terug = v && String(v.code).includes(b.id) ? v : {}, mee = terug.half || null;
+    const terug = vorigen().find(x => x.id === b.id) || {}, mee = terug.half || null;
     wisLokaal(["vestigia:tutorial", "vestigia:nav-b", "vestigia:apparaat"], [
       [localStorage, PKEY, JSON.stringify({ id: b.id, key: b.key, name })],
-      [localStorage, VORIGE, JSON.stringify({ name: a.name, code: "VSP-" + a.id + "." + a.key, op: new Date().toISOString(), schoon: true, half, duels })],
+      ...houdVorige(b.id, { id: a.id, key: a.key, name: a.name, half, duels }),
       ...(mee ? [[localStorage, STORE_KEY, JSON.stringify({ v: STORE_V, games: mee })]] : []),
       ...(terug.duels && Object.keys(terug.duels).length ? [[localStorage, "vestigia:duels", JSON.stringify(terug.duels)]] : []),
       [sessionStorage, WISSELTOAST, `Je speelt hier nu als ${name}.`], ...(extra || [])]);
     location.reload();
     return new Promise(() => {});                        // de pagina gaat weg
   }
-  /* de speler die hier vóór de laatste wissel speelde ({ name, id, key }), of null */
-  function vorigeSpeler(){
-    try {
-      const v = JSON.parse(localStorage.getItem(VORIGE)), p = player(), m = v && v.schoon && String(v.code).match(/^VSP-([0-9a-f-]{36})\.([0-9a-f]{64})$/i);
-      return m && p && m[1] !== p.id ? { name: v.name, id: m[1], key: m[2] } : null;
-    } catch(e){ return null; }
+  /* wie hier eerder speelden ({ name, id, key }), de laatste vooraan */
+  const vorigeSpelers = () => { const p = player(); return enabled ? vorigen().filter(x => !p || x.id !== p.id).map(({ name, id, key }) => ({ name, id, key })) : []; };
+  const vorigeSpeler = () => player() && vorigeSpelers()[0] || null;
+  /* staat hier iets van iemand zonder naam? Dan kiest de speler eerst van wie dat is (Apparaat.vorige) */
+  const losGespeeld = () => { const st = store.get(); return !player() && (!!koppeling() || (st.log || []).length > 0 || Object.keys(st.dex || {}).length > 0 || Object.values(st.games || {}).some(g => g && ((g.guesses || []).length || g.status !== "playing"))); };
+  /* weer verder als een vorige speler. Speelt hier al iemand met een naam, dan via wissel(); anders komt die speler gewoon terug.
+     Kent de server zijn sleutel niet meer en bevestigt hij waarom, dan bewaren we die ook niet langer. */
+  async function terugNaar(v){
+    try { if (player()) await wissel(v); else { naKoppel(await koppel("VSP-" + v.id + "." + v.key)); if (VIEW === "profiel") prof("naNaam"); } }
+    catch(e){
+      if (Account.onbekend(e)) e.weg = await waaromWeg(v);
+      throw e;
+    }
+  }
+  async function waaromWeg(v){
+    const vraag = (f, a) => rpc(f, a).then(r => r === true, () => false);
+    const hoe = await vraag("account_is_verwijderd", { p_id: v.id }) ? "verwijderd" : await vraag("sleutel_ingetrokken", { p_id: v.id, p_key: v.key }) ? "uitgelogd" : null;
+    if (hoe) vergeetVorige(v.id);
+    return hoe;
   }
   /* Vestigia staat ook in een ander tabblad open en daar is van speler gewisseld: dit tabblad heeft de casus van de vorige speler nog in
      zijn geheugen en zou die bij de nieuwe bewaren. Dus niets meer opslaan en opnieuw laden. Ook als de speler daar gewist is
@@ -621,6 +654,15 @@ const online = (() => {
     } else { setPlayer({ id: m[1], key: m[2], name }); setKoppeling(null); }
     try { localStorage.removeItem("vestigia:koppelWacht"); } catch(e){}
     if (prog) mergeProgressData(prog);
+    const eerder = !zonderNaam && vorigen().find(x => x.id === m[1]);
+    if (eerder){                                         // speelde hier eerder: zijn halve casussen staan alleen op dit apparaat
+      const st = store.get(), stap = g => ((g && g.guesses) || []).length * 10 + ((g && g.revealed) || 1); st.games = st.games || {};
+      for (const [k, g] of Object.entries(eerder.half || {})) if (!st.games[k] || (st.games[k].status === "playing" && stap(g) > stap(st.games[k]))) st.games[k] = g;
+      store.set(st);
+      if (typeof Duel !== "undefined") Duel.zetStanden(eerder.duels);
+      vergeetVorige(m[1]);
+      if (S && S.mode === "daily" && S.status === "playing" && !S.guesses.length) startDaily();
+    }
     if (prog) Verhuis.pakUit(prog.verhuis);
     laatsteHaal = Date.now();
     queueRecentDaily(); await syncNu(); flush(); naSamenvoegen();
@@ -661,7 +703,7 @@ const online = (() => {
       rpc("lw_bekeken_log", { p_id: p.id, p_key: p.key, p_soort: soort, p_waar: waar }).catch(() => {});
     } catch(e){}
   }
-  return { enabled, rpc, meldAan, allesOpgeslagen, zetSleutel, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, bewaarZeker, codeNaarSleutel, koppel, neemOver, wissel, vorigeSpeler, wisselMelding, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
+  return { enabled, rpc, meldAan, allesOpgeslagen, zetSleutel, voortgangVoorServer, bekeken, player, appApart, herstelAanmelding, hernoem, account, koppeling, koppelcode, bewaarZeker, codeNaarSleutel, koppel, neemOver, wissel, vorigeSpeler, vorigeSpelers, houdVorige, losGespeeld, terugNaar, wisselMelding, naKoppel, afterGame, haalVoortgang, voortgangKlaar, flush, syncSoon, renderRank, refreshWeek, renderScope, setScope,
            setMode: (m, s) => { rankMode = m; if (s !== undefined) setScope(s); else renderRank(); } };
 })();
 
@@ -760,9 +802,11 @@ function vraagEerst(){
         ${oudAdres && !uit ? `<button class="btn wk-door" id="eerstOud" type="button">Ja, haal alles op</button>` : ""}
         <button class="btn${uit || oudAdres ? " line" : ""} wk-door" id="eerstKoppel" type="button">Ja, ik heb een koppelcode</button>
         ${mail ? `<button class="btn${uit ? "" : " line"} wk-door" id="eerstMail" type="button">Ja, log in met mijn e-mail</button>` : ""}
+        ${Apparaat.vorige(true)}
         <button class="btn line wk-door" id="eerstNieuw" type="button">Nee, ik ben nieuw</button>
       </div>`;
     document.body.appendChild(el);
+    Apparaat.bindVorige(el, () => { el.remove(); klaar(); });      // rij 190: wie hier eerder speelde, kan meteen terug
     $("eerstNieuw").onclick = () => {
       if (wacht) try { localStorage.removeItem("vestigia:koppelWacht"); localStorage.removeItem("vestigia:tutorial"); } catch(e){}      // dan toch de uitleg
       el.remove(); klaar();

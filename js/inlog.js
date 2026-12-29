@@ -262,7 +262,7 @@ const Inlog = (() => {
     const nu = online.account();
     if (!ja || !nu || nu.key !== p.key) return false;
     uitBezig = true;
-    wisLokaal(["vestigia:apparaat"], [[sessionStorage, K.uit, "1"]]);
+    wisLokaal(["vestigia:apparaat"], [[sessionStorage, K.uit, "1"], ...online.houdVorige(p.id)]);      // wie hier eerder speelde, kan terug; deze speler niet
     location.reload(); return true;
   }
   const isUit = () => { try { return aan && !!sessionStorage.getItem(K.uit); } catch(e){ return false; } };      // voor het beginscherm (vraagEerst in js/online.js)

@@ -238,16 +238,21 @@ const HISTORIE = () => {
 };
 
 /* een kleine server met twee spelers, elk met een eigen voortgang. Een koppelcode is hier altijd van speler B */
-const SP = { A: { id: "11111111-1111-4111-8111-111111111111", key: "a".repeat(64), name: "Speler A" }, B: { id: "22222222-2222-4222-8222-222222222222", key: "b".repeat(64), name: "Speler B" } };
+const SP = { A: { id: "11111111-1111-4111-8111-111111111111", key: "a".repeat(64), name: "Speler A" }, B: { id: "22222222-2222-4222-8222-222222222222", key: "b".repeat(64), name: "Speler B" },
+  C: { id: "33333333-3333-4333-8333-333333333333", key: "c".repeat(64), name: "Speler C" } };
+/* db.uit = spelers die elders zijn uitgelogd, db.verwijderd = die hun account verwijderden (allebei een Set met id's) */
 async function tweeSpelers(t, opties = {}){
   const plaat = { w: 1, seen: 1, f: "2026-12-01", b: 1, ks: [0] };
-  const db = { [SP.A.id]: { prog: null, dagen: [], spellen: [] }, [SP.B.id]: { prog: { v: 2, dexId: { egel: plaat } }, dagen: [], spellen: [] }, codes: 0, weiger: false };
+  const db = { [SP.A.id]: { prog: null, dagen: [], spellen: [] }, [SP.B.id]: { prog: { v: 2, dexId: { egel: plaat } }, dagen: [], spellen: [] }, [SP.C.id]: { prog: { v: 2, dexId: { bever: plaat } }, dagen: [], spellen: [] }, codes: 0, weiger: false, uit: new Set(), verwijderd: new Set() };
   await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, r => {
     const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, geef = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: kop, body: JSON.stringify(d) });
     if (r.request().method() === "OPTIONS") return geef({});
     const fn = r.request().url().split("/rpc/")[1], p = r.request().postDataJSON() || {}, wie = db[p.p_id];
+    if (fn === "sleutel_ingetrokken") return geef(db.uit.has(p.p_id));
+    if (fn === "account_is_verwijderd") return geef(db.verwijderd.has(p.p_id));
+    if (wie && (db.uit.has(p.p_id) || db.verwijderd.has(p.p_id))) return geef({ code: "28000", message: "Onbekende speler" }, 403);
     if (fn === "koppel_gebruik"){ db.codes++; return geef(opties.verlopen || db.codes > 1 ? { ok: false, reden: "onbekend" } : { ok: true, id: SP.B.id, key: SP.B.key }); }
-    if (fn === "player_name" && wie) return geef(p.p_id === SP.A.id ? SP.A.name : SP.B.name);
+    if (fn === "player_name" && wie) return geef(Object.values(SP).find(x => x.id === p.p_id).name);
     if (fn === "get_progress") return geef(wie.prog);
     if (fn === "save_progress"){ if (db.weiger) return geef({ message: "vol" }, 500); wie.prog = p.p_progress; return geef(null); }
     if (fn === "submit_result"){ if (db.weiger) return geef({ message: "vol" }, 500); wie.dagen.push(p.p_day); return geef(5); }
@@ -2062,6 +2067,37 @@ const TESTS = [
       t.klopt(await t.app(() => !localStorage.getItem("vestigia:duels")), "de duels van A staan bij B");
       await t.app(() => { online.wissel(online.vorigeSpeler()).catch(() => {}); }); await t.page.waitForFunction(() => typeof online !== "undefined" && (online.player() || {}).name === "Speler A"); await t.wacht(1000);
       t.klopt(await t.app(id => ((JSON.parse(localStorage.getItem("vestigia:duels")) || {})[id] || { g: {} }).g.revealed === 2, D2), "de halve duelcasus van A is weg na terugwisselen");
+  } },
+  /* rij 190: A, B en C speelden hier na elkaar. Elke sleutel blijft bewaard, ook als de laatste elders is uitgelogd of zijn account verwijderde; die van hemzelf niet */
+  { naam: "vorige-spelers-blijven", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.page.route(/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: 'window.VESTIGIA_CONFIG = { supabaseUrl: "https://proef.supabase.co", supabaseKey: "sb_publishable_x", inloggen: true };' }));
+      const db = await tweeSpelers(t); await db.speelAls(SP.A, ["das"]); await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups();
+      await t.gok(await t.fout()); await t.app(() => localStorage.setItem("vestigia:duels", JSON.stringify({ d1: { r: 0, t0: 1, g: { s: "das", status: "playing", guesses: ["egel"], revealed: 2 } } })));
+      const wordt = n => t.page.waitForFunction(n => typeof online !== "undefined" && !window.__oud && (online.player() || {}).name === n, n), naar = async x => { await t.app(x => { window.__oud = true; online.wissel(x).catch(() => {}); }, x); await wordt(x.name); await t.wacht(3000); await t.sluitPopups(); };
+      const staat = x => t.app(k => Object.values(localStorage).some(v => v.includes(k)), x.key);
+      await naar(SP.B); await naar(SP.C);
+      t.klopt(await staat(SP.A) && await staat(SP.B), "de sleutel van een eerdere speler is weg na twee keer wisselen");
+      await t.app(() => showProfiel()); await t.wacht(600); await t.sluitPopups(); t.klopt((await t.page.locator("[data-terug]").allInnerTexts()).join() === "Speler B,Speler A", "Mijn profiel noemt niet beide vorige spelers"); await t.app(() => document.querySelector(".apvorige").scrollIntoView({ block: "center" })); await t.beeld("1-profiel");
+      const weg = async (hoe, x) => { db[hoe].add(x.id); await t.app(() => goDaily()); await t.page.reload({ waitUntil: "load" }); await t.page.waitForFunction(() => !localStorage.getItem("vestigia:player")); };
+      await weg("uit", SP.C); await t.page.waitForSelector(".wk-kaart [data-terug]", { timeout: 15000 }); await t.beeld("2-uitgelogd");
+      t.klopt(!(await staat(SP.C)) && await staat(SP.A) && await staat(SP.B), "na het uitloggen van C klopt niet wie er bewaard is");
+      await t.klik('.wk-kaart [data-terug]:has-text("Speler A")'); await wordt("Speler A"); await t.wacht(2500); await t.sluitPopups();
+      const n = await db.nu(); t.klopt(n.dex === "das" && await t.app(() => S.guesses.length === 1 && JSON.parse(localStorage.getItem("vestigia:duels")).d1.g.revealed === 2), "A is terug zonder zijn halve casussen, of met iets van een ander: " + JSON.stringify(n));
+      await weg("verwijderd", SP.A); await t.klik("#accOpnieuw"); await t.page.waitForSelector(".wk-kaart [data-terug]", { timeout: 15000 });
+      t.klopt(!(await staat(SP.A)) && (await t.page.locator("[data-terug]").allTextContents()).join() === "Speel weer als Speler B", "na het verwijderen van A klopt niet wie er bewaard is");
+      /* B is intussen zelf elders uitgelogd: eerlijk zeggen, en zijn sleutel gaat weg */
+      db.uit.add(SP.B.id); await t.klik("[data-terug]"); await t.wacht(1000);
+      t.klopt(/uitgelogd/.test(await t.page.textContent(".wk-kaart .msg")) && !(await staat(SP.B)), "een uitgelogde vorige speler blijft staan");
+  } },
+  /* er is hier intussen zonder naam gespeeld: eerst vragen van wie dat is, niets stilletjes samenvoegen */
+  { naam: "vorige-speler-na-los-spelen", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      const db = await tweeSpelers(t); await t.app(([a, b]) => { localStorage.setItem("vestigia:vorigeSpelers", JSON.stringify([{ id: a.id, key: a.key, name: a.name }])); const st = store.get(); st.dex = { otter: { w: 1, seen: 1, f: "2026-12-01", b: 1, ks: [0] } }; store.set(st); }, [SP.A, SP.B]);
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2000); await t.sluitPopups();
+      await t.app(() => Apparaat.invoer()); await t.zie("#appPop [data-terug]", "‘Speel weer als’ bij de koppelcode"); await t.beeld("1-blad"); await t.klik("#appPop [data-terug]"); await t.zie("#vsJa", "de vraag van wie de casussen zijn"); await t.beeld("2-vraag");
+      t.klopt(!(await db.nu()).naam && !db[SP.A.id].prog, "samengevoegd zonder te vragen");
+      await t.klik("#vsNee"); await t.wacht(300); t.klopt(!(await db.nu()).naam && (await db.nu()).dex === "otter", "‘Nee’ verandert toch iets"); await t.beeld("3-nee");
+      await t.app(() => Apparaat.invoer()); await t.klik("#appPop [data-terug]"); await t.klik("#vsJa"); await t.wacht(2500);
+      const n = await db.nu(); t.klopt(n.naam === "Speler A" && n.dex === "otter" && db[SP.A.id].prog.dexId.otter, "‘Ja’ neemt de casussen niet mee: " + JSON.stringify(n));
   } },
   /* ‘Log andere apparaten uit’ terwijl het antwoord kwijtraakt of lang onderweg is: dit apparaat blijft ingelogd en raakt niets kwijt */
   { naam: "alleen-hier-antwoord-kwijt", kern: true, op: ["telefoon"], stappen: async t => {
