@@ -63,7 +63,7 @@ jobs:
     name: iPhone (WebKit)
     runs-on: ubuntu-latest
     container: mcr.microsoft.com/playwright:v1.63.0-noble
-    timeout-minutes: 15
+    timeout-minutes: 25          # rond de 14 minuten
     steps:
       - uses: actions/checkout@v4
       - run: npm i -g playwright@1.63.0
