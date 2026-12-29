@@ -3216,6 +3216,14 @@ const TESTS = [
       t.klopt(await t.app(() => !Spelen.keuze().nieuw && Spelen.keuze().g === "B"), "na opnieuw openen staat het vinkje weer aan");
   } },
   /* rij 289 (Tom, 25 december): de pop-up ‘level omhoog’ zegt precies waar de eikels vandaan komen */
+  { naam: "xp-kop-klein", url: "?uiterlijk=nieuw&levels=demo", stappen: async t => {
+      const m = await t.app(() => {
+        document.getElementById("resultCard").insertAdjacentHTML("beforeend", `<div class="xpkop"><h3 class="caps">Ervaringspunten</h3></div>`);
+        const h = document.querySelector("#resultCard .xpkop h3"), maat = parseFloat(getComputedStyle(h).fontSize);
+        h.closest(".xpkop").remove(); return maat;
+      });
+      t.klopt(m <= 16, `de kop ‘Ervaringspunten’ staat zo groot als een soortnaam (${m} px)`);
+  } },
   { naam: "level-omhoog-eikeluitleg", thema: ["licht", "donker"], stappen: async t => {
       const zin = (a, b) => t.app(([a, b]) => { Levels.levelOmhoog(a, { level: b, tokens: 1 }); const r = document.querySelector("#wachtBody .lvbuit"), uit = [r.querySelector("b").textContent, r.querySelector("small").textContent].join(": "); return uit; }, [a, b]);
       for (const [a, b, hoort] of [[40, 41, "10 eikels: 10 voor het halen van level 41"], [41, 44, "30 eikels: 3 nieuwe levels × 10"], [38, 41, "80 eikels: 3 nieuwe levels × 10 + 50 extra voor mijlpaal level 40"],
