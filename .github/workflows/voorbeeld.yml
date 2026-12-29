@@ -1,0 +1,25 @@
+# Tijdelijk: een los voorbeeld (preview) op Cloudflare Pages, naast de testversie. De testversie verandert hier niet door.
+name: Voorbeeld
+on:
+  push:
+    branches: [voorbeeld-311]
+permissions:
+  contents: read
+jobs:
+  voorbeeld:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: TZ=Europe/Amsterdam node tools/versie.mjs
+      - run: node tools/testversie.mjs
+      - run: cp -r voorbeeld/. uit-test/
+      - name: Online zetten als preview
+        run: npx --yes wrangler@4 pages deploy uit-test --project-name=vestigia-test --branch=voorbeeld-311 --commit-dirty=true
+        shell: bash

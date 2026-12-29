@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vleugels vergelijken</title>
+<script>
+var oud = location.search.indexOf("oud") > -1, donker = matchMedia("(prefers-color-scheme: dark)").matches;
+document.documentElement.classList.toggle("donker", donker);
+document.write('<link rel="stylesheet" href="' + (oud ? 'oud/vestigia.css' : 'css/vestigia.css') + '">');
+</script>
+<style>
+body{margin:0; padding:16px; font-family:system-ui,sans-serif; text-align:center; background:#f4f1ea; color:#1d2b22; min-height:100vh; box-sizing:border-box}
+html.donker body{background:#121a15; color:#edfbe2}
+nav{display:flex; gap:8px; justify-content:center; margin-bottom:8px}
+nav a{flex:1; max-width:160px; padding:12px; border-radius:12px; border:1px solid currentColor; color:inherit; text-decoration:none; font-weight:700}
+nav a.aan{background:#3f7a55; border-color:#3f7a55; color:#fff}
+.vak{background:#3d7854; border-radius:16px; margin:10px auto; max-width:360px; padding:34px 0 10px; color:#fff}
+html.donker .vak{background:#2a5a3e}
+.bol{display:block; width:112px; height:112px; border-radius:50%; background:#4b7a5e; border:6px solid #e9efe6; box-sizing:border-box}
+.vak p{margin:30px 0 0}
+</style>
+</head>
+<body>
+<nav><a id="na" href="vleugels.html">Nieuw</a><a id="voor" href="vleugels.html?oud">Oud</a></nav>
+<div id="rij"></div>
+<script>
+document.getElementById(oud ? "voor" : "na").className = "aan";
+document.write('<script src="' + (oud ? 'oud/vleugels.js' : 'js/vleugels.js') + '"><\/script>');
+</script>
+<script>
+document.getElementById("rij").innerHTML = ["zeearend", "kerkuil", "ijsvogel"].map(function (s) {
+  return '<div class="vak">' + Vleugels.om('<span class="bol"></span>', s, "groot") + '<p>' + s + '</p></div>';
+}).join("");
+</script>
+</body>
+</html>
