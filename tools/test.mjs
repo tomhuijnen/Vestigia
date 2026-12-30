@@ -26,6 +26,7 @@
      speler    true = bekende speler (welkom en uitleg al gezien); standaard true
      kern      true = draait ook in WebKit (rij 236)
      offline   true = de service worker mag aan, en t.server(false) zet de webserver uit
+     storing   true = de webserver mag foutpagina's geven (t.storing), zonder dat de test daarop faalt
      stappen   async (t) => { ... } met de hulpjes van t (zie maakHulp) */
 import fs from "fs";
 import http from "http";
@@ -59,17 +60,24 @@ catch(e){ try { ({ chromium, webkit, devices } = require(path.join(process.env.N
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".jpg": "image/jpeg" };
 let serverUit = false;                            // rij 236: ‘geen internet’ voor de offline-test
+/* rij 304: storing (welke status, alleen de startpagina?), traag internet, en een nieuwe release op de server */
+const GEEN = { status: 0, alleenStart: false, traag: 0, versie: "", config: "" };
+let nabootsen = { ...GEEN };
 function server(){
   return new Promise(klaar => {
     const s = http.createServer((q, r) => {
       if (serverUit){ q.socket.destroy(); return; }
       let p = decodeURIComponent(new URL(q.url, "http://x").pathname);
       if (p.endsWith("/")) p += "index.html";
+      const { status, alleenStart, traag, versie, config } = nabootsen, stuur = (code, kop, inhoud) => setTimeout(() => { r.writeHead(code, kop); r.end(inhoud); }, traag);
+      if (status && (!alleenStart || p === "/index.html")) return stuur(status, { "content-type": "text/html" }, `<!doctype html><title>Foutpagina</title><h1 id="storing">${status}</h1>`);
       const f = path.join(ROOT, path.normalize(p));
       if (!f.startsWith(ROOT)){ r.writeHead(403); r.end(); return; }
       fs.readFile(f, (e, b) => {
-        if (e){ r.writeHead(404); r.end(); return; }
-        r.writeHead(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" }); r.end(b);
+        if (e) return stuur(404);
+        if (versie && (p === "/index.html" || p === "/sw.js")) b = String(b).replace(/const VERSION = "vestigia-[^"]*";/, `const VERSION = "vestigia-${versie}";`).replace(/\?v=[\w-]+"/g, `?v=${versie}"`);   // zoals tools/versie.mjs
+        if (config && p === "/config.js") b = String(b) + config;
+        stuur(200, { "content-type": MIME[path.extname(f)] || "application/octet-stream" }, b);
       });
     }).listen(0, "127.0.0.1", () => klaar(s));
   });
@@ -100,6 +108,17 @@ function maakHulp(page, info){
     },
     wacht: ms => page.waitForTimeout(ms),
     server: aan => { serverUit = !aan; },
+    storing: (status, alleenStart = false) => Object.assign(nabootsen, { status, alleenStart }),
+    traag: ms => { nabootsen.traag = ms; },
+    release: (versie, config) => Object.assign(nabootsen, { versie, config }),
+    /* wacht tot de service worker de pagina bedient */
+    swKlaar: async () => {
+      for (let i = 0; i < 30; i++){
+        if (await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!(r && r.active && navigator.serviceWorker.controller)))) return page.waitForTimeout(500);
+        await page.waitForTimeout(500);
+      }
+      throw new Fout("de service worker komt niet klaar");
+    },
     /* speelde al vóór 23 december 2026 en heeft dus de Expert-knop (js/eerste.js); nieuwe spelers krijgen die na 5 dagcasussen */
     ervaren: async () => {
       await page.evaluate(() => { const st = store.get(); st.log = [{ t: Date.parse("2026-12-01T12:00:00Z"), m: "daily", d: 25, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }].concat(st.log || []); store.set(st); render(); });
@@ -148,7 +167,7 @@ async function draai(browser, base, test, apparaat, thema){
   page.setDefaultTimeout(5000);                                // niets in deze app hoort langer dan 5 s te duren
   page.on("pageerror", e => { if (!(test.negeer && test.negeer.test(e.message))) fouten.push("JavaScript-fout: " + e.message); });
   /* een bestand van de app zelf dat ontbreekt (404), bijv. een vergeten script of plaatje */
-  page.on("response", r => { if (r.status() >= 400 && r.url().startsWith(base)) fouten.push(`Ontbreekt (${r.status()}): ${r.url().slice(base.length)}`); });
+  page.on("response", r => { if (!test.storing && r.status() >= 400 && r.url().startsWith(base)) fouten.push(`Ontbreekt (${r.status()}): ${r.url().slice(base.length)}`); });
   page.on("console", m => {
     if (m.type() !== "error") return;
     const tekst = m.text();
@@ -179,7 +198,7 @@ async function draai(browser, base, test, apparaat, thema){
     fout = e instanceof Fout ? e.message : (regels.filter(r => /intercepts|waiting for|Timeout/.test(r)).slice(0, 3).join(" · ") || regels[0] || "onbekende fout");
     if (BEELDEN) await page.screenshot({ path: path.join(UIT, `${test.naam}--FOUT--${apparaat}-${thema}.png`) }).catch(() => {});
   }
-  serverUit = false;
+  serverUit = false; nabootsen = { ...GEEN };
   await ctx.close();
   return [fout, ...fouten].filter(Boolean);
 }
@@ -732,6 +751,50 @@ const TESTS = [
       await t.app(() => Bibliotheek.open()); await t.wacht(1500);
       t.klopt((await t.page.frameLocator(".bieblaag iframe").locator("body").innerText()).trim().length > 20, "de bibliotheek opent niet zonder internet");
       await t.beeld("offline-bibliotheek");
+  } },
+
+  /* rij 304: geeft de server een foutpagina, dan opent de bewaarde app. Die foutpagina wordt nooit bewaard. */
+  { naam: "storing-met-bewaarde-app", kern: true, offline: true, storing: true, op: ["telefoon"], stappen: async t => {
+      await t.swKlaar();
+      for (const [status, alleenStart] of [[503, false], [500, false], [502, false], [404, true]]){
+        t.storing(status, alleenStart);
+        await t.page.reload({ waitUntil: "load" }); await t.wacht(1500); await t.sluitPopups();
+        await t.zie("#gInput", `het spel bij een ${status}`);
+      }
+      await t.gok(await t.doel()); t.klopt((await t.stand()).status === "won", "de dagcasus is niet te spelen tijdens een storing");
+      t.klopt(await t.app(async () => !(await (await caches.match("index.html")).text()).includes("Foutpagina")), "de foutpagina is bewaard");
+      t.storing(404);                                        // een 404 op een ander adres blijft gewoon een 404
+      await t.page.goto(new URL("bestaat-niet", t.page.url()).href); await t.zie("#storing", "de foutpagina bij een adres dat niet bestaat");
+  } },
+  { naam: "storing-zonder-bewaarde-app", offline: true, storing: true, op: ["telefoon"], stappen: async t => {
+      await t.swKlaar();
+      await t.app(async () => { for (const k of await caches.keys()) await caches.delete(k); });
+      for (const status of [503, 404]){
+        t.storing(status);
+        await t.page.reload(); await t.zie("#storing", `de foutpagina (${status}) als er niets bewaard is`);
+      }
+      t.klopt(await t.app(async () => !(await caches.match("index.html"))), "de foutpagina is bewaard");
+  } },
+  /* traag internet: na 3 seconden de bewaarde app, ook als de server daarna alsnog een fout geeft */
+  { naam: "traag-internet-bewaarde-app", offline: true, storing: true, op: ["telefoon"], stappen: async t => {
+      await t.swKlaar();
+      for (const status of [0, 503]){
+        t.storing(status); t.traag(9000);
+        const begin = Date.now();
+        await t.page.reload({ waitUntil: "domcontentloaded", timeout: 15000 });
+        const ms = Date.now() - begin;
+        t.klopt(ms >= 2500 && ms < 7000, `bij traag internet duurt openen ${ms} ms (verwacht rond 3 s)`);
+        await t.zie("#gInput", "het spel bij traag internet");
+      }
+  } },
+  /* een nieuwe config.js werkt meteen bij de eerste keer openen na een release */
+  { naam: "nieuwe-config-meteen", kern: true, offline: true, op: ["telefoon"], stappen: async t => {
+      await t.swKlaar();
+      t.release("209901010000", "\nwindow.VESTIGIA_CONFIG.proef = 'nieuw';\n");
+      await t.page.reload({ waitUntil: "load" });
+      const proef = await t.app(() => window.VESTIGIA_CONFIG.proef);
+      t.klopt(proef === "nieuw", `bij de eerste keer openen geldt nog de oude config.js (${proef})`);
+      await t.wacht(2500);
   } },
 
   /* rij 248: starten zonder internet. De melding kwam niet (‘toast is not a function’) en de app keek daarna niet meer of

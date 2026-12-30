@@ -3,9 +3,9 @@
    Zo haalt een geïnstalleerde app na een update nooit een nieuwe pagina met oude scripts uit de cache. */
 const VERSION = "vestigia-202612211419";
 const STAMP = VERSION.slice("vestigia-".length);
-const ASSETS = ["css/letters.css", "css/vestigia.css", "css/nieuw.css", "css/soortencheck.css", "js/fouten.js", "data/teksten.js", "data/soorten.js", "data/sporen.js", "data/dagschema.js", "data/veldweken.js", "data/toelichting.js", "data/weetjes.js", "data/verwar.js", "data/zoekgroepen.js", "data/bronnen.js", "data/bibliotheek.js",
+const ASSETS = ["config.js", "css/letters.css", "css/vestigia.css", "css/nieuw.css", "css/soortencheck.css", "js/fouten.js", "data/teksten.js", "data/soorten.js", "data/sporen.js", "data/dagschema.js", "data/veldweken.js", "data/toelichting.js", "data/weetjes.js", "data/verwar.js", "data/zoekgroepen.js", "data/bronnen.js", "data/bibliotheek.js",
   "js/kern.js", "js/spel.js", "js/veldboek.js", "js/melden.js", "js/kop.js", "js/spelen.js", "js/herhaal.js", "js/vitrine.js", "js/opening.js", "js/opening-nieuw.js", "data/vesti.js", "js/uitleg.js", "js/eerste.js", "js/online.js", "js/league.js", "data/avatars.js", "data/avatars-niveau2.js", "js/vleugels.js", "js/profiel.js", "data/advent.js", "js/wachtrij.js", "js/kerst.js", "data/dwaalgasten.js", "js/dwaalgast.js", "js/nieuw.js", "js/vesti.js", "js/levels.js", "js/boost.js", "js/statistiek.js", "js/duel.js", "js/spelerskaart.js", "js/qrcode.js", "js/apparaat.js", "js/account.js", "js/push.js", "js/nachtegaal.js", "js/soortencheck.js", "js/meester.js", "js/vals.js", "js/week.js", "js/wrapped.js", "js/bibliotheek.js", "js/uiterlijk.js", "js/app.js"];
-const SHELL = ["./", "index.html", "config.js", "app.webmanifest",
+const SHELL = ["./", "index.html", "app.webmanifest",
   "icons/app.svg", "icons/app-192.png", "icons/app-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png", "icons/logo.svg", "icons/hoogtelijnen.svg",
   "fonts/nunito.woff2", "fonts/fraunces.woff2", "fonts/fraunces-cursief.woff2", "fonts/rubik.woff2", "fonts/karla.woff2", "fonts/karla-cursief.woff2", "fonts/poppins-500.woff2", "fonts/poppins-600.woff2", "fonts/im-fell.woff2", "fonts/im-fell-cursief.woff2", "fonts/im-fell-sc.woff2"]
   .concat(ASSETS.map(f => f + "?v=" + STAMP)).concat(["bibliotheek.html?v=" + STAMP]);   // update 50: de bibliotheek (iframe)
@@ -38,11 +38,18 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (e.request.mode === "navigate"){
+    const basis = new URL("./", self.location).pathname, start = url.pathname === basis || url.pathname === basis + "index.html";
     // eerst netwerk (nieuwste versie), offline uit de cache. In het veld is het netwerk vaak traag: na 3 seconden
     // zonder antwoord nemen we de versie uit de cache, en het netwerk werkt de cache op de achtergrond nog bij.
     // bugjacht 24 november: alleen een goede pagina bewaren. Een foutpagina (bijv. 404 of 503 van GitHub Pages tijdens het
     // live zetten) kwam anders in de cache, en offline kreeg je dan die foutpagina in plaats van Vestigia.
-    const net = fetch(e.request).then(r => { if (r.ok){ const copy = r.clone(); caches.open(VERSION).then(c => c.put("index.html", copy)); } return r; });
+    // rij 304: bij een storing (500 of hoger, of een 404 op de startpagina) openen we de bewaarde app. Is er niets bewaard,
+    // dan zie je gewoon de foutpagina.
+    const net = fetch(e.request).then(async r => {
+      if (r.ok){ const copy = r.clone(); caches.open(VERSION).then(c => c.put("index.html", copy)); return r; }
+      if (r.status >= 500 || (start && r.status === 404)) return (await caches.match("index.html")) || r;
+      return r;
+    });
     const traag = new Promise(res => setTimeout(res, 3000)).then(() => caches.match("index.html"));
     e.respondWith(Promise.race([net, traag.then(hit => hit || net)]).catch(() => caches.match("index.html")));
     e.waitUntil(net.catch(() => {}));
