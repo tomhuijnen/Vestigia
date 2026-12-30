@@ -34,7 +34,7 @@ window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", t
 `);
 vervang("index.html", "<title>Vestigia</title>", '<title>TEST – Vestigia</title>\n<meta name="robots" content="noindex">');
 vervang("index.html", 'name="apple-mobile-web-app-title" content="Vestigia"', 'name="apple-mobile-web-app-title" content="Vestigia TEST"');
-vervang("index.html", '<script src="config.js"></script>', `<style>
+vervang("index.html", `<script src="config.js?v=${STAMP}"></script>`, `<style>
 .testbalk{position:fixed; top:0; left:0; right:0; z-index:2147483647; cursor:pointer; padding-top:env(safe-area-inset-top, 0px);
   background:repeating-linear-gradient(135deg, #f2b705 0 14px, #ffcf33 14px 28px); color:#1d1a10; text-align:center;
   font:700 11px/16px Karla, system-ui, sans-serif; letter-spacing:.06em}
@@ -55,9 +55,9 @@ html.nieuw.nw-typt .layout:not(.afgerond){padding-top:calc(26px + env(safe-area-
 </style>
 <div class="testbalk" role="button" aria-label="Testversie, tik voor het testmenu"><span>TEST – tik voor testmenu</span></div>
 <script src="testmenu.js?v=${STAMP}"></script>
-<script src="config.js"></script>`);
+<script src="config.js?v=${STAMP}"></script>`);
 fs.copyFileSync(path.join(ROOT, "tools/testversie/testmenu.js"), uit("testmenu.js"));
-vervang("sw.js", '"config.js", "app.webmanifest"', '"config.js", "testmenu.js?v=' + STAMP + '", "app.webmanifest"');
+vervang("sw.js", '"config.js", ', '"config.js", "testmenu.js", ');   // in ASSETS, dus met hetzelfde versienummer
 /* vooruitkijken (Tom, 22 dec): wat in januari 2027 vanzelf aangaat, staat hier al aan. De echte datums blijven in de app zelf staan. */
 vervang("index.html", '>="2027-01-01")n=true}', '>="2026-12-01")n=true}');
 /* Vesti niet eerder aanzetten: hij komt na de Wrapped, net als op 1 januari (Tom, 22 dec: anders is de volgorde verkeerd) */
