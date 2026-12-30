@@ -2704,6 +2704,24 @@ const TESTS = [
       t.klopt(await t.app(() => VIEW === "dex"), "tik op de chip opent het Vestiarium niet");
   } },
 
+  /* rij 316: het ringetje van de plaatteller verkleurt in kleine stapjes; een vloeiende css-animatie liet de browser bij elk beeldje rekenen */
+  { naam: "plaatteller-ringetje-zuinig", url: "?uiterlijk=nieuw", kern: true, thema: ["licht", "donker"], stappen: async t => {
+      await t.sluitPopups();
+      const lees = () => t.app(() => { const r = document.querySelector("#nwPlaten .nw-ring"); return { kleur: getComputedStyle(r).color, anim: document.getAnimations().filter(a => a.effect.target === r).length }; });
+      const a = await lees(); await t.wacht(1500); const b = await lees();
+      t.klopt(a.anim === 0 && b.anim === 0, "het ringetje heeft nog een css-animatie: " + JSON.stringify([a, b]));
+      t.klopt(a.kleur !== b.kleur, "het ringetje verkleurt niet: " + JSON.stringify([a, b]));
+      /* opnieuw tekenen houdt de kleur, niet terug naar groen */
+      const c = await t.app(() => { renderTiles(); const r = document.querySelector("#nwPlaten .nw-ring"); return r.style.getPropertyValue("--nw-kl"); });
+      t.klopt(c.startsWith("color-mix"), "na opnieuw tekenen is de kleur weg: " + c);
+      await t.page.emulateMedia({ reducedMotion: "reduce" }); await t.wacht(300);
+      const s1 = await lees(); await t.wacht(800); const s2 = await lees();
+      const groen = await t.app(() => { const p = document.createElement("i"); p.style.color = "var(--green)"; document.body.append(p); const k = getComputedStyle(p).color; p.remove(); return k; });
+      t.klopt(s1.kleur === groen && s2.kleur === groen, "minder beweging: ringetje hoort stil en groen te zijn: " + JSON.stringify([s1, s2, groen]));
+      await t.page.emulateMedia({ reducedMotion: "no-preference" }); await t.wacht(600);
+      t.klopt((await lees()).kleur !== groen, "na ‘minder beweging’ uit verkleurt het ringetje niet meer");
+  } },
+
   { naam: "meesterschap", url: "?meester=demo", thema: ["licht", "donker"], stappen: async t => {
       await t.sluitPopups();
       await t.app(() => { const st = store.get(); st.dex = {}; for (const x of TARGETS) st.dex[x.id] = { w: 2, f: "2026-11-25" }; store.set(st); });
