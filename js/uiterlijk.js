@@ -62,7 +62,7 @@ const Uiterlijk = (() => {
       const dex = store.get().dex || {};
       const n = DEX.filter(t => dex[t.id] && dex[t.id].w > 0).length, tot = DEX.length;
       platen.hidden = false;
-      platen.style.setProperty("--nw-pct", Math.round(100 * n / Math.max(1, tot)));
+      platen.style.setProperty("--nw-pct", Math.round(100 * (+new URLSearchParams(location.search).get("platen") || n) / Math.max(1, tot)));
       platen.innerHTML = `<span class="nw-ring" aria-hidden="true">${OOG}</span><b>${n}<span class="nw-tot">/${tot}</span></b>`;
       kleurRing();
       platen.setAttribute("aria-label", `${n} van ${tot} platen gedetermineerd. Naar het ${NAAM.vestiarium}`);
@@ -73,12 +73,13 @@ const Uiterlijk = (() => {
      css-animatie liet de browser bij elk beeldje rekenen; aan deze stapjes zie je geen sprongen. ‘Minder beweging’: stil en groen. */
   const GROEPKLEUR = "ZRAFBVLK", PER_GROEP = 40, stil = matchMedia("(prefers-reduced-motion: reduce)");
   let stap = 0;
+  const PER_SPRONG = 8 / (+new URLSearchParams(location.search).get("stapjes") || 8);
   function kleurRing(){
     const ring = platen.querySelector(".nw-ring"); if (!ring) return;   // bij ‘minder beweging’ wint de css (groen)
     const i = Math.floor(stap / PER_GROEP), deel = (stap % PER_GROEP) / PER_GROEP * 100;
     ring.style.setProperty("--nw-kl", `color-mix(in srgb, var(--g-${GROEPKLEUR[(i + 1) % GROEPKLEUR.length]}) ${deel}%, var(--g-${GROEPKLEUR[i]}))`);
   }
-  setInterval(() => { if (document.hidden || stil.matches) return; stap = (stap + 1) % (GROEPKLEUR.length * PER_GROEP); kleurRing(); }, 125);
+  setInterval(() => { if (document.hidden || stil.matches) return; stap = (stap + PER_SPRONG) % (GROEPKLEUR.length * PER_GROEP); kleurRing(); }, 125 * PER_SPRONG);
   /* past de kop niet op één regel (veel chips op een smalle telefoon, bijv. in december), dan worden eerst de chips compacter en
      gaat pas daarna het woord ‘Vestigia’ weg (het logo blijft; de knop heeft zijn eigen aria-label). */
   const bar = document.querySelector(".mh-bar");
