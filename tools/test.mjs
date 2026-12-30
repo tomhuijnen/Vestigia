@@ -61,7 +61,7 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
   ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".jpg": "image/jpeg" };
 let serverUit = false;                            // rij 236: ‘geen internet’ voor de offline-test
 /* rij 304: storing (welke status, alleen de startpagina?), traag internet, en een nieuwe release op de server */
-const GEEN = { status: 0, alleenStart: false, traag: 0, versie: "", config: "" };
+const GEEN = { status: 0, alleenStart: false, traag: 0, versie: "", config: "", kapot: "" };
 let nabootsen = { ...GEEN };
 function server(){
   return new Promise(klaar => {
@@ -69,7 +69,8 @@ function server(){
       if (serverUit){ q.socket.destroy(); return; }
       let p = decodeURIComponent(new URL(q.url, "http://x").pathname);
       if (p.endsWith("/")) p += "index.html";
-      const { status, alleenStart, traag, versie, config } = nabootsen, stuur = (code, kop, inhoud) => setTimeout(() => { r.writeHead(code, kop); r.end(inhoud); }, traag);
+      const { status, alleenStart, traag, versie, config, kapot } = nabootsen, stuur = (code, kop, inhoud) => setTimeout(() => { r.writeHead(code, kop); r.end(inhoud); }, traag);
+      if (kapot && p === kapot) return stuur(503);
       if (status && (!alleenStart || p === "/index.html")) return stuur(status, { "content-type": "text/html" }, `<!doctype html><title>Foutpagina</title><h1 id="storing">${status}</h1>`);
       const f = path.join(ROOT, path.normalize(p));
       if (!f.startsWith(ROOT)){ r.writeHead(403); r.end(); return; }
@@ -110,7 +111,7 @@ function maakHulp(page, info){
     server: aan => { serverUit = !aan; },
     storing: (status, alleenStart = false) => Object.assign(nabootsen, { status, alleenStart }),
     traag: ms => { nabootsen.traag = ms; },
-    release: (versie, config) => Object.assign(nabootsen, { versie, config }),
+    release: (versie, config, kapot = "") => Object.assign(nabootsen, { versie, config, kapot }),
     /* wacht tot de service worker de pagina bedient */
     swKlaar: async () => {
       for (let i = 0; i < 30; i++){
@@ -795,6 +796,19 @@ const TESTS = [
       const proef = await t.app(() => window.VESTIGIA_CONFIG.proef);
       t.klopt(proef === "nieuw", `bij de eerste keer openen geldt nog de oude config.js (${proef})`);
       await t.wacht(2500);
+  } },
+
+  /* een release die maar half binnenkomt (één bestand faalt, dus de nieuwe service worker installeert niet): bij een
+     storing daarna moet de oude, complete app openen, niet de nieuwe pagina zonder haar bestanden. Hetzelfde voor een
+     ander bestand dat als pagina is geopend. */
+  { naam: "storing-na-halve-release", offline: true, storing: true, op: ["telefoon"], stappen: async t => {
+      await t.swKlaar();
+      t.release("209901010000", "", "/fonts/karla.woff2");
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(2500);
+      await t.page.goto(new URL("icons/app-192.png", t.page.url()).href); await t.wacht(500);
+      t.storing(503);
+      await t.page.goto(new URL("../", t.page.url()).href, { waitUntil: "load" }); await t.wacht(1500); await t.sluitPopups();
+      await t.zie("#gInput", "de oude, complete app na een halve release");
   } },
 
   /* rij 248: starten zonder internet. De melding kwam niet (‘toast is not a function’) en de app keek daarna niet meer of
