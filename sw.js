@@ -45,14 +45,21 @@ self.addEventListener("fetch", e => {
     // live zetten) kwam anders in de cache, en offline kreeg je dan die foutpagina in plaats van Vestigia.
     // rij 304: bij een storing (500 of hoger, of een 404 op de startpagina) openen we de bewaarde app. Is er niets bewaard,
     // dan zie je gewoon de foutpagina.
+    // Bewaren doen we alleen de pagina die bij deze cache hoort. Staat er al een nieuwe versie op de server, dan staan haar
+    // bestanden nog niet in deze cache; die pagina bewaart de nieuwe service worker zelf, als alles binnen is.
+    let bewaard;
     const net = fetch(e.request).then(async r => {
-      if (r.ok){ const copy = r.clone(); caches.open(VERSION).then(c => c.put("index.html", copy)); return r; }
+      if (r.ok){
+        const copy = r.clone(), lees = r.clone();
+        bewaard = lees.text().then(t => t.includes('js/app.js?v=' + STAMP + '"') && caches.open(VERSION).then(c => c.put("index.html", copy)));
+        return r;
+      }
       if (r.status >= 500 || (start && r.status === 404)) return (await caches.match("index.html")) || r;
       return r;
     });
     const traag = new Promise(res => setTimeout(res, 3000)).then(() => caches.match("index.html"));
     e.respondWith(Promise.race([net, traag.then(hit => hit || net)]).catch(() => caches.match("index.html")));
-    e.waitUntil(net.catch(() => {}));
+    e.waitUntil(net.then(() => bewaard).catch(() => {}));
     return;
   }
   e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
