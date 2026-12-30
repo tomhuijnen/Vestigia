@@ -516,7 +516,7 @@ const online = (() => {
     catch(e){
       /* kwam het antwoord de vorige keer niet aan, dan heeft dit account de naam al */
       const nu = /al een spelersnaam/i.test(e.message || "") ? await rpc("player_name", { p_id: k.id, p_key: k.key }).catch(() => null) : null;
-      const al = (e.message || "").match(/^Deze voortgang hoort al bij ‘(.+)’/);      // SQL 127: ging al op in een speler
+      const al = (e.message || "").match(/^Deze voortgang hoort al bij ‘(.+)’/);      // SQL 128: ging al op in een speler
       if (al) return { reden: "opgegaan", naam: al[1] };
       if (!nu || !zelfdeNaam(nu, name)) throw e;
     }
