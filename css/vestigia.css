@@ -3570,3 +3570,4 @@ html.nieuw .mh-bar:has(> .orgkop) .mh-title{margin-right:0 !important}
   /* de iPhone en iPad zetten bij het printen 1 px op 1 punt, dus alles een derde groter dan bedoeld: hier terug op maat */
   @supports (-webkit-touch-callout:none){ .rp-blad{zoom:.68} }
 }
+#appPop .top > .iconbtn, .sheet .top > .iconbtn{flex:none}      /* bij een lange titel blijft het kruisje rond */

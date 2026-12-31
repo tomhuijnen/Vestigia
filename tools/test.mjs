@@ -2348,6 +2348,45 @@ const TESTS = [
       stand = { mail: "a•••@voorbeeld.nl", sinds: "2027-01-19T12:00:00Z", vanaf: straks }; await t.app(() => localStorage.setItem("vestigia:mailGezien", JSON.stringify("2027-01-19T12:00:00Z")));
       await t.page.reload({ waitUntil: "load" }); await t.wacht(3000); await t.nietZie("#inNee", "melding over je eigen adres");
   } },
+  { naam: "inloggen-mailbox-kwijt", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      const A = "11111111-1111-1111-1111-111111111111", log = [], H = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+      const straks = "2027-01-27T10:00:00Z", vast = { mail: "a•••@voorbeeld.nl", sinds: "2027-01-01T10:00:00Z", vanaf: null };
+      let stand = Object.assign({ aanvraag: { mail: "x•••@voorbeeld.nl", vanaf: "2027-01-26T10:00:00Z" } }, vast);
+      await t.page.route(/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: 'window.VESTIGIA_CONFIG = { supabaseUrl: "https://proef.supabase.co", supabaseKey: "sb_publishable_x", inloggen: true };' }));
+      await t.page.route(/proef\.supabase\.co/, async r => {
+        if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: H });
+        const fn = new URL(r.request().url()).pathname.split("/").pop(), a = r.request().postDataJSON() || {}, pas = /eyJ/.test(r.request().headers().authorization || "");
+        const geef = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: H, body: JSON.stringify(d) });
+        log.push([fn, a, pas]);
+        if (["otp", "logout"].includes(fn)) return geef({});
+        if (fn === "verify") return geef({ access_token: "eyJ" + a.email });
+        if (fn === "mail_stand") return geef(stand);
+        if (fn === "mail_aanvraag"){ stand = Object.assign({ aanvraag: { mail: "n•••@voorbeeld.nl", vanaf: straks } }, vast); return geef({ ok: true, mail: "n•••@voorbeeld.nl", vanaf: straks }); }
+        if (fn === "mail_aanvraag_weg"){ stand = Object.assign({}, vast); return geef({ ok: true }); }
+        if (fn === "player_name") return geef("Speler A");
+        if (fn === "get_progress") return geef({ v: 2, dexId: {} });
+        return geef({ message: "bestaat niet" }, 404);
+      });
+      await t.app(A => localStorage.setItem("vestigia:player", JSON.stringify({ id: A, key: "a".repeat(64), name: "Speler A" })), A);
+      await t.page.reload({ waitUntil: "load" });
+      /* iemand anders vroeg een ander adres aan: melding, stoppen zonder code */
+      await t.zie("#inNee", "de melding over een aanvraag"); await t.beeld("melding");
+      await t.klik("#inNee"); await t.zie("#inUit", "uitleg na het stoppen"); await t.beeld("gestopt"); t.klopt(!stand.aanvraag, "de aanvraag loopt nog"); await t.klik("#inLater");
+      /* zelf aanvragen: code naar de nieuwe mailbox, geen code uit de oude */
+      await t.app(() => showProfiel()); await t.zie("#pfAlleen"); await t.klik("#pfMail"); await t.wacht(400); await t.beeld("ander-adres"); await t.klik("#inKwijt"); await t.wacht(400); await t.beeld("aanvragen");
+      await t.page.fill("#inMail", "nieuw@voorbeeld.nl"); await t.klik("#inStuur"); await t.zie("#inCijfers"); await t.page.fill("#inCijfers", "123456");
+      await t.zie("#pfStop", "de aanvraag in Mijn profiel"); const v = log.find(l => l[0] === "mail_aanvraag");
+      t.klopt(v && v[2] && !log.some(l => l[0] === "mail_koppel" || l[0] === "mail_vrij") && log.filter(l => l[0] === "otp").every(l => l[1].email === "nieuw@voorbeeld.nl"), "aanvragen gaat niet met één code uit de nieuwe mailbox");
+      await t.wacht(7000); await t.page.locator("#pfMailSec").scrollIntoViewIfNeeded(); await t.beeld("profiel");
+      /* je eigen aanvraag geeft geen melding, ook niet als hij ingaat; een ander apparaat meldt het dan wel */
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(3000); await t.nietZie("#inNee", "melding over je eigen aanvraag");
+      stand = { mail: "n•••@voorbeeld.nl", sinds: straks, vanaf: new Date(Date.now() + 400 * 864e5).toISOString() };
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(3000); await t.nietZie("#inNee", "melding over je eigen adres dat inging");
+      await t.app(() => localStorage.removeItem("vestigia:mailGevraagd")); await t.page.reload({ waitUntil: "load" }); await t.zie("#inNee", "melding op een ander apparaat als het adres inging"); await t.klik("#inJa");
+      /* intrekken in Mijn profiel */
+      stand = Object.assign({ aanvraag: { mail: "n•••@voorbeeld.nl", vanaf: straks } }, vast); await t.app(() => { localStorage.setItem("vestigia:mailGevraagd", JSON.stringify("2027-01-27T10:00:00Z")); localStorage.removeItem("vestigia:mailStand"); showProfiel(); });
+      await t.klik("#pfStop"); await t.wacht(600); await t.nietZie("#pfStop", "ingetrokken aanvraag"); t.klopt(!stand.aanvraag, "intrekken lukte niet");
+  } },
   { naam: "inloggen-vraag", thema: ["licht", "donker"], stappen: async t => {
       await t.page.route(/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: 'window.VESTIGIA_CONFIG = { supabaseUrl: "https://proef.supabase.co", supabaseKey: "sb_publishable_x", inloggen: true };' }));
       await t.app(() => { const A = "11111111-1111-1111-1111-111111111111"; localStorage.setItem("vestigia:player", JSON.stringify({ id: A, key: "a".repeat(64), name: "Speler A" })); localStorage.setItem("vestigia:mailStand", JSON.stringify({ id: A, mail: null })); });

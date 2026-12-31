@@ -11,7 +11,8 @@
     ["Verhuizen (188)", [["1. Oud adres: maak hier een speler en speel iets", OUD + "?verhuis=uit"], ["2. Oud adres met de balk ‘Verhuis mee’", OUD + "?verhuis=balk"],
       ["3. Oud adres, alleen nog het loket", OUD + "?verhuis=loket"], ["Nieuw adres", "https://vestigia-test.pages.dev/"]]],
     ["Inloggen met je e-mail (185)", [["1. Voeg een adres toe: Mijn profiel → Inloggen", "./"], ["2. Leeg apparaat: log in met dat adres", leegApparaat],
-      ["3. Adres staat vast (doe alsof het er 8 dagen aan hangt)", adresVast], ["4. Melding: iemand anders voegde dit adres toe", adresVreemd]]],
+      ["3. Adres staat vast (doe alsof het er 8 dagen aan hangt)", adresVast], ["4. Melding: iemand anders voegde dit adres toe, of vroeg een ander aan", adresVreemd],
+      ["5. Mailbox kwijt: na stap 3, Mijn profiel → Ander adres → Vraag een ander adres aan", "./"], ["6. Doe alsof die aanvraag 7 dagen geleden was", aanvraagOud]]],
     ["Organisaties (190)", [["1. Manager van een adviesbureau (8 spelers)", nep("Nep-Merel")], ["2. Gewone speler bij dat bureau", nep("Nep-Otter")], ["3. Manager van een school, stand Rustig (3 spelers)", nep("Nep-Adder")],
       ["4. Nieuwe collega: open een uitnodiging van de manager", nodig("manager")], ["5. Nieuwe collega: open de link van een collega (manager keurt goed)", nodig("collega")],
       ["Gevuld voorbeeld met 12 spelers", "?uiterlijk=nieuw&org=demo&ga=organisatie"]]],
@@ -29,7 +30,11 @@
     var p = online.player(); if (!p){ alert("Doe eerst stap 1."); return; }
     online.rpc("test_mail_vast", { p_id: p.id, p_key: p.key }).then(function(){ location.href = "./"; }, function(){ alert("Dat lukte niet. Heb je internet?"); });
   }
-  function adresVreemd(){ localStorage.removeItem("vestigia:mailGezien"); location.href = "./"; }
+  function aanvraagOud(){
+    var p = online.player(); if (!p){ alert("Doe eerst stap 1."); return; }
+    online.rpc("test_aanvraag_oud", { p_id: p.id, p_key: p.key }).then(function(ja){ if (ja) location.href = "./"; else alert("Er loopt geen aanvraag. Doe eerst stap 5."); }, function(){ alert("Dat lukte niet. Heb je internet?"); });
+  }
+  function adresVreemd(){ localStorage.removeItem("vestigia:mailGezien"); localStorage.removeItem("vestigia:mailGevraagd"); location.href = "./"; }
   /* een bestaande speler die op 1 januari voor het eerst opent: niets gezien van de Wrapped of Vesti */
   function januari(){
     opzij();
