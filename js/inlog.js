@@ -10,13 +10,15 @@
    - De vraag om een adres staat als blokje in de uitslag van de dagcasus: vanaf 3 dagcasussen, hooguit 3 keer, minstens 14 dagen
      ertussen, op al je apparaten samen (Tom, 24 december 2026).
    - Een adres staat na 7 dagen vast (30 december 2026). Daarna kan het alleen weg of anders met een code uit de huidige mailbox. In de
-     eerste 7 dagen kun je andere apparaten nog niet uitloggen, en melden je andere apparaten dat er een adres bij kwam. */
+     eerste 7 dagen kun je andere apparaten nog niet uitloggen, en melden je andere apparaten dat er een adres bij kwam.
+   - Kun je niet meer bij je oude mailbox (31 december 2026)? Dan vraag je met een code uit de nieuwe mailbox een ander adres aan. Na
+     7 dagen vervangt het je oude adres. Al je apparaten melden de aanvraag en kunnen hem stoppen. */
 "use strict";
 
 const Inlog = (() => {
   const CFG = window.VESTIGIA_CONFIG || {}, aan = !!CFG.inloggen && online.enabled, test = !!CFG.test;
   const K = { stand: "vestigia:mailStand", vraag: "vestigia:mailVraag", later: "vestigia:mailLater", uit: "vestigia:inlogUit",
-    gezien: "vestigia:mailGezien" };      // het adres dat je op dít apparaat kent (tijd van koppelen); bewust niet gelijk met je andere apparaten;
+    gezien: "vestigia:mailGezien", gevraagd: "vestigia:mailGevraagd" };      // het adres dat je op dít apparaat kent (tijd van koppelen); bewust niet gelijk met je andere apparaten
   const lees = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
   const zet = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
   const sleutel = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), x => x.toString(16).padStart(2, "0")).join("");
@@ -47,7 +49,7 @@ const Inlog = (() => {
   /* ---------- hoort er al een adres bij dit account? ---------- */
   const stand = () => { const s = lees(K.stand), p = online.player(); return s && p && s.id === p.id ? s : null; };
   const vast = s => !s.vanaf || new Date(s.vanaf) <= new Date();      // de server beslist; dit bepaalt alleen wat we laten zien
-  const bewaar = (id, r) => zet(K.stand, { id, mail: r.mail || null, sinds: r.sinds || null, vanaf: r.vanaf || null });
+  const bewaar = (id, r) => zet(K.stand, { id, mail: r.mail || null, sinds: r.sinds || null, vanaf: r.vanaf || null, aanvraag: r.aanvraag || null });
   /* eigen: je bewees net op dit apparaat dat je bij de mailbox kunt, dus daar hoeft geen melding over */
   async function haalStand(eigen){
     const p = online.player(); if (!aan || !p) return;
@@ -63,6 +65,7 @@ const Inlog = (() => {
     return `<h3 id="pfMailH">Inloggen</h3>
       ${!s ? `<p class="fine">Deze gegevens laden zodra je internet hebt.</p>`
         : s.mail ? `<p>Je logt in met <b class="inmail">${esc(s.mail)}</b>.</p>
+          ${s.aanvraag ? `<p>Vanaf ${dagTekst(s.aanvraag.vanaf)} log je in met <b class="inmail">${esc(s.aanvraag.mail)}</b>. <button class="linklike" id="pfStop" type="button">Trek aanvraag in</button></p>` : ""}
           <p class="fine">Op een ander apparaat kies je ‘Log in met je e-mail’. Je krijgt dan een code in je mail.</p>
           <div class="actions"><button class="btn line" id="pfMail" type="button" aria-haspopup="dialog">Ander adres</button><button class="linklike" id="pfMailWeg" type="button" aria-haspopup="dialog">Adres weghalen</button></div>
           <p class="fine">Telefoon kwijt, of kent iemand je spelerscode? ${vast(s) ? `<button class="linklike" id="pfAlleen" type="button" aria-haspopup="dialog">Log andere apparaten uit</button>` : `Andere apparaten uitloggen kan vanaf ${dagTekst(s.vanaf)}.`}</p>`
@@ -75,6 +78,11 @@ const Inlog = (() => {
     if (!stand()) haalStand();                             // net een ander account op dit apparaat
     if ($("pfMail")) $("pfMail").onclick = () => { const s = stand(); vraagMail(s && s.mail && vast(s) ? "wissel" : "koppel"); };
     if ($("pfMailWeg")) $("pfMailWeg").onclick = weghalen;
+    if ($("pfStop")) $("pfStop").onclick = async () => {
+      const k = $("pfStop"); k.disabled = true;
+      try { await stopAanvraag(); toast("Je aanvraag is ingetrokken. Je adres blijft zoals het was."); }
+      catch(e){ if (k.isConnected) k.disabled = false; toast(fout(e, "Dat lukte niet. Probeer het opnieuw.")); }
+    };
     if ($("pfAlleen")) $("pfAlleen").onclick = () => vraagMail("alleen");
   }
   function teken(){ if ($("pfMailSec")){ $("pfMailSec").innerHTML = binnen(); bind(); } }
@@ -88,8 +96,8 @@ const Inlog = (() => {
   let bewijs = null;                                     // { pas, tot }: net gecontroleerd, maar er was nog geen account
 
   /* doel: "koppel" = adres aan dit account hangen, "login" = hier verder spelen als het account bij dit adres,
-     "alleen" = alle andere apparaten uitloggen, "wissel" en "weg" = eerst een code uit de huidige mailbox, dan een ander adres of geen */
-  const TITEL = { koppel: "Je e-mailadres", login: "Log in met je e-mail", alleen: "Log andere apparaten uit", wissel: "Eerst je huidige adres", weg: "Adres weghalen?" };
+     "aanvraag" = een ander adres, zonder de oude mailbox, na 7 dagen; "alleen" = alle andere apparaten uitloggen, "wissel" en "weg" = eerst een code uit de huidige mailbox, dan een ander adres of geen */
+  const TITEL = { koppel: "Je e-mailadres", login: "Log in met je e-mail", alleen: "Log andere apparaten uit", wissel: "Eerst je huidige adres", weg: "Adres weghalen?", aanvraag: "Ander adres aanvragen" };
   const HUIDIG = ["alleen", "wissel", "weg"];            // hier vul je het adres in dat al bij je account hoort
   const huidig = () => { const s = stand(); return s && s.mail ? ` (<b class="inmail">${esc(s.mail)}</b>)` : ""; };
   const losseVoortgang = () => !online.player() && (!!online.koppeling() || Object.keys(store.get().dex || {}).length > 0);
@@ -98,17 +106,20 @@ const Inlog = (() => {
     toon(kop(TITEL[doel]) + `
       <p>${koppel ? "We sturen je een code om te controleren of het adres van jou is. Kies een adres waar je bij blijft kunnen, liever niet je werkmail."
         : doel === "wissel" ? `Je krijgt eerst een code op je huidige adres${huidig()}. Daarna vul je je nieuwe adres in. Zo kan niemand anders je adres veranderen.`
+        : doel === "aanvraag" ? `Vul je nieuwe adres in. We sturen daar een code heen. Na 7 dagen vervangt het je oude adres${huidig()}.`
         : doel === "weg" ? `We sturen een code naar je huidige adres${huidig()}. Daarna wissen we het meteen. Je speelt gewoon verder op al je apparaten, maar inloggen met een code uit je mail kan dan niet meer.`
         : doel === "alleen" ? "Alleen dit apparaat blijft ingelogd. Je oude spelerscode en koppelcodes werken daarna niet meer. Op je andere apparaten log je opnieuw in met een code uit je mail."
         : "Vul het adres in dat je in Mijn profiel hebt toegevoegd. Je krijgt een code in je mail."}</p>
       ${doel === "alleen" ? `<p class="fine">Speelde je op een ander apparaat zonder internet? Open Vestigia daar eerst met internet, anders gaan die laatste spellen verloren.</p>` : ""}
       ${doel === "login" && losseVoortgang() ? `<p class="fine">Wat je hier zonder naam speelde, komt bij het account waarop je inlogt.</p>` : ""}
-      ${test ? `<div class="aplet"><b>Testversie:</b> ${HUIDIG.includes(doel) ? "vul het adres in waarmee je testspeler inlogt en tik op ‘Stuur code’. De code staat dan op het volgende scherm." : koppel ? "vul een verzonnen adres in, bijvoorbeeld test@test.nl, en tik op ‘Stuur code’. De code staat dan op het volgende scherm." : "vul het adres in dat je eerst bij je testspeler hebt toegevoegd (Mijn profiel → Inloggen) en tik op ‘Stuur code’. De code staat dan op het volgende scherm."}</div>` : ""}
-      <form id="inForm" novalidate><label class="flab" for="inMail">${doel === "wissel" || doel === "weg" ? "Je huidige e-mailadres" : "E-mailadres"}</label>
+      ${test ? `<div class="aplet"><b>Testversie:</b> ${HUIDIG.includes(doel) ? "vul het adres in waarmee je testspeler inlogt en tik op ‘Stuur code’. De code staat dan op het volgende scherm." : koppel || doel === "aanvraag" ? "vul een verzonnen adres in, bijvoorbeeld test@test.nl, en tik op ‘Stuur code’. De code staat dan op het volgende scherm." : "vul het adres in dat je eerst bij je testspeler hebt toegevoegd (Mijn profiel → Inloggen) en tik op ‘Stuur code’. De code staat dan op het volgende scherm."}</div>` : ""}
+      <form id="inForm" novalidate><label class="flab" for="inMail">${doel === "wissel" || doel === "weg" ? "Je huidige e-mailadres" : doel === "aanvraag" ? "Je nieuwe e-mailadres" : "E-mailadres"}</label>
         <div class="row2"><input id="inMail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(mail || "")}"><button class="btn" id="inStuur" type="submit">Stuur code</button></div></form>
       <span class="msg" id="inMsg" aria-live="polite"></span>
-      <p class="fine">${doel === "alleen" ? "Ter controle vragen we om het adres waarmee je inlogt." : HUIDIG.includes(doel) ? "Kun je niet meer bij dit adres? Je apparaten blijven gewoon ingelogd." : koppel ? "We gebruiken je adres alleen om je te laten inloggen. Andere spelers zien het niet." : `Nog geen adres toegevoegd? Gebruik dan een koppelcode van je andere apparaat. <button class="linklike" id="inCode" type="button">Ik heb een koppelcode</button>`}</p>`);
+      <p class="fine">${doel === "alleen" ? "Ter controle vragen we om het adres waarmee je inlogt." : doel === "aanvraag" ? "Al je apparaten krijgen een melding en kunnen de aanvraag stoppen. Zo kan niemand dit ongemerkt doen."
+        : doel === "wissel" ? `Kun je niet meer bij dit adres? <button class="linklike" id="inKwijt" type="button">Vraag een ander adres aan</button>` : doel === "weg" ? "Kun je niet meer bij dit adres? Kies dan in Mijn profiel ‘Ander adres’." : koppel ? "We gebruiken je adres alleen om je te laten inloggen. Andere spelers zien het niet." : `Nog geen adres toegevoegd? Gebruik dan een koppelcode van je andere apparaat. <button class="linklike" id="inCode" type="button">Ik heb een koppelcode</button>`}</p>`);
     if ($("inCode")) $("inCode").onclick = () => Apparaat.invoer();
+    if ($("inKwijt")) $("inKwijt").onclick = () => vraagMail("aanvraag");
     $("inForm").onsubmit = async e => {
       e.preventDefault();
       const m = $("inMail").value.trim().toLowerCase(), knop = $("inStuur");
@@ -124,7 +135,7 @@ const Inlog = (() => {
       <p>${testcode ? "In de echte app gaat er nu een code van 6 cijfers naar" : "We stuurden een code van 6 cijfers naar"} <b class="inmail">${esc(mail)}</b>.</p>
       ${testcode ? `<div class="aplet" id="inTest"><b>Testversie, geen mail.</b> Je code is <b>${esc(testcode)}</b>.</div>` : ""}
       <form id="inForm" novalidate><label class="flab" for="inCijfers">Code</label>
-        <div class="row2"><input id="inCijfers" class="apin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456"><button class="btn" id="inGo" type="submit">${{ koppel: "Voeg toe", alleen: "Log uit", wissel: "Verder", weg: "Haal weg" }[doel] || "Log in"}</button></div></form>
+        <div class="row2"><input id="inCijfers" class="apin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456"><button class="btn" id="inGo" type="submit">${{ koppel: "Voeg toe", alleen: "Log uit", wissel: "Verder", weg: "Haal weg", aanvraag: "Vraag aan" }[doel] || "Log in"}</button></div></form>
       <span class="msg" id="inMsg" aria-live="polite"></span>
       <p class="fine">Geen mail? Kijk ook bij ongewenste e-mail. <button class="linklike" id="inNog" type="button" disabled>Stuur een nieuwe code</button> · <button class="linklike" id="inAnder" type="button">Ander adres</button></p>`);
     $("inAnder").onclick = () => vraagMail(doel, mail);
@@ -149,7 +160,7 @@ const Inlog = (() => {
       try {
         const pas = await bevestig(mail, code);
         if (!pas){ if (knop.isConnected){ $("inMsg").textContent = "Deze code klopt niet of is verlopen. Kijk nog eens, of vraag een nieuwe."; inp.select(); } }
-        else await (doel === "koppel" ? hang(mail, pas) : doel === "alleen" ? alleenHier(mail, pas) : doel === "wissel" ? magWisselen(pas) : doel === "weg" ? los(pas) : log(mail, pas));
+        else await (doel === "koppel" ? hang(mail, pas) : doel === "alleen" ? alleenHier(mail, pas) : doel === "wissel" ? magWisselen(pas) : doel === "weg" ? los(pas) : doel === "aanvraag" ? vraagAan(mail, pas) : log(mail, pas));
       } catch(x){ if (knop.isConnected) $("inMsg").textContent = fout(x, x.status === 400 ? x.message : "Dat lukte niet. Probeer het opnieuw."); }
       bezig = false; if (knop.isConnected) knop.disabled = false;
     };
@@ -173,6 +184,22 @@ const Inlog = (() => {
     if (!r || !r.ok) throw new Error("fout");
     vrij = { id: p.id, k, tot: Date.now() + 14 * 60000 }; vraagMail("koppel");
   }
+  /* de oude mailbox kwijt: het nieuwe adres gaat na 7 dagen in (mail_aanvraag). Het tijdstip van ingaan is ook het merkteken voor meldingen */
+  async function vraagAan(mail, pas){
+    const p = online.player(), r = await roep("mail_aanvraag", { p_id: p.id, p_key: p.key }, pas);
+    if (r && r.reden === "direct") return hang(mail, pas);
+    if (r && r.reden === "bezet") return kies(mail, pas, r, "aanvraag");
+    klaarMet(pas);
+    if (r && r.reden === "zelfde"){ vraagMail("aanvraag"); $("inMsg").textContent = "Dit is je huidige adres. Vul je nieuwe adres in."; return; }
+    if (!r || !r.ok) throw new Error("fout");
+    zet(K.gevraagd, r.vanaf); sluit(); haalStand(); toast(`Aangevraagd. Je nieuwe adres gaat in op ${dagTekst(r.vanaf)}.`, { duur: 6000 });
+  }
+  /* 'geen' = al gestopt of net ingegaan; de stand laat zien welke van de twee */
+  async function stopAanvraag(){
+    const p = online.player(), r = await online.rpc("mail_aanvraag_weg", { p_id: p.id, p_key: p.key });
+    await haalStand();
+    if (!r || !(r.ok || r.reden === "geen")) throw new Error("fout");
+  }
   /* het adres aan dit account hangen */
   async function hang(mail, pas){
     const p = online.player(); if (!p) return log(mail, pas);
@@ -193,7 +220,7 @@ const Inlog = (() => {
         <button class="apkeusknop" id="inAls" type="button"><b>Speel hier verder als ${esc(r.ander.naam)}</b><small>${esc(r.jij.naam)} blijft bewaard. Je kunt terug via Mijn profiel.</small></button>
         <button class="apkeusknop" id="inHoud" type="button"><b>Blijf ${esc(r.jij.naam)}</b><small>${koppelen ? "Kies een ander adres: één adres past bij één account." : "Er verandert niets."}</small></button></div>
       <span class="msg" id="inMsg" aria-live="polite"></span>`);
-    $("inHoud").onclick = () => koppelen ? vraagMail("koppel") : (klaarMet(pas), sluit());
+    $("inHoud").onclick = () => koppelen ? vraagMail(koppelen === true ? "koppel" : koppelen) : (klaarMet(pas), sluit());
     $("inAls").onclick = async () => {
       const k = $("inAls"); k.disabled = true; $("inMsg").textContent = "Even geduld…";
       try { await log(mail, pas, true); }
@@ -296,10 +323,24 @@ const Inlog = (() => {
   async function kanMelden(){
     if (!aan || !online.player()) return false;
     await haalStand();
-    const s = stand(); return !!(s && s.mail && !vast(s) && lees(K.gezien) !== s.sinds);
+    const s = stand(); return !!(s && s.mail && (nieuweAanvraag(s) || !vast(s) && lees(K.gezien) !== s.sinds && lees(K.gevraagd) !== s.sinds));
+  }
+  const nieuweAanvraag = s => !!s.aanvraag && lees(K.gevraagd) !== s.aanvraag.vanaf;
+  function meldAanvraag(s){
+    toon(kop("Er is een ander e-mailadres aangevraagd") + `<p>Op ${dagTekst(s.aanvraag.vanaf)} vervangt <b class="inmail">${esc(s.aanvraag.mail)}</b> je huidige adres${huidig()}. Was jij dat?</p>
+      <span class="msg" id="inMsg" aria-live="polite"></span>
+      <div class="actions"><button class="btn" id="inJa" type="button">Ja, dat was ik</button><button class="btn line" id="inNee" type="button">Nee, houd het tegen</button></div>`);
+    $("inJa").onclick = () => { zet(K.gevraagd, s.aanvraag.vanaf); sluit(); };
+    $("inNee").onclick = () => probeer($("inNee"), async () => {
+      await stopAanvraag();
+      const n = stand(); if (n && n.sinds === s.aanvraag.vanaf) return meldAdres();      // net ingegaan: dan dat adres weghalen
+      toon(kop("De aanvraag is gestopt") + `<p>Iemand anders kent waarschijnlijk je spelerscode. Log nu je andere apparaten uit, dan werkt die code niet meer. Je krijgt daarvoor een code op je eigen adres${huidig()}.</p>
+        <div class="actions"><button class="btn" id="inUit" type="button">Log andere apparaten uit</button><button class="btn line" id="inLater" type="button">Later</button></div>`);
+      $("inUit").onclick = () => vraagMail("alleen"); $("inLater").onclick = sluit;
+    });
   }
   function meldAdres(){
-    const s = stand();
+    const s = stand(); if (nieuweAanvraag(s)) return meldAanvraag(s);
     toon(kop("Er is een e-mailadres toegevoegd") + `<p>Op een ander apparaat is <b class="inmail">${esc(s.mail)}</b> aan je account toegevoegd. Wie bij dat adres kan, kan als jou inloggen. Was jij dat?</p>
       <span class="msg" id="inMsg" aria-live="polite"></span>
       <div class="actions"><button class="btn" id="inJa" type="button">Ja, dat was ik</button><button class="btn line" id="inNee" type="button">Nee, haal het weg</button></div>`);
