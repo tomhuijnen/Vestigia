@@ -1896,6 +1896,24 @@ const TESTS = [
         t.klopt(k.tekst === tekst && k.rijen === aantal && k.podium === (aantal >= 3) && k.onder && k.past, `${aantal} spelers, ${r}: ${JSON.stringify(k)}`);
       }
   } },
+  /* ‘Altijd’ staat ook in een league, naast ‘Deze maand’, en telt daar vanaf het begin */
+  { naam: "league-altijd", url: "?uiterlijk=nieuw", datum: "2027-01-08T12:00:00", thema: ["licht", "donker"], stappen: async t => {
+      const vraag = [], kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, r => { const u = r.request().url(); let uit = [];
+        if (/league_board/.test(u)){ const b = JSON.parse(r.request().postData() || "{}"); vraag.push(b.p_from);
+          uit = Array.from({ length: 5 }, (_, i) => ({ name: "Speler " + (i + 1), points: (b.p_from === 0 ? 90 : 9) - i, won: 1, played: 2 })); }
+        return r.fulfill({ status: 200, contentType: "application/json", headers: kop, body: JSON.stringify(uit) }); });
+      await t.app(() => { localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-0000-0000-000000000001", key: "k", name: "Speler 2" }));
+        League.cached = () => [{ id: "L1", name: "Veldploeg", members: 5 }]; });
+      await t.tab("rank"); await t.sluitPopups();
+      await t.app(() => online.setMode("all", "L1")); await t.wacht(900);
+      const k = await t.app(() => { const b = [...document.querySelectorAll("#rankTabs .chipbtn")];
+        return { tabs: b.map(x => x.dataset.r).join(), aan: b.filter(x => x.getAttribute("aria-pressed") === "true").map(x => x.dataset.r).join(), past: b.every(x => { const r = x.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && x.scrollWidth <= x.clientWidth + 1; }),
+          regel: $("rankRule").textContent, punten: (document.querySelector("#rankList .pts") || {}).textContent || "", rijen: document.querySelectorAll("#rankList li[data-n]").length }; });
+      t.klopt(k.tabs === "day,week,month,all" && k.aan === "all" && k.past, "tabbladen in een league: " + JSON.stringify(k));
+      t.klopt(vraag.includes(0) && k.rijen === 5 && /^90/.test(k.punten), "Altijd telt in een league vanaf het begin: " + JSON.stringify({ vraag, k }));
+      t.klopt(/lid werd/.test(k.regel) && !/sinds de start/.test(k.regel), "uitleg spreekt zichzelf niet tegen: " + k.regel);
+  } },
   /* rij 249 (Tom, 22 dec): Vesti nooit in beeld vóór de Wrapped waarin hij zich voorstelt, ook niet tussen 8 en 15 januari */
   { naam: "vesti-wacht-op-wrapped", op: ["telefoon"], datum: "2027-01-09T12:00:00", stappen: async t => {
       const aan = () => t.app(() => Vesti.aan());
