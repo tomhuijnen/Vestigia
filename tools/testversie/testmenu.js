@@ -17,6 +17,7 @@
     ["Organisaties (190)", [["1. Manager van een adviesbureau (8 spelers)", nep("Nep-Merel")], ["2. Gewone speler bij dat bureau", nep("Nep-Otter")], ["3. Manager van een school, stand Rustig (3 spelers)", nep("Nep-Adder")],
       ["4. Nieuwe collega: open een uitnodiging van de manager", nodig("manager")], ["5. Nieuwe collega: open de link van een collega (manager keurt goed)", nodig("collega")],
       ["Gevuld voorbeeld met 12 spelers", "?uiterlijk=nieuw&org=demo&ga=organisatie"]]],
+    ["Storing en instellingen (304)", [["Storing nabootsen (10 minuten)", storingAan], ["Hoe vaak is een storing opgevangen?", storingTel], ["Storing uit", storingUit], ["Welke versie draait nu?", welke]]],
     ["Overig", [["Gewoon spelen", "./"]]]
   ];
   function ga(q){ location.href = q === "./" || /^https:/.test(q) ? q : "./" + q; }
@@ -67,6 +68,22 @@
   function terug(){
     var o = JSON.parse(localStorage.getItem(BEWAARD) || "{}");
     localStorage.clear(); sessionStorage.clear(); Object.keys(o).forEach(function(k){ localStorage.setItem(k, o[k]); }); ga("./");
+  }
+  /* rij 304: de service worker van de testversie (tools/testversie.mjs) kijkt in deze cache */
+  function storingAan(){
+    if (!navigator.serviceWorker || !navigator.serviceWorker.controller){ alert("De app is nog niet bewaard. Sluit hem, open hem opnieuw en probeer het nog eens."); return; }
+    caches.delete("vestigia-test-storing").then(function(){ return caches.open("vestigia-test-storing"); })
+      .then(function(c){ return c.put("/__storing-tot", new Response(String(Date.now() + 600000))); })
+      .then(function(){ alert("Storing staat 10 minuten aan. Sluit de app helemaal en open hem opnieuw."); dicht(); });
+  }
+  function storingTel(){
+    caches.match("/__storing-geteld").then(function(r){ return r ? r.text() : "0"; }).then(function(n){ alert("Storing opgevangen: " + n + " keer."); });
+  }
+  function storingUit(){ caches.delete("vestigia-test-storing").then(function(){ alert("Storing staat uit."); }); }
+  function welke(){
+    var tijd = function(v){ return v ? v.slice(6, 8) + "-" + v.slice(4, 6) + " om " + v.slice(8, 10) + ":" + v.slice(10, 12) : "onbekend (oud)"; };
+    var app = document.querySelector('script[src^="js/app.js"]');
+    alert("App: " + tijd(app && app.src.split("?v=")[1]) + "\nInstellingen: " + tijd(window.VESTIGIA_CONFIG.versie));
   }
   function menu(){
     if (document.getElementById("testmenu")) return dicht();

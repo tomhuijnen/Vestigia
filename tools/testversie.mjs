@@ -26,7 +26,7 @@ for (const f of APP_BESTANDEN) fs.cpSync(path.join(ROOT, f), uit(f), { recursive
 /* het testmenu krijgt net als de scripts het versienummer mee: anders toont een telefoon het oude menu tot je op ‘Vernieuwen’ tikt */
 const STAMP = fs.readFileSync(uit("sw.js"), "utf8").match(/"vestigia-(\d+)"/)[1];
 fs.writeFileSync(uit("config.js"), `/* TESTVERSIE: praat met de testdatabase, niet met de echte. */
-window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true, inloggen: true, organisatie: true,
+window.VESTIGIA_CONFIG = { versie: "${STAMP}", supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true, inloggen: true, organisatie: true,
   /* robotcontrole met de openbare testsleutels van Cloudflare: gaat vanzelf goed, tenzij je in het testmenu iets anders koos. Komt er geen mail, dan keurt ook niemand het bewijs */
   captcha: { klik: "3x00000000000000000000FF", fout: "2x00000000000000000000AB" }[localStorage.getItem("vestigia:robotProef")] || "1x00000000000000000000AA",
   /* rij 188: dezelfde testversie staat op twee adressen, zodat het verhuizen echt te proberen is (zie testversie.yml) */
@@ -58,6 +58,18 @@ html.nieuw.nw-typt .layout:not(.afgerond){padding-top:calc(26px + env(safe-area-
 <script src="config.js?v=${STAMP}"></script>`);
 fs.copyFileSync(path.join(ROOT, "tools/testversie/testmenu.js"), uit("testmenu.js"));
 vervang("sw.js", '"config.js", ', '"config.js", "testmenu.js", ');   // in ASSETS, dus met hetzelfde versienummer
+/* rij 304: een storing kun je op een echt toestel niet opwekken. Alleen in de testversie doet de service worker op verzoek
+   (testmenu, 10 minuten) alsof de website een 503 geeft; wat sw.js daarna doet, is de echte code. */
+vervang("sw.js", "const net = fetch(e.request).then(", "const net = testNet(e.request).then(");
+fs.appendFileSync(uit("sw.js"), `
+async function testNet(req){
+  const c = await caches.open("vestigia-test-storing"), tot = await c.match("/__storing-tot");
+  if (!tot || Date.now() > Number(await tot.text())) return fetch(req);
+  const n = await c.match("/__storing-geteld");
+  await c.put("/__storing-geteld", new Response(String(1 + (n ? Number(await n.text()) : 0))));
+  return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font:18px system-ui;padding:24px"><h1>Foutpagina (nagebootst)</h1><p>Zie je dit, dan opende de bewaarde app niet.</p><button style="font:inherit;padding:12px" onclick="caches.delete(\\\'vestigia-test-storing\\\').then(function(){location.reload()})">Storing uit</button>', { status: 503, headers: { "content-type": "text/html; charset=utf-8" } });
+}
+`);
 /* vooruitkijken (Tom, 22 dec): wat in januari 2027 vanzelf aangaat, staat hier al aan. De echte datums blijven in de app zelf staan. */
 vervang("index.html", '>="2027-01-01")n=true}', '>="2026-12-01")n=true}');
 /* Vesti niet eerder aanzetten: hij komt na de Wrapped, net als op 1 januari (Tom, 22 dec: anders is de volgorde verkeerd) */
