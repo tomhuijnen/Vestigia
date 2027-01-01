@@ -2190,7 +2190,7 @@ const TESTS = [
         window.turnstile = { remove: () => { __robot.weg++; }, render: (el, o) => { const s = __robot.stand, t = "bewijs" + (++__robot.n); __robot.o = o;
           if (s === "goed") setTimeout(() => o.callback(t), 30);
           if (s === "fout") setTimeout(() => o["error-callback"]("300010"), 30);
-          if (s === "klik") setTimeout(() => { o["before-interactive-callback"](); el.innerHTML = '<button id="vakje" type="button" style="width:100%;height:65px">Ik ben een mens</button>'; el.firstChild.onclick = () => { el.innerHTML = ""; o.callback(t); }; }, 30);
+          if (s === "klik") setTimeout(() => { o["before-interactive-callback"](); el.innerHTML = '<button id="vakje" type="button" style="width:100%;height:65px">Ik ben geen robot</button>'; el.firstChild.onclick = () => { el.innerHTML = ""; o.callback(t); }; }, 30);
           return "w" + __robot.n; } };` }); });
       await t.page.route(/proef\.supabase\.co/, async r => {
         if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: H });
@@ -2204,7 +2204,7 @@ const TESTS = [
       await t.app(A => localStorage.setItem("vestigia:player", JSON.stringify({ id: A, key: "a".repeat(64), name: "Speler A" })), A);
       await t.page.reload({ waitUntil: "load" }); await t.wacht(1500); await t.sluitPopups(); await t.app(() => showProfiel()); await t.klik("#pfMail"); await t.page.fill("#inMail", "a@voorbeeld.nl");
       t.klopt(geladen === 0, "het script van Cloudflare laadt al vóór ‘Stuur code’");
-      const mislukt = async wat => { await t.klik("#inStuur"); await t.page.waitForFunction(() => /mens bent/.test(document.querySelector("#inMsg").textContent), null, { timeout: 5000 }); t.klopt(await t.app(() => !document.querySelector("#inStuur").disabled), wat + ": opnieuw proberen kan niet"); };
+      const mislukt = async wat => { await t.klik("#inStuur"); await t.page.waitForFunction(() => /geen robot bent/.test(document.querySelector("#inMsg").textContent), null, { timeout: 5000 }); t.klopt(await t.app(() => !document.querySelector("#inStuur").disabled), wat + ": opnieuw proberen kan niet"); };
       await mislukt("script geblokkeerd"); dicht = false;
       await t.klik("#inStuur"); await t.zie("#inCijfers", "het codescherm na de controle");      // dezelfde speler, zonder te verversen
       t.klopt(geladen === 2 && otp.length === 1 && otp[0].gotrue_meta_security.captcha_token === "bewijs1", "de code is gevraagd zonder bewijs: " + JSON.stringify(otp));
