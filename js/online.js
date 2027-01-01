@@ -278,13 +278,12 @@ const online = (() => {
     month: "Punten uit de dagcasussen van deze maand (vanaf de 1e). Oefenen telt niet mee."
   };
   /* update 87 + 119: tot vr 1 januari 2027 Vandaag · Deze week · Altijd. Daarna komt 'Deze maand' erbij en blijft
-     'Altijd' staan (Tom, 28 november), maar alleen in de ranglijst van iedereen; in een league Vandaag · Deze week ·
-     Deze maand. Kom je vanaf 'Altijd' in een league, dan zie je 'Deze maand'. */
+     'Altijd' staan, in de ranglijst van iedereen en in elke league. */
   const RANK_LABEL = { day: "Vandaag", week: `<span class="rt-deze">Deze </span>week`, month: `<span class="rt-deze">Deze </span>maand`, all: "Altijd" };
-  function rankTabsVoor(lg){ return !maandAan() ? ["day", "week", "all"] : lg ? ["day", "week", "month"] : ["day", "week", "month", "all"]; }
-  function tabDrie(lg){
-    const tabs = rankTabsVoor(lg), box = $("rankTabs");
-    if (!tabs.includes(rankMode)) rankMode = rankMode === "all" || rankMode === "month" ? (tabs.includes("month") ? "month" : "all") : "week";
+  function rankTabsVoor(){ return maandAan() ? ["day", "week", "month", "all"] : ["day", "week", "all"]; }
+  function tabDrie(){
+    const tabs = rankTabsVoor(), box = $("rankTabs");
+    if (!tabs.includes(rankMode)) rankMode = rankMode === "month" ? "all" : "week";
     if (box.dataset.tabs !== tabs.join()){
       box.dataset.tabs = tabs.join(); box.dataset.n = tabs.length;
       box.innerHTML = tabs.map(r => `<button class="chipbtn" data-r="${r}" aria-pressed="false">${RANK_LABEL[r]}</button>`).join("");
@@ -300,10 +299,10 @@ const online = (() => {
     if (!RANK_RULE[rankMode]) rankMode = "week";     // oude links naar de Streeplijst komen bij Deze week uit
     renderPlayerBox(); renderScope();
     const list = $("rankList"), lg = scope && League.cached().find(l => l.id === scope);
-    tabDrie(lg);
+    tabDrie();
     $("rankTabs").querySelectorAll(".chipbtn").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === rankMode));
     $("rankRule").textContent = lg
-      ? `Alleen de ${lg.members} ${+lg.members === 1 ? "lid" : "leden"} van ${lg.name}. Iedereen telt mee vanaf de dag dat hij of zij lid werd. ` + RANK_RULE[rankMode]
+      ? `Alleen de ${lg.members} ${+lg.members === 1 ? "lid" : "leden"} van ${lg.name}. Iedereen telt mee vanaf de dag dat hij of zij lid werd. ` + (rankMode === "all" ? "Alle punten uit de dagcasussen tot nu toe. Oefenen telt niet mee." : RANK_RULE[rankMode])
       : RANK_RULE[rankMode];
     /* de klassen gaan eraf, anders staat een melding achter de heuvel van de vorige lijst; podium() zet hem terug */
     const melding = h => { list.classList.remove("nw-podium", "met-av", "met-vl", "laadt"); list.removeAttribute("aria-busy"); list.innerHTML = h; };
