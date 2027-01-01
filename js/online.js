@@ -18,6 +18,15 @@ const online = (() => {
      moet hier zijn spelerscode plakken in plaats van opnieuw een naam te kiezen (anders: 'naam bezet' of een tweede account). */
   const appApart = () => /iPhone|iPad|iPod/.test(navigator.userAgent) && (navigator.standalone === true ||
     (window.matchMedia && matchMedia("(display-mode: standalone)").matches));
+  const MET_ANTWOORD = ["get_progress", "submit_games", "submit_result"];
+  /* rij 334: een serverfout bij het opslaan melden we één keer per sessie, zonder de tekst van de server (daarin kan iets
+     van de speler staan). Geen internet (status 0) is geen melding. */
+  let storingGemeld = false;
+  function meldStoring(fn, e){
+    if (!e || !(e.status >= 500) || storingGemeld || typeof window.__bewaarFout !== "function") return;
+    storingGemeld = true;
+    window.__bewaarFout(fn + " " + (e.leeg ? "leeg antwoord" : e.status), "syncNu");
+  }
   async function rpc(fn, args, pas){                 // pas: het inlogbewijs van js/inlog.js (rij 185)
     if (navigator.onLine === false){ Veld.zet(true); throw Object.assign(new Error("Geen internet"), { status: 0, offline: true }); }
     /* in het veld is het netwerk vaak traag of half: na 10 seconden geven we het op in plaats van te blijven hangen */
@@ -33,9 +42,14 @@ const online = (() => {
     } catch(e){ Veld.mislukt(); throw Object.assign(new Error("Geen verbinding"), { status: 0, offline: true }); }
     finally { if (tijd) clearTimeout(tijd); }
     Veld.zet(false);
-    const txt = await r.text(); let data = null;
-    try { data = txt ? JSON.parse(txt) : null; } catch(e){}
+    const txt = await r.text(); let data = null, onleesbaar = false;
+    try { data = txt ? JSON.parse(txt) : null; } catch(e){ onleesbaar = true; }
     if (!r.ok) throw Object.assign(new Error((data && data.message) || r.statusText), { status: r.status });
+    /* rij 334: ‘goed’ met iets anders dan gegevens is meestal de inlogpagina van openbare wifi: dat is geen internet.
+       ‘Goed’ met niets, waar gegevens horen te komen, is een storing: dan is er niets opgehaald of bewaard. */
+    if (onleesbaar) throw Object.assign(new Error("Geen verbinding"), { status: 0, offline: true });
+    if (!txt && MET_ANTWOORD.includes(fn)) throw Object.assign(new Error("Leeg antwoord"), { status: 502, leeg: true });
+    if (window.__stuurBewaard) window.__stuurBewaard();
     return data;
   }
   /* resultaten die offline zijn gespeeld, worden later alsnog verstuurd */
@@ -48,7 +62,7 @@ const online = (() => {
       const rest = [];
       for (const item of q){
         try { await rpc("submit_result", Object.assign({ p_id: p.id, p_key: p.key }, item)); }
-        catch(e){ if (!e.status || e.status >= 500 || (typeof Account !== "undefined" && Account.onbekend(e))) rest.push(item); }      // onbekend: de sleutel is net vervangen (rij 185)
+        catch(e){ meldStoring("submit_result", e); if (!e.status || e.status >= 500 || (typeof Account !== "undefined" && Account.onbekend(e))) rest.push(item); }      // onbekend: de sleutel is net vervangen (rij 185)
       }
       setQueue(rest);
     }
@@ -87,7 +101,7 @@ const online = (() => {
         st.log = (st.log || []).map(e => sent.has(logKey(e)) ? Object.assign({}, e, { up: 1 }) : e);
         store.set(st);
       }
-    } catch(e){}
+    } catch(e){ meldStoring("submit_games", e); }
     if (verstuurd && typeof Org !== "undefined" && Org.data()) Org.haal();      // rij 190: je eigen casus telt meteen mee in het groepsdoel
   }
   let syncT, opslagGemeld = false;
@@ -136,7 +150,9 @@ const online = (() => {
     await uploadLog(p);
     try { if (!(await haalErbij(p))) return; }
     catch(e){
-      if (!(await zelfVerwijderd(e, p)) && e && e.status >= 400 && e.status < 500 && !opslagGemeld && typeof window.__meldFout === "function"){
+      if (await zelfVerwijderd(e, p)) return;
+      meldStoring("get_progress", e);
+      if (e && e.status >= 400 && e.status < 500 && !opslagGemeld && typeof window.__meldFout === "function"){
         opslagGemeld = true; window.__meldFout("get_progress " + e.status + ": " + (e.message || ""), "syncNu");
       }
       return;
@@ -150,6 +166,7 @@ const online = (() => {
     try { await rpc("save_progress", { p_id: p.id, p_key: p.key, p_progress: prog, p_found: found, p_trophies: earned(st).length }); }
     catch(e){
       if (await zelfVerwijderd(e, p)) return;   // rij 195: zelf verwijderd, geen fout
+      meldStoring("save_progress", e);
       /* geweigerd door de server (geen netwerkfout): één keer per sessie melden, zodat de beheercheck het ziet */
       if (e && e.status >= 400 && e.status < 500 && !opslagGemeld && typeof window.__meldFout === "function"){
         opslagGemeld = true; window.__meldFout("save_progress " + e.status + ": " + (e.message || ""), "syncNu");

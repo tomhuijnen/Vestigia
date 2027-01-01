@@ -269,7 +269,7 @@ const STORE_KEY = "veldcasus:v1", STORE_V = 2;
    voor de volgende keer laden: begon je intussen in een ander tabblad opnieuw, dan zou dat nieuwe account gewist worden. */
 const VAN_ONS = /^(vestigia|veldcasus):/;
 function wisLokaal(houd, zet){
-  const BLIJFT = ["vestigia:thema", "vestigia:uiterlijk"].concat(houd || []);
+  const BLIJFT = ["vestigia:thema", "vestigia:uiterlijk", "vestigia:foutwacht"].concat(houd || []);
   for (const s of ["localStorage", "sessionStorage"]) try {
     const o = globalThis[s];
     for (const k of Object.keys(o)) if (VAN_ONS.test(k) && !BLIJFT.includes(k)) o.removeItem(k);
