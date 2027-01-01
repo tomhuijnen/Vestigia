@@ -27,6 +27,7 @@
      kern      true = draait ook in WebKit (rij 236)
      offline   true = de service worker mag aan, en t.server(false) zet de webserver uit
      stappen   async (t) => { ... } met de hulpjes van t (zie maakHulp) */
+import os from "os";
 import fs from "fs";
 import http from "http";
 import path from "path";
@@ -150,9 +151,13 @@ async function vestiOpUitslag(t, pose){
 
 /* ---------- één test op één apparaat in één thema ---------- */
 async function draai(browser, base, test, apparaat, thema){
-  const ctx = await browser.newContext(Object.assign({ colorScheme: thema === "donker" ? "dark" : "light", locale: "nl-NL",
+  const opties = Object.assign({ colorScheme: thema === "donker" ? "dark" : "light", locale: "nl-NL",
     timezoneId: test.tijdzone || "Europe/Amsterdam", serviceWorkers: test.offline ? "allow" : "block" }, APPARATEN[apparaat],
-    WEBKIT ? { userAgent: devices["iPhone 15"].userAgent } : {}));
+    WEBKIT ? { userAgent: devices["iPhone 15"].userAgent } : {});
+  /* Het netwerkproces van WebKit crasht soms als de server wegvalt. Een tijdelijk profiel (newContext, als een privévenster) is dan
+     alles kwijt: bewaarde app, service worker en localStorage. Een gewoon profiel op schijf houdt alles, net als een echte telefoon. */
+  const map = WEBKIT && test.offline ? fs.mkdtempSync(path.join(os.tmpdir(), "vestigia-")) : null;
+  const ctx = map ? await webkit.launchPersistentContext(map, opties) : await browser.newContext(opties);
   if (test.offline) base = base.replace("127.0.0.1", "localhost");     // de app zet de service worker alleen aan op https of localhost
   /* nooit naar de echte database */
   await ctx.route(/supabase\.co/, r => r.abort("internetdisconnected"));
@@ -196,6 +201,7 @@ async function draai(browser, base, test, apparaat, thema){
   }
   serverUit = false;
   await ctx.close();
+  if (map) fs.rmSync(map, { recursive: true, force: true });
   return [fout, ...fouten].filter(Boolean);
 }
 
