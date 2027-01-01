@@ -348,7 +348,7 @@ const Inlog = (() => {
   }
   const nieuweAanvraag = s => !!s.aanvraag && lees(K.gevraagd) !== s.aanvraag.vanaf;
   function meldAanvraag(s){
-    toon(kop("Er is een ander e-mailadres aangevraagd") + `<p>Op ${dagTekst(s.aanvraag.vanaf)} vervangt <b class="inmail">${esc(s.aanvraag.mail)}</b> je huidige adres${huidig()}. Was jij dat?</p>
+    toon(kop("Ander e-mailadres aangevraagd") + `<p>Op ${dagTekst(s.aanvraag.vanaf)} vervangt <b class="inmail">${esc(s.aanvraag.mail)}</b> je huidige adres${huidig()}. Was jij dat?</p>
       <span class="msg" id="inMsg" aria-live="polite"></span>
       <div class="actions"><button class="btn" id="inJa" type="button">Ja, dat was ik</button><button class="btn line" id="inNee" type="button">Nee, houd het tegen</button></div>`);
     $("inJa").onclick = () => { zet(K.gevraagd, s.aanvraag.vanaf); sluit(); };
@@ -362,7 +362,7 @@ const Inlog = (() => {
   }
   function meldAdres(){
     const s = stand(); if (nieuweAanvraag(s)) return meldAanvraag(s);
-    toon(kop("Er is een e-mailadres toegevoegd") + `<p>Op een ander apparaat is <b class="inmail">${esc(s.mail)}</b> aan je account toegevoegd. Wie bij dat adres kan, kan als jou inloggen. Was jij dat?</p>
+    toon(kop("E-mailadres toegevoegd") + `<p>Op een ander apparaat is <b class="inmail">${esc(s.mail)}</b> aan je account toegevoegd. Wie bij dat adres kan, kan als jou inloggen. Was jij dat?</p>
       <span class="msg" id="inMsg" aria-live="polite"></span>
       <div class="actions"><button class="btn" id="inJa" type="button">Ja, dat was ik</button><button class="btn line" id="inNee" type="button">Nee, haal het weg</button></div>`);
     $("inJa").onclick = () => { zet(K.gezien, s.sinds); sluit(); };

@@ -64,10 +64,21 @@ const Uiterlijk = (() => {
       platen.hidden = false;
       platen.style.setProperty("--nw-pct", Math.round(100 * n / Math.max(1, tot)));
       platen.innerHTML = `<span class="nw-ring" aria-hidden="true">${OOG}</span><b>${n}<span class="nw-tot">/${tot}</span></b>`;
+      kleurRing();
       platen.setAttribute("aria-label", `${n} van ${tot} platen gedetermineerd. Naar het ${NAAM.vestiarium}`);
       platen.title = `${n} van ${tot} platen gedetermineerd`;
     } catch(e){ platen.hidden = true; }
   }
+  /* rij 316: het ringetje loopt in 40 seconden langs de kleuren van de diergroepen, in 8 stapjes per seconde. Een vloeiende
+     css-animatie liet de browser bij elk beeldje rekenen; aan deze stapjes zie je geen sprongen. ‘Minder beweging’: stil en groen. */
+  const GROEPKLEUR = "ZRAFBVLK", PER_GROEP = 40, stil = matchMedia("(prefers-reduced-motion: reduce)");
+  let stap = 0;
+  function kleurRing(){
+    const ring = platen.querySelector(".nw-ring"); if (!ring) return;   // bij ‘minder beweging’ wint de css (groen)
+    const i = Math.floor(stap / PER_GROEP), deel = (stap % PER_GROEP) / PER_GROEP * 100;
+    ring.style.setProperty("--nw-kl", `color-mix(in srgb, var(--g-${GROEPKLEUR[(i + 1) % GROEPKLEUR.length]}) ${deel}%, var(--g-${GROEPKLEUR[i]}))`);
+  }
+  setInterval(() => { if (document.hidden || stil.matches) return; stap = (stap + 1) % (GROEPKLEUR.length * PER_GROEP); kleurRing(); }, 125);
   /* past de kop niet op één regel (veel chips op een smalle telefoon, bijv. in december), dan worden eerst de chips compacter en
      gaat pas daarna het woord ‘Vestigia’ weg (het logo blijft; de knop heeft zijn eigen aria-label). */
   const bar = document.querySelector(".mh-bar");

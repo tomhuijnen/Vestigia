@@ -3032,20 +3032,18 @@ html.donker .wr-tik.verder{background:transparent}   /* anders wint ‘html.donk
 /* ---------- update 49: vleugels achter het avatar-rondje (js/vleugels.js) ----------
    Rangorde: avatar → levelring → vleugels (achter het rondje) → lauriertakken (achter de vleugels door).
    De laag is 290% breed en 150% hoog (viewBox −95..195 × −25..125); per plek kleiner gezet.
-   De slag zelf (per soort) maakt js/vleugels.js als <style id="vleugelBeweging">. Klein (ranglijst, league, duel)
-   en bij ‘minder beweging’: stil. */
+   De slag zelf (per soort) maakt js/vleugels.js als <style id="vleugelBeweging">. Bij ‘minder beweging’: stil. */
 .vleugels{position:relative; display:inline-grid; place-items:center; isolation:isolate; flex:0 0 auto}
-.vleugels > .vleugel-laag{position:absolute; left:-95%; top:-25%; width:290%; height:150%; z-index:-1; overflow:visible; pointer-events:none;
-  filter:drop-shadow(0 1px 1.2px rgba(40,30,20,.28))}
-html.donker .vleugels > .vleugel-laag{filter:drop-shadow(0 0 .7px rgba(237,251,226,.45)) drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.vleugels > .vleugel-laag{position:absolute; left:-95%; top:-25%; width:290%; height:150%; z-index:-1; overflow:visible; pointer-events:none}
 .vleugels :is(.vl-schouder, .vl-pols){transform-origin:0 0; animation:10s linear infinite; animation-delay:var(--d, 0s)}
-/* update 152 (a): ook in de ranglijst, league en duel bewegen de vleugels (alleen de slag zelf, geen details); de schaduw-filter valt daar weg, want die laat Safari elk beeldje opnieuw tekenen */
-.vleugels.klein > .vleugel-laag, html.donker .vleugels.klein > .vleugel-laag{filter:none}
-/* rij 290: in de lijst zijn arm en hand gewone HTML-lagen met een stilstaande tekening erin. De telefoon tekent ze één keer
-   en draait ze op de grafische chip; bewegende delen ín een svg tekent Safari elk beeldje opnieuw, en dat haperde. */
-.vleugels.klein .vleugel-laag :is(.vl-zij, .vl-schouder, .vl-pols){position:absolute; inset:0; display:block}
-.vleugels.klein .vl-zij.vl-r{transform:scaleX(-1)}
-.vleugels.klein .vleugel-laag svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible; display:block}
+/* rij 290 en 311: arm, hand, vingers en druppels zijn gewone HTML-lagen met een stilstaande tekening erin. De telefoon tekent
+   ze één keer en draait ze op de grafische chip; bewegende delen ín een svg tekent Safari elk beeldje opnieuw, en dat
+   haperde. Om dezelfde reden staat er geen schaduw-filter op. Klein (ranglijst, league, duel) heeft geen losse details. */
+.vleugels .vleugel-laag :is(.vl-zij, .vl-schouder, .vl-pols, .vl-p, .vl-glans, .vl-drup, .vl-dons){position:absolute; inset:0; display:block}
+.vleugels .vl-zij.vl-r{transform:scaleX(-1)}
+.vleugels .vleugel-laag svg{position:absolute; inset:0; width:100%; height:100%; overflow:visible; display:block}
+/* ijsvogel: de al gekleurde kopie; het filter staat op de stilstaande tekening, alleen de doorzichtigheid beweegt */
+.vleugels .vl-glans > svg{filter:hue-rotate(22deg) brightness(1.2) saturate(1.25)}
 .vleugels.pauze :is(.vl-schouder, .vl-pols, .vl-p, .vl-glans, .vl-drup, .vl-dons){animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){ .vleugels :is(.vl-schouder, .vl-pols){animation:none} }
 /* groot (profielkaart, shopvoorbeeld): 72% */
