@@ -233,6 +233,7 @@ html.nieuw .mh-bar .menubtn.avbtn{flex-basis:48px; width:48px; height:48px}
 @media (max-width:560px){ html.nieuw .mh-bar .mh-name{font-size:1.3rem} html.nieuw .mh-title::before{width:28px; height:28px;} html.nieuw .nw-reeks,html.nieuw .eikelbtn,html.nieuw .nw-platen{padding:0 8px} }
 /* plaatteller op smalle schermen: alleen het aantal (het totaal staat in de aria-label en de title); past het nog niet, dan loopt de kop door naar een tweede regel in plaats van de menuknop uit beeld te duwen */
 @media (max-width:560px){ html.nieuw .nw-tot{display:none} html.nieuw .mh-bar{gap:6px; flex-wrap:wrap; row-gap:6px} html.nieuw .nw-platen{gap:4px} }
+html.nieuw.nw-kopnaam .mh-bar .mh-name{font-size:1.12rem} html.nieuw.nw-kopnaam .mh-title::before{width:26px; height:26px}
 html.nieuw.nw-kopklein .mh-name{display:none}
 html.nieuw.nw-kopklein .mh-title{gap:0}
 /* nog steeds te smal (bijv. 320 px in december met kerstchip): chips en menuknop wat compacter */

@@ -552,6 +552,24 @@ const TESTS = [
         for (const k of [a, b]) t.klopt(k.avatar >= 44 && k.hoog <= 52 && k.beeld === w && k.pagina <= w && k.rechts <= w && (w < 390 || k.zichtbaar), `${w} px: de kop past niet: ${JSON.stringify(k)}`);
       }
   } },
+  /* 1000+ eikels en een reeks van 100+: de naam ‘Vestigia’ blijft staan vanaf 390 px. Vanaf 10.000 eikels staat het saldo afgekort in de
+     kop; de vlucht van de eikels rekent met het hele getal, niet met de afgekorte tekst. */
+  { naam: "kop-grote-getallen", url: "?uiterlijk=nieuw", datum: "2027-01-08T12:00:00", op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      await t.sluitPopups(); await t.tab("rank");
+      for (const [w, reeks, saldo, naam] of [[320, 1000, 12567, false], [360, 365, 9999, false], [375, 100, 999, true], [390, 100, 1000, true], [390, 365, 9999, true], [430, 1000, 12567, true]]){
+        await t.page.setViewportSize({ width: w, height: 844 });
+        const r = await t.app(([reeks, saldo]) => {
+          document.querySelector("#nwReeks b").textContent = reeks; $("eikelBtn").hidden = false; Profiel.zetSaldo($("eikelBtn"), saldo); document.querySelector("#nwPlaten b").firstChild.textContent = "171";
+          $("veldPill").style.display = "none"; dispatchEvent(new Event("resize"));
+          return { hoog: document.querySelector(".mh-bar").offsetHeight, naam: getComputedStyle(document.querySelector(".mh-bar .mh-name")).display !== "none", pagina: document.documentElement.scrollWidth }; }, [reeks, saldo]);
+        t.klopt(r.hoog <= 52 && r.pagina <= w && r.naam === naam, `${w} px, ${reeks} dagen, ${saldo} eikels: ${JSON.stringify(r)}`);
+        await t.beeld(`kop-${w}-${reeks}-${saldo}`);
+      }
+      const tekst = await t.app(() => [9999, 10000, 12567, 99999, 100000, 123456].map(n => { Profiel.zetSaldo($("eikelBtn"), n); return $("eikelBtn").querySelector("span").textContent; }).join(" "));
+      t.klopt(tekst === "9999 10k 12,5k 99,9k 100k 123k", tekst);
+      const na = await t.app(async () => { const b = $("eikelBtn"); Profiel.zetSaldo(b, 12567); await Kerst.vlieg(document.querySelector("#rankList"), 50); return [b.dataset.saldo, b.querySelector("span").textContent].join(" "); });
+      t.klopt(na === "12617 12,6k", `na de vlucht: ${na}`);
+  } },
   /* rij 323: op het podium staan bekertje en punten samen in één knopje, midden onder de naam; een tik op het cijfer werkt ook */
   { naam: "podium-bekertje-midden", url: "?uiterlijk=nieuw", datum: "2027-01-08T12:00:00", op: ["telefoon"], stappen: async t => {
       await t.tab("rank"); await t.sluitPopups();
