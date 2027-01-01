@@ -118,7 +118,7 @@ const ZOEKGROEPEN = [
   { naam: "Waterroofkevers", w: ["waterroofkever", "waterroofkevers", "waterkever", "waterkevers"], ids: ["gestreepte-waterroofkever", "gewone-geelgerande-waterroofkever"] }
 ];
 
-/* Rij 301: bekende vogels die niet meespelen en ook niet in de bibliotheek staan (BIEB_NIET). Typt een speler zo'n naam, dan zegt
+/* Rij 301: bekende soorten die niet meespelen en ook niet in de bibliotheek staan (BIEB_NIET). Typt een speler zo'n naam, dan zegt
    het zoekveld dat de soort niet in het spel zit (nietInSpel in js/spel.js). Komt een soort alsnog in het spel, dan valt hij hier
    vanzelf af. */
 const NIET_IN_SPEL = [
@@ -136,5 +136,6 @@ const NIET_IN_SPEL = [
   "Zwarte ruiter", "Kanoet", "Drieteenstrandloper", "Bonte strandloper", "Krombekstrandloper", "Kleine strandloper",
   "Paarse strandloper", "Steenloper", "Steltkluut", "Dwergmeeuw", "Drieteenmeeuw", "Grote jager", "Kleine jager",
   "Jan-van-gent", "Noordse stormvogel", "Alk", "Zeekoet", "Papegaaiduiker", "Roodkeelduiker", "Parelduiker", "Korhoen",
-  "Klapekster", "Pestvogel", "IJsgors", "Sneeuwgors", "Ortolaan", "Europese kanarie", "Kleine barmsijs", "Grote barmsijs"
+  "Klapekster", "Pestvogel", "IJsgors", "Sneeuwgors", "Ortolaan", "Europese kanarie", "Kleine barmsijs", "Grote barmsijs",
+  "Zwarte rat"
 ];

@@ -350,7 +350,7 @@ const DEX = TARGETS.slice().sort((a, b) => a.no - b.no);
 function dexNo(id){ const t = BY_ID.get(id); return String(t && t.no || 0).padStart(3, "0"); }
 let dexFilter = "ALL", dexOnlyFound = false, dexQ = "", dexRand = "";   /* dexQ: zoekveld (update 36) · dexRand: rij 221, "" of 0 geen rand, b, z, g (js/meester.js) */
 function showDex(focusId){
-  if (focusId){ const t = BY_ID.get(focusId); if (t && dexFilter !== "ALL" && dexFilter !== t.g) dexFilter = "ALL"; }
+  if (focusId){ const t = BY_ID.get(focusId); if (t && dexFilter !== "ALL" && dexFilter !== t.g) dexFilter = "ALL"; dexRand = ""; }   /* dexRand: anders valt de plaat buiten het randfilter en is de lijst leeg (rij 221) */
   setView("dex");
   dexQ = ""; $("dexQ").value = "";   /* elke keer met een leeg zoekveld openen, zodat een uitgelichte plaat er ook staat */
   renderDex(); renderCarry(); Profiel.inVestiarium(); window.scrollTo({ top:0, behavior:"auto" });

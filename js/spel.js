@@ -916,6 +916,7 @@ function NIET(){
   if (nietLijst) return nietLijst;
   const weg = new Set(KIESBAAR.flatMap(x => [x.n].concat(OUDE_NAMEN.get(x.id) || [])).concat(Object.values(typeof DWAALGASTEN === "undefined" ? {} : DWAALGASTEN).map(d => d.naam)).map(norm)), uit = new Map();
   const erbij = (n, s) => { n = n.replace(/ \(.*\)$/, ""); const k = norm(n); if (!weg.has(k) && !uit.has(k)) uit.set(k, { n, s: s || "" }); };
+  SPECIES.filter(x => !KIESBAAR.includes(x)).forEach(x => erbij(x.n, x.s));   // alleen in ‘Verwar niet met’: mol, huismuis, snoek
   (typeof BIEB_NIET === "undefined" ? [] : BIEB_NIET).filter(x => !x.zie).forEach(x => erbij(x.n, x.s));
   (typeof NIET_IN_SPEL === "undefined" ? [] : NIET_IN_SPEL).forEach(n => erbij(n));
   return nietLijst = [...uit.values()];
@@ -927,11 +928,17 @@ function nietInSpel(q, heel){
   return l.filter(o => Math.floor(o.s) === best).map(o => o.x);
 }
 function nietTekst(l){
-  const klein = n => /^(Europese|Bataafse|Kempense|Pontische|Turkse|IJ)/.test(n) ? n : n[0].toLowerCase() + n.slice(1);
+  const klein = n => /^(Amerikaanse|Europese|Bataafse|Kempense|Pontische|Turkse)/.test(n) ? n : n.replace(/^IJ|^./, m => m.toLowerCase());
   const eigen = n => /^(Brandts|Bechsteins|Kemps'|Cetti's) /.test(n);
-  if (l.length === 1){ const n = l[0].n; return `${eigen(n) ? n : (/(je|hoen)$/.test(n) ? "Het " : "De ") + klein(n)} zit niet in het spel.`; }
+  if (l.length === 1){ const n = l[0].n; return `${eigen(n) ? n : (/(je|hoen)$|^(groot|klein) |^(smelleken|oeveraas)$/i.test(n) ? "Het " : "De ") + klein(n)} zit niet in het spel.`; }
   const namen = l.slice(0, 3).map((x, i) => i && !eigen(x.n) ? klein(x.n) : x.n), nog = l.length - namen.length;
   return `${nog ? namen.join(", ") + ` en nog ${nog}` : namen.slice(0, -1).join(", ") + " en " + namen[namen.length - 1]} zitten niet in het spel.`;
+}
+/* rij 301: je typt (het begin van) een soort die je al gokte, en geen andere soort past beter */
+function alGegokt(q, used, niet){
+  const beste = l => Math.min(...l.filter(s => s >= 0).map(Math.floor));
+  const s = beste(KIESBAAR.filter(x => used.has(x.id)).map(x => zoekScore(q, x)));
+  return s < Infinity && s <= beste(niet.map(x => zoekScoreNaam(q, x)));
 }
 let optList = [], optIdx = -1;
 function matchExact(v){
@@ -948,7 +955,9 @@ function openOpts(){
   optList = KIESBAAR.filter(x => !used.has(x.id)).map(x => ({ x, score: score(x) }))
     .filter(o => o.score >= 0).sort((p, q2) => p.score - q2.score || p.x.n.length - q2.x.n.length || p.x.n.localeCompare(q2.x.n, "nl")).slice(0, gs.length ? 80 : 30).map(o => o.x);   /* gelijke score: korte namen eerst (‘muis’ → muizen vóór vleermuizen); lijst scrollt */
   const ul = $("gOpts");
-  const niet = nietInSpel(q, !!optList.length), nietLi = niet.length ? `<li class="nietspel" role="presentation"><span>${esc(nietTekst(niet))}</span></li>` : "";
+  const exact = matchExact($("gInput").value), niet = exact ? [] : nietInSpel(q, !!optList.length);
+  const al = used.has(exact) || (!optList.length && alGegokt(q, used, niet)), zin = al ? "Die soort heb je al geprobeerd." : niet.length ? nietTekst(niet) : "";
+  const nietLi = zin ? `<li class="nietspel" role="presentation"><span>${esc(zin)}</span></li>` : "";
   if (!optList.length){ ul.innerHTML = nietLi || `<li aria-disabled="true"><span>Geen soort gevonden</span></li>`; ul.hidden = false; optIdx = -1; return; }
   optIdx = 0;
   /* Update 19: bovenaan alleen soorten die echt in de groep horen. Soorten die er alleen via hun naam bij komen
@@ -972,11 +981,10 @@ function openOpts(){
   optList = leden.concat(...neven.map(n => n.ids), los);
   /* update 229: staat de getypte naam er precies in, dan is die geselecteerd. Anders koos Enter bij ‘Bever’ de eerste kever
      (‘bever’ lijkt op het groepswoord ‘kever’) en telde de gok niet. */
-  const exact = matchExact($("gInput").value);
   /* controle 22 dec: heb je die soort al gegokt, dan staat hij niet in de lijst. Dan is er niets geselecteerd en zegt Enter ‘Die soort
      heb je al geprobeerd’. Eerst zette Enter een andere soort in het veld (‘Das’ werd ‘Meervleermuis’), en nog een Enter gokte die. */
   /* rij 301: ook bij een soort die niet meespeelt is er niets geselecteerd, anders gokt Enter een andere soort */
-  optIdx = used.has(exact) || (niet.length && !exact) ? -1 : Math.max(0, optList.findIndex(x => x.id === exact));
+  optIdx = used.has(exact) || niet.length ? -1 : Math.max(0, optList.findIndex(x => x.id === exact));
   const li = (x, i) => `<li role="option" id="opt${i}" data-n="${esc(x.id)}" aria-selected="${i === optIdx}"><span><b class="gstreep" style="--c:var(--g-${x.g})" aria-hidden="true"></b>${naamBreuk(x.n)}</span><i>${esc(x.s)}</i></li>`;
   /* Geen groepskoppen meer (Tom, 1 januari): die namen ruimte weg van de waarnemingen. De volgorde blijft; een dun lijntje
      scheidt de groep, de verwante groepen en de rest, en het streepje voor de naam geeft de diergroep. */

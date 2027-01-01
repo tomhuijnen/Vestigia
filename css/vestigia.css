@@ -227,7 +227,8 @@ html.donker .uitslagbalk.mis{background:#3a211a; color:#f6dfd7; box-shadow:0 0 0
 .dot.used{background:var(--ink-2); box-shadow:none}
 .dot.hit{background:var(--moss); box-shadow:none}
 .msg{font-style:italic; color:var(--ink-2)}
-.msg.warn{color:#9b4a12; font-style:normal; font-weight:700}
+:root{--let-op:#9b4a12} html.donker{--let-op:#eda36b}   /* donker: was 2,6 op 1, nu goed leesbaar */
+.msg.warn{color:var(--let-op); font-style:normal; font-weight:700}
 .msg.tekort{color:#b3261e; font-size:.8em; font-style:normal; font-weight:600}
 html.donker .msg.tekort{color:#f08a7e}
 

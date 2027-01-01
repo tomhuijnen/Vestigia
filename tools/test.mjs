@@ -3243,6 +3243,39 @@ const TESTS = [
       const voor = await t.app(() => S.guesses.length); await typ("ringmus"); await t.app(() => $("gInput").focus()); await t.page.keyboard.press("Enter");
       t.klopt(await t.app(() => $("msg").textContent === "De ringmus zit niet in het spel." && $("gInput").value === "ringmus") && await t.app(() => S.guesses.length) === voor, "Enter bij ‘ringmus’ kost een poging of zegt niets");
   } },
+  /* rij 301: soorten die alleen als lijker in de data staan (mol, snoek) zijn ook niet te kiezen; Enter mag dan nooit een andere soort gokken */
+  { naam: "zoeken-lijker-niet-in-spel", op: ["telefoon"], url: "?uiterlijk=nieuw", stappen: async t => {
+      await t.app(() => { S.target = "egel"; S.guesses = []; S.revealed = 1; S.status = "playing"; render(); });
+      const mis = await t.app(() => SPECIES.filter(x => !KIESBAAR.includes(x)).flatMap(x => [x.n, x.s]).concat("Zwarte rat").filter(v => {
+        $("gInput").value = v; openOpts(); return !/ zit niet in het spel\.$/.test(($("gOpts").querySelector(".nietspel") || {}).textContent || "") || optIdx !== -1; }));
+      t.klopt(!mis.length, "geen melding bij: " + mis.join(", "));
+      for (const v of ["mol", "huismuis", "kleine vos", "snoek", "zwarte rat"]){
+        await t.page.locator("#gInput").fill(v); await t.page.locator("#gInput").press("Enter"); await t.page.locator("#gInput").press("Enter");
+        const r = await t.app(() => ({ n: S.guesses.length, veld: $("gInput").value, msg: $("msg").textContent }));
+        t.klopt(r.n === 0 && r.veld === v && /zit niet in het spel/.test(r.msg), `twee keer Enter bij ‘${v}’: ${JSON.stringify(r)}`);
+      }
+      const het = ["Geelsprietdikkopje", "Groot dikkopje", "Klein vliegend hert", "Groot avondrood", "Smelleken", "Oeveraas", "Kleinst waterhoen", "Korhoen", "Bokje"], alle = await t.app(() => NIET().map(x => [x.n, nietTekst([x])]));
+      for (const n of het) t.klopt(alle.some(([a, z]) => a === n && z === `Het ${n.toLowerCase()} zit niet in het spel.`), `lidwoord bij ${n}: ${(alle.find(a => a[0] === n) || [])[1]}`);
+      t.klopt(alle.filter(a => a[1].startsWith("Het ") && !/je /.test(a[1]) && !het.includes(a[0])).map(a => a[0]).join() === "Porseleinhoen,Waterhoen", "onverwacht ‘het’: " + alle.filter(a => a[1].startsWith("Het ")).map(a => a[0]));
+      t.klopt(alle.some(a => a[1] === "De Amerikaanse brulkikker zit niet in het spel."), "Amerikaanse hoort een hoofdletter te houden");
+      t.klopt(alle.some(a => a[1] === "De ijseend zit niet in het spel."), "‘ijseend’ hoort midden in de zin zonder hoofdletters");
+  } },
+  /* rij 301: een soort die je al gokte, ook als je hem half typt, gaat niet over andere soorten */
+  { naam: "zoeken-al-gegokt-melding", op: ["telefoon"], url: "?uiterlijk=nieuw", stappen: async t => {
+      const typ = async (v, gegokt) => t.app(([v, g]) => { S.target = "egel"; S.guesses = g; $("gInput").value = v; openOpts(); return { tekst: $("gOpts").textContent, idx: optIdx }; }, [v, gegokt]);
+      for (const [v, g] of [["roek", ["roek"]], ["Corvus frugilegus", ["roek"]], ["koolme", ["koolmees"]], ["das", ["das"]]]){
+        const r = await typ(v, g); t.klopt(r.tekst.startsWith("Die soort heb je al geprobeerd.") && !/niet in het spel/.test(r.tekst) && r.idx === -1, `‘${v}’ na een gok: ${JSON.stringify(r).slice(0, 160)}`);
+      }
+      t.klopt((await typ("roerd", ["roek"])).tekst === "De roerdomp zit niet in het spel.", "roerdomp hoort na roek gewoon zijn eigen melding te geven");
+      t.klopt(!/geprobeerd/.test((await typ("roek", [])).tekst), "zonder gok hoort er geen ‘al geprobeerd’ te staan");
+  } },
+  /* rij 221: naar één plaat springen vanuit een uitslag of medaille zet het randfilter uit, anders is de lijst leeg */
+  { naam: "vestiarium-naar-plaat-wist-randfilter", op: ["telefoon"], url: "?uiterlijk=nieuw&meester=demo&stap=ja", stappen: async t => {
+      const r = await t.app(() => { const st = store.get(); st.dex = {}; DEX.forEach(x => st.dex[x.id] = { w: 1, seen: 1, ks: [0] }); store.set(st); const x = DEX.find(x => Meester.rand(x) !== "g"); dexRand = "g"; showDex(x.id);
+        return { rand: dexRand, plaat: !!document.querySelector(`#dexGrid .plate[data-n="${x.id}"]`), n: document.querySelectorAll("#dexGrid button.plate").length }; });
+      t.klopt(r.rand === "" && r.plaat, "het randfilter verbergt de plaat: " + JSON.stringify(r));
+      t.klopt(await t.app(() => { dexRand = "g"; showDex(); return dexRand === "g"; }), "gewoon het Vestiarium openen hoort je filter te bewaren");
+  } },
   { naam: "toets-streep-niet-bij-popup", op: ["laptop"], stappen: async t => {
       await t.app(() => { $("menuHelp") ? 0 : 0; openHelp(); }); await t.page.keyboard.press("/");
       t.klopt(await t.app(() => document.activeElement !== $("gInput")), "‘/’ springt achter een open venster naar het invulveld");
