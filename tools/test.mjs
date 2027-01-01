@@ -3188,13 +3188,13 @@ const TESTS = [
       const log = await t.app(() => store.get().log.filter(e => e.m === "daily").slice(-1)[0]);
       t.klopt(log && log.b === b, `opgegeven dagcasus hoort zijn eigen begin te houden (log ${log && log.b}, verwacht ${b})`);
   } },
-  /* rijen 129 en 301: bolletje per diergroep, ‘/’ naar het invulveld, en een melding bij een soort die niet meespeelt */
-  { naam: "zoeken-bolletje-toets-niet-in-spel", url: "?uiterlijk=nieuw", stappen: async t => {
-      const typ = v => t.app(v => { $("gInput").value = v; $("gInput").dispatchEvent(new Event("input")); return { tekst: $("gOpts").textContent, n: $("gOpts").querySelectorAll('[role="option"]').length, gekozen: $("gOpts").querySelectorAll('[aria-selected="true"]').length, dots: $("gOpts").querySelectorAll(".gdot").length }; }, v);
+  /* rijen 129 en 301: streepje per diergroep, ‘/’ naar het invulveld, en een melding bij een soort die niet meespeelt */
+  { naam: "zoeken-streepje-toets-niet-in-spel", url: "?uiterlijk=nieuw", stappen: async t => {
+      const typ = v => t.app(v => { $("gInput").value = v; $("gInput").dispatchEvent(new Event("input")); return { tekst: $("gOpts").textContent, n: $("gOpts").querySelectorAll('[role="option"]').length, gekozen: $("gOpts").querySelectorAll('[aria-selected="true"]').length, dots: $("gOpts").querySelectorAll(".gstreep").length }; }, v);
       await t.page.waitForFunction(() => !Wachtrij.ietsOpen()); await t.app(() => document.activeElement.blur()); await t.page.keyboard.press("/");
       t.klopt(await t.app(() => document.activeElement === $("gInput") && $("gInput").value === ""), "‘/’ springt niet naar het invulveld: " + await t.app(() => JSON.stringify([VIEW, document.activeElement.id, $("gInput").value, Wachtrij.ietsOpen(), [...document.querySelectorAll(".overlay")].filter(e => !e.hidden).map(e => e.id)])));
       await t.page.keyboard.type("a/b"); t.klopt(await t.app(() => $("gInput").value) === "a/b", "een ‘/’ in het veld zelf valt weg");
-      const uil = await typ("uil"); t.klopt(uil.n > 3 && uil.dots === uil.n, "niet elke soort heeft een bolletje");
+      const uil = await typ("uil"); t.klopt(uil.n > 3 && uil.dots === uil.n, "niet elke soort heeft een streepje"); t.klopt(!/uilen|soorten/i.test(uil.tekst), "er staat nog een groepskop boven de lijst");
       for (const [v, zin] of [["ringmus", "De ringmus zit niet in het spel."], ["bosvleer", "De bosvleermuis zit niet in het spel."], ["holenduif", "De holenduif zit niet in het spel."], ["Paapje", "Het paapje zit niet in het spel."], ["Brandts vleermuis", "Brandts vleermuis zit niet in het spel."]]){
         const r = await typ(v); t.klopt(r.tekst.includes(zin), `‘${v}’ geeft ‘${r.tekst.slice(0, 80)}’`); t.klopt(r.gekozen === 0, `bij ‘${v}’ staat er een andere soort geselecteerd`);
       }

@@ -951,14 +951,14 @@ function openOpts(){
   const niet = nietInSpel(q, !!optList.length), nietLi = niet.length ? `<li class="nietspel" role="presentation"><span>${esc(nietTekst(niet))}</span></li>` : "";
   if (!optList.length){ ul.innerHTML = nietLi || `<li aria-disabled="true"><span>Geen soort gevonden</span></li>`; ul.hidden = false; optIdx = -1; return; }
   optIdx = 0;
-  /* Update 19: onder de groepskop alleen soorten die echt in de groep horen. Soorten die er alleen via hun naam bij komen
+  /* Update 19: bovenaan alleen soorten die echt in de groep horen. Soorten die er alleen via hun naam bij komen
      (de kleine ijsvogelvlinder bij ‘vogel’, de bruinvis bij ‘vis’, de vroedmeesterpad bij ‘mees’) en soorten die
-     alleen met een tikfout passen, staan los eronder, onder ‘Andere soorten’. */
+     alleen met een tikfout passen, staan los eronder. */
   const leden = gs.length ? optList.filter(x => inGroep.has(x.id)) : [];
   let los = gs.length ? optList.filter(x => !inGroep.has(x.id)) : optList;
-  /* Update 75 (16 november): soorten uit een verwante groep waarvan het groepswoord je zoekwoord bevat, krijgen een eigen
-     kop in plaats van ‘Andere soorten’. Typ je ‘muis’, dan staan na de muizen de spitsmuizen en de vleermuizen elk onder
-     hun eigen kop. Spitsmuizen horen biologisch niet bij de muizen, dus ze blijven een aparte groep. */
+  /* Update 75 (16 november): soorten uit een verwante groep waarvan het groepswoord je zoekwoord bevat, staan apart,
+     vóór de losse soorten. Typ je ‘muis’, dan staan na de muizen de spitsmuizen en de vleermuizen elk bij
+     elkaar. Spitsmuizen horen biologisch niet bij de muizen, dus ze blijven een aparte groep. */
   const neven = [];
   if (leden.length){
     const kandidaten = ZG.filter(z => !gs.includes(z) && z.wn.some(w => w.includes(q)));
@@ -977,11 +977,13 @@ function openOpts(){
      heb je al geprobeerd’. Eerst zette Enter een andere soort in het veld (‘Das’ werd ‘Meervleermuis’), en nog een Enter gokte die. */
   /* rij 301: ook bij een soort die niet meespeelt is er niets geselecteerd, anders gokt Enter een andere soort */
   optIdx = used.has(exact) || (niet.length && !exact) ? -1 : Math.max(0, optList.findIndex(x => x.id === exact));
-  const li = (x, i) => `<li role="option" id="opt${i}" data-n="${esc(x.id)}" aria-selected="${i === optIdx}"><span><b class="gdot" style="--c:var(--g-${x.g})" aria-hidden="true"></b>${naamBreuk(x.n)}</span><i>${esc(x.s)}</i></li>`;
-  const groepKop = (naam, n, cls) => `<li class="optgroep${cls ? " " + cls : ""}" role="presentation"><span>${esc(naam)}</span><i>${n} ${n === 1 ? "soort" : "soorten"}</i></li>`;
-  let html = leden.length ? groepKop(gs.map((z, i) => i ? z.naam.toLowerCase() : z.naam).join(" en "), leden.length) + leden.map(li).join("") : "", nr = leden.length;
-  for (const n of neven){ html += groepKop(n.z.naam, n.ids.length, "neven") + n.ids.map(x => li(x, nr++)).join(""); }
-  if (leden.length && los.length) html += `<li class="optgroep los" role="presentation"><span>Andere soorten</span></li>`;
+  const li = (x, i) => `<li role="option" id="opt${i}" data-n="${esc(x.id)}" aria-selected="${i === optIdx}"><span><b class="gstreep" style="--c:var(--g-${x.g})" aria-hidden="true"></b>${naamBreuk(x.n)}</span><i>${esc(x.s)}</i></li>`;
+  /* Geen groepskoppen meer (Tom, 1 januari): die namen ruimte weg van de waarnemingen. De volgorde blijft; een dun lijntje
+     scheidt de groep, de verwante groepen en de rest, en het streepje voor de naam geeft de diergroep. */
+  const lijn = `<li class="scheid" role="presentation"></li>`;
+  let html = leden.map(li).join(""), nr = leden.length;
+  for (const n of neven) html += lijn + n.ids.map(x => li(x, nr++)).join("");
+  if (leden.length && los.length) html += lijn;
   html += los.map(x => li(x, nr++)).join("");
   ul.innerHTML = nietLi + html;
   ul.hidden = false; $("gInput").setAttribute("aria-expanded","true");

@@ -501,11 +501,7 @@ details.carry summary{padding:10px 14px; cursor:pointer; font-weight:700; color:
 .ranklist .pos.gedeeld small{text-decoration:underline dotted; text-underline-offset:2px}
 .ranklist .pos.gedeeld:focus-visible{outline:2px solid var(--mint); outline-offset:2px}
 .ranklist .pos.gedeeld small{font-family:var(--caps); font-weight:600; font-size:var(--fs-xs); letter-spacing:.05em; text-transform:uppercase; color:var(--ink-2); margin-top:2px}
-.opts li.optgroep{cursor:default; position:sticky; top:-4px; z-index:1; background:inherit; padding:6px 14px 5px; border-bottom:1px solid var(--rule)}
-.opts li.optgroep span{font-family:var(--caps); font-weight:600; font-size:var(--fs-xs); letter-spacing:.06em; text-transform:uppercase; color:var(--green)}
-.opts li.optgroep i{font-size:.8rem}
-.opts li.optgroep.los, .opts li.optgroep.neven{border-top:1px solid var(--rule); margin-top:4px}
-.opts li.optgroep.los span{color:var(--ink-2, #5b6b60); text-transform:none; letter-spacing:0; font-family:var(--body); font-weight:600; font-size:.8rem}
+.opts li.scheid{height:1px; min-height:0; margin:5px 10px; padding:0; background:var(--rule); border-radius:0; cursor:default}
 .ranklist .who b{font-family:var(--display); font-weight:600}
 /* rij 310: een lange spelersnaam zonder spatie krijgt puntjes in plaats van onder de punten te lopen */
 .ranklist .who{min-width:0}
@@ -3394,8 +3390,8 @@ html.donker .pfopt.n2klaar{box-shadow:0 0 0 2px rgba(127,199,154,.25)}
 .vraagwolk p{margin:0} .vraagwolk p + p{margin-top:8px}
 html.donker .vraagwolk{background:rgba(255,255,255,.07)}
 
-/* rij 129: bolletje in de kleur van de diergroep in de keuzelijst, en het toetsje ‘/’ in het invulveld (alleen met muis en toetsenbord) */
-.gdot{display:inline-block; width:10px; height:10px; margin-right:9px; border-radius:50%; background:var(--c)}
+/* rij 129: streepje (geen bolletje: dat lijkt op een foute gok) in de kleur van de diergroep in de keuzelijst, en het toetsje ‘/’ in het invulveld (alleen met muis en toetsenbord) */
+.gstreep{display:inline-block; width:5px; height:1.15em; margin-right:10px; border-radius:3px; vertical-align:-.2em; background:var(--c)}
 .gtoets{display:none}
 @media (hover:hover) and (pointer:fine) and (min-width:900px){
   .combo .gtoets{display:grid; place-items:center; position:absolute; right:12px; top:50%; width:24px; height:24px; transform:translateY(-50%); border:1.5px solid var(--rule); border-radius:6px; color:var(--ink-2); font:700 .85rem var(--body); pointer-events:none}
