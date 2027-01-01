@@ -1,0 +1,22 @@
+# Tijdelijk: los voorbeeld op een eigen adres. Deze branch wordt na het kijken weggegooid.
+name: Voorbeeld
+on:
+  push:
+    branches: [voorbeeld-327]
+permissions:
+  contents: read
+jobs:
+  voorbeeld:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: TZ=Europe/Amsterdam node tools/versie.mjs
+      - run: node tools/testversie.mjs
+      - run: npx --yes wrangler@4 pages deploy uit-test --project-name=vestigia-test --branch=voorbeeld-327 --commit-dirty=true
