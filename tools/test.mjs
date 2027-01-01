@@ -3245,13 +3245,54 @@ const TESTS = [
       const log = await t.app(() => store.get().log.filter(e => e.m === "daily").slice(-1)[0]);
       t.klopt(log && log.b === b, `opgegeven dagcasus hoort zijn eigen begin te houden (log ${log && log.b}, verwacht ${b})`);
   } },
-  /* rij 129: streepje per diergroep en ‘/’ naar het invulveld */
-  { naam: "zoeken-streepje-toets", url: "?uiterlijk=nieuw", stappen: async t => {
+  /* rijen 129 en 301: streepje per diergroep, ‘/’ naar het invulveld, en een melding bij een soort die niet meespeelt */
+  { naam: "zoeken-streepje-toets-niet-in-spel", url: "?uiterlijk=nieuw", stappen: async t => {
       const typ = v => t.app(v => { $("gInput").value = v; $("gInput").dispatchEvent(new Event("input")); return { tekst: $("gOpts").textContent, n: $("gOpts").querySelectorAll('[role="option"]').length, gekozen: $("gOpts").querySelectorAll('[aria-selected="true"]').length, dots: $("gOpts").querySelectorAll(".gstreep").length }; }, v);
       await t.page.waitForFunction(() => !Wachtrij.ietsOpen()); await t.app(() => document.activeElement.blur()); await t.page.keyboard.press("/");
       t.klopt(await t.app(() => document.activeElement === $("gInput") && $("gInput").value === ""), "‘/’ springt niet naar het invulveld: " + await t.app(() => JSON.stringify([VIEW, document.activeElement.id, $("gInput").value, Wachtrij.ietsOpen(), [...document.querySelectorAll(".overlay")].filter(e => !e.hidden).map(e => e.id)])));
       await t.page.keyboard.type("a/b"); t.klopt(await t.app(() => $("gInput").value) === "a/b", "een ‘/’ in het veld zelf valt weg");
       const uil = await typ("uil"); t.klopt(uil.n > 3 && uil.dots === uil.n, "niet elke soort heeft een streepje"); t.klopt(!/uilen|soorten/i.test(uil.tekst), "er staat nog een groepskop boven de lijst");
+      for (const [v, zin] of [["ringmus", "De ringmus zit niet in het spel."], ["bosvleer", "De bosvleermuis zit niet in het spel."], ["holenduif", "De holenduif zit niet in het spel."], ["Paapje", "Het paapje zit niet in het spel."], ["Brandts vleermuis", "Brandts vleermuis zit niet in het spel."]]){
+        const r = await typ(v); t.klopt(r.tekst.includes(zin), `‘${v}’ geeft ‘${r.tekst.slice(0, 80)}’`); t.klopt(r.gekozen === 0, `bij ‘${v}’ staat er een andere soort geselecteerd`);
+      }
+      t.klopt((await typ("xqzwkj")).tekst === "Geen soort gevonden", "onzin hoort ‘Geen soort gevonden’ te geven");
+      t.klopt(!(await typ("lynx")).tekst.includes("zit niet"), "een dwaalgast hoort een verrassing te blijven");
+      const mis = await t.app(() => KIESBAAR.filter(x => nietInSpel(norm(x.n), true).length).map(x => x.n)); t.klopt(!mis.length, "deze soorten zitten wel in het spel: " + mis);
+      const voor = await t.app(() => S.guesses.length); await typ("ringmus"); await t.app(() => $("gInput").focus()); await t.page.keyboard.press("Enter");
+      t.klopt(await t.app(() => $("msg").textContent === "De ringmus zit niet in het spel." && $("gInput").value === "ringmus") && await t.app(() => S.guesses.length) === voor, "Enter bij ‘ringmus’ kost een poging of zegt niets");
+  } },
+  /* rij 301: soorten die alleen als lijker in de data staan (mol, snoek) zijn ook niet te kiezen; Enter mag dan nooit een andere soort gokken */
+  { naam: "zoeken-lijker-niet-in-spel", op: ["telefoon"], url: "?uiterlijk=nieuw", stappen: async t => {
+      await t.app(() => { S.target = "egel"; S.guesses = []; S.revealed = 1; S.status = "playing"; render(); });
+      const mis = await t.app(() => SPECIES.filter(x => !KIESBAAR.includes(x)).flatMap(x => [x.n, x.s]).concat("Zwarte rat").filter(v => {
+        $("gInput").value = v; openOpts(); return !/ zit niet in het spel\.$/.test(($("gOpts").querySelector(".nietspel") || {}).textContent || "") || optIdx !== -1; }));
+      t.klopt(!mis.length, "geen melding bij: " + mis.join(", "));
+      for (const v of ["mol", "huismuis", "kleine vos", "snoek", "zwarte rat"]){
+        await t.page.locator("#gInput").fill(v); await t.page.locator("#gInput").press("Enter"); await t.page.locator("#gInput").press("Enter");
+        const r = await t.app(() => ({ n: S.guesses.length, veld: $("gInput").value, msg: $("msg").textContent }));
+        t.klopt(r.n === 0 && r.veld === v && /zit niet in het spel/.test(r.msg), `twee keer Enter bij ‘${v}’: ${JSON.stringify(r)}`);
+      }
+      const het = ["Geelsprietdikkopje", "Groot dikkopje", "Klein vliegend hert", "Groot avondrood", "Smelleken", "Oeveraas", "Kleinst waterhoen", "Korhoen", "Bokje"], alle = await t.app(() => NIET().map(x => [x.n, nietTekst([x])]));
+      for (const n of het) t.klopt(alle.some(([a, z]) => a === n && z === `Het ${n.toLowerCase()} zit niet in het spel.`), `lidwoord bij ${n}: ${(alle.find(a => a[0] === n) || [])[1]}`);
+      t.klopt(alle.filter(a => a[1].startsWith("Het ") && !/je /.test(a[1]) && !het.includes(a[0])).map(a => a[0]).join() === "Porseleinhoen,Waterhoen", "onverwacht ‘het’: " + alle.filter(a => a[1].startsWith("Het ")).map(a => a[0]));
+      t.klopt(alle.some(a => a[1] === "De Amerikaanse brulkikker zit niet in het spel."), "Amerikaanse hoort een hoofdletter te houden");
+      t.klopt(alle.some(a => a[1] === "De ijseend zit niet in het spel."), "‘ijseend’ hoort midden in de zin zonder hoofdletters");
+  } },
+  /* rij 301: een soort die je al gokte, ook als je hem half typt, gaat niet over andere soorten */
+  { naam: "zoeken-al-gegokt-melding", op: ["telefoon"], url: "?uiterlijk=nieuw", stappen: async t => {
+      const typ = async (v, gegokt) => t.app(([v, g]) => { S.target = "egel"; S.guesses = g; $("gInput").value = v; openOpts(); return { tekst: $("gOpts").textContent, idx: optIdx }; }, [v, gegokt]);
+      for (const [v, g] of [["roek", ["roek"]], ["Corvus frugilegus", ["roek"]], ["koolme", ["koolmees"]], ["das", ["das"]]]){
+        const r = await typ(v, g); t.klopt(r.tekst.startsWith("Die soort heb je al geprobeerd.") && !/niet in het spel/.test(r.tekst) && r.idx === -1, `‘${v}’ na een gok: ${JSON.stringify(r).slice(0, 160)}`);
+      }
+      t.klopt((await typ("roerd", ["roek"])).tekst === "De roerdomp zit niet in het spel.", "roerdomp hoort na roek gewoon zijn eigen melding te geven");
+      t.klopt(!/geprobeerd/.test((await typ("roek", [])).tekst), "zonder gok hoort er geen ‘al geprobeerd’ te staan");
+  } },
+  /* rij 221: naar één plaat springen vanuit een uitslag of medaille zet het randfilter uit, anders is de lijst leeg */
+  { naam: "vestiarium-naar-plaat-wist-randfilter", op: ["telefoon"], url: "?uiterlijk=nieuw&meester=demo&stap=ja", stappen: async t => {
+      const r = await t.app(() => { const st = store.get(); st.dex = {}; DEX.forEach(x => st.dex[x.id] = { w: 1, seen: 1, ks: [0] }); store.set(st); const x = DEX.find(x => Meester.rand(x) !== "g"); dexRand = "g"; showDex(x.id);
+        return { rand: dexRand, plaat: !!document.querySelector(`#dexGrid .plate[data-n="${x.id}"]`), n: document.querySelectorAll("#dexGrid button.plate").length }; });
+      t.klopt(r.rand === "" && r.plaat, "het randfilter verbergt de plaat: " + JSON.stringify(r));
+      t.klopt(await t.app(() => { dexRand = "g"; showDex(); return dexRand === "g"; }), "gewoon het Vestiarium openen hoort je filter te bewaren");
   } },
   { naam: "toets-streep-niet-bij-popup", op: ["laptop"], stappen: async t => {
       await t.app(() => { $("menuHelp") ? 0 : 0; openHelp(); }); await t.page.keyboard.press("/");
@@ -3276,6 +3317,7 @@ const TESTS = [
       await t.klik('#dexWeerg [data-rand="g"]'); t.klopt((await tel()).length === totaal, "nog een tik zet het filter niet uit");
       const kop = await t.app(() => { renderTiles(); return { rand: $("nwPlaten").classList.contains("rand"), l: $("nwPlaten").getAttribute("aria-label"), d: Meester.doel() }; });
       t.klopt(kop.rand && kop.d.n === "b" && kop.l.includes(`${kop.d.aantal} van ${kop.d.van} met minstens brons`), "de teller in de kop toont de randen niet: " + kop.l);
+      t.klopt(await t.app(() => $("nwPlaten").querySelectorAll(".nw-oog ellipse").length === 5 && !$("nwPlaten").querySelector(".nw-oog path")), "de randenteller hoort het pootje te tonen; de ster hoort bij medaillesoorten");
       const weer = await t.app(() => { const st = store.get(); delete st.dex[DEX[0].id]; store.set(st); renderTiles(); return $("nwPlaten").classList.contains("rand"); });
       t.klopt(!weer, "met een ontbrekende plaat hoort de gewone teller terug te komen");
   } },

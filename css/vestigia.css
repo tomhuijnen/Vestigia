@@ -227,7 +227,8 @@ html.donker .uitslagbalk.mis{background:#3a211a; color:#f6dfd7; box-shadow:0 0 0
 .dot.used{background:var(--ink-2); box-shadow:none}
 .dot.hit{background:var(--moss); box-shadow:none}
 .msg{font-style:italic; color:var(--ink-2)}
-.msg.warn{color:#9b4a12; font-style:normal; font-weight:700}
+:root{--let-op:#9b4a12} html.donker{--let-op:#eda36b}   /* donker: was 2,6 op 1, nu goed leesbaar */
+.msg.warn{color:var(--let-op); font-style:normal; font-weight:700}
 .msg.tekort{color:#b3261e; font-size:.8em; font-style:normal; font-weight:600}
 html.donker .msg.tekort{color:#f08a7e}
 
@@ -3401,6 +3402,8 @@ html.donker .gstreep{filter:brightness(1.35)}   /* dezelfde kleuren als in het V
   .combo .gtoets{display:grid; place-items:center; position:absolute; right:12px; top:50%; width:24px; height:24px; transform:translateY(-50%); border:1.5px solid var(--rule); border-radius:6px; color:var(--ink-2); font:700 .85rem var(--body); pointer-events:none}
   .combo input:focus ~ .gtoets,.combo input:disabled ~ .gtoets,.combo input:not(:placeholder-shown) ~ .gtoets{display:none}
 }
+/* rij 301 */
+.opts li.nietspel{cursor:default; font-weight:600}
 /* rij 165 */
 .lpqr{display:flex; align-items:center; gap:16px; margin:12px 0}
 .lpqr .apqr{flex:none; width:132px; height:132px}
