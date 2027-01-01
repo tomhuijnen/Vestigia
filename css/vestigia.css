@@ -501,11 +501,7 @@ details.carry summary{padding:10px 14px; cursor:pointer; font-weight:700; color:
 .ranklist .pos.gedeeld small{text-decoration:underline dotted; text-underline-offset:2px}
 .ranklist .pos.gedeeld:focus-visible{outline:2px solid var(--mint); outline-offset:2px}
 .ranklist .pos.gedeeld small{font-family:var(--caps); font-weight:600; font-size:var(--fs-xs); letter-spacing:.05em; text-transform:uppercase; color:var(--ink-2); margin-top:2px}
-.opts li.optgroep{cursor:default; position:sticky; top:-4px; z-index:1; background:inherit; padding:6px 14px 5px; border-bottom:1px solid var(--rule)}
-.opts li.optgroep span{font-family:var(--caps); font-weight:600; font-size:var(--fs-xs); letter-spacing:.06em; text-transform:uppercase; color:var(--green)}
-.opts li.optgroep i{font-size:.8rem}
-.opts li.optgroep.los, .opts li.optgroep.neven{border-top:1px solid var(--rule); margin-top:4px}
-.opts li.optgroep.los span{color:var(--ink-2, #5b6b60); text-transform:none; letter-spacing:0; font-family:var(--body); font-weight:600; font-size:.8rem}
+.opts li.scheid{height:1px; min-height:0; margin:5px 10px; padding:0; background:var(--rule); border-radius:0; cursor:default}
 .ranklist .who b{font-family:var(--display); font-weight:600}
 /* rij 310: een lange spelersnaam zonder spatie krijgt puntjes in plaats van onder de punten te lopen */
 .ranklist .who{min-width:0}
@@ -3396,3 +3392,25 @@ html.donker .pfopt.n2klaar{box-shadow:0 0 0 2px rgba(127,199,154,.25)}
 .vraagwolk[hidden]{display:none}
 .vraagwolk p{margin:0} .vraagwolk p + p{margin-top:8px}
 html.donker .vraagwolk{background:rgba(255,255,255,.07)}
+
+/* rij 129: streepje (geen bolletje: dat lijkt op een foute gok) in de kleur van de diergroep in de keuzelijst, en het toetsje ‘/’ in het invulveld (alleen met muis en toetsenbord) */
+.gstreep{display:inline-block; width:7px; height:1.3em; margin-right:10px; border-radius:3px; vertical-align:-.28em; background:var(--c)}
+html.donker .gstreep{filter:brightness(1.35)}   /* dezelfde kleuren als in het Vestiarium, lichter: anders vallen ze weg op donker */
+.gtoets{display:none}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){
+  .combo .gtoets{display:grid; place-items:center; position:absolute; right:12px; top:50%; width:24px; height:24px; transform:translateY(-50%); border:1.5px solid var(--rule); border-radius:6px; color:var(--ink-2); font:700 .85rem var(--body); pointer-events:none}
+  .combo input:focus ~ .gtoets,.combo input:disabled ~ .gtoets,.combo input:not(:placeholder-shown) ~ .gtoets{display:none}
+}
+/* rij 165 */
+.lpqr{display:flex; align-items:center; gap:16px; margin:12px 0}
+.lpqr .apqr{flex:none; width:132px; height:132px}
+.lpqr p{margin:0} .lpqr b{display:block}
+/* rij 221: filter op rand, in het filterpaneel van het Vestiarium */
+.dexweerg:has(.randfilter){flex-wrap:wrap}
+.randfilter{display:grid; grid-template-columns:repeat(4,auto); justify-content:start; gap:8px; width:100%}
+.randfilter button{display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:4px 12px 4px 8px; border:2px solid var(--rule); border-radius:var(--r-m, 10px); background:var(--leaf); color:var(--ink); font:700 .92rem var(--body); cursor:pointer}
+.randfilter .mz-leeg{box-shadow:0 0 0 2px var(--ink-3, var(--ink-2)) inset}
+.randfilter button b{margin-left:auto; color:var(--ink-2)}
+.randfilter button[aria-pressed="true"]{border-color:var(--green); background:var(--mint)}
+.randfilter button:focus-visible{outline:2px solid var(--green); outline-offset:2px}
+@media (max-width:560px){ .randfilter{grid-template-columns:1fr 1fr; justify-content:stretch} }

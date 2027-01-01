@@ -264,13 +264,13 @@ const Apparaat = (() => {
   }
 
   /* een QR-code als svg (qrcode-generator, js/qrcode.js) */
-  function qr(tekst){
+  function qr(tekst, label = "QR-code om te koppelen"){
     if (typeof qrcode !== "function") return "";
     const q = qrcode(0, "M"); q.addData(tekst); q.make();
     const n = q.getModuleCount(), m = 2;
     let d = "";
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + m} ${y + m}h1v1h-1z`;
-    return `<svg class="apqr" viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" role="img" aria-label="QR-code om te koppelen" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#16301f"/></svg>`;
+    return `<svg class="apqr" viewBox="0 0 ${n + 2 * m} ${n + 2 * m}" role="img" aria-label="${esc(label)}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#16301f"/></svg>`;
   }
   const mooi = c => c.slice(0, 3) + " " + c.slice(3);
   async function maakCode(){
@@ -431,5 +431,5 @@ const Apparaat = (() => {
     if (online.enabled && online.account()) meld().catch(() => {});
   }
   const linkWacht = () => { try { return !!sessionStorage.getItem(K.in); } catch(e){ return false; } };
-  return { start, meld, sectie, vorige, bind, app, koppel, invoer, verwerkLink, linkWacht, nummer, isApp, stand };
+  return { start, meld, sectie, vorige, bind, app, koppel, invoer, verwerkLink, linkWacht, nummer, isApp, stand, qr };
 })();

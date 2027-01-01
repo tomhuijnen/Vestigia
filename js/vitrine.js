@@ -198,7 +198,7 @@ const Vitrine = (() => {
   function tik(e){
     const b = e.target.closest("[data-doe]"); if (!b) return;
     const [wat, id] = b.dataset.doe.split(/:(.*)/);
-    if (wat === "groep"){ dexFilter = id; dexOnlyFound = false; kies("platen"); renderDex(); naarBalk(); }
+    if (wat === "groep"){ dexFilter = id; dexOnlyFound = false; dexRand = ""; kies("platen"); renderDex(); naarBalk(); }
     else if (wat === "platen"){ kies("platen"); naarBalk(); }
     else if (wat === "med") medaillePop(id, b);
     else if (wat === "herhaal") Spelen.kiesEerst(null, true);
