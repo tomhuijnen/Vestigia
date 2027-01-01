@@ -380,8 +380,8 @@ const Kerst = (() => {
   async function vliegNaarSaldo(van, n, snel){
     if (!n) return;
     const plek = saldoPlek(), span = plek.el && plek.el.querySelector("span");
-    const start = span ? (parseInt(span.textContent.replace(/\D/g, ""), 10) || 0) : 0, eind = start + n;
-    if (rustig() || !van){ if (span) span.textContent = eind; return; }
+    const start = span ? (parseInt(plek.el.dataset.saldo, 10) || 0) : 0, eind = start + n;
+    if (rustig() || !van){ if (span) Profiel.zetSaldo(plek.el, eind); return; }
     const spook = document.createElement("div");
     spook.className = "avk-spook";
     spook.style.cssText = `left:${plek.r.left}px; top:${plek.r.top}px; height:${plek.r.height}px; min-width:${plek.r.width}px`;
@@ -419,7 +419,7 @@ const Kerst = (() => {
         }, i * 85);
       }
     });
-    if (span) span.textContent = eind;
+    if (span) Profiel.zetSaldo(plek.el, eind);
     spook.classList.add("klaar");
     const weg = wacht(700).then(() => { volg.stop(); spook.remove(); });
     if (!snel) await weg;
