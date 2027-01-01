@@ -508,6 +508,32 @@ const TESTS = [
         const s = [...l.querySelectorAll(".who > span")]; return { tekst: s.map(x => x.textContent), past: s[3].scrollWidth <= s[3].clientWidth + 1 }; });
       t.klopt(r.past && r.tekst[0] === "27 van 31 goed" && r.tekst[3] === "24 van 31 goed", JSON.stringify(r)); await t.beeld("podium");
   } },
+  /* rij 323: naam en avatar in de kop zijn op elk scherm even groot, en met volle chips past de kop op één regel binnen het beeld */
+  { naam: "kop-overal-even-groot", url: "?uiterlijk=nieuw", datum: "2027-01-08T12:00:00", op: ["telefoon"], stappen: async t => {
+      await t.sluitPopups();
+      const meet = () => t.app(() => {
+        document.querySelector("#nwReeks b").textContent = "56"; $("eikelBtn").hidden = false; $("eikelBtn").querySelector("span").textContent = "1379"; document.querySelector("#nwPlaten b").firstChild.textContent = "171";
+        $("veldPill").style.display = "none"; dispatchEvent(new Event("resize"));
+        const m = $("menuBtn").getBoundingClientRect(), b = document.querySelector(".mh-bar").getBoundingClientRect(), naam = document.querySelector(".mh-bar .mh-name");
+        return { naam: getComputedStyle(naam).fontSize, zichtbaar: getComputedStyle(naam).display !== "none", avatar: m.width, rechts: m.right, hoog: b.height, beeld: innerWidth, pagina: document.documentElement.scrollWidth }; });
+      for (const w of [360, 390, 430, 540]){
+        await t.page.setViewportSize({ width: w, height: 844 });
+        await t.tab("spelen"); await t.wacht(300); const a = await meet(); await t.tab("rank"); await t.wacht(300); const b = await meet();
+        t.klopt(a.naam === b.naam && a.avatar === b.avatar, `${w} px: de kop verschilt tussen Spelen en Ranglijst: ${JSON.stringify([a, b])}`);
+        for (const k of [a, b]) t.klopt(k.avatar >= 44 && k.hoog <= 52 && k.beeld === w && k.pagina <= w && k.rechts <= w && (w < 390 || k.zichtbaar), `${w} px: de kop past niet: ${JSON.stringify(k)}`);
+      }
+  } },
+  /* rij 323: op het podium staan bekertje en punten samen in één knopje, midden onder de naam; een tik op het cijfer werkt ook */
+  { naam: "podium-bekertje-midden", url: "?uiterlijk=nieuw", datum: "2027-01-08T12:00:00", op: ["telefoon"], stappen: async t => {
+      await t.tab("rank"); await t.sluitPopups();
+      for (const ik of [0, 2]){
+        const r = await t.app(ik => { const l = $("rankList"); l.innerHTML = ["Boommarter", "Ringslang", "Kwartel", "Das"].map((n, i) => `<li class="${i === ik ? "me" : ""}" data-n="${n}" data-pos="${i + 1}"><span class="pos">${i + 1}</span><span class="who"><b>${n}</b><span>goed</span></span><span class="pts${i === ik ? " metbeker" : ""}">${i === ik ? `<button type="button" class="wpknop" data-soort="week"></button>` : ""}${90 - i}<small>punten</small></span></li>`).join(""); podium(l);
+          l.scrollIntoView({ block: "center" });
+          const q = s => l.querySelector(s).getBoundingClientRect(), p = q(".me .pts"), n = q(".me .who"), v = q("li.podium + li:not(.podium)"), op = document.elementFromPoint(p.right - 14, p.top + p.height / 2);
+          return { scheef: Math.abs((p.left + p.right) / 2 - (n.left + n.right) / 2), ruimte: v.top - p.bottom, tik: !!op && op.classList.contains("wpknop") }; }, ik);
+        t.klopt(r.scheef < 1.5 && r.ruimte > 4 && r.tik, `plaats ${ik + 1}: ${JSON.stringify(r)}`);
+      }
+  } },
   { naam: "januari-spelregels-maandranglijst", datum: "2027-01-04T10:00:00+01:00", op: ["telefoon"], stappen: async t => {
       t.klopt(await t.app(() => !$("helpMaand").hidden), "de maandranglijst ontbreekt in de Spelregels");
   } },
