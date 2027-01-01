@@ -1875,6 +1875,21 @@ const TESTS = [
       duur.range = 900; stand[0] = rij("Boommarter", 5); await wissel("week", 50); const k = await wissel("day", 1400);
       t.klopt(!k.beker && await t.app(() => /vandaag/.test($("rankRule").textContent) && !!$("rankList").querySelector("li[data-n]")) && await t.app(() => [...$("rankList").querySelectorAll(".who")].every(x => !/van \d/.test(x.textContent))), "een oud antwoord staat onder de verkeerde tab: " + JSON.stringify(k));
   } },
+  /* weinig spelers (’s ochtends, begin van de maand): onder de ranglijst staat hoeveel er speelden, anders lijkt het of er iets ontbreekt */
+  { naam: "ranglijst-aantal-spelers", url: "?uiterlijk=nieuw", datum: "2027-01-08T12:00:00", thema: ["licht", "donker"], stappen: async t => {
+      let n = 3;
+      const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, r => { const lijst = /leaderboard_/.test(r.request().url());
+        return r.fulfill({ status: 200, contentType: "application/json", headers: kop, body: JSON.stringify(lijst ? Array.from({ length: n }, (_, i) => ({ name: "Speler " + (i + 1), points: 9 - i, won: 1, played: 1, tries: 1, clues: 1, expert: false })) : []) }); });
+      await t.tab("rank"); await t.sluitPopups();
+      const kijk = async r => { await t.app(r => online.setMode(r), r); await t.wacht(900);
+        return t.app(() => { const l = $("rankList"), x = l.querySelector(".rankaantal"), rij = [...l.querySelectorAll("li[data-n]")], b = x && x.getBoundingClientRect();
+          return { tekst: x ? x.textContent : "", rijen: rij.length, podium: l.classList.contains("nw-podium"), onder: !b || rij.every(li => li.getBoundingClientRect().bottom <= b.top), past: !b || b.left >= 0 && b.right <= innerWidth }; }); };
+      for (const [aantal, r, tekst] of [[3, "day", "Vandaag speelden tot nu toe 3 spelers."], [3, "month", "Deze maand speelden tot nu toe 3 spelers."], [1, "week", "Deze week speelde tot nu toe 1 speler."], [3, "all", ""], [4, "day", ""], [0, "day", ""]]){
+        n = aantal; const k = await kijk(r);
+        t.klopt(k.tekst === tekst && k.rijen === aantal && k.podium === (aantal >= 3) && k.onder && k.past, `${aantal} spelers, ${r}: ${JSON.stringify(k)}`);
+      }
+  } },
   /* rij 249 (Tom, 22 dec): Vesti nooit in beeld vóór de Wrapped waarin hij zich voorstelt, ook niet tussen 8 en 15 januari */
   { naam: "vesti-wacht-op-wrapped", op: ["telefoon"], datum: "2027-01-09T12:00:00", stappen: async t => {
       const aan = () => t.app(() => Vesti.aan());
