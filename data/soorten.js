@@ -6019,5 +6019,6 @@ const CASUS_VERSIE = {
   // duidelijkere waarnemingen (27 december 2026); vijf andere casussen staan hierboven met een hogere versie
   "grote-vuurvlinder#2": 2, "grote-bosmuis#2": 2, "huisspitsmuis#1": 2, "steenuil#2": 2, "dwergspitsmuis#3": 2,
   "steenuil#1": 2,  // aangepast 28 december 2026
-  "wezel#1": 2, "otter#1": 2, "ringslang#1": 2, "laatvlieger#1": 2  // gelijk aan de bron (29 december 2026)
+  "wezel#1": 2, "otter#1": 2, "ringslang#1": 2, "laatvlieger#1": 2,  // gelijk aan de bron (29 december 2026)
+  "rugstreeppad#4": 2  // weetje aangepast 21 december 2026 (later vastgelegd, rij 326)
 };
