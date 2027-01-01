@@ -240,6 +240,23 @@ const alsIphoneApp = t => t.page.addInitScript(() => {
   Object.defineProperty(navigator, "standalone", { get: () => true });
 });
 const TESTS = [
+  /* Vesti juicht zonder schokken: hij zet af en landt met vaart, in plaats van bij elk tussenstapje stil te vallen */
+  { naam: "vesti-sprong-vloeiend", url: "", op: ["telefoon"], stappen: async t => {
+    const y = await t.app(() => {
+      const d = document.createElement("div"); d.style.cssText = "position:fixed;left:0;top:0;width:232px;z-index:99999";
+      d.innerHTML = VESTI_TEKENING.heel.juicht; document.body.appendChild(d);
+      const s = d.querySelector(".spring"), a = s.getAnimations()[0]; a.pause();
+      const uit = [];   // hoogte van de voeten, elke 15 ms over één sprong van 900 ms
+      for (let ms = 0; ms <= 900; ms += 15){ a.currentTime = ms; uit.push(s.getBoundingClientRect().bottom); }
+      d.remove(); return uit;
+    });
+    const grond = Math.max(...y), lucht = y.map((v, i) => grond - v > .5 ? i : -1).filter(i => i >= 0);
+    t.klopt(lucht.length > 10, "Vesti springt niet");
+    const van = lucht[0], tot = lucht[lucht.length - 1];
+    const gemiddeld = 2 * (grond - Math.min(...y)) / (tot - van);
+    t.klopt(y[van] - y[van + 1] > gemiddeld, "Vesti komt traag los van de grond");
+    t.klopt(y[tot] - y[tot - 1] > gemiddeld, "Vesti remt af vlak voor de landing");
+  } },
   /* rij 65: ‘Vandaag herhalen’ en het maanddoel (vanaf 1 februari 2027, nieuw uiterlijk) */
   { naam: "herhaalset-spelen", url: "?uiterlijk=nieuw", datum: "2027-02-10T12:00:00", op: ["telefoon", "laptop"], thema: ["licht", "donker"], stappen: async t => {
       await t.app(HISTORIE); await t.page.reload(); await t.wacht(800); await t.sluitPopups();
