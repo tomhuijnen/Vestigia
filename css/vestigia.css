@@ -3110,8 +3110,9 @@ html.donker .bieblaag::before{background:#14241b}
 html.bieb-open, html.bieb-open body{overflow:hidden}
 
 /* ---------- update 126: meesterschap per plaat ---------- */
-:root{--m-b:#b0743f; --m-b2:#e0a774; --m-z:#8e9aa2; --m-z2:#dfe6ea; --m-g:#c79a2e; --m-g2:#f4dc8a; --m-los:var(--paper)}
-html.donker{--m-b:#c98a55; --m-z:#aab6bd; --m-g:#d9ad45}
+/* brons is koperrood en goud helder geel, zodat ze ook naast elkaar en op een klein scherm duidelijk verschillen */
+:root{--m-b:#a04f28; --m-b2:#d9906a; --m-z:#8e9aa2; --m-z2:#dfe6ea; --m-g:#e0a90f; --m-g2:#ffe48a; --m-los:var(--paper)}
+html.donker{--m-b:#b8643a; --m-z:#b4c0c7; --m-g:#f5c83a}
 .plate.m-b{--mr:var(--m-b)} .plate.m-z{--mr:var(--m-z)} .plate.m-g{--mr:var(--m-g)}
 .dexgrid .plate:is(.m-b,.m-z,.m-g), .dexgrid .plate.rare:is(.m-b,.m-z,.m-g){box-shadow:0 0 0 2px var(--m-los), 0 0 0 5px var(--mr), 0 0 0 1px var(--rule) inset}
 .dexgrid .plate.m-g, .dexgrid .plate.rare.m-g{box-shadow:0 0 0 2px var(--m-los), 0 0 0 5px var(--mr), 0 0 0 1px var(--rule) inset, 0 8px 16px -8px rgba(199,154,46,.9)}
