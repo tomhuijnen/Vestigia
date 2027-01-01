@@ -35,7 +35,9 @@ export async function nepserver(datum){
       for r in select c.relname, a.attname, pg_get_expr(x.adbin, x.adrelid) e from pg_attrdef x join pg_class c on c.oid = x.adrelid join pg_attribute a on a.attrelid = c.oid and a.attnum = x.adnum
         where c.relnamespace = 'public'::regnamespace and pg_get_expr(x.adbin, x.adrelid) ~ 'now\\(\\)' and a.attgenerated = '' loop
         execute format('alter table public.%I alter %I set default %s', r.relname, r.attname, replace(r.e, 'now()', 'nep.nu()'));
-      end loop; end $do$;`);
+      end loop;
+      if to_regclass('testomgeving.inlogcodes') is not null then alter table testomgeving.inlogcodes alter op set default nep.nu(); end if;      -- inlogcodes verlopen op dezelfde klok
+      end $do$;`);
   const functies = JSON.parse(sql(`select json_agg(json_build_object('n', p.proname, 'set', p.proretset, 'ret', format_type(p.prorettype, null), 'rij', t.typtype in ('c', 'p') and p.prorettype <> 'void'::regtype,
       'weg', p.pronargdefaults, 'args', (select json_agg(json_build_object('n', p.proargnames[i], 't', format_type(p.proargtypes[i - 1], null)) order by i) from generate_series(1, p.pronargs) i)))
     from pg_proc p join pg_type t on t.oid = p.prorettype where p.pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'execute')`));

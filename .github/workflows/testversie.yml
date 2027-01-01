@@ -37,5 +37,7 @@ jobs:
         run: |
           npx --yes wrangler@4 pages project create vestigia-test --production-branch=test 2>&1 | tee maak.txt || grep -qi "already exists" maak.txt || { echo "::error::$(grep -m1 -i error maak.txt)"; exit 1; }
           npx --yes wrangler@4 pages deploy uit-test --project-name=vestigia-test --branch=test --commit-dirty=true 2>&1 | tee zet.txt || { echo "::error::$(grep -m1 -i error zet.txt)"; exit 1; }
+          # rij 188: dezelfde testversie ook op oud.vestigia-test.pages.dev, het ‘oude adres’ om het verhuizen te proberen
+          npx --yes wrangler@4 pages deploy uit-test --project-name=vestigia-test --branch=oud --commit-dirty=true 2>&1 | tee oud.txt || { echo "::error::$(grep -m1 -i error oud.txt)"; exit 1; }
           echo "::notice::$(npx --yes wrangler@4 pages project list 2>/dev/null | grep vestigia-test)"
         shell: bash   # met pipefail

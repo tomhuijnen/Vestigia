@@ -353,15 +353,20 @@ const Levels = (() => {
     const j = levelSprong(na);
     if (j) levelOmhoog(j.a, j.s);
   }
+  /* ‘Je start op level N’ is voor wie al speelde vóór de levels kwamen; een nieuwe speler kreeg de ring al in de uitleg bij de eerste
+     keer en begint gewoon (12 november 2026). Zijn beginlevel ligt hier vast, ook vóór zijn eerste dagcasus; anders ziet hij
+     ‘Level omhoog’ nooit. Geeft true als het net is vastgelegd. */
+  async function beginLevel(){
+    if (!speler()) return false;
+    try { await haal(); } catch(e){}
+    if (!zichtbaar() || demo() || lees(K.gezien) != null || typeof Nieuw === "undefined" || Nieuw.veteraan("levels")) return false;
+    zet(K.gezien, stand.level); return true;
+  }
   Wachtrij.voeg({ id: "levels", prio: 1.7, combi: true, naam: "Je level",     // update 79: na advent, duel en weekpop-up (die verlopen wel)
+    begin: beginLevel,
     async kan(){
-      if (!speler()) return false;
-      try { await haal(); } catch(e){}
-      if (!zichtbaar()) return false;
+      if (await beginLevel() || !zichtbaar()) return false;
       const gezien = lees(K.gezien);
-      /* ‘Je start op level N’ is voor wie al speelde vóór de levels kwamen; een nieuwe speler kreeg de ring al
-         in de uitleg bij de eerste keer en begint gewoon (12 november 2026) */
-      if (gezien == null && !demo() && typeof Nieuw !== "undefined" && !Nieuw.veteraan("levels")){ zet(K.gezien, stand.level); return false; }
       return demo() || gezien == null || stand.level > gezien;
     },
     toon(){

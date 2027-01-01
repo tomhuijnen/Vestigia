@@ -177,6 +177,8 @@ const inOefengroep = (t, og) => !og || !!(OEFENGROEPEN[og] && OEFENGROEPEN[og].g
 /* Een oefencasus komt altijd uit minstens MIN_KEUZE soorten. Zijn er met ‘alleen nog niet in je Vestiarium’ minder over,
    dan komen die tussen de rest van de groep door; een korte lijst (je verwarde soorten) krijgt er lijkers bij. */
 const MIN_KEUZE = 5;
+/* rij 190: staat dit onderdeel aan bij jouw organisatie? Losse spelers hebben altijd alles aan (js/organisatie.js) */
+const orgAan = k => typeof Org === "undefined" || Org.aan(k);
 const _vrijDag = new Map();
 function vrijVanaf(id){
   if (!OEFENEN_NA_DAGCASUS.includes(id)) return 0;
@@ -265,13 +267,18 @@ const STORE_KEY = "veldcasus:v1", STORE_V = 2;
    op hetzelfde adres kan een andere site iets bewaren. De keuze licht/donker blijft. Daarna kan deze open pagina niets meer
    bewaren (een antwoord dat nog onderweg was, of het opslaan bij het sluiten), dus er komt ook niets terug. Bewust geen merkje
    voor de volgende keer laden: begon je intussen in een ander tabblad opnieuw, dan zou dat nieuwe account gewist worden. */
+const VAN_ONS = /^(vestigia|veldcasus):/;
 function wisLokaal(houd, zet){
-  const VAN_ONS = /^(vestigia|veldcasus):/, BLIJFT = ["vestigia:thema", "vestigia:uiterlijk"].concat(houd || []);
+  const BLIJFT = ["vestigia:thema", "vestigia:uiterlijk"].concat(houd || []);
   for (const s of ["localStorage", "sessionStorage"]) try {
     const o = globalThis[s];
     for (const k of Object.keys(o)) if (VAN_ONS.test(k) && !BLIJFT.includes(k)) o.removeItem(k);
   } catch(e){}
   for (const [bak, k, v] of zet || []) try { bak.setItem(k, v); } catch(e){}      // rij 185: een ander account op dit apparaat
+  schrijfstop();
+}
+/* tot de pagina herlaadt bewaart dit tabblad niets meer van Vestigia */
+function schrijfstop(){
   try {
     const schrijf = Storage.prototype.setItem;
     Storage.prototype.setItem = function(k, v){ if (!VAN_ONS.test(String(k))) schrijf.call(this, k, v); };

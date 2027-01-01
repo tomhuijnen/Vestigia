@@ -28,6 +28,9 @@ Determinatiespel over beschermde fauna van Nederland: herken de soort aan habita
 | `js/eerste.js` | onboarding (rij 169): de eerste waarneming in beeld bij je allereerste dagcasus, de Expert-knop voor nieuwe spelers pas na 5 dagcasussen, en de vraagtekens naast de koppen |
 | `js/online.js` | ranglijst en synchronisatie met Supabase |
 | `js/league.js` | uitnodigen en leagues, en de links `?van=` en `?league=` |
+| `js/organisatie.js` | organisaties (rij 190, SQL 116 en 119): de app volgt de stand van je organisatie (Rustig, Standaard, Competitief en losse knoppen, eigen ranglijst, focusthema van 1 of 2 weken; overal op te vragen met `orgAan("duels")`), het scherm ‘Mijn organisatie’ met groepsoverzicht, instellingen en focusthema, en de kaart met het groepsdoel onder de dagcasus (`dagkaart()`). Uit tot `organisatie: true` in `config.js`. Voorbeeld met `?org=demo` (`&rol=speler`, `&stand=rustig`, `&klein=1`) |
+| `js/uitnodigen.js` | uitnodigen in een organisatie (rij 190 stap 2, SQL 121): de kaart bij `?uitnodiging=CODE`, werkmail bevestigen, code invullen in Mijn profiel, collega voordragen, tab Leden en weggaan. De link zelf leest `js/league.js`. Voorbeeld: `?uitnodiging=demo` (met `&soort=collega`, `&al=1`, `&stand=rustig` of `&werkt=niet`) |
+| `js/rapport.js` | logo en naam van je organisatie in de kop, en het kwartaalrapport (rij 190 stap 6, SQL 122): één A4 met groepscijfers, te bewaren als pdf via het printvenster (`@media print` in `css/vestigia.css`). Openen: Mijn organisatie, tab Overzicht. Voorbeeld met `?org=demo` |
 | `data/avatars.js` | de 29 avatartekeningen, waarvan 10 medaille-avatars in kleur (prijzen staan in Supabase) |
 | `js/profiel.js` | eikels, avatars, Mijn profiel (kiezen uit wat je hebt), shop (kopen, goedkoop naar duur) en prestaties met eikels; per achtergrondkleur een eigen tint voor de details van een avatar (update 19, `KLEUREN` en `avatarTekening`); gouden lauriertakken om een medaille-avatar in Mijn profiel, de ranglijst en op de profielkaart (update 57, `metLaurier`; elders blijft het embleem); in het nieuwe uiterlijk tekent `profielNieuw` één kaart en twee lijsten met regels die openklappen |
 | `js/wachtrij.js` | wachtrij voor pop-ups: nooit twee tegelijk; herinnering om een avatar te kiezen (update 8); terugkomen in een app die al openstaat telt als openen na 15 minuten weg of op een nieuwe dag, niet midden in een casus (update 60) ; combi-pop-up ‘Nieuw in Vestigia’: meldingen zonder keuze (je week, levels, uitleg over iets nieuws) na elkaar in één pop-up met ‘2 van 3 · Hierna: …’ en ‘Later’ (update 86) |
@@ -82,7 +85,7 @@ Casussen voor het spelersduel: de server kiest ze uit de tabel `duel_casussen`. 
 
 - `node tools/test.mjs dagcasus` draait alleen de tests met ‘dagcasus’ in de naam; `--lijst` toont alle namen.
 - `node tools/test.mjs --beelden` bewaart ook schermafbeeldingen in `test-uit/` (staat niet in git), om zelf na te kijken.
-- GitHub verdeelt de tests over 3 machines (`--deel=1/3`, `2/3`, `3/3`). Samen is dat de hele testset.
+- GitHub verdeelt de tests over 4 machines (`--deel=1/4` t/m `4/4`). Samen is dat de hele testset.
 - De tests praten **nooit** met Supabase: alle verzoeken naar de database worden geblokkeerd, en de datum staat vast (`VANDAAG` bovenin het script).
 - `node tools/casusversie.mjs` vergelijkt de casussen met main en faalt als een tekst veranderde zonder hogere `CASUS_VERSIE`; GitHub draait dit bij elke PR. Alleen een tikfout? Zet `Tikfout: soort#nummer` in een commit.
 - `node tools/casus.mjs soort nummer --zoek=woord` toont alles wat bij een casus hoort en waar een woord nog meer staat.

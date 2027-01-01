@@ -19,7 +19,7 @@ const Uitleg = (() => {
     { id: "raden", doel: () => $("gInput").closest(".det-row"), kop: "Raad de soort",
       tekst: "Typ een naam of een groep, zoals ‘uil’, en kies uit de lijst. Je hebt vijf pogingen." },
     { id: "balk", doel: () => $("tabbar"), kop: "Meer dan de dagcasus",
-      tekst: () => `Elke dag is er een nieuwe casus. Hier vind je ook oefenen, de ranglijst en je ${NAAM.vestiarium}, met een plaat van elke soort die je vindt.` },
+      tekst: () => `Elke dag is er een nieuwe casus. Hier vind je ook oefenen${orgAan("ranglijst") ? ", de ranglijst" : ""} en je ${NAAM.vestiarium}, met een plaat van elke soort die je vindt.` },
     { id: "jij", rond: true, doel: () => $("menuBtn"), kop: "Alles over jou",
       tekst: "Onder je avatar staan je profiel, de bibliotheek en de spelregels. Zie je een vraagteken in een rondje? Tik erop voor meer uitleg." }
   ];
@@ -29,7 +29,7 @@ const Uitleg = (() => {
   /* nieuw = nog geen enkel spel, plaat of spelersnaam */
   function nieuweSpeler(){
     const st = store.get();
-    return !Object.keys(st.dex || {}).length && !Object.keys(st.games || {}).length && !(st.log || []).length && !online.player();
+    return !Object.keys(st.dex || {}).length && !Object.keys(st.games || {}).length && !(st.log || []).length && (!online.player() || Nodig.netNieuw());      // rij 190: naam al gekozen op de uitnodiging
   }
 
   let root = null, stap = 0, klaar = null, doelEl = null, meet = null;
@@ -202,8 +202,10 @@ const Uitleg = (() => {
       return Promise.resolve();
     }
     if (nieuweSpeler()){
+      try { localStorage.setItem("vestigia:beginner", "1"); } catch(e){}      // js/wachtrij.js: eerst een dagcasus, dan pas het nieuws
       if (VIEW !== "game" || S.mode !== "daily") startDaily();
-      return welkom().then(intro => start(intro));
+      if (Nodig.netNieuw() && typeof Vesti !== "undefined") Vesti.maakKennis();
+      return (Nodig.netNieuw() ? Promise.resolve() : welkom()).then(intro => start(intro));      // rij 190: de uitnodiging wás het welkom
     }
     markeer();
     toast("Nieuw: een korte uitleg van het spel staat in het menu (tik op je avatar rechtsboven).");

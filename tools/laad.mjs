@@ -20,3 +20,6 @@ export function laad({ zonderSchema = false } = {}){
     migrate, mergeLog, veldweek, veldweekOpkomst, VELDTHEMAS: typeof VELDTHEMAS === "undefined" ? {} : VELDTHEMAS, dexToIds, dexToNames, earnedNow, checkAwards, TITLES, MEDALS, compare,
     DUBBEL, PAREN, verwarMet, laatsteLijker, verschilMet })`, ctx);
 }
+
+/* wat de app zelf nodig heeft, zonder tools en workflows (testversie.mjs en nieuwadres.mjs) */
+export const APP_BESTANDEN = ["index.html", "bibliotheek.html", "app.webmanifest", "config.js", "sw.js", "css", "data", "fonts", "icons", "js"];

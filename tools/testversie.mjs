@@ -6,7 +6,7 @@
    Gebruik:  node tools/testversie.mjs */
 import fs from "fs";
 import path from "path";
-import { ROOT } from "./laad.mjs";
+import { ROOT, APP_BESTANDEN } from "./laad.mjs";
 
 const ECHT = "qspjhhqpcpfbkwyeejoi", TEST = "pduvmzctxujzmqxbnlky";
 const ADRES = `https://${TEST}.supabase.co`, SLEUTEL = "sb_publishable_W73uxy696oBVJQRQdn_zOA_fmb5Uu1U";   // openbaar, mag in de app staan
@@ -21,12 +21,14 @@ function vervang(f, wat, door){
 fs.rmSync(UIT, { recursive: true, force: true });
 fs.mkdirSync(UIT);
 /* alleen wat de app zelf nodig heeft */
-for (const f of ["index.html", "bibliotheek.html", "app.webmanifest", "sw.js", "css", "data", "fonts", "icons", "js"]) fs.cpSync(path.join(ROOT, f), uit(f), { recursive: true });
+for (const f of APP_BESTANDEN) fs.cpSync(path.join(ROOT, f), uit(f), { recursive: true });
 
 /* het testmenu krijgt net als de scripts het versienummer mee: anders toont een telefoon het oude menu tot je op ‘Vernieuwen’ tikt */
 const STAMP = fs.readFileSync(uit("sw.js"), "utf8").match(/"vestigia-(\d+)"/)[1];
 fs.writeFileSync(uit("config.js"), `/* TESTVERSIE: praat met de testdatabase, niet met de echte. */
-window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true };
+window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true, inloggen: true, organisatie: true,
+  /* rij 188: dezelfde testversie staat op twee adressen, zodat het verhuizen echt te proberen is (zie testversie.yml) */
+  verhuizing: { stand: "balk", oud: ["oud.vestigia-test.pages.dev"], terug: "https://oud.vestigia-test.pages.dev/", nieuw: "https://vestigia-test.pages.dev/" } };
 `);
 vervang("index.html", "<title>Vestigia</title>", '<title>TEST – Vestigia</title>\n<meta name="robots" content="noindex">');
 vervang("index.html", 'name="apple-mobile-web-app-title" content="Vestigia"', 'name="apple-mobile-web-app-title" content="Vestigia TEST"');
@@ -44,6 +46,7 @@ vervang("index.html", '<script src="config.js"></script>', `<style>
 .kopklein .mh-in{padding-top:calc(18px + env(safe-area-inset-top))}
 html.nieuw .mh-in{padding-top:calc(22px + env(safe-area-inset-top))}
 .wr-balk{margin-top:14px} .wr-dicht{margin-top:14px}
+.rp-bar{padding-top:calc(24px + env(safe-area-inset-top))}
 .slimbar{padding-top:calc(17px + env(safe-area-inset-top))}
 .dexplak{top:calc(60px + env(safe-area-inset-top))}
 html.nieuw.nw-typt .layout:not(.afgerond){padding-top:calc(26px + env(safe-area-inset-top))}

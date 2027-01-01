@@ -139,7 +139,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("medPop
    per apparaat hoort (pushmeldingen, installeren, thema, openingsanimatie) blijft op het apparaat. */
 const GEZIEN_MAX = ["vestigia:xpLevelGezien", "vestigia:boostGezien", "vestigia:weekPop", "vestigia:adventGetoond", "vestigia:dwaalLater"];
 const GEZIEN_VLAG = ["vestigia:pionierGezien", "vestigia:tutorial", "vestigia:codeBewaard", "vestigia:tweeling-uitleg", "vestigia:wrapped-gezien"];   // update 81: Wrapped gezien → Vesti aan, op al je apparaten
-const GEZIEN_OBJ = ["vestigia:avatarHerinnering"];       // { n, dag }: per veld de hoogste
+const GEZIEN_OBJ = ["vestigia:avatarHerinnering", "vestigia:mailVraag"];       // { n, dag }: per veld de hoogste
 const isGezien = k => GEZIEN_MAX.includes(k) || GEZIEN_VLAG.includes(k) || GEZIEN_OBJ.includes(k) || /^vestigia:nieuw:[\w-]+$/.test(k);
 function gezienData(){
   const out = {};
@@ -198,6 +198,7 @@ function progressData(st, withLog){
     if (st.oefen) out.oefen = st.oefen;
     if (st.oefenKlaar) out.oefenKlaar = st.oefenKlaar;
     if (st.herhaal) out.herhaal = st.herhaal;          // rij 65: de herhaalset van vandaag
+    const mee = Verhuis.bagage(); if (mee) out.verhuis = mee;      // rij 188: een halve casus vanuit het verhuisloket
   }
   return out;
 }

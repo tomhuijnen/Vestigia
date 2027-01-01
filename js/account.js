@@ -275,7 +275,7 @@ ${platen.length ? `<details><summary>Je Vestiarium <small>(${platen.length})</sm
       if (verstuurd && (!fout.status || fout.status >= 500 || onbekend(fout))) weg = await isWeg(p.id);
     }
     bezig = false;
-    if (weg){ await opruimen(); toonKlaar(false); return; }
+    if (weg){ await opruimen(p.id); toonKlaar(false); return; }
     dicht(false);
     $("accMsg").textContent = weg === null ? "We kregen geen antwoord, dus we weten niet of het gelukt is. Controleer je internetverbinding en probeer het opnieuw."
       : fout.status === 404 ? "Dat kan nu nog niet. Probeer het later opnieuw." : "Je account is niet verwijderd. " + foutTekst(fout);
@@ -286,9 +286,9 @@ ${platen.length ? `<details><summary>Je Vestiarium <small>(${platen.length})</sm
   }
 
   /* ---------- daarna ---------- */
-  async function opruimen(){
+  async function opruimen(id){
     klaar = true;                       // eerst: vanaf nu start er niets nieuws meer (js/app.js) en kan het venster niet dicht
-    wisLokaal();
+    wisLokaal([], online.houdVorige(id));                        // andere spelers die hier eerder speelden, kunnen terug
     /* de aanmelding voor meldingen in deze browser opzeggen; lukt dat niet, dan kent de server hem toch al niet meer */
     try {
       if ("serviceWorker" in navigator){
@@ -317,7 +317,7 @@ ${platen.length ? `<details><summary>Je Vestiarium <small>(${platen.length})</sm
     if (!p || (await isWeg(p.id)) !== true) return false;
     const nu = online.account(); if (bezig || klaar) return true;
     if (!nu || nu.id !== p.id) return false;
-    await opruimen(); toonKlaar(true); return true;
+    await opruimen(p.id); toonKlaar(true); return true;
   }
   /* true = het account is weg en het slotscherm staat er: de app start niets meer op */
   const dicht = () => klaar;

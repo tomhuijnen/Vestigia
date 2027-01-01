@@ -56,10 +56,11 @@ const Duel = (() => {
   function zichtbaar(){
     if (demo) return true;
     const s = status();
+    if (!orgAan("duels")) return !!(s.lopend || s.voor_jou || s.uitslagen);      // rij 190: alleen nog afmaken wat loopt
     if (s.actief || s.lopend || s.voor_jou || s.uitslagen || cache().length || lees(K.link)) return true;
     return vandaagLokaal() >= START_DAG;
   }
-  const actief = () => demo || !!status().actief || vandaagLokaal() >= START_DAG;
+  const actief = () => demo || orgAan("duels") && (!!status().actief || vandaagLokaal() >= START_DAG);
   const aantal = () => { const s = status(); return (s.voor_jou || 0) + (s.uitslagen || 0); };
   async function haalStatus(){
     if (!p()) return null;
@@ -240,7 +241,7 @@ const Duel = (() => {
         const nu = spel(id); nu.stuur = (nu.stuur || []).filter(y => y.r !== x.r); spelZet(id, nu);
       }
     } catch(e){
-      if (e.status && e.status < 500){ const nu = spel(id); if (nu){ nu.stuur = []; spelZet(id, nu); } toast(fout(e), { duur: 6000 }); }
+      if (e.status && e.status < 500 && !Account.onbekend(e)){ const nu = spel(id); if (nu){ nu.stuur = []; spelZet(id, nu); } toast(fout(e), { duur: 6000 }); }
     } finally { versturen = false; }
     if (d){
       if (huidig && huidig.id === d.id) huidig = d;
@@ -251,13 +252,14 @@ const Duel = (() => {
     return d;
   }
   async function stuurAlles(){ for (const id of Object.keys(spelAlle())) await stuur(id); }
-  /* vóór het wisselen van speler (js/online.js): gespeelde casussen moeten bij de server zijn. Lukt dat niet, dan een fout */
+  /* rij 188, voor het verhuizen: gespeelde casussen moeten bij de server zijn. Lukt dat niet, dan een fout */
   async function verstuurAlles(){
     if (demo || !p()) return;
     await stuurAlles();
     if (Object.values(spelAlle()).some(l => l && (l.stuur || []).length)) throw Object.assign(new Error("Duel niet verstuurd"), { offline: navigator.onLine === false });
   }
   const standen = () => demo || !p() ? {} : spelAlle();
+  function zetStanden(a){ if (!demo && p() && a && typeof a === "object") zet(K.spel, Object.assign({}, a, spelAlle())); }      // wat hier al staat, gaat voor
   function werkBij(d){ const ls = cache(), i = ls.findIndex(x => x.id === d.id); if (i >= 0) ls[i] = d; else ls.unshift(d); zet(K.lijst, ls); appIcoon(); }
 
   /* ---------- in de uitslag van een duelcasus: wat nu ---------- */
@@ -413,6 +415,7 @@ const Duel = (() => {
       ${demo ? `<p class="duelvoorbeeld"><b>Voorbeeld.</b> Niets wordt opgeslagen of verstuurd. De andere spelers zijn nep en spelen hun casussen vanzelf, een paar seconden nadat jij klaar bent.</p>` : ""}
       <div class="duelstart">
         ${kan ? `<button class="btn" id="duUitdagen" aria-expanded="${paneelOpen}">Daag iemand uit</button>`
+              : !orgAan("duels") ? `<p class="fine"><b>Duels staan uit bij jouw organisatie.</b> Wat al loopt, kun je hier afmaken.</p>`
               : `<p class="fine"><b>Het spelersduel begint op maandag 23 november.</b> Word je eerder uitgedaagd door een tester, dan kun je wel al meespelen.</p>`}
       </div>
       <section class="duelpaneel" id="duPaneel"${paneelOpen && kan ? "" : " hidden"}></section>
@@ -794,7 +797,7 @@ const Duel = (() => {
      (Nieuw.vers). Wie de uitleg al via het duelscherm of een uitnodiging kreeg, krijgt hem niet nog eens. */
   Wachtrij.voeg({ id: "duelnieuw", prio: 2.55, combi: true, naam: "Spelersduel",
     kan(){
-      if (demo || !online.enabled || vandaagLokaal() < START_DAG || uitlegGezien()) return false;
+      if (demo || !online.enabled || !orgAan("duels") || vandaagLokaal() < START_DAG || uitlegGezien()) return false;
       return Nieuw.vers("spelersduel") && Nieuw.veteraan("spelersduel");
     },
     toon(){
@@ -963,5 +966,5 @@ const Duel = (() => {
   }
   const cijfersBewaard = () => p() ? lees(D + "duelcijfers") : null;
 
-  return { demo, verstuurAlles, standen, zichtbaar, actief, aantal, open, render, speel, bewaar, naCasus, lopendBewaard, openCasus, vervolg, bindVervolg, balk, onthul, verwerkLink, naNaam, welkomTekst, start, badge, cijfers, cijfersBewaard, _groepen: groepen, _zetHuidig: d => { huidig = d; } };      // met _: alleen voor de tests (update 117 a, rij 182)
+  return { demo, verstuurAlles, standen, zetStanden, zichtbaar, actief, aantal, open, render, speel, bewaar, naCasus, lopendBewaard, openCasus, vervolg, bindVervolg, balk, onthul, verwerkLink, naNaam, welkomTekst, start, badge, cijfers, cijfersBewaard, _groepen: groepen, _zetHuidig: d => { huidig = d; } };      // met _: alleen voor de tests (update 117 a, rij 182)
 })();

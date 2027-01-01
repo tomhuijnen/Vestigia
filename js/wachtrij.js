@@ -22,11 +22,11 @@
 const Wachtrij = (() => {
   const kandidaten = [];
   let gedaan = false;
-  /** k = { id, prio, kan: () => boolean | Promise<boolean>, toon: () => void | Promise, doorgaan?: true, combi?: true, naam?: string,
+  /** k = { id, prio, kan: () => boolean | Promise<boolean>, toon: () => void | Promise, begin?: () => void | Promise, doorgaan?: true, combi?: true, naam?: string,
       rest?: () => string | null | Promise (zin voor een korte melding als dit vandaag verloopt en niet aan bod kwam; geen bijwerkingen) } */
   const voeg = k => { kandidaten.push(k); };
   const ietsOpen = () => !!document.querySelector(".uitleg") || !!document.querySelector("#opening")
-    || [...document.querySelectorAll(".overlay, #speelKring, #wrapped, #soortencheck")].some(el => !el.hidden);   // #wrapped: update 29
+    || [...document.querySelectorAll(".overlay, #speelKring, #wrapped, #soortencheck, #orgRapport")].some(el => !el.hidden);   // #wrapped: update 29
   const wacht = ms => new Promise(r => setTimeout(r, ms));
   let draait = false, laatsteDag = null, weg = null;
 
@@ -55,7 +55,12 @@ const Wachtrij = (() => {
     /* Wie via een duellink binnenkomt, ziet die uitdaging meteen (er staat dan al iets open) en krijgt geen vervolg-pop-up. */
     /* update 86: wat verloopt en los blijft (dwaalgast, advent, duel) eerst, dan de rest op prio */
     const los = k => !k.combi && k.prio < 2;
-    const lijst = kandidaten.slice().sort((a, b) => (los(b) - los(a)) || (a.prio - b.prio));
+    /* wie hier net begint, speelt eerst een dagcasus: tot dan geen dwaalgast en geen meldingen uit de combi-pop-up. De rode knop van
+       de dwaalgast staat er wel. ‘beginner’ zet js/uitleg.js, dus wie al speelde of zijn account ophaalde, merkt hier niets van */
+    const eerst = beginner(), mag = k => !eerst || !(k.combi || k.id === "dwaalgast" || k.id === "vestivoorstellen");
+    /* begin(): een melding die een beginstand nodig heeft (je level), legt die nu vast zonder iets te tonen */
+    if (eerst) for (const k of kandidaten) if (k.begin){ try { await k.begin(); } catch(e){} }
+    const lijst = kandidaten.filter(mag).sort((a, b) => (los(b) - los(a)) || (a.prio - b.prio));
     /* update 160 (Tom, 14 december 2026): hooguit twee pop-ups per keer openen, en nooit meer wachten tot de volgende keer.
        Eerst één losse pop-up (dwaalgast, advent, duel, …); na wegklikken en een korte pauze meteen de combi-pop-up
        (‘2 van 3’). Een tweede losse pop-up komt de volgende keer (kan() wordt dan niet eens aangeroepen, want sommige
@@ -202,6 +207,13 @@ const Wachtrij = (() => {
     const st = store.get(); let n = 0;
     for (let i = 0; i <= todayIndex(); i++) if (finished(st, i, false) || finished(st, i, true)) n++;
     return n;
+  }
+  function beginner(){
+    try { if (!localStorage.getItem("vestigia:beginner")) return false; } catch(e){ return false; }
+    /* ook in het logboek kijken: van een ander apparaat komen alleen de dagcasussen van gisteren en vandaag als spel mee */
+    if (!gespeeldeDagen() && !(store.get().log || []).some(e => e && e.m === "daily")) return true;
+    try { localStorage.removeItem("vestigia:beginner"); } catch(e){}
+    return false;
   }
   voeg({ id: "avatar", prio: 3,
     kan(){

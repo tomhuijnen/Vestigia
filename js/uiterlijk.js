@@ -231,6 +231,7 @@ const Uiterlijk = (() => {
     $("nwStappen").innerHTML = Array.from({ length: max }, (_, i) => `<i class="${i < n ? "aan" : ""}"></i>`).join("") +
       `<span>${n} van ${max} waarnemingen</span>`;
     kaart.classList.toggle("duel", S.mode === "duel");
+    if (typeof Org !== "undefined") Org.dagkaart();              // rij 190: alleen onder de dagcasus, alleen voor een lid
   }
   const kijk = new MutationObserver(() => tekenKaart());
   kijk.observe($("clueCount"), { childList: true, characterData: true, subtree: true });
