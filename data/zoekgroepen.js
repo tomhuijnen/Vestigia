@@ -117,24 +117,3 @@ const ZOEKGROEPEN = [
   { naam: "Glazenmakers", w: ["glazenmaker", "glazenmakers"], ids: ["groene-glazenmaker", "blauwe-glazenmaker"] },
   { naam: "Waterroofkevers", w: ["waterroofkever", "waterroofkevers", "waterkever", "waterkevers"], ids: ["gestreepte-waterroofkever", "gewone-geelgerande-waterroofkever"] }
 ];
-
-/* Rij 301: bekende vogels die niet meespelen en ook niet in de bibliotheek staan (BIEB_NIET). Typt een speler zo'n naam, dan zegt
-   het zoekveld dat de soort niet in het spel zit (nietInSpel in js/spel.js). Komt een soort alsnog in het spel, dan valt hij hier
-   vanzelf af. */
-const NIET_IN_SPEL = [
-  "Holenduif", "Gele kwikstaart", "Turkse tortel", "Winterkoning", "Heggenmus", "Roodborst", "Zanglijster", "Grote lijster",
-  "Koperwiek", "Tuinfluiter", "Zwartkop", "Grasmus", "Braamsluiper", "Tjiftjaf", "Fitis", "Fluiter", "Goudhaan",
-  "Vuurgoudhaan", "Staartmees", "Wielewaal", "Gaai", "Bonte kraai", "Vink", "Groenling", "Putter", "Sijs", "Kneu",
-  "Goudvink", "Appelvink", "Kruisbek", "Rietgors", "Graspieper", "Boompieper", "Waterpieper", "Oeverpieper",
-  "Boomleeuwerik", "Strandleeuwerik", "Kuifleeuwerik", "Kleine karekiet", "Bosrietzanger", "Rietzanger", "Snor",
-  "Sprinkhaanzanger", "Spotvogel", "Cetti's zanger", "Graszanger", "Baardman", "Blauwborst", "Beflijster", "Koekoek",
-  "Ruigpootbuizerd", "Fuut", "Dodaars", "Geoorde fuut", "Kuifduiker", "Meerkoet", "Waterhoen", "Waterral", "Kwartelkoning",
-  "Woudaap", "Koereiger", "Zwarte ibis", "Zwarte ooievaar", "Wilde eend", "Krakeend", "Slobeend", "Wintertaling",
-  "Pijlstaart", "Smient", "Tafeleend", "Kuifeend", "Topper", "Krooneend", "Grote zaagbek", "Nonnetje", "Grote zee-eend",
-  "Zwarte zee-eend", "IJseend", "Kolgans", "Toendrarietgans", "Taigarietgans", "Brandgans", "Rotgans", "Knobbelzwaan",
-  "Zilverplevier", "Kleine plevier", "Watersnip", "Bokje", "Houtsnip", "Witgat", "Bosruiter", "Groenpootruiter",
-  "Zwarte ruiter", "Kanoet", "Drieteenstrandloper", "Bonte strandloper", "Krombekstrandloper", "Kleine strandloper",
-  "Paarse strandloper", "Steenloper", "Steltkluut", "Dwergmeeuw", "Drieteenmeeuw", "Grote jager", "Kleine jager",
-  "Jan-van-gent", "Noordse stormvogel", "Alk", "Zeekoet", "Papegaaiduiker", "Roodkeelduiker", "Parelduiker", "Korhoen",
-  "Klapekster", "Pestvogel", "IJsgors", "Sneeuwgors", "Ortolaan", "Europese kanarie", "Kleine barmsijs", "Grote barmsijs"
-];
