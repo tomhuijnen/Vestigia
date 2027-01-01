@@ -86,6 +86,8 @@ if(TERUG_NAAR_OUD)n=false;
 try{var q=new URLSearchParams(location.search).get("uiterlijk");if(q==="nieuw"||q==="oud")sessionStorage.setItem("vestigia:uiterlijk",q);k=sessionStorage.getItem("vestigia:uiterlijk")}catch(e){}
 if(k==="nieuw")n=true;if(k==="oud")n=false;
 if(n){h.classList.add("nieuw");["nunito","fraunces"].forEach(function(f){var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="anonymous";l.href="fonts/"+f+".woff2";document.head.appendChild(l)})}})()</script>
+<!-- app op het beginscherm van een iPhone of iPad (rij 327): zie html.ios-app in css/nieuw.css -->
+<script>if(navigator.standalone===true)document.documentElement.classList.add("ios-app");</script>
 <!-- openingsanimatie (update 26): in dezelfde sessie al gezien → niet tonen. Anders (html.opent) is de hele pagina vanaf
      het allereerste beeld groen en is de app zelf onzichtbaar tot het openingsscherm wegvaagt, zodat de menubalk onderin
      nooit door de opening heen schemert (iPhone, november 2026). Dit staat bewust hier en niet in vestigia.css: zo geldt het
