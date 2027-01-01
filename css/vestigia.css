@@ -3393,7 +3393,8 @@ html.donker .pfopt.n2klaar{box-shadow:0 0 0 2px rgba(127,199,154,.25)}
 html.donker .vraagwolk{background:rgba(255,255,255,.07)}
 
 /* rij 129: streepje (geen bolletje: dat lijkt op een foute gok) in de kleur van de diergroep in de keuzelijst, en het toetsje ‘/’ in het invulveld (alleen met muis en toetsenbord) */
-.gstreep{display:inline-block; width:5px; height:1.15em; margin-right:10px; border-radius:3px; vertical-align:-.2em; background:var(--c)}
+.gstreep{display:inline-block; width:7px; height:1.3em; margin-right:10px; border-radius:3px; vertical-align:-.28em; background:var(--c)}
+html.donker .gstreep{filter:brightness(1.35)}   /* dezelfde kleuren als in het Vestiarium, lichter: anders vallen ze weg op donker */
 .gtoets{display:none}
 @media (hover:hover) and (pointer:fine) and (min-width:900px){
   .combo .gtoets{display:grid; place-items:center; position:absolute; right:12px; top:50%; width:24px; height:24px; transform:translateY(-50%); border:1.5px solid var(--rule); border-radius:6px; color:var(--ink-2); font:700 .85rem var(--body); pointer-events:none}
