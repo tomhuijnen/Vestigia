@@ -2582,8 +2582,8 @@ html.donker .vesti{filter:drop-shadow(0 0 .8px #f3e0bd) drop-shadow(0 0 .8px #f3
 .vesti .oor-r{transform-origin:144px 66px; animation:v-oorR 7s 1.3s infinite}
 .vesti .schaduw{transform-origin:120px 230px}
 .vesti.u-uitleg .arm-r{transform-origin:146px 148px; animation:v-wijs 1.6s ease-in-out infinite}
-.vesti.u-juicht .spring{transform-origin:120px 230px; animation:v-hop .9s ease-in-out infinite}
-.vesti.u-juicht .schaduw{animation:v-schaduw .9s ease-in-out infinite}
+.vesti.u-juicht .spring{transform-origin:120px 230px; animation:v-hop .9s infinite}
+.vesti.u-juicht .schaduw{animation:v-schaduw .9s infinite}
 .vesti.u-juicht .arm-l{transform-origin:94px 148px; animation:v-zwaaiL .45s ease-in-out infinite alternate}
 .vesti.u-juicht .arm-r{transform-origin:146px 148px; animation:v-zwaaiR .45s ease-in-out infinite alternate}
 .vesti.u-juicht .vonk{animation:v-vonk .9s ease-in-out infinite}
@@ -2610,8 +2610,9 @@ html.donker .vesti{filter:drop-shadow(0 0 .8px #f3e0bd) drop-shadow(0 0 .8px #f3
 @keyframes v-oorL{0%,82%,90%,100%{transform:none}85%{transform:rotate(-9deg)}}
 @keyframes v-oorR{0%,82%,90%,100%{transform:none}85%{transform:rotate(9deg)}}
 @keyframes v-wijs{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
-@keyframes v-hop{0%,100%{transform:none}15%{transform:scale(1.04,.95)}45%{transform:translateY(-16px) scale(.97,1.04)}75%{transform:scale(1.03,.97)}}
-@keyframes v-schaduw{45%{transform:scale(.72)}}
+/* de sprong: per stuk een eigen versnelling, want met ease-in-out op elk stuk viel hij tussendoor stil en dat schokte. Eén keer door de knieën, snel los, boven rustig, met vaart terug */
+@keyframes v-hop{0%,100%{transform:scale(1.04,.95); animation-timing-function:ease-in-out}12%{transform:none; animation-timing-function:cubic-bezier(.25,.6,.55,1)}50%{transform:translateY(-16px) scale(.98,1.025); animation-timing-function:cubic-bezier(.45,0,.75,.4)}86%{transform:none; animation-timing-function:cubic-bezier(.25,.6,.55,1)}}
+@keyframes v-schaduw{0%,12%,86%,100%{transform:none}12%{animation-timing-function:cubic-bezier(.25,.6,.55,1)}50%{transform:scale(.72); animation-timing-function:cubic-bezier(.45,0,.75,.4)}}
 @keyframes v-zwaaiL{from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}
 @keyframes v-zwaaiR{from{transform:rotate(7deg)}to{transform:rotate(-6deg)}}
 @keyframes v-vonk{0%,100%{opacity:0}40%,60%{opacity:1}}
