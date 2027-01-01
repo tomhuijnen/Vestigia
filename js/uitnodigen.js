@@ -157,7 +157,7 @@ const Nodig = (() => {
       const m = $("ndMail").value.trim().toLowerCase(), k = $("ndStuur");
       if (!Inlog.mail.GELDIG.test(m)){ zeg("Vul een geldig e-mailadres in, bijvoorbeeld naam@bedrijf.nl."); $("ndMail").focus(); return; }
       k.disabled = true; zeg("Even geduld…");
-      try { const c = demo ? "123456" : await Inlog.mail.stuur(m); if (k.isConnected) codeKaart(i, nieuw, m, c, afronden); }
+      try { const c = demo ? "123456" : await Inlog.mail.stuur(m, k); if (k.isConnected) codeKaart(i, nieuw, m, c, afronden); }
       catch(x){ if (k.isConnected){ k.disabled = false; zeg(Inlog.mail.fout(x, "De code versturen lukte niet. Probeer het opnieuw.")); } }
     };
     setTimeout(() => { if ($("ndMail")) $("ndMail").focus({ preventScroll: true }); }, 60);
