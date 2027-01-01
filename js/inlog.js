@@ -63,7 +63,7 @@ const Inlog = (() => {
       try {
         id = window.turnstile.render(plek, { sitekey: ROBOT, appearance: "interaction-only", size: "flexible", language: "nl", retry: "never",
           theme: document.documentElement.classList.contains("donker") ? "dark" : "light",
-          "before-interactive-callback": () => { clearTimeout(tijd); if ($("inMsg")) $("inMsg").textContent = "Tik het vakje hierboven aan om verder te gaan."; },      // de speler is aan zet, dus geen tijdslimiet
+          "before-interactive-callback": () => { clearTimeout(tijd); if ($("inMsg")) $("inMsg").textContent = "Tik het vakje hierboven aan, zodat we weten dat je geen robot bent."; },      // de speler is aan zet, dus geen tijdslimiet
           callback: t => klaar(plek.isConnected ? ok : nee, plek.isConnected ? t : robotFout()),      // blad dicht? dan geen mail meer
           "error-callback": () => { klaar(nee, robotFout()); return true; } });
       } catch(e){ klaar(nee, robotFout()); }
@@ -129,7 +129,7 @@ const Inlog = (() => {
   /* ---------- het blad: adres, code, klaar ---------- */
   const kop = (titel, caps) => Apparaat.kop(titel, caps || "Inloggen"), toon = html => Apparaat.toon(html), sluit = () => Apparaat.sluit();
   const BEWAAR = "Je laatste spellen konden nog niet worden opgeslagen. Controleer je internet en probeer het zo opnieuw; er is niets veranderd.";
-  const fout = (e, wat) => e && e.message === "bewaar" ? BEWAAR : e && e.uitleg ? e.uitleg : e && e.offline ? "Daar is internet voor nodig." : e && (e.robot || e.status === 400 && /captcha/i.test(e.message)) ? "We konden niet nagaan of je een mens bent. Probeer het opnieuw. Lukt het weer niet, zet dan je adblocker of VPN even uit." : e && e.status === 429 ? "Er zijn net te veel codes gevraagd. Wacht een paar minuten en probeer het opnieuw."
+  const fout = (e, wat) => e && e.message === "bewaar" ? BEWAAR : e && e.uitleg ? e.uitleg : e && e.offline ? "Daar is internet voor nodig." : e && (e.robot || e.status === 400 && /captcha/i.test(e.message)) ? "We konden niet controleren dat je geen robot bent. Probeer het opnieuw. Lukt het weer niet, zet dan je adblocker of VPN even uit." : e && e.status === 429 ? "Er zijn net te veel codes gevraagd. Wacht een paar minuten en probeer het opnieuw."
     : e && e.status === 404 ? "Dat kan nu nog niet. Probeer het later opnieuw." : wat;
   const GELDIG = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
   let bewijs = null;                                     // { pas, tot }: net gecontroleerd, maar er was nog geen account
