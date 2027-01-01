@@ -78,6 +78,9 @@ function server(){
 /* ---------- hulpjes die een test kan gebruiken ---------- */
 class Fout extends Error {}
 function maakHulp(page, info){
+  /* rij 325: tijdens de openingsanimatie is de onderbalk onzichtbaar. Een tik die dan al begon, liep in WebKit soms vast
+     (‘Timeout 5000ms’, ook al was de opening na 2,5 s klaar). Dus eerst wachten tot de opening weg is, dan pas tikken. */
+  const openingKlaar = () => page.locator("#opening").waitFor({ state: "detached", timeout: 10000 });
   const t = {
     page, info,
     /* de app zelf: S, BY_ID, KIESBAAR … zijn gewone variabelen in de pagina */
@@ -92,9 +95,10 @@ function maakHulp(page, info){
     klopt: (ok, tekst) => { if (!ok) throw new Fout(tekst); },
     klik: async sel => { await page.locator(sel).first().click({ timeout: 5000 }); await page.waitForTimeout(250); },
     /* tabbalk onderin: "rank" (Ranglijst), "spelen" of "dex" (Vestiarium) */
-    tab: async naam => { await page.locator(`#tabbar [data-tab="${naam}"]`).click({ timeout: 5000 }); await page.waitForTimeout(400); },
+    tab: async naam => { await openingKlaar(); await page.locator(`#tabbar [data-tab="${naam}"]`).click({ timeout: 5000 }); await page.waitForTimeout(400); },
     /* de speelkring boven ‘Spelen’: "dag", "oefen" of "spelersduel" */
     speelkring: async bel => {
+      await openingKlaar();
       await page.locator('#tabbar [data-tab="spelen"]').click(); await page.waitForTimeout(400);
       await page.locator(`#kringBellen [data-bel="${bel}"]`).click(); await page.waitForTimeout(500);
     },
@@ -186,8 +190,8 @@ async function draai(browser, base, test, apparaat, thema){
     if (test.stappen) await test.stappen(t);
     await page.waitForTimeout(300);
   } catch(e){
-    const regels = String(e && e.message || e).split("\n");
-    fout = e instanceof Fout ? e.message : (regels.filter(r => /intercepts|waiting for|Timeout/.test(r)).slice(0, 3).join(" · ") || regels[0] || "onbekende fout");
+    /* rij 325: de hele melding van Playwright; daarin staat wát een tik tegenhoudt (niet zichtbaar, niet stil, iets eroverheen) */
+    fout = e instanceof Fout ? e.message : String(e && e.message || e || "onbekende fout").replace(/\x1b\[[0-9;]*m/g, "").trim().split("\n").join("\n    ");
     if (BEELDEN) await page.screenshot({ path: path.join(UIT, `${test.naam}--FOUT--${apparaat}-${thema}.png`) }).catch(() => {});
   }
   serverUit = false;
@@ -259,6 +263,8 @@ const TESTS = [
   } },
   /* rij 65: ‘Vandaag herhalen’ en het maanddoel (vanaf 1 februari 2027, nieuw uiterlijk) */
   { naam: "herhaalset-spelen", url: "?uiterlijk=nieuw", datum: "2027-02-10T12:00:00", op: ["telefoon", "laptop"], thema: ["licht", "donker"], stappen: async t => {
+      /* Vesti kent deze speler al; anders ligt zijn kennismaking, een paar seconden na de opening, soms net over een knop */
+      await t.app(() => localStorage.setItem("vestigia:nieuw:vesti", "1"));
       await t.app(HISTORIE); await t.page.reload(); await t.wacht(800); await t.sluitPopups();
       await t.speelkring("oefen"); await t.wacht(400); await t.sluitPopups();
       await t.zie("#herhaalKaart", "de kaart ‘Vandaag herhalen’");
