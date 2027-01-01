@@ -594,6 +594,7 @@ const Profiel = (() => {
     body.innerHTML = nieuwUi() ? profielNieuw(me, w, geenDb) : `
       <div class="pfkaart">${metLaurier(Levels.mijnRing(avatarSVG(me, "avatar groot", true), "groot"), me, "groot")}<div><h3 style="--breed:${naamBreedte(me.name)}">${esc(me.name)}</h3><p class="pfsub">${me.subtitle ? esc(me.subtitle) : "Nog geen ondertitel"}</p>${typeof Spelerskaart !== "undefined" && !geenDb ? `<button class="btn line klein" id="pfKaart" type="button" aria-haspopup="dialog">Bekijk je profielkaart</button>` : ""}</div></div>
       ${typeof Apparaat !== "undefined" ? Apparaat.sectie() : ""}
+      ${typeof Inlog !== "undefined" ? Inlog.sectie() : ""}
       ${typeof Veld !== "undefined" && Veld.aan() ? `<p class="rankempty"><b>Veldmodus.</b> Zonder internet laden je eikels, de shop en je prestaties niet. Je speelt gewoon verder; alles wordt bijgewerkt zodra je weer online bent.</p>` : ""}
       ${geenDb ? `<p class="rankempty">Eikels, de shop en prestaties komen beschikbaar zodra de database van Vestigia is bijgewerkt.</p>` : `
       ${Levels.kaartHtml()}
@@ -625,6 +626,7 @@ const Profiel = (() => {
     $("pfCode").onclick = () => { kopieerCode($("pfCodeMsg")); codeTip(); };
     if (typeof Apparaat !== "undefined") Apparaat.bind();
     if (typeof Account !== "undefined") Account.bind();
+    if (typeof Inlog !== "undefined") Inlog.bind();
     if ($("pfNaamBtn")) $("pfNaamBtn").onclick = wijzigNaam;
     if ($("pfVraag")) $("pfVraag").onclick = () => { uitlegOpen = !uitlegOpen; $("pfUitleg").hidden = !uitlegOpen; $("pfVraag").setAttribute("aria-expanded", String(uitlegOpen)); };
     if ($("pfAlles")) $("pfAlles").onclick = () => { allesOpen = true; teken(); const o = $("pfOpties").querySelectorAll("button.pfopt")[KORT]; if (o) o.focus({ preventScroll: true }); };
@@ -683,6 +685,7 @@ const Profiel = (() => {
       ${eenmaligHeet() ? "" : `${klapSec("prest", "pfPrH", "Prestaties", "", `<div class="prlist">${prestatieLijst()}</div>`)}${mijlpalenHtml(true)}`}`}
       ${lijst("Van jou", "pfJouH", vanJou)}
       ${lijst("Account", "pfAccH", account, app ? Apparaat.vorige() : "")}
+      ${typeof Inlog !== "undefined" ? Inlog.sectie() : ""}
       ${acc ? `<p class="nw-weg">${Account.wegKnop()}</p>` : ""}`;
   }
   /* veel in bezit? Dan eerst wat je draagt en de eerste paar, met een knop voor de rest */
