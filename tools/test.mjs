@@ -1830,7 +1830,9 @@ const TESTS = [
       let k = await kijk();
       t.klopt(k.heuvel.includes("nw-podium") && k.rijen === 4, "eerst hoort het podium er te staan: " + JSON.stringify(k));
       let los; vrij = new Promise(ok => los = ok);
-      await tik("month"); await t.wacht(300); k = await kijk();
+      await tik("month"); await t.wacht(300);
+      t.klopt(await t.app(() => $("rankList").classList.contains("laadt") && !!$("rankList").querySelector("li[data-n]")), "de vorige lijst hoort even vaag te blijven staan");
+      await t.wacht(1000); k = await kijk();
       t.klopt(/laden/.test(k.tekst) && !k.heuvel, "tijdens het laden staat de heuvel er nog: " + JSON.stringify(k));
       await t.beeld("laden");
       stuk = true; los(); vrij = null; await t.wacht(800); k = await kijk();
@@ -1838,6 +1840,40 @@ const TESTS = [
       await t.beeld("storing");
       stuk = false; await tik("week"); await t.wacht(1000); k = await kijk();
       t.klopt(k.heuvel.includes("nw-podium") && k.rijen === 4, "na de storing hoort het podium terug te komen: " + JSON.stringify(k));
+  } },
+  /* wisselen van tab in de ranglijst: geen leeg scherm, geen bekertje dat later binnenvalt, gelijke stand overal in dezelfde volgorde,
+     en een traag antwoord van een vorige tab komt nooit over de nieuwe heen */
+  { naam: "ranglijst-wisselen-rustig", url: "?uiterlijk=nieuw", datum: "2027-01-08T12:00:00", op: ["telefoon"], stappen: async t => {
+      const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, duur = { range: 250, dag: 250, prijs: 450 };
+      const rij = (name, points) => ({ name, points, won: 1, played: 1, tries: 1, clues: 1, expert: false });
+      const dag = [rij("Boommarter", 4), rij("Zwaluw", 2), rij("Das", 2)], stand = [dag[0], dag[2], dag[1]];
+      await t.app(() => localStorage.setItem("vestigia:player", JSON.stringify({ id: "00000000-0000-4000-8000-000000000001", key: "x", name: "Zwaluw" })));
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, async r => {
+        const fn = r.request().url().split("/rpc/")[1], uit = { leaderboard_day: dag, leaderboard_range: /"p_from":0\b/.test(r.request().postData() || "") ? [...stand, rij("Otter", 1)] : stand, weekprijzen: { 1: 50, 2: 35, 3: 25, top10: 10 }, maandprijzen: { 1: 150, 2: 100, 3: 75, top10: 30 }, player_name: "Zwaluw" }[fn] || [];
+        if (r.request().method() !== "OPTIONS") await new Promise(ok => setTimeout(ok, fn === "leaderboard_day" ? duur.dag : fn === "leaderboard_range" ? duur.range : /prijzen/.test(fn) ? duur.prijs : fn === "player_profiles" ? 200 : 0));
+        return r.fulfill({ status: 200, contentType: "application/json", headers: kop, body: JSON.stringify(uit) }).catch(() => {}); });
+      await t.page.reload(); await t.sluitPopups(); await t.tab("rank"); await t.wacht(1500); await t.sluitPopups();
+      /* kijkt bij elk beeldje mee wat er na een tik te zien is */
+      const wissel = (r, ms) => t.app(([r, ms]) => new Promise(klaar => {
+        const l = $("rankList"), uit = { leeg: 0, los: 0, kaal: 0 }, t0 = performance.now();
+        document.querySelector(`#rankTabs [data-r="${r}"]`).click();
+        const kijk = () => { const me = l.querySelector("li.me .pts"), oud = l.classList.contains("laadt");
+          if (!l.querySelector("li[data-n]")) uit.leeg++;
+          if (!oud && (r === "week" || r === "month") && me && !me.classList.contains("metbeker")) uit.los++;
+          if ([...l.querySelectorAll("li[data-n]")].some(x => !x.querySelector(".rav"))) uit.kaal++;
+          if (performance.now() - t0 < ms) return requestAnimationFrame(kijk);
+          klaar({ ...uit, laadt: oud, namen: [...l.querySelectorAll("li[data-n]")].map(x => x.dataset.n).join(), beker: !!l.querySelector(".metbeker") }); };
+        requestAnimationFrame(kijk); }), [r, ms]);
+      for (const r of ["month", "day", "week", "month", "all"]){
+        const k = await wissel(r, 1000);
+        t.klopt(!k.leeg, `${r}: de lijst was ${k.leeg} beeldjes leeg`);
+        t.klopt(!k.los, `${r}: het bekertje kwam ${k.los} beeldjes te laat`);
+        t.klopt(!k.kaal, `${r}: de avatars kwamen ${k.kaal} beeldjes te laat`);
+        t.klopt(k.namen === "Boommarter,Das,Zwaluw" + (r === "all" ? ",Otter" : "") && !k.laadt && k.beker === (r === "week" || r === "month"), `${r}: ${JSON.stringify(k)}`);
+      }
+      /* snel doortikken: het trage antwoord van ‘Week’ (met een nieuwe stand) komt na dat van ‘Vandaag’ */
+      duur.range = 900; stand[0] = rij("Boommarter", 5); await wissel("week", 50); const k = await wissel("day", 1400);
+      t.klopt(!k.beker && await t.app(() => /vandaag/.test($("rankRule").textContent) && !!$("rankList").querySelector("li[data-n]")) && await t.app(() => [...$("rankList").querySelectorAll(".who")].every(x => !/van \d/.test(x.textContent))), "een oud antwoord staat onder de verkeerde tab: " + JSON.stringify(k));
   } },
   /* rij 249 (Tom, 22 dec): Vesti nooit in beeld vóór de Wrapped waarin hij zich voorstelt, ook niet tussen 8 en 15 januari */
   { naam: "vesti-wacht-op-wrapped", op: ["telefoon"], datum: "2027-01-09T12:00:00", stappen: async t => {
