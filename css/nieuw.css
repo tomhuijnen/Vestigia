@@ -178,7 +178,9 @@ html.nieuw .mh-bar > *:not(.mh-title){margin-left:0 !important}
 html.nieuw .mh-title{margin-right:auto; flex-direction:row; align-items:center; gap:8px}
 html.nieuw .mh-title::before{content:""; flex:none; width:32px; height:32px; border-radius:var(--r-s); background:var(--green-vol) url("../icons/logo.svg") center/cover no-repeat; box-shadow:none}
 html.nieuw.donker .mh-title::before{background-color:var(--green-vol); box-shadow:none}
-html.nieuw .mh-name{order:1; color:var(--green); font-size:1.5rem}
+/* naam en avatar op elk scherm even groot; .mh-bar erbij, anders wint de oude maat van .kopklein (rij 323) */
+html.nieuw .mh-name{order:1; color:var(--green)}
+html.nieuw .mh-bar .mh-name{font-size:1.5rem; line-height:1.05}
 html.nieuw .series{display:none}
 html.nieuw .mh-title:focus-visible{outline-color:var(--green)}
 /* chips: reeks, eikels, en de knoppen voor veldmodus, dwaalgast en advent */
@@ -200,15 +202,17 @@ html.nieuw .kerstbtn .stip{border-color:var(--leaf)}
 html.nieuw .veldpill{border:2px solid var(--rule); background:var(--leaf); color:var(--ink-2)}
 html.nieuw .menubtn{border-color:var(--rule); color:var(--green)}
 html.nieuw .avbtn{background:var(--mint)}
-@media (max-width:420px){ html.nieuw .mh-name{font-size:1.3rem} html.nieuw .mh-title::before{width:28px; height:28px;} html.nieuw .nw-reeks,html.nieuw .eikelbtn,html.nieuw .nw-platen{padding:0 8px} }
+html.nieuw .mh-bar .menubtn.avbtn{flex-basis:48px; width:48px; height:48px}
+@media (max-width:560px){ html.nieuw .mh-bar .mh-name{font-size:1.3rem} html.nieuw .mh-title::before{width:28px; height:28px;} html.nieuw .nw-reeks,html.nieuw .eikelbtn,html.nieuw .nw-platen{padding:0 8px} }
 /* plaatteller op smalle schermen: alleen het aantal (het totaal staat in de aria-label en de title); past het nog niet, dan loopt de kop door naar een tweede regel in plaats van de menuknop uit beeld te duwen */
-@media (max-width:420px){ html.nieuw .nw-tot{display:none} html.nieuw .mh-bar{gap:6px; flex-wrap:wrap; row-gap:6px} html.nieuw .nw-platen{gap:4px} }
+@media (max-width:560px){ html.nieuw .nw-tot{display:none} html.nieuw .mh-bar{gap:6px; flex-wrap:wrap; row-gap:6px} html.nieuw .nw-platen{gap:4px} }
 html.nieuw.nw-kopklein .mh-name{display:none}
 html.nieuw.nw-kopklein .mh-title{gap:0}
 /* nog steeds te smal (bijv. 320 px in december met kerstchip): chips en menuknop wat compacter */
-html.nieuw.nw-kopsmal .mh-bar{gap:4px}
-html.nieuw.nw-kopsmal .nw-reeks,html.nieuw.nw-kopsmal .eikelbtn,html.nieuw.nw-kopsmal .nw-platen{padding:0 6px; font-size:.85rem; gap:4px}
-html.nieuw.nw-kopsmal .menubtn.avbtn{flex-basis:36px; width:36px; height:36px}
+html.nieuw.nw-kopsmal .mh-bar{gap:4px} html.nieuw.nw-kopsmal .mh-title{gap:6px !important} html.nieuw.nw-kopsmal .nw-ring{width:18px; height:18px}
+html.nieuw.nw-kopsmal .nw-reeks,html.nieuw.nw-kopsmal .eikelbtn,html.nieuw.nw-kopsmal .nw-platen{padding:0 5px; font-size:.85rem; gap:4px}
+html.nieuw.nw-kopsmal .mh-bar .menubtn.avbtn{flex-basis:44px; width:44px; height:44px} html.nieuw.nw-kopsmal .mh-bar .avbtn .lvnr{left:-3px}
+html.nieuw.nw-kopsmal .avbtn > .laurier-tak{inset:-18%; width:136%; height:136%}
 
 /* ── dagcasuskaart ── */
 html.nieuw .nw-held{position:relative; overflow:hidden; border-radius:var(--r-l); color:var(--wit); margin:0 0 16px;
@@ -962,7 +966,11 @@ html.nieuw #rankList.nw-podium > li.podium .who{display:block; min-width:0; max-
 html.nieuw #rankList.nw-podium > li.podium .who > span{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
 html.nieuw #rankList.nw-podium > li.podium .who b{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:1rem; line-height:1.25; text-shadow:0 0 4px var(--hv), 0 0 4px var(--hv), 0 0 6px var(--hv)}
 html.nieuw #rankList.nw-podium > li.podium .pts{text-align:center; font-size:1.35rem; line-height:1.15; text-shadow:0 0 4px var(--hv), 0 0 4px var(--hv)} html.nieuw #rankList.nw-podium > li.p1 .pts{font-size:1.7rem}
-html.nieuw #rankList.nw-podium > li.podium .pts.metbeker{padding:0 40px}
+/* rij 323: op het podium vormen bekertje en punten samen één knopje, netjes onder je naam; de hele chip is tikbaar */
+html.nieuw #rankList.nw-podium > li.podium .pts.metbeker{display:inline-flex; align-items:center; gap:5px; height:34px; margin-top:4px; padding:0 12px 0 8px; border:1.5px solid var(--gold-rand); border-radius:999px; background:var(--gold-bg); text-shadow:none}
+html.nieuw #rankList.nw-podium .metbeker .wpknop{position:static; transform:none; width:20px; height:20px; border:0; border-radius:0; background:none}
+html.nieuw #rankList.nw-podium .metbeker .wpknop::after{content:""; position:absolute; inset:-5px; border-radius:999px}
+html.nieuw #rankList.nw-podium .metbeker .wpknop:focus-visible{outline:0} html.nieuw #rankList.nw-podium .metbeker .wpknop:focus-visible::after{outline:2px solid var(--green)}
 html.nieuw #rankList.nw-podium > li.podium.me .who b{color:var(--green)}
 
 /* ── Mijn profiel ── */

@@ -5,6 +5,7 @@ Determinatiespel over beschermde fauna van Nederland: herken de soort aan habita
 - Speel: https://tomhuijnen.github.io/Vestigia/
 - Installeerbaar als app (PWA) en offline speelbaar.
 - Ranglijst en foutmeldingen via Supabase (`config.js`).
+- Robotcontrole bij inlogcodes: zet `captcha: "…"` (de openbare sitesleutel van Cloudflare Turnstile) in `config.js`. Eerst de app live, dan pas aanzetten in Supabase; andersom krijgt niemand een code. De geheime sleutel hoort alleen in Supabase, nooit in deze repo.
 
 ## Opbouw
 

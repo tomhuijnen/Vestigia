@@ -3569,3 +3569,4 @@ html.nieuw .mh-bar:has(> .orgkop) .mh-title{margin-right:0 !important}
   @supports (-webkit-touch-callout:none){ .rp-blad{zoom:.68} }
 }
 #appPop .top > .iconbtn, .sheet .top > .iconbtn{flex:none}      /* bij een lange titel blijft het kruisje rond */
+#inRobot{margin:12px 0 0; min-height:0}      /* robotcontrole (js/inlog.js): blijft leeg tot Cloudflare iets wil vragen */

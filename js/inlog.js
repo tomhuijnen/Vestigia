@@ -12,7 +12,10 @@
    - Een adres staat na 7 dagen vast (30 december 2026). Daarna kan het alleen weg of anders met een code uit de huidige mailbox. In de
      eerste 7 dagen kun je andere apparaten nog niet uitloggen, en melden je andere apparaten dat er een adres bij kwam.
    - Kun je niet meer bij je oude mailbox (31 december 2026)? Dan vraag je met een code uit de nieuwe mailbox een ander adres aan. Na
-     7 dagen vervangt het je oude adres. Al je apparaten melden de aanvraag en kunnen hem stoppen. */
+     7 dagen vervangt het je oude adres. Al je apparaten melden de aanvraag en kunnen hem stoppen.
+   - Robotcontrole (rij 317): staat er een ‘captcha’ in config.js, dan gaat er pas een code weg na een controle van Cloudflare Turnstile.
+     Bijna niemand ziet die; twijfelt Cloudflare, dan komt er een vakje om aan te tikken. Het script laadt pas als je op ‘Stuur code’ tikt.
+     Supabase keurt het bewijs; zonder bewijs verstuurt de server niets, ook niet buiten de app om. */
 "use strict";
 
 const Inlog = (() => {
@@ -35,8 +38,42 @@ const Inlog = (() => {
     if (!r.ok) throw Object.assign(new Error((d && (d.msg || d.message)) || "fout"), { status: r.status });
     return d;
   }
+  /* ---------- robotcontrole ---------- */
+  const ROBOT = CFG.captcha || "", robotFout = () => Object.assign(new Error("robot"), { robot: true, offline: navigator.onLine === false });
+  let laden = null;
+  const laadRobot = () => window.turnstile ? Promise.resolve() : laden || (laden = new Promise((ok, nee) => {
+    const s = document.createElement("script"), tijd = setTimeout(() => nee(robotFout()), 10000);
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true;
+    s.onload = () => { clearTimeout(tijd); window.turnstile ? ok() : nee(robotFout()); };
+    s.onerror = () => { clearTimeout(tijd); s.remove(); nee(robotFout()); };
+    document.head.appendChild(s);
+  }).catch(e => { laden = null; throw e; }));              // volgende keer opnieuw proberen
+  /* een bewijs is één keer te gebruiken, dus voor elke code een nieuw */
+  async function robot(){
+    if (!ROBOT) return null;
+    await laadRobot();
+    const plek = $("inRobot"); if (!plek) throw robotFout();
+    return new Promise((ok, nee) => {
+      let id = null, tijd = null;
+      const klaar = (f, x) => { clearTimeout(tijd); try { if (id !== null) window.turnstile.remove(id); } catch(e){} plek.hidden = true; f(x); };
+      tijd = setTimeout(() => klaar(nee, robotFout()), 20000);
+      plek.hidden = false;
+      try {
+        id = window.turnstile.render(plek, { sitekey: ROBOT, appearance: "interaction-only", size: "flexible", language: "nl", retry: "never",
+          theme: document.documentElement.classList.contains("donker") ? "dark" : "light",
+          "before-interactive-callback": () => { clearTimeout(tijd); if ($("inMsg")) $("inMsg").textContent = "Tik het vakje hierboven aan om verder te gaan."; },      // de speler is aan zet, dus geen tijdslimiet
+          callback: t => klaar(plek.isConnected ? ok : nee, plek.isConnected ? t : robotFout()),      // blad dicht? dan geen mail meer
+          "error-callback": () => { klaar(nee, robotFout()); return true; } });
+      } catch(e){ klaar(nee, robotFout()); }
+    });
+  }
   /* geeft in de testversie de code terug, anders niets */
-  const stuur = mail => test ? online.rpc("test_code_stuur", { p_mail: mail }) : auth("otp", { email: mail, create_user: true }).then(() => null);
+  async function stuur(mail){
+    const t = await robot();
+    if (test) return online.rpc("test_code_stuur", { p_mail: mail });
+    await auth("otp", Object.assign({ email: mail, create_user: true }, t ? { gotrue_meta_security: { captcha_token: t } } : {}));
+    return null;
+  }
   /* het bewijs dat je de code hebt, of null als de code niet klopt */
   async function bevestig(mail, code){
     if (test) return online.rpc("test_code_klopt", { p_mail: mail, p_code: code });
@@ -115,6 +152,7 @@ const Inlog = (() => {
       ${test ? `<div class="aplet"><b>Testversie:</b> ${HUIDIG.includes(doel) ? "vul het adres in waarmee je testspeler inlogt en tik op ‘Stuur code’. De code staat dan op het volgende scherm." : koppel || doel === "aanvraag" ? "vul een verzonnen adres in, bijvoorbeeld test@test.nl, en tik op ‘Stuur code’. De code staat dan op het volgende scherm." : "vul het adres in dat je eerst bij je testspeler hebt toegevoegd (Mijn profiel → Inloggen) en tik op ‘Stuur code’. De code staat dan op het volgende scherm."}</div>` : ""}
       <form id="inForm" novalidate><label class="flab" for="inMail">${doel === "wissel" || doel === "weg" ? "Je huidige e-mailadres" : doel === "aanvraag" ? "Je nieuwe e-mailadres" : "E-mailadres"}</label>
         <div class="row2"><input id="inMail" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" value="${esc(mail || "")}"><button class="btn" id="inStuur" type="submit">Stuur code</button></div></form>
+      <div id="inRobot" hidden></div>
       <span class="msg" id="inMsg" aria-live="polite"></span>
       <p class="fine">${doel === "alleen" ? "Ter controle vragen we om het adres waarmee je inlogt." : doel === "aanvraag" ? "Al je apparaten krijgen een melding en kunnen de aanvraag stoppen. Zo kan niemand dit ongemerkt doen."
         : doel === "wissel" ? `Kun je niet meer bij dit adres? <button class="linklike" id="inKwijt" type="button">Vraag een ander adres aan</button>` : doel === "weg" ? "Kun je niet meer bij dit adres? Kies dan in Mijn profiel ‘Ander adres’." : koppel ? "We gebruiken je adres alleen om je te laten inloggen. Andere spelers zien het niet." : `Nog geen adres toegevoegd? Gebruik dan een koppelcode van je andere apparaat. <button class="linklike" id="inCode" type="button">Ik heb een koppelcode</button>`}</p>`);
@@ -136,6 +174,7 @@ const Inlog = (() => {
       ${testcode ? `<div class="aplet" id="inTest"><b>Testversie, geen mail.</b> Je code is <b>${esc(testcode)}</b>.</div>` : ""}
       <form id="inForm" novalidate><label class="flab" for="inCijfers">Code</label>
         <div class="row2"><input id="inCijfers" class="apin" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123 456"><button class="btn" id="inGo" type="submit">${{ koppel: "Voeg toe", alleen: "Log uit", wissel: "Verder", weg: "Haal weg", aanvraag: "Vraag aan" }[doel] || "Log in"}</button></div></form>
+      <div id="inRobot" hidden></div>
       <span class="msg" id="inMsg" aria-live="polite"></span>
       <p class="fine">Geen mail? Kijk ook bij ongewenste e-mail. <button class="linklike" id="inNog" type="button" disabled>Stuur een nieuwe code</button> · <button class="linklike" id="inAnder" type="button">Ander adres</button></p>`);
     $("inAnder").onclick = () => vraagMail(doel, mail);

@@ -34,6 +34,7 @@
     var p = online.player(); if (!p){ alert("Doe eerst stap 1."); return; }
     online.rpc("test_aanvraag_oud", { p_id: p.id, p_key: p.key }).then(function(ja){ if (ja) location.href = "./"; else alert("Er loopt geen aanvraag. Doe eerst stap 5."); }, function(){ alert("Dat lukte niet. Heb je internet?"); });
   }
+  function robotProef(wat){ return function(){ if (wat) localStorage.setItem("vestigia:robotProef", wat); else localStorage.removeItem("vestigia:robotProef"); location.href = "./"; }; }
   function adresVreemd(){ localStorage.removeItem("vestigia:mailGezien"); localStorage.removeItem("vestigia:mailGevraagd"); location.href = "./"; }
   /* een bestaande speler die op 1 januari voor het eerst opent: niets gezien van de Wrapped of Vesti */
   function januari(){
