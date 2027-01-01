@@ -57,10 +57,16 @@ const online = (() => {
      Verstuurde spellen krijgen up: 1. Lukt het niet (geen verbinding, of de functie staat nog niet in Supabase),
      dan gewoon de volgende keer opnieuw; de server negeert dubbele spellen. */
   const GAME = { daily: "dagcasus", free: "oefenen", raadsel: "raadsel", soortenduel: "soortenduel", spelersduel: "spelersduel" };
-  let logBusy = false;
+  /* rij 310: loopt er al een verzending, dan wachten we daarop en sturen daarna wat er intussen bij kwam. Zo weet wie
+     hierop wacht zeker dat de spellen van nu aangekomen (of mislukt) zijn. */
+  let logBezig = null;
   async function uploadLog(p){
-    if (logBusy || !p) return;
-    logBusy = true;
+    if (!p) return;
+    while (logBezig) await logBezig;
+    logBezig = stuurLog(p);
+    try { await logBezig; } finally { logBezig = null; }
+  }
+  async function stuurLog(p){
     try {
       for (let ronde = 0; ronde < 10; ronde++){
         const open = (store.get().log || []).filter(e => !e.up && GAME[e.m]).slice(0, 200);
@@ -79,7 +85,7 @@ const online = (() => {
         st.log = (st.log || []).map(e => sent.has(logKey(e)) ? Object.assign({}, e, { up: 1 }) : e);
         store.set(st);
       }
-    } catch(e){} finally { logBusy = false; }
+    } catch(e){}
   }
   let syncT, opslagGemeld = false;
   /* bugcheck 15 december (C3): online.js laadt vóór profiel.js; een snel RPC-antwoord bij de eerste keer laden van een
@@ -121,6 +127,10 @@ const online = (() => {
     const p = account(); if (!enabled || !p) return;
     clearTimeout(syncT);
     if (haalBezig) await haalBezig.catch(() => {});
+    /* rij 310: eerst de spellen, dan de voortgang, anders telt de server een nieuwe plaat pas de volgende keer. Vóór het
+       ophalen, zodat er tussen ophalen en opslaan niets wacht waarin een ander apparaat kan schrijven. Mislukt het, dan
+       slaan we toch op. */
+    await uploadLog(p);
     try { if (!(await haalErbij(p))) return; }
     catch(e){
       if (!(await zelfVerwijderd(e, p)) && e && e.status >= 400 && e.status < 500 && !opslagGemeld && typeof window.__meldFout === "function"){
@@ -148,8 +158,7 @@ const online = (() => {
   async function allesOpgeslagen(){
     const p = account(); await haalErbij(p);
     queueRecentDaily(); await flush();
-    for (let i = 0; i < 20 && logBusy; i++) await new Promise(r => setTimeout(r, 250));
-    if (logBusy || queue().length || (store.get().log || []).some(e => !e.up && GAME[e.m])) throw new Error("bewaar");
+    if (logBezig || queue().length || (store.get().log || []).some(e => !e.up && GAME[e.m])) throw new Error("bewaar");
     await haalErbij(p);
     const st = store.get(), dex = st.dex || {};
     clearTimeout(syncT);
@@ -160,19 +169,36 @@ const online = (() => {
      dagcasus van de ander, en zag de server platen zonder spellen. Volgorde: kijken of b bestaat, alles van nu op de server, dan
      pas wissen en opnieuw laden. Lukt er iets niet, dan verandert er niets. extra = wat er na het wissen nog bij moet staan. */
   const VORIGE = "vestigia:vorigeSpeler", WISSELTOAST = "vestigia:wisselToast";
+  /* wat er afgemaakt is. alAfgemaakt(): alles opslaan, en opnieuw zolang er onder het opslaan nog een casus bij komt; geeft de laatste stand */
+  const merk = () => { const st = store.get(); return [(st.log || []).length, queue().length, Object.values(st.games || {}).filter(g => g && g.status !== "playing").length].join(); };
+  async function alAfgemaakt(duel){
+    for (let i = 0; i < 4; i++){
+      const voor = merk(); await allesOpgeslagen(); if (duel) await duel.verstuurAlles();
+      if (merk() === voor) return voor;
+    }
+    throw new Error("bewaar");
+  }
   async function wissel(b, extra){
     const a = player(), name = await rpc("player_name", { p_id: b.id, p_key: b.key });
     if (String(name).startsWith("~")) throw new Error("naam");
-    try { await allesOpgeslagen(); } catch(e){ throw new Error("bewaar"); }
+    const duel = typeof Duel !== "undefined" ? Duel : null;
+    /* ook een gespeelde duelcasus moet bij de server zijn, anders kun je hem na het wisselen overdoen */
+    let zegel; try { zegel = await alAfgemaakt(duel); } catch(e){ throw new Error("bewaar"); }
     if (typeof Push !== "undefined") await rpc("push_uit", { p_id: a.id, p_key: a.key, p_apparaat: Apparaat.nummer() }).catch(() => {});
+    /* intussen nog een casus afgemaakt: die moet ook eerst bij de server zijn. Hierna wacht er niets meer tot het wissen */
+    if (merk() !== zegel) try { await alAfgemaakt(duel); } catch(e){ throw new Error("bewaar"); }
     /* een half gespeelde dagcasus staat alleen op dit apparaat: bewaren voor als je terugkomt */
     const half = Object.fromEntries(Object.entries(store.get().games || {}).filter(([, g]) => g && g.status === "playing" && ((g.guesses || []).length || (g.revealed || 1) > 1)));
+    /* net op het laatste moment nog een duelcasus afgemaakt: niet wissen, de speler probeert het zo opnieuw */
+    const duels = duel ? duel.standen() : {};
+    if (Object.values(duels).some(l => l && (l.stuur || []).length)) throw new Error("bewaar");
     let v = null; try { v = JSON.parse(localStorage.getItem(VORIGE)); } catch(e){}
-    const mee = v && String(v.code).includes(b.id) && v.half || null;
+    const terug = v && String(v.code).includes(b.id) ? v : {}, mee = terug.half || null;
     wisLokaal(["vestigia:tutorial", "vestigia:nav-b", "vestigia:apparaat"], [
       [localStorage, PKEY, JSON.stringify({ id: b.id, key: b.key, name })],
-      [localStorage, VORIGE, JSON.stringify({ name: a.name, code: "VSP-" + a.id + "." + a.key, op: new Date().toISOString(), schoon: true, half })],
+      [localStorage, VORIGE, JSON.stringify({ name: a.name, code: "VSP-" + a.id + "." + a.key, op: new Date().toISOString(), schoon: true, half, duels })],
       ...(mee ? [[localStorage, STORE_KEY, JSON.stringify({ v: STORE_V, games: mee })]] : []),
+      ...(terug.duels && Object.keys(terug.duels).length ? [[localStorage, "vestigia:duels", JSON.stringify(terug.duels)]] : []),
       [sessionStorage, WISSELTOAST, `Je speelt hier nu als ${name}.`], ...(extra || [])]);
     location.reload();
     return new Promise(() => {});                        // de pagina gaat weg
@@ -276,6 +302,7 @@ const online = (() => {
     $("rankRule").textContent = lg
       ? `Alleen de ${lg.members} ${+lg.members === 1 ? "lid" : "leden"} van ${lg.name}. Iedereen telt mee vanaf de dag dat hij of zij lid werd. ` + RANK_RULE[rankMode]
       : RANK_RULE[rankMode];
+    list.classList.remove("nw-podium", "met-av", "met-vl");     // anders staat een melding achter de heuvel van de vorige lijst; podium() zet hem terug
     if (!enabled){ list.innerHTML = `<li class="rankempty" style="display:block">De ranglijst is nog niet ingesteld voor deze versie van Vestigia.</li>`; return; }
     list.innerHTML = `<p class="rankempty">Ranglijst laden…</p>`;
     const me = (player() || {}).name, today = todayIndex();
@@ -729,11 +756,27 @@ const Veld = (() => {
   /* rij 248: zonder internet gaat de veldmodus al aan terwijl de pagina nog laadt. toast() staat in app.js, het laatste
      bestand; roep je hem eerder aan, dan stopt zet() met een fout. Dan wacht de melding tot alles geladen is, en vervalt
      hij als de stand intussen weer veranderd is. */
+  /* rij 310: de balk ‘Geen verbinding’ ligt nooit over de knoppen van een venster. Staat er een open, dan wacht hij;
+     opent er een terwijl hij in beeld staat, dan gaat hij weg en komt hij daarna terug. */
+  const venster = () => [...document.querySelectorAll('[role="dialog"], .overlay, .uitleg, #wrapped, #soortencheck')].some(el => el.getClientRects().length > 0);
+  function buitenVensters(tekst, duur){
+    const stand = aan;
+    (function probeer(){
+      if (aan !== stand) return;                       // intussen weer online: deze melding klopt niet meer
+      if (venster()){ setTimeout(probeer, 500); return; }
+      toast(tekst, { duur });
+      const balk = $("toast"), eigen = balk.firstElementChild, sinds = Date.now();
+      const kijk = setInterval(() => {
+        if (balk.hidden || balk.firstElementChild !== eigen) return clearInterval(kijk);   // weg, of een andere melding
+        if (venster()){ clearInterval(kijk); balk.hidden = true; if (Date.now() - sinds < 3000) probeer(); }   // al even gelezen: niet nog eens
+      }, 100);
+    })();
+  }
   function meld(tekst, duur){
-    if (typeof toast === "function"){ toast(tekst, { duur }); return; }
+    if (typeof toast === "function"){ aan ? buitenVensters(tekst, duur) : toast(tekst, { duur }); return; }
     const stand = aan;
     /* 3 seconden langer: zo lang ligt de openingsanimatie er nog overheen */
-    document.addEventListener("DOMContentLoaded", () => { if (aan === stand && typeof toast === "function") toast(tekst, { duur: duur + 3000 }); }, { once: true });
+    document.addEventListener("DOMContentLoaded", () => { if (aan === stand && typeof toast === "function") aan ? buitenVensters(tekst, duur + 3000) : toast(tekst, { duur: duur + 3000 }); }, { once: true });
   }
   function zet(v){
     if (v === aan) return;

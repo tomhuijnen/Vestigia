@@ -545,11 +545,12 @@ const Profiel = (() => {
   const saldoHtml = w => w ? `${EIKEL} ${w.saldo}<small>eikels</small>${tokenHtml()}` : `–<small>eikels</small>`;
   /* update 122 (Tom, 27 november): je hersteltokens altijd in beeld naast je eikels, met uitleg als je erop tikt */
   let tokenOpen = false;
+  const TOKENTEKST = "Met een hersteltoken mag je bij de dwaalgast een foute vraag nog één keer beantwoorden. Je krijgt er een bij level 20, 40, 60 enzovoort, en heel soms als cadeau. Je kunt er hooguit 2 tegelijk hebben. Krijg je er nog een, dan worden dat 50 eikels.";
   function tokenHtml(){
     const n = Levels.tokens();
     if (n === null) return "";
     return `<details class="pftoken"${tokenOpen ? " open" : ""}><summary>${herstelMunt(22)}<span><b>${n}</b> / 2 <small>${n === 1 ? "hersteltoken" : "hersteltokens"}</small></span></summary>
-      <p>Met een hersteltoken mag je bij de dwaalgast een foute vraag nog één keer beantwoorden. Je krijgt er een bij level 20, 40, 60 enzovoort, en heel soms als cadeau. Je kunt er hooguit 2 tegelijk hebben. Krijg je er nog een, dan worden dat 50 eikels.</p></details>`;
+      <p>${TOKENTEKST}</p></details>`;
   }
   document.addEventListener("toggle", e => { if (e.target.classList && e.target.classList.contains("pftoken")) tokenOpen = e.target.open; }, true);
   async function render(){
@@ -576,7 +577,7 @@ const Profiel = (() => {
     if (vl) return `${esc(vl[1])}<br>${vl[2]}`;
     return BREUK.reduce((t, w) => t.split(w.replace(/\|/g, "")).join(w.replace(/\|/g, "&shy;")), esc(label));
   };
-  const knop = (waarde, inhoud, label, staat, item) => `<button class="pfopt${staat === "aan" ? " aan" : ""}${staat === "dicht" ? " dicht" : ""}${item && item.price >= PRESTIGE ? " prestige" : ""}" data-v="${esc(waarde)}"${item ? ` data-item="${esc(item.item)}" data-prijs="${item.price}"` : ""}${staat === "dicht" ? " disabled" : ""}>
+  const knop = (waarde, inhoud, label, staat, item) => `<button class="pfopt${staat === "aan" ? " aan" : ""}${staat === "dicht" ? " dicht" : ""}${item && item.price >= PRESTIGE ? " prestige" : ""}" data-v="${esc(waarde)}"${nieuwUi() ? ` title="${esc(label)}"` : ""}${item ? ` data-item="${esc(item.item)}" data-prijs="${item.price}"` : ""}${staat === "dicht" ? " disabled" : ""}>
       ${inhoud}<span class="pl">${naamHTML(label, item)}</span><span class="ps">${staat === "aan" ? "in gebruik" : staat === "koop" ? `${EIKEL} ${prijsTekst(item.price)}` : staat === "heb" ? "in bezit" : staat === "verdiend" ? "verdiend" : staat === "gratis" ? "gratis" : staat === "dicht" ? "te verdienen" : ""}</span></button>`;
   const heeft = (own, i) => own.has(i.item) || (i.price === 0 && i.for_sale);
   const waardeVan = i => i.item.slice(i.item.indexOf(":") + 1);
@@ -588,10 +589,10 @@ const Profiel = (() => {
   const niveauVan = a => a && bezit().has(`avatar:${a}:2`) ? 2 : 1;
   function teken(){
     const body = $("profielBody"), me = mijn(), w = wallet();
-    $("pfSaldo").innerHTML = saldoHtml(w);
+    $("pfSaldo").innerHTML = nieuwUi() ? `${w ? w.saldo : "–"}<small>eikels</small>` : saldoHtml(w);      // nieuw: alleen voor schermlezers, dus zonder knop erin
     const geenDb = beschikbaar === false;
-    body.innerHTML = `
-      <div class="pfkaart">${metLaurier(Levels.mijnRing(avatarSVG(me, "avatar groot", true), "groot"), me, "groot")}<div><h3>${esc(me.name)}</h3><p class="pfsub">${me.subtitle ? esc(me.subtitle) : "Nog geen ondertitel"}</p>${typeof Spelerskaart !== "undefined" && !geenDb ? `<button class="btn line klein" id="pfKaart" type="button" aria-haspopup="dialog">Bekijk je profielkaart</button>` : ""}</div></div>
+    body.innerHTML = nieuwUi() ? profielNieuw(me, w, geenDb) : `
+      <div class="pfkaart">${metLaurier(Levels.mijnRing(avatarSVG(me, "avatar groot", true), "groot"), me, "groot")}<div><h3 style="--breed:${naamBreedte(me.name)}">${esc(me.name)}</h3><p class="pfsub">${me.subtitle ? esc(me.subtitle) : "Nog geen ondertitel"}</p>${typeof Spelerskaart !== "undefined" && !geenDb ? `<button class="btn line klein" id="pfKaart" type="button" aria-haspopup="dialog">Bekijk je profielkaart</button>` : ""}</div></div>
       ${typeof Apparaat !== "undefined" ? Apparaat.sectie() : ""}
       ${typeof Inlog !== "undefined" ? Inlog.sectie() : ""}
       ${typeof Veld !== "undefined" && Veld.aan() ? `<p class="rankempty"><b>Veldmodus.</b> Zonder internet laden je eikels, de shop en je prestaties niet. Je speelt gewoon verder; alles wordt bijgewerkt zodra je weer online bent.</p>` : ""}
@@ -627,16 +628,74 @@ const Profiel = (() => {
     if (typeof Account !== "undefined") Account.bind();
     if (typeof Inlog !== "undefined") Inlog.bind();
     if ($("pfNaamBtn")) $("pfNaamBtn").onclick = wijzigNaam;
+    if ($("pfVraag")) $("pfVraag").onclick = () => { uitlegOpen = !uitlegOpen; $("pfUitleg").hidden = !uitlegOpen; $("pfVraag").setAttribute("aria-expanded", String(uitlegOpen)); };
+    if ($("pfAlles")) $("pfAlles").onclick = () => { allesOpen = true; teken(); const o = $("pfOpties").querySelectorAll("button.pfopt")[KORT]; if (o) o.focus({ preventScroll: true }); };
     if (naamRest === null && !naamGeprobeerd) haalNaamRest();
-    body.querySelectorAll("details.pfklap").forEach(d => d.ontoggle = () => { klapOpen[d.dataset.k] = d.open; });
+    body.querySelectorAll("details.pfklap, details.nw-regel").forEach(d => d.ontoggle = () => { klapOpen[d.dataset.k] = d.open; });
     if (!geenDb){
-      $("pfTabs").querySelectorAll(".chipbtn").forEach(b => b.onclick = () => { tab = b.dataset.t; teken(); });
+      $("pfTabs").querySelectorAll(".chipbtn").forEach(b => b.onclick = () => { tab = b.dataset.t; allesOpen = false; teken(); });
     if ($("pfNaarVitrine")) $("pfNaarVitrine").onclick = () => Vitrine.toon();
-      $("pfNaarShop").onclick = () => showShop(tab);
+      const nu = $("pfTabs").querySelector('[aria-pressed="true"]'), rij = $("pfTabs");      // de gekozen knop in beeld houden als de rij niet past
+      if (nu && nu.offsetLeft + nu.offsetWidth > rij.offsetLeft + rij.clientWidth) rij.scrollLeft = nu.offsetLeft + nu.offsetWidth - rij.offsetLeft - rij.clientWidth;
+      if ($("pfNaarShop")) $("pfNaarShop").onclick = () => showShop(tab);
       if ($("pfKaart")) $("pfKaart").onclick = () => Spelerskaart.open(mijn().name, $("pfKaart"), { eigen: true });   // update 75
       n2ProfielBind();
       $("pfOpties").querySelectorAll("button.pfopt").forEach(b => b.onclick = () => b.dataset.shop ? showShop(tab) : kies(tab, b.dataset.v || null, $("pfMsg")));
     }
+  }
+  /* ---------- Mijn profiel in het nieuwe uiterlijk: één groene kaart, je uiterlijk en twee lijsten ----------
+     Uitleg en instellingen staan achter een regel die openklapt. De knoppen houden hun id, dus alles hierboven blijft werken. */
+  const nieuwUi = () => document.documentElement.classList.contains("nieuw");
+  const KORT = 7;                          // zoveel keuzes staan er meteen; de rest na ‘Toon alle’
+  let uitlegOpen = false, allesOpen = false;
+  const regelKnop = (id, label, klein, popup) => `<li><button class="nw-regel" id="${id}" type="button"${popup ? ` aria-haspopup="dialog"` : ""}><b>${label}</b>${klein ? `<small>${klein}</small>` : ""}</button></li>`;
+  const regelKlap = (k, label, klein, inhoud) => `<li><details class="nw-regel" data-k="${k}"${klapOpen[k] ? " open" : ""}><summary><b>${label}</b>${klein ? `<small>${klein}</small>` : ""}</summary><div class="nw-regel-in">${inhoud}</div></details></li>`;
+  function profielNieuw(me, w, geenDb){
+    const lv = Levels.zichtbaar() ? Levels.stand() : null, tok = Levels.tokens(), kaart = typeof Spelerskaart !== "undefined" && !geenDb, app = typeof Apparaat !== "undefined", acc = typeof Account !== "undefined";
+    const st = app ? Apparaat.stand() : null, rest = lv ? lv.stap - lv.in_level : 0, week = lv ? Object.values(lv.week || {}).reduce((a, n) => a + (+n || 0), 0) : 0;
+    const vanJou = geenDb ? "" : [
+      eenmaligHeet() ? regelKnop("pfNaarVitrine", "Vitrine") : "",
+      lv ? regelKlap("xp", "XP deze week", week.toLocaleString("nl-NL"), Levels.kaartHtml()) : "",
+      tok !== null ? regelKlap("token", "Hersteltokens", `${tok} van 2`, `<p class="fine">${TOKENTEKST}</p>`) : "",
+      kaart ? regelKnop("pfKaart", "Profielkaart", "", true) : ""].join("");
+    const account = [
+      !geenDb && naamRest !== null ? regelKlap("naam", "Spelersnaam", esc(me.name), `<p class="fine" id="pfNaamUitleg">${naamUitleg()}</p>
+        ${naamRest > 0 ? `<div class="row2"><input id="pfNaamIn" maxlength="20" autocomplete="nickname" value="${esc(me.name)}" aria-label="Nieuwe spelersnaam"><button class="btn line" id="pfNaamBtn">Wijzig</button></div>` : ""}<span class="msg" id="pfNaamMsg"></span>`) : "",
+      app ? regelKnop("pfKoppel", "Koppel je apparaten", st && st.n >= 2 ? `${st.n} apparaten` : "", true) : "",
+      app && !Apparaat.isApp() ? regelKnop("pfApp", "Gebruik de app", "op je beginscherm", true) : "",
+      regelKlap("code", "Spelerscode bewaren", "", `<p class="fine">Met je spelerscode haal je alles terug als je browsergegevens gewist zijn. Bewaar hem op een veilige plek en deel hem met niemand: met deze code speel je als jou.</p>
+        <div class="actions"><button class="btn line" id="pfCode">Kopieer spelerscode</button><span class="msg" id="pfCodeMsg"></span></div>`),
+      acc ? regelKlap("gegevens", "Je gegevens", "", Account.gegevens()) : ""].join("");
+    const lijst = (kop, id, regels, na) => regels ? `<section class="nw-deel" aria-labelledby="${id}"><h3 id="${id}">${kop}</h3><ul class="nw-regels">${regels}</ul>${na || ""}</section>` : "";
+    return `
+      <div class="pfkaart"><div class="nw-topo" aria-hidden="true">${typeof Uiterlijk !== "undefined" && Uiterlijk.hoogtelijnen ? Uiterlijk.hoogtelijnen() : ""}</div>
+        <button type="button" class="vraag" id="pfVraag" aria-expanded="${uitlegOpen}" aria-controls="pfUitleg" aria-label="Wat zien andere spelers?">?</button>
+        ${metLaurier(Levels.mijnRing(avatarSVG(me, "avatar groot", true), "groot"), me, "groot")}
+        <h3 style="--breed:${naamBreedte(me.name)}">${esc(me.name)}</h3>${me.subtitle || lv ? `<p class="pfsub">${[me.subtitle, lv && lv.rang].filter(Boolean).map(esc).join(" · ")}</p>` : ""}
+        ${rest > 0 ? `<p class="nw-xp">Nog ${rest.toLocaleString("nl-NL")} XP tot level ${lv.level + 1}</p>` : ""}</div>
+      <p class="vraagwolk" id="pfUitleg"${uitlegOpen ? "" : " hidden"}>Je naam, avatar, ondertitel, lijst en kleur zien andere spelers in de ranglijst en in je leagues. Nieuwe koop je met eikels in de shop. Eikels verdien je met spelen, platen, prestaties en levels. Je saldo wordt steeds opnieuw uitgerekend uit wat je gespeeld hebt, dus het raakt nooit kwijt.</p>
+      ${typeof Veld !== "undefined" && Veld.aan() ? `<p class="rankempty"><b>Veldmodus.</b> Zonder internet laden je eikels, de shop en je prestaties niet. Je speelt gewoon verder; alles wordt bijgewerkt zodra je weer online bent.</p>` : ""}
+      ${geenDb ? `<p class="rankempty">Eikels, de shop en prestaties komen beschikbaar zodra de database van Vestigia is bijgewerkt.</p>` : `
+      <section class="nw-deel" aria-labelledby="pfUitH"><h3 id="pfUitH">Uiterlijk</h3>
+        <div class="dexfilters" id="pfTabs">${tabs().map(([k, l]) => `<button class="chipbtn" data-t="${k}" aria-pressed="${tab === k}">${l}</button>`).join("")}</div>
+        <div id="pfOpties" class="pfopties${tab === "titel" ? " pftitels" : ""}${tab === "vleugels" ? " vltab" : ""}">${w ? opties() : `<p class="fine">Laden…</p>`}</div>
+        ${tab === "avatar" && w ? n2ProfielBlok() : ""}
+        <span class="msg" id="pfMsg"></span>
+      </section>
+      ${eenmaligHeet() ? "" : `${klapSec("prest", "pfPrH", "Prestaties", "", `<div class="prlist">${prestatieLijst()}</div>`)}${mijlpalenHtml(true)}`}`}
+      ${lijst("Van jou", "pfJouH", vanJou)}
+      ${lijst("Account", "pfAccH", account, app ? Apparaat.vorige() : "")}
+      ${typeof Inlog !== "undefined" ? Inlog.sectie() : ""}
+      ${acc ? `<p class="nw-weg">${Account.wegKnop()}</p>` : ""}`;
+  }
+  /* veel in bezit? Dan eerst wat je draagt en de eerste paar, met een knop voor de rest */
+  function kortRij(html, n){
+    if (!nieuwUi() || allesOpen || n <= KORT + 2) return html;
+    const d = document.createElement("div"); d.innerHTML = html;
+    const alle = [...d.querySelectorAll(":scope > .pfopt:not(.pfshop)")], aan = d.querySelector(":scope > .pfopt.aan");
+    if (aan && alle.indexOf(aan) >= KORT) alle[0].before(aan);
+    [...d.querySelectorAll(":scope > .pfopt:not(.pfshop)")].slice(KORT).forEach(x => x.remove());
+    return d.innerHTML + `<button class="linklike" id="pfAlles" type="button">Toon alle ${n}</button>`;
   }
   /* spelersnaam wijzigen: hooguit 3 keer; alles hangt aan je spelers-id, dus voortgang en ranglijst blijven */
   let naamRest = null, naamGeprobeerd = false;
@@ -676,11 +735,11 @@ const Profiel = (() => {
     const naarShop = `<button class="pfopt pfshop" data-shop="1"><span class="pfplus" aria-hidden="true">+</span><span class="pl">Meer in de shop</span><span class="ps"></span></button>`;
     if (tab === "titel"){
       const heb = [...own].filter(x => x.startsWith("titel:")).map(x => x.slice(6));
-      return knop("", "", "Geen ondertitel", me.subtitle ? "" : "aan") + heb.map(t => knop(t, "", t, me.subtitle === t ? "aan" : "")).join("") + naarShop;
+      return kortRij(knop("", "", "Geen ondertitel", me.subtitle ? "" : "aan") + heb.map(t => knop(t, "", t, me.subtitle === t ? "aan" : "")).join("") + naarShop, heb.length + 1);
     }
     const geen = tab === "avatar" ? "" : knop("", voorbeeld(tab, null), tab === "lijst" ? "Geen lijst" : tab === "vleugels" ? "Geen vleugels" : "Groen", me[VELD[tab]] ? "" : "aan");
-    return geen + items.map(i => { const v = waardeVan(i);
-      return knop(v, voorbeeld(tab, v), i.label, me[VELD[tab]] === v ? "aan" : ""); }).join("") + naarShop;
+    return kortRij(geen + items.map(i => { const v = waardeVan(i);
+      return knop(v, voorbeeld(tab, v), i.label, me[VELD[tab]] === v ? "aan" : ""); }).join("") + naarShop, items.length + (geen ? 1 : 0));
   }
   async function kies(soort, waarde, msg){
     const me = mijn(), nieuw = Object.assign({}, me, { [VELD[soort]]: waarde });
@@ -880,7 +939,9 @@ const Profiel = (() => {
      Per avatar telt de server de dagcasussen die je ermee op speelt (vanaf de lancering). Bij 20 kun je hem upgraden
      voor 750 eikels (prestige-avatars 1.500). Tot je hem koopt, blijft niveau 2 verhuld; bij de aankoop volgt het
      onthulmoment. Terug naar niveau 1 kan altijd, in Mijn profiel. Alles wat telt of kost, rekent de server uit
-     (avatar_niveaus, koop_avatar_niveau, set_avatar_niveau; supabase 081). */
+     (avatar_niveaus, koop_avatar_niveau, set_avatar_niveau; supabase 081).
+     Heb je niveau 2, dan loopt de teller naar niveau 3 (rij 313, supabase 126). Dat niveau is nog niet te koop: alleen tonen.
+     Geeft de database geen n3 terug (oudere versie, of uitgezet), dan staat er niets. */
   let niv = null;              // { actief, nodig, niveau, avatars: { id: { dagen, prijs, heb } } }; null = onbekend of nog niet in de database
   async function haalNiveaus(){
     try { niv = await online.rpc("avatar_niveaus", args()); } catch(e){ niv = null; }
@@ -894,6 +955,17 @@ const Profiel = (() => {
   const avNaam = a => { const i = (winkel || []).find(x => x.item === "avatar:" + a); if (i) return i.label; const n = String(a).replace(/^dg-/, "").replace(/-/g, " "); return n.charAt(0).toUpperCase() + n.slice(1); };
   const lidwoord = a => `de ${avNaam(a).toLowerCase()}`;
   const n2Balk = s => `<span class="n2balk" aria-hidden="true"><i style="width:${Math.min(100, Math.round(100 * s.dagen / niv.nodig))}%"></i></span>`;
+  const n3Van = s => niv && niv.n3 && s && s.heb && s.n3_dagen != null ? { dagen: Math.min(s.n3_dagen, niv.n3.nodig), nodig: niv.n3.nodig, level: niv.n3.level, jouw: niv.n3.jouw } : null;
+  const n3Balk = d => `<span class="n2balk" aria-hidden="true"><i style="width:${Math.round(100 * d.dagen / d.nodig)}%"></i></span>`;
+  /* Mijn profiel: wat je al hebt voor niveau 3, zonder prijs of datum */
+  function n3Blok(a, s){
+    const d = n3Van(s); if (!d) return "";
+    const vol = d.dagen >= d.nodig, lvl = d.jouw != null && d.jouw >= d.level;
+    return `<div class="n3blok"><b>Op weg naar niveau 3</b>
+      <span>${vol ? "✓ " : ""}${d.dagen} van ${d.nodig} dagcasussen met ${esc(lidwoord(a))}</span>${n3Balk(d)}
+      <span>${lvl ? `✓ Level ${d.level} gehaald` : `Level ${d.level} nodig${d.jouw != null ? `, je bent nu level ${d.jouw}` : ""}`}</span>
+      <span class="n3noot">${vol && lvl ? "Je bent er klaar voor. Niveau 3 is nog in de maak." : "Niveau 3 is nog in de maak, maar je dagcasussen tellen nu al mee."}</span></div>`;
+  }
   const n2Teller = s => `${Math.min(s.dagen, niv.nodig)} van ${niv.nodig} dagcasussen`;
   const n2Beeld = (a, cls, open) => metKrans(Object.assign({}, mijn(), { avatar: a, vleugels: null }, open ? { niveau: 2 } : { niveau: 1, silhouet: true }), cls, "klein", "mid");
   /* shop, tab Avatars: bovenaan je upgrades; je huidige avatar eerst, dan wat je kunt kopen, dan wie het verst is */
@@ -906,10 +978,10 @@ const Profiel = (() => {
     ids.sort((a, b) => rang(a) - rang(b) || avNaam(a).localeCompare(avNaam(b), "nl"));
     return `<h4 class="shopkop">Upgrades · niveau 2</h4>
       <p class="fine pfnoot shopnoot">Speel ${niv.nodig} dagcasussen met een avatar, dan kun je hem upgraden naar niveau 2: je dier in topvorm. Hoe hij eruitziet, blijft een verrassing tot je hem koopt. Hier staan je huidige avatar en de avatars waarmee je al speelde.</p>`
-      + ids.map(a => { const s = niv.avatars[a], aan = s.heb && a === me.avatar && me.niveau === 2;
+      + ids.map(a => { const s = niv.avatars[a], d3 = n3Van(s), aan = s.heb && a === me.avatar && me.niveau === 2;
           return `<button class="pfopt n2opt${aan ? " aan" : ""}${s.prijs >= PRESTIGE ? " prestige" : ""}${!s.heb && n2Klaar(s) ? " n2klaar" : ""}" data-n2="${esc(a)}" type="button">
             ${n2Beeld(a, "avatar mid", s.heb)}<span class="pl">${esc(avNaam(a))}</span>
-            <span class="ps">${aan ? "in gebruik" : s.heb ? "in bezit" : n2Klaar(s) ? `${EIKEL} ${prijsTekst(s.prijs)}` : n2Teller(s)}</span>${!s.heb && !n2Klaar(s) ? n2Balk(s) : ""}</button>`; }).join("")
+            <span class="ps">${aan ? "in gebruik" : s.heb ? "in bezit" : n2Klaar(s) ? `${EIKEL} ${prijsTekst(s.prijs)}` : n2Teller(s)}</span>${!s.heb && !n2Klaar(s) ? n2Balk(s) : ""}${d3 ? `<span class="ps n3ps">${d3.dagen} van ${d3.nodig} naar niveau 3</span>${n3Balk(d3)}` : ""}</button>`; }).join("")
       + `<h4 class="shopkop">Avatars</h4>`;
   }
   /* Mijn profiel, tab Avatar: het niveau van de avatar die je nu draagt */
@@ -918,7 +990,7 @@ const Profiel = (() => {
     if (!s) return "";
     if (s.heb) return `<div class="n2blok heb"><span class="n2kop">Niveau van ${esc(lidwoord(me.avatar))}</span>
       <div class="n2kies" role="group" aria-label="Niveau">${[1, 2].map(n => `<button class="n2niv" type="button" data-niv="${n}" aria-pressed="${(me.niveau || 1) === n}">${metKrans(Object.assign({}, me, { niveau: n, vleugels: null }), "avatar mid", "klein", "mid")}<span>Niveau ${n}</span></button>`).join("")}</div>
-      <span class="msg" id="pfN2Msg"></span></div>`;
+      <span class="msg" id="pfN2Msg"></span>${n3Blok(me.avatar, s)}</div>`;
     const klaar = n2Klaar(s);
     return `<div class="n2blok"><div class="n2pijl">${metKrans(Object.assign({}, me, { vleugels: null }), "avatar mid", "klein", "mid")}<span aria-hidden="true">→</span>${n2Beeld(me.avatar, "avatar mid", false)}</div>
       <div class="n2tekst"><b>Niveau 2 van ${esc(lidwoord(me.avatar))}</b>

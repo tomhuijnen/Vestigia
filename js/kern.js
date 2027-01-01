@@ -43,6 +43,10 @@ const $ = id => document.getElementById(id);
 const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 /* ook de enkele aanhaling (bugjacht 24 november): spelersnamen mogen een ' bevatten, en een tekst tussen '…' in HTML breekt daar anders af */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* letters in het langste woord; de css maakt een lange soortnaam zo klein dat dat woord op één regel past */
+const langsteWoord = n => Math.max(...n.split(/[\s-]/).map(w => w.length));
+/* geschatte breedte van het langste woord van een spelersnaam, in em van de kop (rij 310): een W is bijna twee keer zo breed als een a */
+const naamBreedte = n => Math.max(1, ...String(n || "").split(/[\s-]/).map(w => [...w].reduce((b, c) => b + (/[MWmw@%]/.test(c) ? 1.1 : /[A-Z0-9]/.test(c) ? .75 : .6), 0)));
 /* Lange soortnamen netjes afbreken. Safari kent hyphenate-limit-chars niet en brak daarom midden in een woord af, zonder streepje
    (‘Huisspitsmui/s’). Op elke | komt een zacht afbreekstreepje: alleen te zien als de naam niet past. Een nieuwe soort met een
    woord van 11 letters of meer hoort hier ook in; de test namen-breken-netjes kijkt dat na. */
@@ -479,6 +483,38 @@ const TIP_W_SOMS = { ACT:"De gezochte soort is in de winter soms actief.", SLAAP
                      LARVE:"De gezochte soort overwintert ook als ei, larve of pop." };
 const TIP_W_NIET = { ACT:"is in de winter niet actief", SLAAP:"houdt geen winterslaap of winterrust", TREK:"trekt in de winter niet weg", LARVE:"overwintert niet als ei, larve of pop" };
 const deSoort = g => "de " + g.n.toLowerCase();
+/* ---------- verschil tussen je gok en het antwoord (data/verwar.js) ----------
+   verwarMet: wat er in ‘Verwar niet met’ staat: de echte dubbelganger, anders veld x.
+   laatsteLijker: je laatste foute gok in de juiste diergroep waar iets over te zeggen valt, of null.
+   verschilMet: de tekst over dat paar. Eerst PAREN, dan veld t in beide richtingen, en anders de kenmerken die echt
+   verschillen (hooguit twee). Is er niets te melden, dan "". */
+const metLid = s => (/(je|hert|zwijn|konijn|^ree)$/i.test(s.n) ? "het " : "de ") + (/^Europese/.test(s.n) ? s.n : s.n.toLowerCase());
+const VERSCHIL_ZIN = { v: x => `eet vooral ${TIP.v[x]}`, b: x => `verblijft vooral ${TIP.b[x]}`, h: x => `leeft vooral ${TIP.h[x]}`,
+                       w: x => TIP_W_EEN[x], a: x => `is vooral ${TIP.a[x]} actief` };
+function verwarMet(t){
+  const d = typeof DUBBEL !== "undefined" && DUBBEL[t.id];
+  return d ? { n: d.n, t: d.t } : { n: BY_ID.get(t.x).n, t: t.t };
+}
+function laatsteLijker(t, gokken){
+  return gokken.map(id => BY_ID.get(id)).filter(g => g && g.id !== t.id && g.g === t.g && verschilMet(t, g)).pop() || null;
+}
+function verschilMet(t, g){
+  const paar = typeof PAREN !== "undefined" && PAREN[[t.id, g.id].sort().join("|")];
+  if (paar) return paar.t;
+  const metNaam = s => s.t.replace(/Deze (soort|vogel)/g, () => { const n = metLid(s); return n[0].toUpperCase() + n.slice(1); }).replace(/deze soort/g, () => metLid(s));
+  if (t.x === g.id) return metNaam(t);
+  if (g.x === t.id) return metNaam(g);
+  const c = compare(g, t), ks = ["v", "b", "h", "w", "a"].filter(k => c[k].cls === "no").slice(0, 2);
+  const zinnen = s => ks.map((k, i) => { const z = VERSCHIL_ZIN[k](s[k][0]); return i ? z.replace(" vooral ", " meestal ") : z; });   // niet twee keer ‘vooral’
+  const A = zinnen(t), B = zinnen(g);
+  if (ks.length < 2 && c.l.cls === "no"){
+    const maat = s => { const cm = s.l.toLocaleString("nl-NL"); return s.g === "V" ? `heeft een spanwijdte van ongeveer ${cm} cm` : `is ongeveer ${cm} cm lang`; };   // bij vlinders is l de spanwijdte
+    A.push(maat(t)); B.push(maat(g));
+  }
+  if (!A.length) return "";
+  const kop = s => { const n = metLid(s); return n[0].toUpperCase() + n.slice(1); };
+  return `${kop(t)} ${A.join(" en ")}. ${kop(g)} ${B.join(" en ")}.`;
+}
 /* gelijk: beide hebben dezelfde hoofdwaarde */
 function tipGelijk(k, g, t){
   const v = t[k][0];

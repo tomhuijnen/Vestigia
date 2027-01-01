@@ -217,7 +217,7 @@ const BIEB_TEKST = {
     maten:[["Kop-romp","50–95 cm"],["Staart","26–55 cm"],["Gewicht","5–12 kg"]],
     intro:"De otter is een lange, gestroomlijnde marterachtige met korte poten, zwemvliezen en een dikke, taps toelopende staart. Zijn vacht is glanzend donkerbruin, de buik lichter, soms met een bleke vlek op kin en lippen. Je ziet hem zelden: meestal vind je alleen zijn sporen langs de oever.",
     herkenning:[
-      ["Spraints","Zo heten de uitwerpselen: 1 tot 1,5 cm dik en 2 tot 10 cm lang, vol visgraatjes en schubben. Ze ruiken zoetig, een beetje naar lever, en liggen op opvallende plekken zoals een steen of een graspol aan de waterkant."],
+      ["Spraints","Zo heten de uitwerpselen: 1 tot 1,5 cm dik en 2 tot 10 cm lang, vol visschubben, soms met botjes. Ze ruiken zoetig, een beetje naar lever, en liggen op opvallende plekken zoals een steen of een graspol aan de waterkant."],
       ["Prent","Zo'n 5,5 cm breed en 6 cm lang, met vijf tenen en soms een afdruk van het zwemvlies."],
       ["Wissels en glijbanen","Paadjes van 15 tot 30 cm breed die van het water de kant op lopen, vaak op dezelfde plek over een dijk of weg."],
       ["Onder water","Een duik duurt meestal minder dan een minuut, maar hij kan tot vier minuten onder blijven."]],

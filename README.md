@@ -18,7 +18,7 @@ Determinatiespel over beschermde fauna van Nederland: herken de soort aan habita
 | `data/dagschema.js` | de vaste dagcasus per dag; niet met de hand wijzigen |
 | `js/kern.js` | soorten, dagschema, opslag en de omzetting van oude opslag, titels, logboek |
 | `js/spel.js` | het spel: casus spelen, tabel, invoer, modi; ‘Verder spelen’ na de dagcasus (update 61, sinds update 64 in de uitslag zelf via `verderInfo`): oefenen met de diergroep (vanaf 15 soorten, anders alle soorten) en zonder spelersnaam de oproep om een naam te kiezen; uitslag in twee lagen (update 64): bovenaan het belangrijkste, daaronder tabbladen Over de soort · Jouw casus · Je cijfers |
-| `js/veldboek.js` | veldboek, trofeeën, voortgangscode; zoekveld boven de platen (update 36): alleen in je eigen platen, op naam (zelfde zoekregels als bij het raden) en op plaatnummer; trofeeën en medailles inklapbaar, zoekveld en diergroepen blijven bovenin staan, weergave Groot/Compact (update 64, `vestigia:dexweergave`) |
+| `js/veldboek.js` | veldboek, trofeeën, voortgangscode; zoekveld boven de platen (update 36): alleen in je eigen platen, op naam (zelfde zoekregels als bij het raden) en op plaatnummer; trofeeën en medailles inklapbaar, zoekveld en diergroepen blijven bovenin staan, weergave Groot/Compact (update 64, `vestigia:dexweergave`); in het nieuwe uiterlijk zijn de balkjes per diergroep de filterknoppen en heeft elke groep een kop met zijn stand |
 | `js/melden.js` | ‘Meld een fout’ |
 | `js/kop.js` | kop met tegels, schakelaar klassiek/expert, menu onder je avatar, schermwissels en de smalle balk bij scrollen |
 | `js/spelen.js` | tabbalk onderin (Ranglijst · Spelen · Vestiarium), speelkring met bolletjes boven Spelen, oefenkader per diergroep, uitleg over tweelingsoorten |
@@ -29,8 +29,9 @@ Determinatiespel over beschermde fauna van Nederland: herken de soort aan habita
 | `js/online.js` | ranglijst en synchronisatie met Supabase |
 | `js/league.js` | uitnodigen en leagues, en de links `?van=` en `?league=` |
 | `data/avatars.js` | de 29 avatartekeningen, waarvan 10 medaille-avatars in kleur (prijzen staan in Supabase) |
-| `js/profiel.js` | eikels, avatars, Mijn profiel (kiezen uit wat je hebt), shop (kopen, goedkoop naar duur) en prestaties met eikels; per achtergrondkleur een eigen tint voor de details van een avatar (update 19, `KLEUREN` en `avatarTekening`); gouden lauriertakken om een medaille-avatar in Mijn profiel, de ranglijst en op de profielkaart (update 57, `metLaurier`; elders blijft het embleem) |
+| `js/profiel.js` | eikels, avatars, Mijn profiel (kiezen uit wat je hebt), shop (kopen, goedkoop naar duur) en prestaties met eikels; per achtergrondkleur een eigen tint voor de details van een avatar (update 19, `KLEUREN` en `avatarTekening`); gouden lauriertakken om een medaille-avatar in Mijn profiel, de ranglijst en op de profielkaart (update 57, `metLaurier`; elders blijft het embleem); in het nieuwe uiterlijk tekent `profielNieuw` één kaart en twee lijsten met regels die openklappen |
 | `js/wachtrij.js` | wachtrij voor pop-ups: nooit twee tegelijk; herinnering om een avatar te kiezen (update 8); terugkomen in een app die al openstaat telt als openen na 15 minuten weg of op een nieuwe dag, niet midden in een casus (update 60) ; combi-pop-up ‘Nieuw in Vestigia’: meldingen zonder keuze (je week, levels, uitleg over iets nieuws) na elkaar in één pop-up met ‘2 van 3 · Hierna: …’ en ‘Later’ (update 86) |
+| `data/verwar.js` | verschillen tussen soorten die op elkaar lijken: ‘Jij gokte …’ in de uitslag en de echte dubbelganger in ‘Verwar niet met’ |
 | `data/advent.js` | winterweetjes voor de adventkalender (update 8) |
 | `js/kerst.js` | kerstmuts, sneeuw en adventkalender van 1 december t/m 6 januari; testen met `?kerst=demo&dag=12` (update 8) |
 | `data/dwaalgasten.js` | de tien dwaalgasten: naam, waar ze normaal leven en ‘Gezien in Nederland’ (update 9); vragen en antwoorden staan in Supabase |
@@ -83,6 +84,10 @@ Casussen voor het spelersduel: de server kiest ze uit de tabel `duel_casussen`. 
 - `node tools/test.mjs --beelden` bewaart ook schermafbeeldingen in `test-uit/` (staat niet in git), om zelf na te kijken.
 - GitHub verdeelt de tests over 3 machines (`--deel=1/3`, `2/3`, `3/3`). Samen is dat de hele testset.
 - De tests praten **nooit** met Supabase: alle verzoeken naar de database worden geblokkeerd, en de datum staat vast (`VANDAAG` bovenin het script).
+- `node tools/casusversie.mjs` vergelijkt de casussen met main en faalt als een tekst veranderde zonder hogere `CASUS_VERSIE`; GitHub draait dit bij elke PR. Alleen een tikfout? Zet `Tikfout: soort#nummer` in een commit.
+- `node tools/casus.mjs soort nummer --zoek=woord` toont alles wat bij een casus hoort en waar een woord nog meer staat.
+- `node tools/naspelen.mjs` speelt een situatie over meerdere dagen en apparaten na, met een lokale database en nepspelers (`tools/nepserver.mjs`).
+- `node tools/schermen.mjs` maakt vaste schermafbeeldingen (telefoon en laptop, licht en donker); `--tegen=origin/main` toont alleen wat anders is.
 - Iets nieuws gebouwd? Zet er een test bij in `TESTS` onderaan `tools/test.mjs`; de uitleg staat bovenin het bestand. Een fout die een speler vond, krijgt een test die hem nabootst (zoals `oefenen-na-dagcasus-geen-oude-uitslag` voor update 111).
 - Nodig: Node en Playwright (`npm i -g playwright`, eenmalig `npx playwright install chromium`).
 - Op GitHub draaien de controle en de tests vanzelf bij elke pull request (`.github/workflows/test.yml`); de schermafbeeldingen staan dan bij die run onder ‘Artifacts’.

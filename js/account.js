@@ -40,15 +40,17 @@ const Account = (() => {
   }
 
   /* ---------- in Mijn profiel ---------- */
-  const sectie = () => `<section class="pfsec" aria-labelledby="pfGegH"><h3 id="pfGegH">Je gegevens</h3>
-      <p class="fine">Bekijk wat we van je bewaren, laat iets aanpassen of maak bezwaar.</p>
+  const gegevens = () => `<p class="fine">Bekijk wat we van je bewaren, laat iets aanpassen of maak bezwaar.</p>
       <div class="apkeus">
         <button class="apkeusknop" id="pfDown" type="button" aria-haspopup="dialog"><b>Mijn gegevens downloaden</b><small>Alles wat we van je bewaren, in één bestand</small></button>
         <button class="apkeusknop" id="pfVerz" type="button" aria-haspopup="dialog"><b>Een verzoek doen</b><small>Iets laten verbeteren, bezwaar maken of een vraag stellen</small></button>
-      </div><div id="pfVerzLijst"></div></section>
+      </div><div id="pfVerzLijst"></div>`;
+  const wegKnop = () => `<button class="linklike accweg" id="pfWeg" type="button" aria-haspopup="dialog">Account verwijderen</button>`;
+  const sectie = () => `<section class="pfsec" aria-labelledby="pfGegH"><h3 id="pfGegH">Je gegevens</h3>
+      ${gegevens()}</section>
     <section class="pfsec" aria-labelledby="pfWegH"><h3 id="pfWegH">Account verwijderen</h3>
       <p class="fine">Stop je met Vestigia? Dan kun je je account en je gegevens hier zelf weghalen.</p>
-      <div class="actions"><button class="linklike accweg" id="pfWeg" type="button" aria-haspopup="dialog">Account verwijderen</button></div></section>`;
+      <div class="actions">${wegKnop()}</div></section>`;
   let vanaf = "pfWeg";                 // hierheen gaat de focus terug na sluiten
   function bind(){
     const op = (id, f) => { if ($(id)) $(id).onclick = () => { vanaf = id; f(); }; };
@@ -319,5 +321,5 @@ ${platen.length ? `<details><summary>Je Vestiarium <small>(${platen.length})</sm
   }
   /* true = het account is weg en het slotscherm staat er: de app start niets meer op */
   const dicht = () => klaar;
-  return { sectie, bind, elders, onbekend, dicht };
+  return { sectie, gegevens, wegKnop, bind, elders, onbekend, dicht };
 })();

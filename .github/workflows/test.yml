@@ -17,7 +17,7 @@ jobs:
       matrix:
         deel: [1, 2, 3]
     runs-on: ubuntu-latest
-    timeout-minutes: 25          # per deel rond de 10 minuten
+    timeout-minutes: 35          # per deel rond de 22 minuten
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,6 +43,9 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Datacontrole
         run: node tools/controle.mjs
+      - name: Casustekst veranderd, dan ook de versie
+        if: github.event_name == 'pull_request' && matrix.deel == 1
+        run: node tools/casusversie.mjs "origin/${{ github.base_ref }}"
       - name: Tests in de browser
         run: NPM_GLOBAL="$(npm root -g)" node tools/test.mjs --beelden --deel=${{ matrix.deel }}/3
       - name: Schermafbeeldingen bewaren
