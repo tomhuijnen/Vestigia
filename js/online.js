@@ -354,6 +354,9 @@ const online = (() => {
           <span class="pts">${r.points}<small>punten</small></span></li>`).join("");
         if (!rows.length) html = `<p class="rankempty">${rankMode === "week" ? "Deze week" : rankMode === "month" ? "Deze maand" : "Tot nu toe"} zijn er nog geen dagcasussen gespeeld.</p>`;
       }
+      /* hooguit drie spelers: zeg erbij dat dit iedereen is. Niet in een league (daar staan alle leden) en niet bij Altijd */
+      const sinds = !lg && { day: "Vandaag", week: "Deze week", month: "Deze maand" }[rankMode];
+      if (sinds && rows.length && rows.length <= 3) html += `<p class="rankaantal">${sinds} ${rows.length === 1 ? "speelde tot nu toe 1 speler" : `speelden tot nu toe ${rows.length} spelers`}.</p>`;
       const avatars = Promise.resolve(prof("haalProfielen", rows.map(r => r.name))).catch(() => {});
       if (html !== snel) await Promise.race([Promise.all([prijsKlaar, avatars]), new Promise(ok => setTimeout(ok, RANK_WACHT))]);
       if (beurt !== rankBeurt) return;
