@@ -264,6 +264,7 @@ function submitGuess(id){
     if (S.mode === "duel") Duel.naCasus(); else online.afterGame();
   }
   misNu = S.status === "playing" && !isTwin(id) ? { spel: S, id, open: S.revealed > openVoor, vers: true } : null;
+  if (S.status !== "playing") beloonKlaarzetten();
   saveDaily(); render();
   if (misNu && document.documentElement.classList.contains("nieuw")) requestAnimationFrame(toonNieuweWaarneming);
   /* de uitslag verschijnt boven het invoerveld en duwt alles omlaag: schuif mee, zodat de balk blijft waar je keek */
@@ -273,7 +274,49 @@ function submitGuess(id){
     window.scrollTo({ top: Math.max(0, window.scrollY + b.top - doel), behavior: "instant" });
   }
   if (S.newAwards && S.newAwards.length){ const a = S.newAwards; S.newAwards = []; setTimeout(() => showAwards(a), 700); }
-  if (S.status !== "playing") naarUitslagStraks();
+  if (S.status !== "playing"){ naarUitslagStraks(); beloon(); }
+}
+/* Rij 130: kleine beloningsmomenten, alleen direct na je laatste gok. Zodra de uitslag in beeld staat, tellen de punten één
+   voor één op; daarna vlamt het vlammetje in de kop op, als je reeks die dag groeide (ook bij een foute dagcasus: de reeks
+   telt gespeelde dagen). Eikels en XP vliegen pas daarna (uitslagScroll), zodat er nooit twee dingen tegelijk bewegen.
+   Bij ‘minder beweging’ staat alles er meteen. */
+let telt = null;     // { spel, n }: zoveel punten staan er nu, zolang het optellen loopt
+const TEL_STAP = 150;
+function puntenTekst(){
+  const p = points(), nu = telt && telt.spel === S ? telt.n : p;
+  return p ? `<span class="pttel">+<span class="ptgetal">${nu}</span></span> punt${p > 1 ? "en" : ""}` : "0 punten";
+}
+function beloonKlaarzetten(){
+  telt = null;
+  if (rustigeBeweging()) return;
+  if (S.status === "won" && S.mode !== "free" && points() > 0) telt = { spel: S, n: 0 };
+  if (S.mode === "daily" && typeof Uiterlijk !== "undefined" && Uiterlijk.reeksVast) Uiterlijk.reeksVast();
+}
+function beloon(){
+  if (rustigeBeweging()) return;
+  const wacht = ms => new Promise(r => setTimeout(r, ms)), mijn = telt;
+  const popup = () => document.querySelector(".overlay:not([hidden]), #awardPop:not([hidden])");
+  const inBeeld = () => { const e = document.querySelector("#resultCard .pttel"); if (!e || popup()) return false; const b = e.getBoundingClientRect(); return b.height > 0 && b.top > 60 && b.bottom < innerHeight - 40; };
+  const zet = n => { mijn.n = n; const e = document.querySelector("#resultCard .pttel"); if (!e || S !== mijn.spel) return; e.firstElementChild.textContent = n; e.classList.remove("tik"); void e.offsetWidth; e.classList.add("tik"); };
+  const tel = async tot => {
+    if (!mijn) return;
+    while (telt === mijn && S === mijn.spel && Date.now() < tot && !inBeeld()) await wacht(120);
+    if (telt !== mijn) return;
+    for (let n = 1, p = S === mijn.spel ? points() : 0; n <= p && S === mijn.spel; n++){ zet(n); await wacht(TEL_STAP); }
+    if (telt === mijn) telt = null;
+  };
+  const reeks = () => typeof Uiterlijk !== "undefined" && Uiterlijk.reeksGroei ? Uiterlijk.reeksGroei() : Promise.resolve();
+  if (S.mode !== "daily"){ tel(Date.now() + 60000); return; }      // duel: je tikt zelf op ‘Bekijk uitslag’
+  const gescrold = uitslagScroll;
+  const klaar = gescrold.then(async () => {
+    if (popup()){                                                   // medaille in beeld: niets ophouden, daarna alsnog
+      (async () => { for (let i = 0; i < 200 && popup(); i++) await wacht(300); await tel(Date.now() + 60000); await reeks(); })();
+      return;
+    }
+    if (mijn && !inBeeld()){ tel(Date.now() + 60000); await reeks(); return; }      // zelf weggescrold: tellen zodra je er bent
+    await tel(Date.now()); await reeks();
+  }).catch(() => {});
+  uitslagScroll = Promise.race([klaar, gescrold.then(() => wacht(2500))]);
 }
 /* Uitslag in één oogopslag (update 19, optie B met A erachteraan). Na de laatste gok wordt het invoerveld een balk
    met de uitslag (renderBalk), precies waar je al keek. Daarna schuift de pagina rustig omhoog naar de uitslag.
@@ -651,8 +694,8 @@ function renderResult(){
     <h3 style="--letters:${langsteWoord(t.n)}">${esc(t.n)}<i>${esc(t.s)}</i></h3>
     ${!won && S.mode === "daily" ? `<p class="jammer">Jammer, niet gelukt vandaag. Kom morgen terug voor een nieuwe dagcasus!</p>` : ""}
     <p class="eikelline" id="eikelGain" hidden></p>
-    <p>${score}${S.mode === "duel" ? ` <span class="ptsline">${points() ? "+" + points() + " punt" + (points() > 1 ? "en" : "") : "0 punten"} in het duel</span>` : ""}${S.mode === "daily" ? ` <span class="ptsline">${eersteModus(store.get(), S.caseNo - 1) === !!S.expert
-      ? `${points() ? "+" + points() + " punt" + (points() > 1 ? "en" : "") : "0 punten"} voor de ranglijst`
+    <p>${score}${S.mode === "duel" ? ` <span class="ptsline">${puntenTekst()} in het duel</span>` : ""}${S.mode === "daily" ? ` <span class="ptsline">${eersteModus(store.get(), S.caseNo - 1) === !!S.expert
+      ? `${puntenTekst()} voor de ranglijst`
       : `telt niet voor de ranglijst: je speelde deze casus vandaag al in ${S.expert ? "klassiek" : "expert"}`}</span>` : ""}</p>
     ${boostNee() ? `<p class="boostnee">${boostNee()}</p>` : ""}
     ${ontdek && S.mode === "daily" ? ontdekPlaat(t) : ""}

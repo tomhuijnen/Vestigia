@@ -41,15 +41,29 @@ const Uiterlijk = (() => {
   const reeks = document.createElement("span");
   reeks.className = "nw-reeks"; reeks.id = "nwReeks"; reeks.hidden = true;
   $("eikelBtn").before(reeks);
+  let reeksOud = null, getekend = null;     // rij 130: reeksOud = het getal dat blijft staan tot het vlammetje opvlamt
   function tekenReeks(){
     try {
       const s = playStreak(store.get());
+      if (reeksOud !== null) s.cur = Math.min(s.cur, reeksOud);
       reeks.hidden = false;
-      reeks.innerHTML = `${VLAM}<b>${s.cur}</b>`;
+      if (getekend !== s.cur){ reeks.innerHTML = `${VLAM}<b>${s.cur}</b>`; getekend = s.cur; }     // alleen bij een ander getal, anders begint de animatie opnieuw
       reeks.classList.toggle("uit", s.cur === 0);
       reeks.title = `Reeks: ${s.cur} ${s.cur === 1 ? "dag" : "dagen"} op rij gespeeld` + (s.best > s.cur ? ` (record ${s.best})` : "");
       reeks.setAttribute("aria-label", reeks.title);
     } catch(e){ reeks.hidden = true; }
+  }
+  /* rij 130: je reeks groeit. reeksVast() houdt het oude getal vast tijdens het schuiven naar de uitslag; reeksGroei() laat het
+     vlammetje opvlammen en zet het nieuwe getal neer. Groeide de reeks niet (tweede modus op dezelfde dag), dan gebeurt er niets. */
+  let vlamKlok = 0;
+  function reeksVast(){ if (getekend === null) return; reeksOud = getekend; clearTimeout(vlamKlok); vlamKlok = setTimeout(() => { reeksOud = null; tekenReeks(); }, 130 * 1000); }
+  async function reeksGroei(){
+    if (reeksOud === null) return;
+    const oud = reeksOud; clearTimeout(vlamKlok); reeksOud = null; tekenReeks();
+    if (getekend <= oud || reeks.hidden) return;
+    reeks.classList.remove("groeit"); void reeks.offsetWidth; reeks.classList.add("groeit");
+    vlamKlok = setTimeout(() => reeks.classList.remove("groeit"), 1500);
+    await new Promise(r => setTimeout(r, 1000));
   }
   /* ── plaatteller (rij 228): vierde chip in de kop, met een mini-ring en je aantal platen; tik = naar het Vestiarium ── */
   const platen = document.createElement("button");
@@ -348,5 +362,5 @@ const Uiterlijk = (() => {
   }
 
   addEventListener("load", () => { tekenReeks(); tekenKaart(); zetMaat(); kopMaat(); });
-  return { aan, tekenKaart, tekenReeks, hoogtelijnen };
+  return { aan, tekenKaart, tekenReeks, reeksVast, reeksGroei, hoogtelijnen };
 })();

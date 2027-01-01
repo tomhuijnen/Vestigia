@@ -33,6 +33,7 @@ html.nieuw{
   --gold:#ffcf4a; --gold-d:#c99a12; --gold-bg:#fff1c4; --gold-ink:#835a00;
   --gold-rand:#f2c443; --gold-kant:#d9a82a; --gold-tekst:#9a6a1f; --gold-op:#4a3500;
   --mint:color-mix(in srgb, var(--bos) 12%, var(--leaf));
+  --vlam:#e8743b;      /* het vlammetje van de reeks, licht en donker */
   --ochre:var(--bos);
   --moss:var(--bos);
   --ochre-soft:#ffcf4a;
@@ -201,6 +202,23 @@ html.nieuw.donker .nw-ring{filter:brightness(1.5) saturate(1.1)}
 html.nieuw .nw-ring::before{content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--nw-kl) calc(var(--nw-pct, 0) * 1%), var(--none) 0); -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))}
 html.nieuw .nw-oog{position:relative}
 html.nieuw .nw-reeks.uit .vlam{filter:grayscale(1); opacity:.5}
+/* rij 130: je reeks groeit. Het vlammetje vlamt op, drie vonkjes stijgen op en het nieuwe getal springt erin */
+html.nieuw .nw-reeks{position:relative}
+html.nieuw .nw-reeks .vlam{transform-origin:50% 92%}
+html.nieuw .nw-reeks.groeit{animation:nw-gloed 1.3s ease-out}
+html.nieuw .nw-reeks.groeit .vlam{position:relative; z-index:1; animation:nw-vlam 1.3s cubic-bezier(.3,.8,.4,1)}
+html.nieuw .nw-reeks.groeit b{animation:nw-getal .45s cubic-bezier(.3,1.5,.5,1)}
+html.nieuw .nw-reeks.groeit::after{content:""; position:absolute; left:15px; top:8px; width:4px; height:4px; border-radius:50%; background:var(--gold); opacity:0; pointer-events:none;
+  box-shadow:-7px 4px 0 -.5px var(--vlam), 7px 2px 0 -.5px var(--vlam); animation:nw-vonk .9s .2s ease-out}
+@keyframes nw-vlam{0%{transform:none} 18%{transform:scale(1.25,.8)} 38%{transform:scale(1.75,2.05) rotate(-5deg)} 52%{transform:scale(1.55,1.75) rotate(5deg)} 66%{transform:scale(1.6,1.85) rotate(-3deg)} 82%{transform:scale(1.15,1.2) rotate(2deg)} 100%{transform:none}}
+@keyframes nw-gloed{0%,100%{border-color:var(--rule); box-shadow:0 0 0 0 transparent} 38%,60%{border-color:var(--vlam); box-shadow:0 0 0 4px color-mix(in srgb, var(--vlam) 25%, transparent)}}
+@keyframes nw-getal{from{transform:translateY(8px) scale(.7); opacity:.35} to{transform:none; opacity:1}}
+@keyframes nw-vonk{0%{opacity:0; transform:none} 25%{opacity:1} 100%{opacity:0; transform:translateY(-16px) scale(.5)}}
+/* de punten tellen in de uitslag één voor één op */
+html.nieuw .pttel{display:inline-block; font-variant-numeric:tabular-nums}
+html.nieuw .pttel.tik{animation:nw-tik .15s ease-out}
+@keyframes nw-tik{40%{transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){ html.nieuw .nw-reeks.groeit,html.nieuw .nw-reeks.groeit *,html.nieuw .nw-reeks.groeit::after,html.nieuw .pttel.tik{animation:none} }
 html.nieuw .eikelbtn:hover{background:var(--leaf)}
 html.nieuw .eikelbtn:focus-visible{outline-color:var(--green)}
 html.nieuw .kerstbtn{border:2px solid var(--rule); background:var(--leaf); color:var(--fout-ink); box-shadow:none}

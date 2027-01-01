@@ -2229,6 +2229,21 @@ const TESTS = [
       await t.app(() => startFree()); await t.wacht(600); await t.sluitPopups(); await t.gok(await t.doel()); await t.wacht(3500);
       t.klopt(await t.app(() => { const b = $("uitslagBalk").getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; }), "bij oefenen schoof de balk ‘Gedetermineerd’ uit beeld");
   } },
+  /* rij 130: punten tellen op, het vlammetje vlamt op als de reeks groeit. Reeks van 2 dagen klaargezet, dus hij wordt 3 */
+  ...["goed", "fout", "rustig", "telde-al", "weggescrold"].map(hoe => ({ naam: "beloning-" + hoe, thema: hoe === "goed" ? ["licht", "donker"] : ["licht"], stappen: async t => {
+      if (hoe === "rustig") await t.page.emulateMedia({ reducedMotion: "reduce" });
+      await t.app(hoe => { const st = store.get(), i = todayIndex(); st.log = (hoe === "telde-al" ? [0, 1, 2] : [1, 2]).map(n => ({ t: Date.now() - n * 864e5, m: "daily", d: i - n, s: "das", k: 0, x: false, w: true, p: 1, c: 1 })); store.set(st); renderTiles();
+        window.__l = []; const kijk = () => { const r = $("nwReeks"), p = document.querySelector("#resultCard .ptgetal"), z = [p ? p.textContent : "-", r.querySelector("b").textContent, r.classList.contains("groeit")].join("|"); if (__l[__l.length - 1] !== z) __l.push(z); requestAnimationFrame(kijk); }; kijk(); }, hoe);
+      if (hoe === "fout") for (let i = 0; i < 5; i++) await t.gok(await t.fout(i)); else await t.gok(await t.doel());
+      if (hoe === "weggescrold"){ await t.wacht(200); await t.app(() => { dispatchEvent(new Event("touchmove")); scrollTo(0, document.body.scrollHeight); }); await t.wacht(4000); }
+      else { await t.wacht(3000); await t.sluitPopups(); await t.wacht(4500); }
+      const l = await t.app(() => __l), eind = l[l.length - 1].split("|"), vlamde = l.some(z => z.endsWith("true")), p = await t.app(() => points());
+      t.klopt(eind[1] === "3" && eind[2] === "false", "de reeks hoort op 3 te eindigen: " + l.join(" "));
+      t.klopt(vlamde === (hoe !== "rustig" && hoe !== "telde-al"), "vlammetje: " + l.join(" "));
+      if (hoe === "goed") t.klopt(p === 5 && [0, 1, 2, 3, 4, 5].every(n => l.some(z => z.startsWith(n + "|"))) && eind[0] === "5" && !l.some(z => z.startsWith("0|3")), "punten horen van 0 naar 5 te tellen, en dan pas het vlammetje: " + l.join(" "));
+      if (hoe === "rustig") t.klopt(!l.some(z => /^[0-4]\|/.test(z)), "minder beweging: de punten horen er meteen te staan: " + l.join(" "));
+      if (hoe === "weggescrold"){ await t.app(() => naarUitslag()); await t.wacht(4500); t.klopt(await t.app(() => document.querySelector("#resultCard .ptgetal").textContent) === String(p), "de punten bleven hangen na wegscrollen"); }
+  } })),
   { naam: "wrapped-niet-voor-januari", datum: "2026-12-31T20:00:00+01:00", stappen: async t => {
       await t.nietZie("#wrapped", "de Wrapped op 31 december");
       t.klopt(await t.app(() => document.getElementById("menuWrappedRij").hidden), "‘Wrapped 2026’ staat al in het menu vóór 1 januari");
