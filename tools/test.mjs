@@ -551,6 +551,30 @@ const TESTS = [
         t.klopt(r.scheef < 1.5 && r.ruimte > 4 && r.tik, `plaats ${ik + 1}: ${JSON.stringify(r)}`);
       }
   } },
+  /* rij 327: in de app op het beginscherm rekent de iPhone met een te lage pagina (precies de hoogte van de statusbalk) zolang er weinig
+     op staat; alles wat onderaan vaststaat schuift dan mee omhoog. De pagina is daar dus altijd minstens schermhoogte + statusbalk.
+     De fout zelf is niet na te bootsen; deze test bewaakt de maat, en dat een gewone browser er geen lege scroll door krijgt. */
+  { naam: "korte-pagina-vult-iphone-scherm", url: "?uiterlijk=nieuw", op: ["telefoon"], stappen: async t => {
+      await t.sluitPopups(); await t.tab("rank"); await t.wacht(300);
+      const cdp = await t.page.context().newCDPSession(t.page);
+      const meet = () => t.app(() => { $("rankList").innerHTML = '<p class="rankempty">Ranglijst laden…</p>';
+        return { min: getComputedStyle(document.documentElement).minHeight, hoog: document.documentElement.getBoundingClientRect().height, beeld: innerHeight }; });
+      await cdp.send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 47, bottom: 34 } });
+      const gewoon = await meet();
+      t.klopt(gewoon.min === "0px", "de gewone browser hoort geen extra hoogte te krijgen: " + JSON.stringify(gewoon));
+      await t.page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+      await t.page.reload(); await t.sluitPopups(); await t.tab("rank"); await t.wacht(300);
+      const r = await meet();
+      t.klopt(Math.abs(r.hoog - r.beeld - 47) < 1, "de pagina vult het scherm niet: " + JSON.stringify(r));
+  } },
+  /* rij 327: zolang de opening loopt heeft de pagina eronder dezelfde kleur, dus nooit een lichte strook onderaan */
+  { naam: "opening-geen-lichte-strook", url: "?uiterlijk=nieuw", thema: ["licht", "donker"], op: ["telefoon"], stappen: async t => {
+      const r = await t.app(() => { const h = document.documentElement; document.getElementById("opening")?.remove();
+        const el = document.createElement("div"); el.id = "opening"; el.style.transition = "none"; document.body.append(el); h.classList.add("opent");
+        const k = e => getComputedStyle(e).backgroundColor, uit = { opening: k(el), body: k(document.body), html: k(h) };
+        h.classList.remove("opent"); el.remove(); return { ...uit, daarna: k(document.body) }; });
+      t.klopt(r.body === r.opening && r.html === r.opening && r.daarna !== r.opening, JSON.stringify(r));
+  } },
   { naam: "januari-spelregels-maandranglijst", datum: "2027-01-04T10:00:00+01:00", op: ["telefoon"], stappen: async t => {
       t.klopt(await t.app(() => !$("helpMaand").hidden), "de maandranglijst ontbreekt in de Spelregels");
   } },

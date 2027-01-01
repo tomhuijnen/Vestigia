@@ -73,6 +73,12 @@ html.nieuw.donker{
   --schaduw:none;
 }
 html.nieuw body{background:var(--paper); font-weight:600; font-size:16.5px}
+/* rij 327: zolang de opening loopt is ook de pagina eronder groen; anders zie je op de iPhone even een lichte strook onderaan */
+html.nieuw.opent,html.nieuw.opent body{background:var(--green)}
+html.nieuw.donker.opent,html.nieuw.donker.opent body{background:var(--green-diep)}
+/* rij 327: is de pagina korter dan het scherm (‘Ranglijst laden…’), dan rekent de iPhone in de app op het beginscherm zonder de
+   statusbalk en schuift de tabbalk die hoogte omhoog. Daarom is de pagina daar altijd minstens het hele scherm hoog. */
+@media (max-width:899px){ html.nieuw.ios-app{min-height:calc(100% + env(safe-area-inset-top))} }
 html.nieuw .caps{font-weight:800; letter-spacing:.06em}
 
 /* ── kop (fase 2 maakt hem licht; de vier tegels en de smalle balk zijn verborgen) ── */
