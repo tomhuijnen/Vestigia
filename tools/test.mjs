@@ -263,6 +263,8 @@ const TESTS = [
   } },
   /* rij 65: ‘Vandaag herhalen’ en het maanddoel (vanaf 1 februari 2027, nieuw uiterlijk) */
   { naam: "herhaalset-spelen", url: "?uiterlijk=nieuw", datum: "2027-02-10T12:00:00", op: ["telefoon", "laptop"], thema: ["licht", "donker"], stappen: async t => {
+      /* Vesti kent deze speler al; anders ligt zijn kennismaking, een paar seconden na de opening, soms net over een knop */
+      await t.app(() => localStorage.setItem("vestigia:nieuw:vesti", "1"));
       await t.app(HISTORIE); await t.page.reload(); await t.wacht(800); await t.sluitPopups();
       await t.speelkring("oefen"); await t.wacht(400); await t.sluitPopups();
       await t.zie("#herhaalKaart", "de kaart ‘Vandaag herhalen’");
