@@ -3400,6 +3400,8 @@ html.donker .gstreep{filter:brightness(1.35)}   /* dezelfde kleuren als in het V
   .combo .gtoets{display:grid; place-items:center; position:absolute; right:12px; top:50%; width:24px; height:24px; transform:translateY(-50%); border:1.5px solid var(--rule); border-radius:6px; color:var(--ink-2); font:700 .85rem var(--body); pointer-events:none}
   .combo input:focus ~ .gtoets,.combo input:disabled ~ .gtoets,.combo input:not(:placeholder-shown) ~ .gtoets{display:none}
 }
+/* rij 301 */
+.opts li.nietspel{cursor:default; font-weight:600}
 /* rij 165 */
 .lpqr{display:flex; align-items:center; gap:16px; margin:12px 0}
 .lpqr .apqr{flex:none; width:132px; height:132px}
