@@ -481,17 +481,22 @@ const Profiel = (() => {
   }
 
   /* ---------- ranglijst en league: avatar en ondertitel bij de namen ---------- */
-  async function versier(list){
-    const lis = [...list.querySelectorAll("li[data-n]")]; if (!lis.length) return;
+  /* haalt de profielen van deze namen op, voor zover nog niet (of te lang geleden) bekend; false = niet gelukt */
+  async function haalProfielen(namen){
     /* update 69: een profiel uit het geheugen is hooguit PROFIEL_VERS oud; daarna opnieuw ophalen, anders bleef het level
        en de ring van de hele sessie staan (Tom zag 16 november level 9 · 93% terwijl hij al level 10 was) */
     const oud = n => { const r = anderen.get(n.toLowerCase()); return !r || !r.t || Date.now() - r.t > PROFIEL_VERS; };
-    const nodig = [...new Set(lis.map(li => li.dataset.n))].filter(oud);
+    const nodig = [...new Set(namen)].filter(oud);
     if (nodig.length) {
       try { (await online.rpc("player_profiles", { p_names: nodig.slice(0, 300) }) || []).forEach(r => anderen.set(r.name.toLowerCase(), Object.assign(r, { t: Date.now() }))); }
-      catch(e){ if (nodig.some(n => !anderen.has(n.toLowerCase()))) return; }
+      catch(e){ if (nodig.some(n => !anderen.has(n.toLowerCase()))) return false; }
       nodig.forEach(n => { if (!anderen.has(n.toLowerCase())) anderen.set(n.toLowerCase(), { name: n, t: Date.now() }); });
     }
+    return true;
+  }
+  async function versier(list){
+    const lis = [...list.querySelectorAll("li[data-n]")]; if (!lis.length) return;
+    if (await haalProfielen(lis.map(li => li.dataset.n)) === false) return;
     const ik = ((online.player() || {}).name || "").toLowerCase();
     list.classList.add("met-av");
     /* update 49: bredere avatarkolom alleen als iemand in deze lijst vleugels draagt */
@@ -1196,7 +1201,7 @@ const Profiel = (() => {
     setTimeout(() => groteMomenten(nieuwBehaald(oud, nu, oudM, nuM), null).catch(() => {}), 1500);
   }
 
-  return { kiesTitel: t => kies("titel", t, null), kiesAvatar: a => kies("avatar", a, null), kiesLijst: l => kies("lijst", l, null), titelZet, bindTitelZet, mijlRij, mijlToast, vliegUit, mijlpalenKlaar: () => mijlBelofte || Promise.resolve(null), render, renderShop, naSpel, toonWinst, versier, saldoInKop, codeTip, start, mijn, inVestiarium, haalAlles, herteken: () => teken(),
+  return { haalProfielen, kiesTitel: t => kies("titel", t, null), kiesAvatar: a => kies("avatar", a, null), kiesLijst: l => kies("lijst", l, null), titelZet, bindTitelZet, mijlRij, mijlToast, vliegUit, mijlpalenKlaar: () => mijlBelofte || Promise.resolve(null), render, renderShop, naSpel, toonWinst, versier, saldoInKop, codeTip, start, mijn, inVestiarium, haalAlles, herteken: () => teken(),
            /* rij 65 stap 2: wat de Vitrine (js/vitrine.js) nodig heeft */
            vitrine: { data: () => p() ? { pr: lees(K.prest) || [], ml: lees(K.mijl) || [] } : null, beloning, categorie, eikel: EIKEL },
            naNaam(){ codeTip(); haalAlles(); } };

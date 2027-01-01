@@ -291,7 +291,12 @@ const online = (() => {
       box.querySelectorAll(".chipbtn").forEach(b => b.addEventListener("click", () => online.setMode(b.dataset.r)));
     }
   }
+  /* Wisselen van tab: een lijst die je al zag staat er meteen weer en wordt stil ververst. Nog niet gezien? Dan blijft de vorige lijst
+     vaag staan tot de nieuwe er is; pas na een seconde komt ‘Ranglijst laden…’. Alleen het antwoord op de laatste tik telt (rankBeurt). */
+  const rankBewaard = new Map(), RANK_GEDULD = 1000, RANK_WACHT = 500;
+  let rankBeurt = 0;
   async function renderRank(){
+    const beurt = ++rankBeurt;
     if (!RANK_RULE[rankMode]) rankMode = "week";     // oude links naar de Streeplijst komen bij Deze week uit
     renderPlayerBox(); renderScope();
     const list = $("rankList"), lg = scope && League.cached().find(l => l.id === scope);
@@ -300,15 +305,31 @@ const online = (() => {
     $("rankRule").textContent = lg
       ? `Alleen de ${lg.members} ${+lg.members === 1 ? "lid" : "leden"} van ${lg.name}. Iedereen telt mee vanaf de dag dat hij of zij lid werd. ` + RANK_RULE[rankMode]
       : RANK_RULE[rankMode];
-    list.classList.remove("nw-podium", "met-av", "met-vl");     // anders staat een melding achter de heuvel van de vorige lijst; podium() zet hem terug
-    if (!enabled){ list.innerHTML = `<li class="rankempty" style="display:block">De ranglijst is nog niet ingesteld voor deze versie van Vestigia.</li>`; return; }
-    list.innerHTML = `<p class="rankempty">Ranglijst laden…</p>`;
-    const me = (player() || {}).name, today = todayIndex();
+    /* de klassen gaan eraf, anders staat een melding achter de heuvel van de vorige lijst; podium() zet hem terug */
+    const melding = h => { list.classList.remove("nw-podium", "met-av", "met-vl", "laadt"); list.removeAttribute("aria-busy"); list.innerHTML = h; };
+    if (!enabled){ melding(`<li class="rankempty" style="display:block">De ranglijst is nog niet ingesteld voor deze versie van Vestigia.</li>`); return; }
+    const me = (player() || {}).name, today = todayIndex(), prijs = !lg && (rankMode === "week" || rankMode === "month") && typeof Week !== "undefined" ? rankMode : "";
+    const sleutel = [me, lg ? lg.id : "", rankMode, today].join("|"), regel = $("rankRule").textContent;
+    const toon = html => {
+      melding(html); podium(list);
+      $("rankRule").textContent = regel + (list.querySelector(".pos.gedeeld") ? " " + GELIJK_REGEL : "");
+      prof("versier", list);
+      if (lg && typeof Week !== "undefined") Week.kroontjes(list, lg);     // update 25: top 3 van vorige week
+      if (prijs) Week.beker(list, prijs);   // update 58: weekprijs, update 87: maandprijs
+    };
+    const laden = () => melding(`<p class="rankempty">Ranglijst laden…</p>`), snel = rankBewaard.get(sleutel);
+    let geduld = 0;
+    if (snel) toon(snel);
+    else if (list.querySelector(":scope > li[data-n]")){ list.classList.add("laadt"); list.setAttribute("aria-busy", "true"); geduld = setTimeout(() => { if (beurt === rankBeurt) laden(); }, RANK_GEDULD); }
+    else laden();
+    /* bekertje en avatars horen er tegelijk met de punten te staan; ze houden de lijst samen hooguit een halve seconde op */
+    const prijsKlaar = prijs ? Week.prijsKlaar(prijs) : null;
     try {
       let rows, html;
       if (lg){
         const from = rankMode === "day" ? today : rankMode === "week" ? weekStart(today) : rankMode === "month" ? monthStartDay(today) : 0;
         rows = await rpc("league_board", { p_id: player().id, p_key: player().key, p_league: lg.id, p_from: from, p_to: today });
+        rows = gelijkOpNaam(rows, STAND_SLEUTEL);
         const pl = plaatsen(rows, STAND_SLEUTEL);
         html = rows.map((r, i) => `<li class="${r.name === me ? "me" : ""}" data-n="${esc(r.name)}" data-pos="${pl[i].pos}">${posHtml(pl[i])}
           <span class="who"><b>${esc(r.name)}</b><span>${rankMode === "day"
@@ -317,6 +338,7 @@ const online = (() => {
           <span class="pts">${r.points}<small>punten</small></span></li>`).join("");
       } else if (rankMode === "day"){
         rows = await rpc("leaderboard_day", { p_day: today });
+        rows = gelijkOpNaam(rows, DAG_SLEUTEL);
         const pl = plaatsen(rows, DAG_SLEUTEL);
         html = rows.map((r, i) => `<li class="${r.name === me ? "me" : ""}" data-n="${esc(r.name)}" data-pos="${pl[i].pos}">${posHtml(pl[i])}
           <span class="who"><b>${esc(r.name)}</b>${r.expert ? `<span class="xbadge">expert</span>` : ""}<span>${r.won ? (r.expert ? (r.tries >= 2 ? "gedetermineerd via het vangnet" : `gedetermineerd na ${r.clues} waarneming${r.clues > 1 ? "en" : ""}`) : `gedetermineerd in ${r.tries} ${r.tries === 1 ? "poging" : "pogingen"}`) : "niet gevonden"}</span></span>
@@ -325,24 +347,26 @@ const online = (() => {
       } else {
         const from = rankMode === "week" ? weekStart(today) : rankMode === "month" ? monthStartDay(today) : 0;
         rows = await rpc("leaderboard_range", { p_from: from, p_to: today });
+        rows = gelijkOpNaam(rows, STAND_SLEUTEL);
         const pl = plaatsen(rows, STAND_SLEUTEL);
         html = rows.map((r, i) => `<li class="${r.name === me ? "me" : ""}" data-n="${esc(r.name)}" data-pos="${pl[i].pos}">${posHtml(pl[i])}
           <span class="who"><b>${esc(r.name)}</b><span>${r.won} van ${r.played} ${+r.played === 1 ? "dagcasus" : "dagcasussen"} gedetermineerd</span></span>
           <span class="pts">${r.points}<small>punten</small></span></li>`).join("");
         if (!rows.length) html = `<p class="rankempty">${rankMode === "week" ? "Deze week" : rankMode === "month" ? "Deze maand" : "Tot nu toe"} zijn er nog geen dagcasussen gespeeld.</p>`;
       }
-      list.innerHTML = html; list.classList.remove("met-av", "met-vl");
-      podium(list);
-      if (list.querySelector(".pos.gedeeld")) $("rankRule").textContent += " " + GELIJK_REGEL;
-      prof("versier", list);
-      if (lg && typeof Week !== "undefined") Week.kroontjes(list, lg);     // update 25: top 3 van vorige week
-      if (!lg && (rankMode === "week" || rankMode === "month") && typeof Week !== "undefined") Week.beker(list, rankMode);   // update 58: weekprijs, update 87: maandprijs
+      const avatars = Promise.resolve(prof("haalProfielen", rows.map(r => r.name))).catch(() => {});
+      if (html !== snel) await Promise.race([Promise.all([prijsKlaar, avatars]), new Promise(ok => setTimeout(ok, RANK_WACHT))]);
+      if (beurt !== rankBeurt) return;
+      clearTimeout(geduld); rankBewaard.set(sleutel, html);
+      if (html !== snel) toon(html);
       if (me){
         const wk = await refreshWeek();
         $("rankMe").innerHTML = `${wk ? wk.pts : 0}<small>jouw punten deze week</small>`;
       }
     } catch(e){
-      list.innerHTML = Veld.aan() ? `<p class="rankempty"><b>Veldmodus.</b> Zonder internet kan de ranglijst niet laden. Je speelt gewoon verder; je dagscore wordt verstuurd zodra je weer verbinding hebt.</p>` : `${typeof Vesti !== "undefined" ? Vesti.slaapt() : ""}<p class="rankempty">${esc(e && e.status >= 500 ? "De ranglijst is nu niet bereikbaar. Er ging iets mis bij Vestigia; probeer het later opnieuw." : "De ranglijst is nu niet bereikbaar. Controleer je internetverbinding en probeer het later opnieuw.")}</p>`;
+      clearTimeout(geduld);
+      if (beurt !== rankBeurt) return;
+      melding(Veld.aan() ? `<p class="rankempty"><b>Veldmodus.</b> Zonder internet kan de ranglijst niet laden. Je speelt gewoon verder; je dagscore wordt verstuurd zodra je weer verbinding hebt.</p>` : `${typeof Vesti !== "undefined" ? Vesti.slaapt() : ""}<p class="rankempty">${esc(e && e.status >= 500 ? "De ranglijst is nu niet bereikbaar. Er ging iets mis bij Vestigia; probeer het later opnieuw." : "De ranglijst is nu niet bereikbaar. Controleer je internetverbinding en probeer het later opnieuw.")}</p>`);
     }
   }
   function renderPlayerBox(){
@@ -604,11 +628,17 @@ const online = (() => {
 /* Gelijke stand = gedeelde plaats (update 12). Spelers die op alles gelijk staan waarop de ranglijst sorteert, krijgen
    hetzelfde nummer, en de volgende plaats schuift door (1, 2, 2, 4), zoals bij sport. Week, altijd en leagues: gelijke punten
    én evenveel gedetermineerde dagen. Vandaag: gelijke punten in dezelfde modus (expert gaat voor klassiek).
-   Binnen een gedeelde plaats blijft de volgorde van de server staan (op naam; bij vandaag wie het eerst klaar was), maar
-   die betekent niets meer. De beloningen voor de weekranglijst (mijlpalen podium en weekwinnaar) rekent de server op
-   dezelfde manier uit (techniek/supabase-017-update12.sql), dus iedereen op een gedeelde plaats krijgt dezelfde beloning. */
+   Binnen een gedeelde plaats staat iedereen op naam, op elke tab gelijk (gelijkOpNaam); de server zet bij vandaag wie het
+   eerst klaar was vooraan, waardoor spelers per tab van kant wisselden op het podium. De volgorde betekent niets.
+   De beloningen voor de weekranglijst (mijlpalen podium en weekwinnaar) rekent de server op dezelfde manier uit
+   (techniek/supabase-017-update12.sql), dus iedereen op een gedeelde plaats krijgt dezelfde beloning. */
 const STAND_SLEUTEL = r => (+r.points || 0) + "|" + (+r.won || 0);
 const DAG_SLEUTEL = r => (+r.points || 0) + "|" + (r.expert ? 1 : 0);
+function gelijkOpNaam(rows, sleutel){
+  let groep = 0;
+  return rows.map((r, i) => ({ r, g: i && sleutel(r) !== sleutel(rows[i - 1]) ? ++groep : groep }))
+    .sort((a, b) => a.g - b.g || String(a.r.name).localeCompare(String(b.r.name), "nl")).map(x => x.r);
+}
 function plaatsen(rows, sleutel){
   const k = rows.map(sleutel), out = [];
   k.forEach((x, i) => out.push({ pos: i && x === k[i - 1] ? out[i - 1].pos : i + 1, gedeeld: (i > 0 && x === k[i - 1]) || (i < k.length - 1 && x === k[i + 1]) }));

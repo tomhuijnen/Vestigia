@@ -243,6 +243,8 @@ const Week = (() => {
   const prijsVoor = (t, pos) => !t || !pos ? 0 : pos <= 3 ? +t[pos] || 0 : pos <= 10 ? +t.top10 || 0 : 0;
   const BEKER = `<svg class="wpbeker" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 5.2H4.6a2.6 2.6 0 0 0 2.9 4.3M16.8 5.2h2.6a2.6 2.6 0 0 1-2.9 4.3" fill="none" stroke="#a8731b" stroke-width="1.5" stroke-linecap="round"/><path d="M6.8 3h10.4v5.2a5.2 5.2 0 0 1-10.4 0Z" fill="#e2b84e" stroke="#a8731b" stroke-width="1.3" stroke-linejoin="round"/><path d="M10.6 13.2h2.8l.5 3.4h-3.8Z" fill="#d9a441" stroke="#a8731b" stroke-width="1.2" stroke-linejoin="round"/><rect x="7.6" y="16.6" width="8.8" height="3.6" rx="1" fill="#7d5330"/><path d="M9.4 5.2v2.6" stroke="#fff3c9" stroke-width="1.3" stroke-linecap="round" opacity=".8"/></svg>`;
 
+  /* klaar zodra de prijzen er zijn: dan zet beker() het bekertje nog vóór het volgende beeldje neer */
+  const prijsKlaar = soort => p() ? tabelVoor(soort).catch(() => null) : Promise.resolve(null);
   /* in een getekende weekranglijst (Iedereen, Deze week): bekertje in je eigen rij, naast je punten */
   async function beker(list, soort){
     if (!p()) return;
@@ -316,5 +318,5 @@ const Week = (() => {
     return namen;
   }
 
-  return { vang, kroontjes, kroon, uitslag, beker };
+  return { vang, kroontjes, kroon, uitslag, beker, prijsKlaar };
 })();
