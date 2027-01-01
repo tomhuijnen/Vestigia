@@ -26,7 +26,9 @@ for (const f of ["index.html", "bibliotheek.html", "app.webmanifest", "sw.js", "
 /* het testmenu krijgt net als de scripts het versienummer mee: anders toont een telefoon het oude menu tot je op ‘Vernieuwen’ tikt */
 const STAMP = fs.readFileSync(uit("sw.js"), "utf8").match(/"vestigia-(\d+)"/)[1];
 fs.writeFileSync(uit("config.js"), `/* TESTVERSIE: praat met de testdatabase, niet met de echte. */
-window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true, inloggen: true };
+window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true, inloggen: true,
+  /* robotcontrole met de openbare testsleutels van Cloudflare: gaat vanzelf goed, tenzij je in het testmenu iets anders koos. Komt er geen mail, dan keurt ook niemand het bewijs */
+  captcha: { klik: "3x00000000000000000000FF", fout: "2x00000000000000000000AB" }[localStorage.getItem("vestigia:robotProef")] || "1x00000000000000000000AA" };
 `);
 vervang("index.html", "<title>Vestigia</title>", '<title>TEST – Vestigia</title>\n<meta name="robots" content="noindex">');
 vervang("index.html", 'name="apple-mobile-web-app-title" content="Vestigia"', 'name="apple-mobile-web-app-title" content="Vestigia TEST"');

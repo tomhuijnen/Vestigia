@@ -3400,3 +3400,4 @@ html.donker .pfopt.n2klaar{box-shadow:0 0 0 2px rgba(127,199,154,.25)}
 .vraagwolk p{margin:0} .vraagwolk p + p{margin-top:8px}
 html.donker .vraagwolk{background:rgba(255,255,255,.07)}
 #appPop .top > .iconbtn, .sheet .top > .iconbtn{flex:none}      /* bij een lange titel blijft het kruisje rond */
+#inRobot{margin:12px 0 0; min-height:0}      /* robotcontrole (js/inlog.js): blijft leeg tot Cloudflare iets wil vragen */

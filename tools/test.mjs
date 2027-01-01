@@ -2182,6 +2182,45 @@ const TESTS = [
       stand = Object.assign({ aanvraag: { mail: "n•••@voorbeeld.nl", vanaf: straks } }, vast); await t.app(() => { localStorage.setItem("vestigia:mailGevraagd", JSON.stringify("2027-01-27T10:00:00Z")); localStorage.removeItem("vestigia:mailStand"); showProfiel(); });
       await t.klik("#pfStop"); await t.wacht(600); await t.nietZie("#pfStop", "ingetrokken aanvraag"); t.klopt(!stand.aanvraag, "intrekken lukte niet");
   } },
+  /* rij 317: geen code zonder robotcontrole. Turnstile is nagebootst; de echte herkent een testbrowser als robot */
+  { naam: "inloggen-robotcontrole", kern: true, op: ["telefoon"], thema: ["licht", "donker"], stappen: async t => {
+      const A = "11111111-1111-1111-1111-111111111111", otp = [], H = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }; let geladen = 0, dicht = true, keurt = true;
+      await t.page.route(/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: 'window.VESTIGIA_CONFIG = { supabaseUrl: "https://proef.supabase.co", supabaseKey: "sb_publishable_x", inloggen: true, captcha: "proefsleutel" };' }));
+      await t.page.route(/challenges\.cloudflare\.com/, r => { geladen++; return dicht ? r.abort() : r.fulfill({ contentType: "text/javascript", body: `window.__robot = { stand: "goed", n: 0, weg: 0 };
+        window.turnstile = { remove: () => { __robot.weg++; }, render: (el, o) => { const s = __robot.stand, t = "bewijs" + (++__robot.n); __robot.o = o;
+          if (s === "goed") setTimeout(() => o.callback(t), 30);
+          if (s === "fout") setTimeout(() => o["error-callback"]("300010"), 30);
+          if (s === "klik") setTimeout(() => { o["before-interactive-callback"](); el.innerHTML = '<button id="vakje" type="button" style="width:100%;height:65px">Ik ben een mens</button>'; el.firstChild.onclick = () => { el.innerHTML = ""; o.callback(t); }; }, 30);
+          return "w" + __robot.n; } };` }); });
+      await t.page.route(/proef\.supabase\.co/, async r => {
+        if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: H });
+        const fn = new URL(r.request().url()).pathname.split("/").pop(), a = r.request().postDataJSON() || {}, geef = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: H, body: JSON.stringify(d) });
+        if (fn === "otp"){ otp.push(a); return keurt ? geef({}) : geef({ code: 400, error_code: "captcha_failed", msg: "captcha protection: request disallowed (timeout-or-duplicate)" }, 400); }
+        if (fn === "mail_stand") return geef({ mail: null });
+        if (fn === "player_name") return geef("Speler A");
+        if (fn === "get_progress") return geef({ v: 2, dexId: {} });
+        return geef({ message: "bestaat niet" }, 404);
+      });
+      await t.app(A => localStorage.setItem("vestigia:player", JSON.stringify({ id: A, key: "a".repeat(64), name: "Speler A" })), A);
+      await t.page.reload({ waitUntil: "load" }); await t.wacht(1500); await t.sluitPopups(); await t.app(() => showProfiel()); await t.klik("#pfMail"); await t.page.fill("#inMail", "a@voorbeeld.nl");
+      t.klopt(geladen === 0, "het script van Cloudflare laadt al vóór ‘Stuur code’");
+      const mislukt = async wat => { await t.klik("#inStuur"); await t.page.waitForFunction(() => /mens bent/.test(document.querySelector("#inMsg").textContent), null, { timeout: 5000 }); t.klopt(await t.app(() => !document.querySelector("#inStuur").disabled), wat + ": opnieuw proberen kan niet"); };
+      await mislukt("script geblokkeerd"); dicht = false;
+      await t.klik("#inStuur"); await t.zie("#inCijfers", "het codescherm na de controle");      // dezelfde speler, zonder te verversen
+      t.klopt(geladen === 2 && otp.length === 1 && otp[0].gotrue_meta_security.captcha_token === "bewijs1", "de code is gevraagd zonder bewijs: " + JSON.stringify(otp));
+      /* elke nieuwe code een nieuw bewijs */
+      await t.app(() => { document.querySelector("#inNog").disabled = false; }); await t.klik("#inNog"); await t.wacht(500);
+      t.klopt(otp.length === 2 && otp[1].gotrue_meta_security.captcha_token === "bewijs2", "zelfde bewijs twee keer gebruikt");
+      /* mislukt, en daarna afgekeurd door de server */
+      await t.klik("#inAnder"); await t.app(() => { __robot.stand = "fout"; }); await mislukt("controle mislukt"); t.klopt(otp.length === 2, "toch een code gevraagd"); await t.beeld("mislukt");
+      await t.app(() => { __robot.stand = "goed"; }); keurt = false; await mislukt("afgekeurd door de server"); keurt = true;
+      /* Cloudflare twijfelt: een vakje om aan te tikken */
+      const n = otp.length; await t.app(() => { __robot.stand = "klik"; }); await t.klik("#inStuur"); await t.zie("#vakje", "het vakje"); t.klopt(/vakje/.test(await t.page.textContent("#inMsg")) && otp.length === n, "geen uitleg bij het vakje, of al een code gevraagd"); await t.beeld("vakje");
+      await t.klik("#vakje"); await t.zie("#inCijfers"); t.klopt(otp.length === n + 1, "geen code na het vakje");
+      /* blad dicht tijdens de controle: geen mail */
+      await t.klik("#inAnder"); await t.klik("#inStuur"); await t.zie("#vakje"); await t.app(() => { const cb = __robot.o.callback; Apparaat.sluit(); document.querySelector("#inRobot")?.remove(); cb("laat"); }); await t.wacht(300);
+      t.klopt(otp.length === n + 1, "code verstuurd terwijl het blad dicht was");
+  } },
   { naam: "inloggen-vraag", thema: ["licht", "donker"], stappen: async t => {
       await t.page.route(/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: 'window.VESTIGIA_CONFIG = { supabaseUrl: "https://proef.supabase.co", supabaseKey: "sb_publishable_x", inloggen: true };' }));
       await t.app(() => { const A = "11111111-1111-1111-1111-111111111111"; localStorage.setItem("vestigia:player", JSON.stringify({ id: A, key: "a".repeat(64), name: "Speler A" })); localStorage.setItem("vestigia:mailStand", JSON.stringify({ id: A, mail: null })); });

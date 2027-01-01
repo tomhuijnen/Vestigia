@@ -9,7 +9,8 @@
     ["Uiterlijk", [["Nieuw uiterlijk", "?uiterlijk=nieuw"], ["Oud uiterlijk", "?uiterlijk=oud"]]],
     ["Inloggen met je e-mail (185)", [["1. Voeg een adres toe: Mijn profiel → Inloggen", "./"], ["2. Leeg apparaat: log in met dat adres", leegApparaat],
       ["3. Adres staat vast (doe alsof het er 8 dagen aan hangt)", adresVast], ["4. Melding: iemand anders voegde dit adres toe, of vroeg een ander aan", adresVreemd],
-      ["5. Mailbox kwijt: na stap 3, Mijn profiel → Ander adres → Vraag een ander adres aan", "./"], ["6. Doe alsof die aanvraag 7 dagen geleden was", aanvraagOud]]],
+      ["5. Mailbox kwijt: na stap 3, Mijn profiel → Ander adres → Vraag een ander adres aan", "./"], ["6. Doe alsof die aanvraag 7 dagen geleden was", aanvraagOud],
+      ["7. Robotcontrole: vraag altijd om een tik", robotProef("klik")], ["8. Robotcontrole: mislukt altijd", robotProef("fout")], ["9. Robotcontrole: weer gewoon", robotProef("")]]],
     ["Overig", [["Gewoon spelen", "./"]]]
   ];
   function ga(q){ location.href = q === "./" ? "./" : "./" + q; }
@@ -28,6 +29,7 @@
     var p = online.player(); if (!p){ alert("Doe eerst stap 1."); return; }
     online.rpc("test_aanvraag_oud", { p_id: p.id, p_key: p.key }).then(function(ja){ if (ja) location.href = "./"; else alert("Er loopt geen aanvraag. Doe eerst stap 5."); }, function(){ alert("Dat lukte niet. Heb je internet?"); });
   }
+  function robotProef(wat){ return function(){ if (wat) localStorage.setItem("vestigia:robotProef", wat); else localStorage.removeItem("vestigia:robotProef"); location.href = "./"; }; }
   function adresVreemd(){ localStorage.removeItem("vestigia:mailGezien"); localStorage.removeItem("vestigia:mailGevraagd"); location.href = "./"; }
   /* een bestaande speler die op 1 januari voor het eerst opent: niets gezien van de Wrapped of Vesti */
   function januari(){
