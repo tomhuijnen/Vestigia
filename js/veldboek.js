@@ -348,9 +348,9 @@ function naAwards(){
 /* Platen in de volgorde van hun vaste nummer (veld no in de soortdata). */
 const DEX = TARGETS.slice().sort((a, b) => a.no - b.no);
 function dexNo(id){ const t = BY_ID.get(id); return String(t && t.no || 0).padStart(3, "0"); }
-let dexFilter = "ALL", dexOnlyFound = false, dexQ = "";   /* dexQ: zoekveld (update 36) */
+let dexFilter = "ALL", dexOnlyFound = false, dexQ = "", dexRand = "";   /* dexQ: zoekveld (update 36) · dexRand: rij 221, "" of 0 geen rand, b, z, g (js/meester.js) */
 function showDex(focusId){
-  if (focusId){ const t = BY_ID.get(focusId); if (t && dexFilter !== "ALL" && dexFilter !== t.g) dexFilter = "ALL"; }
+  if (focusId){ const t = BY_ID.get(focusId); if (t && dexFilter !== "ALL" && dexFilter !== t.g) dexFilter = "ALL"; dexRand = ""; }   /* dexRand: anders valt de plaat buiten het randfilter en is de lijst leeg (rij 221) */
   setView("dex");
   dexQ = ""; $("dexQ").value = "";   /* elke keer met een leeg zoekveld openen, zodat een uitgelichte plaat er ook staat */
   renderDex(); renderCarry(); Profiel.inVestiarium(); window.scrollTo({ top:0, behavior:"auto" });
@@ -460,7 +460,8 @@ function renderDex(){
   /* update 64: ‘alleen gedetermineerd’ en de schakelaar Groot/Compact in één rij onder de diergroepen */
   const klein = dexKlein();
   $("dexWeerg").innerHTML = `<label class="switch-inline"><input type="checkbox" id="onlyFound"${dexOnlyFound ? " checked" : ""}> Alleen gedetermineerd</label>
-    <div class="weergseg${klein ? " klein" : ""}" role="group" aria-label="Weergave van de platen"><button type="button" data-w="groot" aria-pressed="${!klein}">Groot</button><button type="button" data-w="klein" aria-pressed="${klein}">Compact</button></div>`;
+    <div class="weergseg${klein ? " klein" : ""}" role="group" aria-label="Weergave van de platen"><button type="button" data-w="groot" aria-pressed="${!klein}">Groot</button><button type="button" data-w="klein" aria-pressed="${klein}">Compact</button></div>${typeof Meester !== "undefined" ? Meester.randKnoppen() : ""}`;
+  $("dexWeerg").querySelectorAll("[data-rand]").forEach(b => b.onclick = () => { const r = b.dataset.rand; dexRand = dexRand === r ? "" : r; renderDex(); $("dexWeerg").querySelector(`[data-rand="${r}"]`).focus({ preventScroll: true }); });
   $("onlyFound").onchange = e => { dexOnlyFound = e.target.checked; renderDex(); };
   $("dexWeerg").querySelectorAll(".weergseg button").forEach(b => b.onclick = () => {
     const k = b.dataset.w === "klein";
@@ -498,14 +499,16 @@ function dexZoek(v, lijst, dex){
 function renderDexGrid(){
   const st = store.get(), dex = st.dex || {};
   const medalIds = new Set(medalSpecies(st).map(t => t.id));
-  const gefilterd = DEX.filter(t => (dexFilter === "ALL" || t.g === dexFilter) && (!dexOnlyFound || (dex[t.id] && dex[t.id].w > 0)));
+  const randen = dexRand && typeof Meester !== "undefined" ? Meester : null;
+  const gefilterd = DEX.filter(t => (!randen || randen.rand(t) === dexRand) && (dexFilter === "ALL" || t.g === dexFilter) && (!dexOnlyFound || (dex[t.id] && dex[t.id].w > 0)));
   const gezocht = dexZoek(dexQ, gefilterd, dex), list = gezocht || gefilterd;
   $("dexQx").hidden = !dexQ;
-  const uit = $("dexQuit"), filterAan = dexFilter !== "ALL" || dexOnlyFound;
-  const binnen = filterAan ? ` binnen ${[dexFilter !== "ALL" ? GROUPS[dexFilter] : "", dexOnlyFound ? "alleen gedetermineerd" : ""].filter(Boolean).join(" · ").toLowerCase()}` : "";
+  const uit = $("dexQuit"), filterAan = dexFilter !== "ALL" || dexOnlyFound || !!randen;
+  const binnen = filterAan ? ` binnen ${[dexFilter !== "ALL" ? GROUPS[dexFilter] : "", dexOnlyFound ? "alleen gedetermineerd" : "", randen ? randen.RANDNAAM[dexRand] : ""].filter(Boolean).join(" · ").toLowerCase()}` : "";
   uit.hidden = !gezocht || !gezocht.length;
   if (gezocht && gezocht.length) uit.innerHTML = `<b>${gezocht.length}</b> ${gezocht.length === 1 ? "plaat" : "platen"} gevonden${esc(binnen)}`;
-  const leeg = !gezocht ? `<p class="dexempty">Nog geen platen in deze selectie. Speel een casus om je ${NAAM.vestiarium} te vullen.</p>`
+  const leeg = !gezocht && randen ? `<p class="dexempty">Geen platen met ‘${randen.RANDNAAM[dexRand]}’ in deze selectie. <button class="linkbtn dexalles" id="dexAlles">Toon alle platen</button></p>`
+    : !gezocht ? `<p class="dexempty">Nog geen platen in deze selectie. Speel een casus om je ${NAAM.vestiarium} te vullen.</p>`
     : dexZoekNummer(dexQ) !== null ? `<p class="dexempty">Er is geen plaat nº ${esc(String(dexZoekNummer(dexQ)).padStart(3, "0"))}${esc(binnen)}.${filterAan ? ` <button class="linkbtn dexalles" id="dexAlles">Zoek in alle platen</button>` : ""}</p>`
     : `<p class="dexempty">Geen eigen plaat gevonden voor ‘${esc(dexQ.trim())}’${esc(binnen)}. Je zoekt alleen in soorten die je al gedetermineerd of waargenomen hebt.${filterAan ? ` <button class="linkbtn dexalles" id="dexAlles">Zoek in alle platen</button>` : ""}</p>`;
   /* nieuw uiterlijk: elke diergroep een kop met een lijn die laat zien hoe ver je bent (niet bij zoeken: dan staat de beste bovenaan) */
@@ -513,7 +516,7 @@ function renderDexGrid(){
   const kop = t => {
     if (!dexNieuw() || gezocht || t.g === groep) return "";
     groep = t.g; const all = TARGETS.filter(x => x.g === t.g), f = all.filter(x => dex[x.id] && dex[x.id].w > 0).length;
-    return `<div class="nw-groep" style="--gk:var(--g-${t.g}); --f:${(100 * f / all.length).toFixed(1)}%"><h3>${GROUPS[t.g]}</h3><span>${f} van ${all.length}${dexFilter !== "ALL" ? ` <button type="button" class="linklike" id="dexAlleGroepen">Alle groepen</button>` : ""}</span></div>`;
+    return `<div class="nw-groep" style="--gk:var(--g-${t.g}); --f:${(100 * f / all.length).toFixed(1)}%"><h3>${GROUPS[t.g]}</h3><span>${randen ? (n => `${n} ${n === 1 ? "plaat" : "platen"}`)(list.filter(x => x.g === t.g).length) : `${f} van ${all.length}`}${dexFilter !== "ALL" ? ` <button type="button" class="linklike" id="dexAlleGroepen">Alle groepen</button>` : ""}</span></div>`;
   };
   $("dexGrid").innerHTML = list.length ? list.map(t => kop(t) + plaatje(t)).join("") : leeg;
   function plaatje(t){
@@ -527,7 +530,7 @@ function renderDexGrid(){
   if ($("dexAlleGroepen")) $("dexAlleGroepen").onclick = () => { dexFilter = "ALL"; renderDex(); naarPlaten(); };
   $("dexGrid").querySelectorAll("button.plate").forEach(b => b.onclick = () => openPlate(b.dataset.n, b));
   const alles = $("dexAlles");
-  if (alles) alles.onclick = () => { dexFilter = "ALL"; dexOnlyFound = false; renderDex(); };
+  if (alles) alles.onclick = () => { dexFilter = "ALL"; dexOnlyFound = false; dexRand = ""; renderDex(); };
 }
 $("dexQ").addEventListener("input", e => { dexQ = e.target.value; renderDexGrid(); });
 $("dexQ").addEventListener("keydown", e => {

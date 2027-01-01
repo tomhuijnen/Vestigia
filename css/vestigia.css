@@ -227,7 +227,8 @@ html.donker .uitslagbalk.mis{background:#3a211a; color:#f6dfd7; box-shadow:0 0 0
 .dot.used{background:var(--ink-2); box-shadow:none}
 .dot.hit{background:var(--moss); box-shadow:none}
 .msg{font-style:italic; color:var(--ink-2)}
-.msg.warn{color:#9b4a12; font-style:normal; font-weight:700}
+:root{--let-op:#9b4a12} html.donker{--let-op:#eda36b}   /* donker: was 2,6 op 1, nu goed leesbaar */
+.msg.warn{color:var(--let-op); font-style:normal; font-weight:700}
 .msg.tekort{color:#b3261e; font-size:.8em; font-style:normal; font-weight:600}
 html.donker .msg.tekort{color:#f08a7e}
 
@@ -501,11 +502,7 @@ details.carry summary{padding:10px 14px; cursor:pointer; font-weight:700; color:
 .ranklist .pos.gedeeld small{text-decoration:underline dotted; text-underline-offset:2px}
 .ranklist .pos.gedeeld:focus-visible{outline:2px solid var(--mint); outline-offset:2px}
 .ranklist .pos.gedeeld small{font-family:var(--caps); font-weight:600; font-size:var(--fs-xs); letter-spacing:.05em; text-transform:uppercase; color:var(--ink-2); margin-top:2px}
-.opts li.optgroep{cursor:default; position:sticky; top:-4px; z-index:1; background:inherit; padding:6px 14px 5px; border-bottom:1px solid var(--rule)}
-.opts li.optgroep span{font-family:var(--caps); font-weight:600; font-size:var(--fs-xs); letter-spacing:.06em; text-transform:uppercase; color:var(--green)}
-.opts li.optgroep i{font-size:.8rem}
-.opts li.optgroep.los, .opts li.optgroep.neven{border-top:1px solid var(--rule); margin-top:4px}
-.opts li.optgroep.los span{color:var(--ink-2, #5b6b60); text-transform:none; letter-spacing:0; font-family:var(--body); font-weight:600; font-size:.8rem}
+.opts li.scheid{height:1px; min-height:0; margin:5px 10px; padding:0; background:var(--rule); border-radius:0; cursor:default}
 .ranklist .who b{font-family:var(--display); font-weight:600}
 /* rij 310: een lange spelersnaam zonder spatie krijgt puntjes in plaats van onder de punten te lopen */
 .ranklist .who{min-width:0}
@@ -515,6 +512,10 @@ details.carry summary{padding:10px 14px; cursor:pointer; font-weight:700; color:
 .ranklist .pts small{display:block; font-family:var(--caps); text-transform:uppercase; font-size:var(--fs-xs); letter-spacing:.05em; color:var(--ink-2); font-weight:500}
 .xbadge{display:inline-block; font-family:var(--caps); text-transform:uppercase; font-size:var(--fs-xs); letter-spacing:.05em; background:var(--ink); color:var(--paper); border-radius:3px; padding:1px 5px; margin-left:6px; vertical-align:2px}
 .rankempty{padding:18px 4px; color:var(--ink-2)}
+/* de vorige lijst, zolang de nieuwe onderweg is */
+.ranklist.laadt{opacity:.4; pointer-events:none}
+.rankaantal{grid-column:1 / -1; position:relative; z-index:1; margin:0; padding:14px 4px; text-align:center; color:var(--ink-2)}
+.nw-podium > .rankaantal{padding-top:36px}
 .welcome{background:var(--mint); border-radius:6px; padding:14px 16px; margin-bottom:22px; display:flex; gap:12px 20px; align-items:center; justify-content:space-between; flex-wrap:wrap}
 .welcome p{margin:0}
 .ptsline{font-family:var(--display); font-weight:600; color:var(--green)}
@@ -2582,8 +2583,8 @@ html.donker .vesti{filter:drop-shadow(0 0 .8px #f3e0bd) drop-shadow(0 0 .8px #f3
 .vesti .oor-r{transform-origin:144px 66px; animation:v-oorR 7s 1.3s infinite}
 .vesti .schaduw{transform-origin:120px 230px}
 .vesti.u-uitleg .arm-r{transform-origin:146px 148px; animation:v-wijs 1.6s ease-in-out infinite}
-.vesti.u-juicht .spring{transform-origin:120px 230px; animation:v-hop .9s ease-in-out infinite}
-.vesti.u-juicht .schaduw{animation:v-schaduw .9s ease-in-out infinite}
+.vesti.u-juicht .spring{transform-origin:120px 230px; animation:v-hop .9s infinite}
+.vesti.u-juicht .schaduw{animation:v-schaduw .9s infinite}
 .vesti.u-juicht .arm-l{transform-origin:94px 148px; animation:v-zwaaiL .45s ease-in-out infinite alternate}
 .vesti.u-juicht .arm-r{transform-origin:146px 148px; animation:v-zwaaiR .45s ease-in-out infinite alternate}
 .vesti.u-juicht .vonk{animation:v-vonk .9s ease-in-out infinite}
@@ -2610,8 +2611,9 @@ html.donker .vesti{filter:drop-shadow(0 0 .8px #f3e0bd) drop-shadow(0 0 .8px #f3
 @keyframes v-oorL{0%,82%,90%,100%{transform:none}85%{transform:rotate(-9deg)}}
 @keyframes v-oorR{0%,82%,90%,100%{transform:none}85%{transform:rotate(9deg)}}
 @keyframes v-wijs{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
-@keyframes v-hop{0%,100%{transform:none}15%{transform:scale(1.04,.95)}45%{transform:translateY(-16px) scale(.97,1.04)}75%{transform:scale(1.03,.97)}}
-@keyframes v-schaduw{45%{transform:scale(.72)}}
+/* de sprong: per stuk een eigen versnelling, want met ease-in-out op elk stuk viel hij tussendoor stil en dat schokte. Eén keer door de knieën, snel los, boven rustig, met vaart terug */
+@keyframes v-hop{0%,100%{transform:scale(1.04,.95); animation-timing-function:ease-in-out}12%{transform:none; animation-timing-function:cubic-bezier(.25,.6,.55,1)}50%{transform:translateY(-16px) scale(.98,1.025); animation-timing-function:cubic-bezier(.45,0,.75,.4)}86%{transform:none; animation-timing-function:cubic-bezier(.25,.6,.55,1)}}
+@keyframes v-schaduw{0%,12%,86%,100%{transform:none}12%{animation-timing-function:cubic-bezier(.25,.6,.55,1)}50%{transform:scale(.72); animation-timing-function:cubic-bezier(.45,0,.75,.4)}}
 @keyframes v-zwaaiL{from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}
 @keyframes v-zwaaiR{from{transform:rotate(7deg)}to{transform:rotate(-6deg)}}
 @keyframes v-vonk{0%,100%{opacity:0}40%,60%{opacity:1}}
@@ -2641,12 +2643,11 @@ html.donker .vesti-wolk{background:#f3eee2; color:#1d2620}
 /* welkom: groot boven de titel */
 .wk-vesti{display:block; width:176px; margin:-6px auto 0}
 /* uitslag: rechts naast ‘Toelichting’ en ‘Nieuwe casus’, voeten op de lijn van de onderste knop */
-.vesti-uitslag{display:flex; align-items:flex-end; gap:8px}
-.vesti-uitslag .vu-links{flex:1; min-width:0; display:grid; gap:10px; justify-items:start}
-.vesti-uitslag .vu-links > *{margin:0}
-.vesti-uitslag .vu-links > .toelbox{justify-self:stretch}
-.vesti-uitslag .vu-vesti{width:96px; flex:none; margin:-14px -6px -4px 0}
-@media (min-width:900px){ .vesti-uitslag .vu-vesti{width:150px; margin:-118px 10px -6px 0} }
+.vesti-uitslag{display:flex; align-items:flex-start; gap:8px}
+.vesti-uitslag .vu-links{flex:1; min-width:0; display:grid; gap:10px}
+.vesti-uitslag .vu-vesti{width:92px; flex:none; margin:-8px -4px -4px 0}
+/* laptop: rechts naast de naam, zodat er geen gat onder de naam valt */
+@media (min-width:900px){ .vesti-uitslag .vu-vesti{width:128px; margin:-82px 8px -6px 0} .account:has(> .vesti-uitslag) h3{padding-right:144px} }
 /* prestatie of mijlpaal: links van de medaille, voeten op de hoogte van de onderkant van de medaille */
 .belbadge.met-vesti{position:relative}
 .belbadge .vb-vesti{position:absolute; width:92px; right:calc(100% + 12px); bottom:2px}
@@ -3106,8 +3107,9 @@ html.donker .bieblaag::before{background:#14241b}
 html.bieb-open, html.bieb-open body{overflow:hidden}
 
 /* ---------- update 126: meesterschap per plaat ---------- */
-:root{--m-b:#b0743f; --m-b2:#e0a774; --m-z:#8e9aa2; --m-z2:#dfe6ea; --m-g:#c79a2e; --m-g2:#f4dc8a; --m-los:var(--paper)}
-html.donker{--m-b:#c98a55; --m-z:#aab6bd; --m-g:#d9ad45}
+/* brons is koperrood en goud helder geel, zodat ze ook naast elkaar en op een klein scherm duidelijk verschillen */
+:root{--m-b:#a04f28; --m-b2:#d9906a; --m-z:#8e9aa2; --m-z2:#dfe6ea; --m-g:#e0a90f; --m-g2:#ffe48a; --m-los:var(--paper)}
+html.donker{--m-b:#b8643a; --m-z:#b4c0c7; --m-g:#f5c83a}
 .plate.m-b{--mr:var(--m-b)} .plate.m-z{--mr:var(--m-z)} .plate.m-g{--mr:var(--m-g)}
 .dexgrid .plate:is(.m-b,.m-z,.m-g), .dexgrid .plate.rare:is(.m-b,.m-z,.m-g){box-shadow:0 0 0 2px var(--m-los), 0 0 0 5px var(--mr), 0 0 0 1px var(--rule) inset}
 .dexgrid .plate.m-g, .dexgrid .plate.rare.m-g{box-shadow:0 0 0 2px var(--m-los), 0 0 0 5px var(--mr), 0 0 0 1px var(--rule) inset, 0 8px 16px -8px rgba(199,154,46,.9)}
@@ -3391,3 +3393,27 @@ html.donker .pfopt.n2klaar{box-shadow:0 0 0 2px rgba(127,199,154,.25)}
 .vraagwolk[hidden]{display:none}
 .vraagwolk p{margin:0} .vraagwolk p + p{margin-top:8px}
 html.donker .vraagwolk{background:rgba(255,255,255,.07)}
+
+/* rij 129: streepje (geen bolletje: dat lijkt op een foute gok) in de kleur van de diergroep in de keuzelijst, en het toetsje ‘/’ in het invulveld (alleen met muis en toetsenbord) */
+.gstreep{display:inline-block; width:7px; height:1.3em; margin-right:10px; border-radius:3px; vertical-align:-.28em; background:var(--c)}
+html.donker .gstreep{filter:brightness(1.35)}   /* dezelfde kleuren als in het Vestiarium, lichter: anders vallen ze weg op donker */
+.gtoets{display:none}
+@media (hover:hover) and (pointer:fine) and (min-width:900px){
+  .combo .gtoets{display:grid; place-items:center; position:absolute; right:12px; top:50%; width:24px; height:24px; transform:translateY(-50%); border:1.5px solid var(--rule); border-radius:6px; color:var(--ink-2); font:700 .85rem var(--body); pointer-events:none}
+  .combo input:focus ~ .gtoets,.combo input:disabled ~ .gtoets,.combo input:not(:placeholder-shown) ~ .gtoets{display:none}
+}
+/* rij 301 */
+.opts li.nietspel{cursor:default; font-weight:600}
+/* rij 165 */
+.lpqr{display:flex; align-items:center; gap:16px; margin:12px 0}
+.lpqr .apqr{flex:none; width:132px; height:132px}
+.lpqr p{margin:0} .lpqr b{display:block}
+/* rij 221: filter op rand, in het filterpaneel van het Vestiarium */
+.dexweerg:has(.randfilter){flex-wrap:wrap}
+.randfilter{display:grid; grid-template-columns:repeat(4,auto); justify-content:start; gap:8px; width:100%}
+.randfilter button{display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:4px 12px 4px 8px; border:2px solid var(--rule); border-radius:var(--r-m, 10px); background:var(--leaf); color:var(--ink); font:700 .92rem var(--body); cursor:pointer}
+.randfilter .mz-leeg{box-shadow:0 0 0 2px var(--ink-3, var(--ink-2)) inset}
+.randfilter button b{margin-left:auto; color:var(--ink-2)}
+.randfilter button[aria-pressed="true"]{border-color:var(--green); background:var(--mint)}
+.randfilter button:focus-visible{outline:2px solid var(--green); outline-offset:2px}
+@media (max-width:560px){ .randfilter{grid-template-columns:1fr 1fr; justify-content:stretch} }

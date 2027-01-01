@@ -41,15 +41,29 @@ const Uiterlijk = (() => {
   const reeks = document.createElement("span");
   reeks.className = "nw-reeks"; reeks.id = "nwReeks"; reeks.hidden = true;
   $("eikelBtn").before(reeks);
+  let reeksOud = null, getekend = null;     // rij 130: reeksOud = het getal dat blijft staan tot het vlammetje opvlamt
   function tekenReeks(){
     try {
       const s = playStreak(store.get());
+      if (reeksOud !== null) s.cur = Math.min(s.cur, reeksOud);
       reeks.hidden = false;
-      reeks.innerHTML = `${VLAM}<b>${s.cur}</b>`;
+      if (getekend !== s.cur){ reeks.innerHTML = `${VLAM}<b>${s.cur}</b>`; getekend = s.cur; }     // alleen bij een ander getal, anders begint de animatie opnieuw
       reeks.classList.toggle("uit", s.cur === 0);
       reeks.title = `Reeks: ${s.cur} ${s.cur === 1 ? "dag" : "dagen"} op rij gespeeld` + (s.best > s.cur ? ` (record ${s.best})` : "");
       reeks.setAttribute("aria-label", reeks.title);
     } catch(e){ reeks.hidden = true; }
+  }
+  /* rij 130: je reeks groeit. reeksVast() houdt het oude getal vast tijdens het schuiven naar de uitslag; reeksGroei() laat het
+     vlammetje opvlammen en zet het nieuwe getal neer. Groeide de reeks niet (tweede modus op dezelfde dag), dan gebeurt er niets. */
+  let vlamKlok = 0;
+  function reeksVast(){ if (getekend === null) return; reeksOud = getekend; clearTimeout(vlamKlok); vlamKlok = setTimeout(() => { reeksOud = null; tekenReeks(); }, 130 * 1000); }
+  async function reeksGroei(){
+    if (reeksOud === null) return;
+    const oud = reeksOud; clearTimeout(vlamKlok); reeksOud = null; tekenReeks();
+    if (getekend <= oud || reeks.hidden) return;
+    reeks.classList.remove("groeit"); void reeks.offsetWidth; reeks.classList.add("groeit");
+    vlamKlok = setTimeout(() => reeks.classList.remove("groeit"), 1500);
+    await new Promise(r => setTimeout(r, 1000));
   }
   /* ── plaatteller (rij 228): vierde chip in de kop, met een mini-ring en je aantal platen; tik = naar het Vestiarium ── */
   const platen = document.createElement("button");
@@ -64,18 +78,40 @@ const Uiterlijk = (() => {
       platen.hidden = false;
       platen.style.setProperty("--nw-pct", Math.round(100 * n / Math.max(1, tot)));
       platen.innerHTML = `<span class="nw-ring" aria-hidden="true">${OOG}</span><b>${n}<span class="nw-tot">/${tot}</span></b>`;
+      kleurRing();
+      /* rij 222: alles gedetermineerd, dan telt dit knopje je randen, met het pootje in de randkleur (een ster hoort bij medaillesoorten). Komen er soorten bij, dan telt het eerst weer de platen. */
+      const m = n === tot && typeof Meester !== "undefined" ? Meester.doel() : null;
+      platen.classList.toggle("rand", !!m);
+      if (m){
+        platen.style.setProperty("--nw-pct", Math.round(100 * m.aantal / m.van)); platen.style.setProperty("--nw-rand", `var(--m-${m.n})`);
+        platen.innerHTML = `<span class="nw-ring" aria-hidden="true">${OOG}</span><b>${m.aantal}<span class="nw-tot">/${tot}</span></b>`;
+        const tekst = `Alle ${tot} platen gedetermineerd. ${m.aantal} van ${tot} met minstens ${m.naam}`.replace("minstens goud", "goud");
+        platen.setAttribute("aria-label", `${tekst}. Naar het ${NAAM.vestiarium}`); platen.title = tekst;
+        return;
+      }
       platen.setAttribute("aria-label", `${n} van ${tot} platen gedetermineerd. Naar het ${NAAM.vestiarium}`);
       platen.title = `${n} van ${tot} platen gedetermineerd`;
     } catch(e){ platen.hidden = true; }
   }
-  /* past de kop niet op één regel (veel chips op een smalle telefoon, bijv. in december), dan worden eerst de chips compacter en
-     gaat pas daarna het woord ‘Vestigia’ weg (het logo blijft; de knop heeft zijn eigen aria-label). */
+  /* rij 316: het ringetje loopt in 40 seconden langs de kleuren van de diergroepen, in 8 stapjes per seconde. Een vloeiende
+     css-animatie liet de browser bij elk beeldje rekenen; aan deze stapjes zie je geen sprongen. ‘Minder beweging’: stil en groen. */
+  const GROEPKLEUR = "ZRAFBVLK", PER_GROEP = 40, stil = matchMedia("(prefers-reduced-motion: reduce)");
+  let stap = 0;
+  function kleurRing(){
+    const ring = platen.querySelector(".nw-ring"); if (!ring) return;   // bij ‘minder beweging’ wint de css (groen)
+    const i = Math.floor(stap / PER_GROEP), deel = (stap % PER_GROEP) / PER_GROEP * 100;
+    ring.style.setProperty("--nw-kl", `color-mix(in srgb, var(--g-${GROEPKLEUR[(i + 1) % GROEPKLEUR.length]}) ${deel}%, var(--g-${GROEPKLEUR[i]}))`);
+  }
+  setInterval(() => { if (document.hidden || stil.matches) return; stap = (stap + 1) % (GROEPKLEUR.length * PER_GROEP); kleurRing(); }, 125);
+  /* past de kop niet op één regel (veel chips op een smalle telefoon, bijv. in december), dan worden eerst de chips compacter,
+     daarna de naam iets kleiner en gaat pas als laatste het woord ‘Vestigia’ weg (het logo blijft; de knop heeft zijn eigen aria-label). */
   const bar = document.querySelector(".mh-bar");
   function pasKop(){
     if (!bar) return;
-    html.classList.remove("nw-kopsmal", "nw-kopklein");
+    html.classList.remove("nw-kopsmal", "nw-kopnaam", "nw-kopklein");
     if (bar.offsetHeight <= 52) return;
     html.classList.add("nw-kopsmal");            /* eerst: chips en menuknop compacter */
+    if (bar.offsetHeight > 52) html.classList.add("nw-kopnaam");    /* dan: ‘Vestigia’ iets kleiner (1000+ eikels en 100+ dagen op rij) */
     if (bar.offsetHeight > 52) html.classList.add("nw-kopklein");   /* dan pas: ‘Vestigia’ weg, logo blijft */
   }
   if (bar){
@@ -95,7 +131,7 @@ const Uiterlijk = (() => {
       $("dexView").classList.toggle("nw-leeg", +m[1] === 0);      /* de uitleg onder de titel staat er tot je eerste plaat */
       const sm = c.querySelector("small"); if (sm && !sm.dataset.nw){ sm.dataset.nw = "1"; sm.textContent = `van ${m[2]}`; c.setAttribute("aria-label", `${m[1]} van ${m[2]} gedetermineerd`); }
     }
-    const fk = $("nwFilter"); if (fk){ fk.classList.toggle("aan", dexOnlyFound); fk.setAttribute("aria-label", "Weergave van de platen" + (dexOnlyFound ? ", alleen gedetermineerd staat aan" : "")); }
+    const fk = $("nwFilter"); if (fk){ fk.classList.toggle("aan", dexOnlyFound || !!dexRand); fk.setAttribute("aria-label", "Weergave van de platen" + (dexOnlyFound ? ", alleen gedetermineerd staat aan" : "") + (dexRand ? `, filter op ${Meester.RANDNAAM[dexRand]} staat aan` : "")); }
     document.querySelectorAll("#dexGrid .plate .band").forEach(b => {
       const k = /var\(--g-(\w+)\)/.exec(b.getAttribute("style") || "");
       if (k) b.closest(".plate").style.setProperty("--gk", `var(--g-${k[1]})`);
@@ -337,5 +373,5 @@ const Uiterlijk = (() => {
   }
 
   addEventListener("load", () => { tekenReeks(); tekenKaart(); zetMaat(); kopMaat(); });
-  return { aan, tekenKaart, tekenReeks, hoogtelijnen };
+  return { aan, tekenKaart, tekenReeks, reeksVast, reeksGroei, hoogtelijnen };
 })();

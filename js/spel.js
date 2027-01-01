@@ -264,6 +264,7 @@ function submitGuess(id){
     if (S.mode === "duel") Duel.naCasus(); else online.afterGame();
   }
   misNu = S.status === "playing" && !isTwin(id) ? { spel: S, id, open: S.revealed > openVoor, vers: true } : null;
+  if (S.status !== "playing") beloonKlaarzetten();
   saveDaily(); render();
   if (misNu && document.documentElement.classList.contains("nieuw")) requestAnimationFrame(toonNieuweWaarneming);
   /* de uitslag verschijnt boven het invoerveld en duwt alles omlaag: schuif mee, zodat de balk blijft waar je keek */
@@ -273,7 +274,49 @@ function submitGuess(id){
     window.scrollTo({ top: Math.max(0, window.scrollY + b.top - doel), behavior: "instant" });
   }
   if (S.newAwards && S.newAwards.length){ const a = S.newAwards; S.newAwards = []; setTimeout(() => showAwards(a), 700); }
-  if (S.status !== "playing") naarUitslagStraks();
+  if (S.status !== "playing"){ naarUitslagStraks(); beloon(); }
+}
+/* Rij 130: kleine beloningsmomenten, alleen direct na je laatste gok. Zodra de uitslag in beeld staat, tellen de punten één
+   voor één op; daarna vlamt het vlammetje in de kop op, als je reeks die dag groeide (ook bij een foute dagcasus: de reeks
+   telt gespeelde dagen). Eikels en XP vliegen pas daarna (uitslagScroll), zodat er nooit twee dingen tegelijk bewegen.
+   Bij ‘minder beweging’ staat alles er meteen. */
+let telt = null;     // { spel, n }: zoveel punten staan er nu, zolang het optellen loopt
+const TEL_STAP = 150;
+function puntenTekst(){
+  const p = points(), nu = telt && telt.spel === S ? telt.n : p;
+  return p ? `<span class="pttel">+<span class="ptgetal">${nu}</span></span> punt${p > 1 ? "en" : ""}` : "0 punten";
+}
+function beloonKlaarzetten(){
+  telt = null;
+  if (rustigeBeweging()) return;
+  if (S.status === "won" && S.mode !== "free" && points() > 0) telt = { spel: S, n: 0 };
+  if (S.mode === "daily" && typeof Uiterlijk !== "undefined" && Uiterlijk.reeksVast) Uiterlijk.reeksVast();
+}
+function beloon(){
+  if (rustigeBeweging()) return;
+  const wacht = ms => new Promise(r => setTimeout(r, ms)), mijn = telt;
+  const popup = () => document.querySelector(".overlay:not([hidden]), #awardPop:not([hidden])");
+  const inBeeld = () => { const e = document.querySelector("#resultCard .pttel"); if (!e || popup()) return false; const b = e.getBoundingClientRect(); return b.height > 0 && b.top > 60 && b.bottom < innerHeight - 40; };
+  const zet = n => { mijn.n = n; const e = document.querySelector("#resultCard .pttel"); if (!e || S !== mijn.spel) return; e.firstElementChild.textContent = n; e.classList.remove("tik"); void e.offsetWidth; e.classList.add("tik"); };
+  const tel = async tot => {
+    if (!mijn) return;
+    while (telt === mijn && S === mijn.spel && Date.now() < tot && !inBeeld()) await wacht(120);
+    if (telt !== mijn) return;
+    for (let n = 1, p = S === mijn.spel ? points() : 0; n <= p && S === mijn.spel; n++){ zet(n); await wacht(TEL_STAP); }
+    if (telt === mijn) telt = null;
+  };
+  const reeks = () => typeof Uiterlijk !== "undefined" && Uiterlijk.reeksGroei ? Uiterlijk.reeksGroei() : Promise.resolve();
+  if (S.mode !== "daily"){ tel(Date.now() + 60000); return; }      // duel: je tikt zelf op ‘Bekijk uitslag’
+  const gescrold = uitslagScroll;
+  const klaar = gescrold.then(async () => {
+    if (popup()){                                                   // medaille in beeld: niets ophouden, daarna alsnog
+      (async () => { for (let i = 0; i < 200 && popup(); i++) await wacht(300); await tel(Date.now() + 60000); await reeks(); })();
+      return;
+    }
+    if (mijn && !inBeeld()){ tel(Date.now() + 60000); await reeks(); return; }      // zelf weggescrold: tellen zodra je er bent
+    await tel(Date.now()); await reeks();
+  }).catch(() => {});
+  uitslagScroll = Promise.race([klaar, gescrold.then(() => wacht(2500))]);
 }
 /* Uitslag in één oogopslag (update 19, optie B met A erachteraan). Na de laatste gok wordt het invoerveld een balk
    met de uitslag (renderBalk), precies waar je al keek. Daarna schuift de pagina rustig omhoog naar de uitslag.
@@ -651,8 +694,8 @@ function renderResult(){
     <h3 style="--letters:${langsteWoord(t.n)}">${esc(t.n)}<i>${esc(t.s)}</i></h3>
     ${!won && S.mode === "daily" ? `<p class="jammer">Jammer, niet gelukt vandaag. Kom morgen terug voor een nieuwe dagcasus!</p>` : ""}
     <p class="eikelline" id="eikelGain" hidden></p>
-    <p>${score}${S.mode === "duel" ? ` <span class="ptsline">${points() ? "+" + points() + " punt" + (points() > 1 ? "en" : "") : "0 punten"} in het duel</span>` : ""}${S.mode === "daily" ? ` <span class="ptsline">${eersteModus(store.get(), S.caseNo - 1) === !!S.expert
-      ? `${points() ? "+" + points() + " punt" + (points() > 1 ? "en" : "") : "0 punten"} voor de ranglijst`
+    <p>${score}${S.mode === "duel" ? ` <span class="ptsline">${puntenTekst()} in het duel</span>` : ""}${S.mode === "daily" ? ` <span class="ptsline">${eersteModus(store.get(), S.caseNo - 1) === !!S.expert
+      ? `${puntenTekst()} voor de ranglijst`
       : `telt niet voor de ranglijst: je speelde deze casus vandaag al in ${S.expert ? "klassiek" : "expert"}`}</span>` : ""}</p>
     ${boostNee() ? `<p class="boostnee">${boostNee()}</p>` : ""}
     ${ontdek && S.mode === "daily" ? ontdekPlaat(t) : ""}
@@ -664,7 +707,7 @@ function renderResult(){
       : ontdek ? (S.mode === "daily" ? "" : ontdekPlaat(t)) : `<p class="dexnote">${won ? `Plaat <b>nº ${dexNo(t.id)}</b> staat nu in je ${NAAM.vestiarium}.` : `Genoteerd als waargenomen in je ${NAAM.vestiarium} (nº ${dexNo(t.id)}).`} <button class="linklike" id="toDex">Open het ${NAAM.vestiarium}</button></p>`}
     ${won && !ontdek && !(S.mode === "duel" && Duel.demo) && typeof Meester !== "undefined" ? Meester.uitslagBlok(t.id, vers) : ""}
     ${S.mode === "duel" ? "" : `<section class="xpblok" id="xpBlok" aria-label="Ervaringspunten" hidden></section>`}`;
-  if (typeof Vesti !== "undefined") Vesti.uitslag(card, won);   // update 81: juicht bij goed, teleurgesteld bij niet gedetermineerd
+  if (typeof Vesti !== "undefined" && S.mode !== "free") Vesti.uitslag(card, won);   // update 81: juicht bij goed, teleurgesteld bij niet gedetermineerd; niet bij oefenen
 
   /* onderlaag: tabbladen */
   const vw = S.mode === "daily" ? veldweek(S.caseNo - 1) : null;
@@ -866,6 +909,37 @@ function zoekGroepen(q){
   if (!gs.length && q.length >= 5){ const k = fouten(q.replace(/ /g, "").length); gs = ZG.filter(z => z.wn.some(w => afstand(q, w, k) <= k)); }
   return gs;
 }
+/* Rij 301: een bekende soort die niet meespeelt (‘ringmus’, ‘bosvleermuis’). Dwaalgasten blijven een verrassing en doen niet mee.
+   heel = alleen als de hele naam er staat; anders ook het begin van een naam (vanaf 4 letters) of een tikfout. */
+let nietLijst = null;      // pas bij het eerste zoeken: data/dwaalgasten.js laadt na dit bestand
+function NIET(){
+  if (nietLijst) return nietLijst;
+  const weg = new Set(KIESBAAR.flatMap(x => [x.n].concat(OUDE_NAMEN.get(x.id) || [])).concat(Object.values(typeof DWAALGASTEN === "undefined" ? {} : DWAALGASTEN).map(d => d.naam)).map(norm)), uit = new Map();
+  const erbij = (n, s) => { n = n.replace(/ \(.*\)$/, ""); const k = norm(n); if (!weg.has(k) && !uit.has(k)) uit.set(k, { n, s: s || "" }); };
+  SPECIES.filter(x => !KIESBAAR.includes(x)).forEach(x => erbij(x.n, x.s));   // alleen in ‘Verwar niet met’: mol, huismuis, snoek
+  (typeof BIEB_NIET === "undefined" ? [] : BIEB_NIET).filter(x => !x.zie).forEach(x => erbij(x.n, x.s));
+  (typeof NIET_IN_SPEL === "undefined" ? [] : NIET_IN_SPEL).forEach(n => erbij(n));
+  return nietLijst = [...uit.values()];
+}
+function nietInSpel(q, heel){
+  const precies = NIET().filter(x => norm(x.n) === q || (x.s && norm(x.s) === q));
+  if (precies.length || heel || q.length < 4) return precies;
+  const l = NIET().map(x => ({ x, s: zoekScoreNaam(q, x) })).filter(o => o.s >= 0), best = Math.min(...l.map(o => Math.floor(o.s)));
+  return l.filter(o => Math.floor(o.s) === best).map(o => o.x);
+}
+function nietTekst(l){
+  const klein = n => /^(Amerikaanse|Europese|Bataafse|Kempense|Pontische|Turkse)/.test(n) ? n : n.replace(/^IJ|^./, m => m.toLowerCase());
+  const eigen = n => /^(Brandts|Bechsteins|Kemps'|Cetti's) /.test(n);
+  if (l.length === 1){ const n = l[0].n; return `${eigen(n) ? n : (/(je|hoen)$|^(groot|klein) |^(smelleken|oeveraas)$/i.test(n) ? "Het " : "De ") + klein(n)} zit niet in het spel.`; }
+  const namen = l.slice(0, 3).map((x, i) => i && !eigen(x.n) ? klein(x.n) : x.n), nog = l.length - namen.length;
+  return `${nog ? namen.join(", ") + ` en nog ${nog}` : namen.slice(0, -1).join(", ") + " en " + namen[namen.length - 1]} zitten niet in het spel.`;
+}
+/* rij 301: je typt (het begin van) een soort die je al gokte, en geen andere soort past beter */
+function alGegokt(q, used, niet){
+  const beste = l => Math.min(...l.filter(s => s >= 0).map(Math.floor));
+  const s = beste(KIESBAAR.filter(x => used.has(x.id)).map(x => zoekScore(q, x)));
+  return s < Infinity && s <= beste(niet.map(x => zoekScoreNaam(q, x)));
+}
 let optList = [], optIdx = -1;
 function matchExact(v){
   const q = norm(v); if (!q) return null;
@@ -881,16 +955,19 @@ function openOpts(){
   optList = KIESBAAR.filter(x => !used.has(x.id)).map(x => ({ x, score: score(x) }))
     .filter(o => o.score >= 0).sort((p, q2) => p.score - q2.score || p.x.n.length - q2.x.n.length || p.x.n.localeCompare(q2.x.n, "nl")).slice(0, gs.length ? 80 : 30).map(o => o.x);   /* gelijke score: korte namen eerst (‘muis’ → muizen vóór vleermuizen); lijst scrollt */
   const ul = $("gOpts");
-  if (!optList.length){ ul.innerHTML = `<li aria-disabled="true"><span>Geen soort gevonden</span></li>`; ul.hidden = false; optIdx = -1; return; }
+  const exact = matchExact($("gInput").value), niet = exact ? [] : nietInSpel(q, !!optList.length);
+  const al = used.has(exact) || (!optList.length && alGegokt(q, used, niet)), zin = al ? "Die soort heb je al geprobeerd." : niet.length ? nietTekst(niet) : "";
+  const nietLi = zin ? `<li class="nietspel" role="presentation"><span>${esc(zin)}</span></li>` : "";
+  if (!optList.length){ ul.innerHTML = nietLi || `<li aria-disabled="true"><span>Geen soort gevonden</span></li>`; ul.hidden = false; optIdx = -1; return; }
   optIdx = 0;
-  /* Update 19: onder de groepskop alleen soorten die echt in de groep horen. Soorten die er alleen via hun naam bij komen
+  /* Update 19: bovenaan alleen soorten die echt in de groep horen. Soorten die er alleen via hun naam bij komen
      (de kleine ijsvogelvlinder bij ‘vogel’, de bruinvis bij ‘vis’, de vroedmeesterpad bij ‘mees’) en soorten die
-     alleen met een tikfout passen, staan los eronder, onder ‘Andere soorten’. */
+     alleen met een tikfout passen, staan los eronder. */
   const leden = gs.length ? optList.filter(x => inGroep.has(x.id)) : [];
   let los = gs.length ? optList.filter(x => !inGroep.has(x.id)) : optList;
-  /* Update 75 (16 november): soorten uit een verwante groep waarvan het groepswoord je zoekwoord bevat, krijgen een eigen
-     kop in plaats van ‘Andere soorten’. Typ je ‘muis’, dan staan na de muizen de spitsmuizen en de vleermuizen elk onder
-     hun eigen kop. Spitsmuizen horen biologisch niet bij de muizen, dus ze blijven een aparte groep. */
+  /* Update 75 (16 november): soorten uit een verwante groep waarvan het groepswoord je zoekwoord bevat, staan apart,
+     vóór de losse soorten. Typ je ‘muis’, dan staan na de muizen de spitsmuizen en de vleermuizen elk bij
+     elkaar. Spitsmuizen horen biologisch niet bij de muizen, dus ze blijven een aparte groep. */
   const neven = [];
   if (leden.length){
     const kandidaten = ZG.filter(z => !gs.includes(z) && z.wn.some(w => w.includes(q)));
@@ -904,17 +981,19 @@ function openOpts(){
   optList = leden.concat(...neven.map(n => n.ids), los);
   /* update 229: staat de getypte naam er precies in, dan is die geselecteerd. Anders koos Enter bij ‘Bever’ de eerste kever
      (‘bever’ lijkt op het groepswoord ‘kever’) en telde de gok niet. */
-  const exact = matchExact($("gInput").value);
   /* controle 22 dec: heb je die soort al gegokt, dan staat hij niet in de lijst. Dan is er niets geselecteerd en zegt Enter ‘Die soort
      heb je al geprobeerd’. Eerst zette Enter een andere soort in het veld (‘Das’ werd ‘Meervleermuis’), en nog een Enter gokte die. */
-  optIdx = used.has(exact) ? -1 : Math.max(0, optList.findIndex(x => x.id === exact));
-  const li = (x, i) => `<li role="option" id="opt${i}" data-n="${esc(x.id)}" aria-selected="${i === optIdx}"><span>${naamBreuk(x.n)}</span><i>${esc(x.s)}</i></li>`;
-  const groepKop = (naam, n, cls) => `<li class="optgroep${cls ? " " + cls : ""}" role="presentation"><span>${esc(naam)}</span><i>${n} ${n === 1 ? "soort" : "soorten"}</i></li>`;
-  let html = leden.length ? groepKop(gs.map((z, i) => i ? z.naam.toLowerCase() : z.naam).join(" en "), leden.length) + leden.map(li).join("") : "", nr = leden.length;
-  for (const n of neven){ html += groepKop(n.z.naam, n.ids.length, "neven") + n.ids.map(x => li(x, nr++)).join(""); }
-  if (leden.length && los.length) html += `<li class="optgroep los" role="presentation"><span>Andere soorten</span></li>`;
+  /* rij 301: ook bij een soort die niet meespeelt is er niets geselecteerd, anders gokt Enter een andere soort */
+  optIdx = used.has(exact) || niet.length ? -1 : Math.max(0, optList.findIndex(x => x.id === exact));
+  const li = (x, i) => `<li role="option" id="opt${i}" data-n="${esc(x.id)}" aria-selected="${i === optIdx}"><span><b class="gstreep" style="--c:var(--g-${x.g})" aria-hidden="true"></b>${naamBreuk(x.n)}</span><i>${esc(x.s)}</i></li>`;
+  /* Geen groepskoppen meer (Tom, 1 januari): die namen ruimte weg van de waarnemingen. De volgorde blijft; een dun lijntje
+     scheidt de groep, de verwante groepen en de rest, en het streepje voor de naam geeft de diergroep. */
+  const lijn = `<li class="scheid" role="presentation"></li>`;
+  let html = leden.map(li).join(""), nr = leden.length;
+  for (const n of neven) html += lijn + n.ids.map(x => li(x, nr++)).join("");
+  if (leden.length && los.length) html += lijn;
   html += los.map(x => li(x, nr++)).join("");
-  ul.innerHTML = html;
+  ul.innerHTML = nietLi + html;
   ul.hidden = false; $("gInput").setAttribute("aria-expanded","true");
   if (optIdx < 0) $("gInput").removeAttribute("aria-activedescendant"); else $("gInput").setAttribute("aria-activedescendant", "opt" + optIdx);
 }
@@ -930,7 +1009,7 @@ function pick(id){ $("gInput").value = BY_ID.get(id).n; closeOpts(); $("gBtn").d
 function commit(){
   if (!norm($("gInput").value)) return;
   const v = matchExact($("gInput").value);
-  if (!v){ setMsg("Kies een soort uit de lijst.", true); return; }
+  if (!v){ const niet = nietInSpel(norm($("gInput").value), true); setMsg(niet.length ? nietTekst(niet) : "Kies een soort uit de lijst.", true); return; }
   $("gInput").value = ""; $("gBtn").disabled = true; closeOpts();
   submitGuess(v);
   if (S.status === "playing") $("gInput").focus();
@@ -950,6 +1029,14 @@ $("gInput").addEventListener("keydown", e => {
 $("gOpts").addEventListener("mousedown", e => { const li = e.target.closest("li[data-n]"); if (li){ e.preventDefault(); pick(li.dataset.n); $("gInput").focus(); } });
 $("gInput").addEventListener("blur", () => setTimeout(closeOpts, 120));
 $("gBtn").addEventListener("click", commit);
+/* Rij 129: op de laptop springt ‘/’ naar het invulveld, behalve als je ergens typt of er iets over het spel heen staat */
+document.addEventListener("keydown", e => {
+  if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+  if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
+  const v = $("gInput");
+  if (VIEW !== "game" || v.disabled || !v.offsetParent || Wachtrij.ietsOpen() || document.querySelector(".bieblaag:not([hidden])")) return;
+  e.preventDefault(); v.focus();
+});
 $("moreClue").addEventListener("click", moreClue);
 /* update 82 (b): opgeven met twee tikken, zodat het niet per ongeluk gebeurt (geen pop-up) */
 let geefOpT = null;

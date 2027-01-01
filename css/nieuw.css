@@ -33,6 +33,7 @@ html.nieuw{
   --gold:#ffcf4a; --gold-d:#c99a12; --gold-bg:#fff1c4; --gold-ink:#835a00;
   --gold-rand:#f2c443; --gold-kant:#d9a82a; --gold-tekst:#9a6a1f; --gold-op:#4a3500;
   --mint:color-mix(in srgb, var(--bos) 12%, var(--leaf));
+  --vlam:#e8743b;      /* het vlammetje van de reeks, licht en donker */
   --ochre:var(--bos);
   --moss:var(--bos);
   --ochre-soft:#ffcf4a;
@@ -73,6 +74,12 @@ html.nieuw.donker{
   --schaduw:none;
 }
 html.nieuw body{background:var(--paper); font-weight:600; font-size:16.5px}
+/* rij 327: zolang de opening loopt is ook de pagina eronder groen; anders zie je op de iPhone even een lichte strook onderaan */
+html.nieuw.opent,html.nieuw.opent body{background:var(--green)}
+html.nieuw.donker.opent,html.nieuw.donker.opent body{background:var(--green-diep)}
+/* rij 327: is de pagina korter dan het scherm (‘Ranglijst laden…’), dan rekent de iPhone in de app op het beginscherm zonder de
+   statusbalk en schuift de tabbalk die hoogte omhoog. Daarom is de pagina daar altijd minstens het hele scherm hoog. */
+@media (max-width:899px){ html.nieuw.ios-app{min-height:calc(100% + env(safe-area-inset-top))} }
 html.nieuw .caps{font-weight:800; letter-spacing:.06em}
 
 /* ── kop (fase 2 maakt hem licht; de vier tegels en de smalle balk zijn verborgen) ── */
@@ -178,23 +185,43 @@ html.nieuw .mh-bar > *:not(.mh-title){margin-left:0 !important}
 html.nieuw .mh-title{margin-right:auto; flex-direction:row; align-items:center; gap:8px}
 html.nieuw .mh-title::before{content:""; flex:none; width:32px; height:32px; border-radius:var(--r-s); background:var(--green-vol) url("../icons/logo.svg") center/cover no-repeat; box-shadow:none}
 html.nieuw.donker .mh-title::before{background-color:var(--green-vol); box-shadow:none}
-html.nieuw .mh-name{order:1; color:var(--green); font-size:1.5rem}
+/* naam en avatar op elk scherm even groot; .mh-bar erbij, anders wint de oude maat van .kopklein (rij 323) */
+html.nieuw .mh-name{order:1; color:var(--green)}
+html.nieuw .mh-bar .mh-name{font-size:1.5rem; line-height:1.05}
 html.nieuw .series{display:none}
 html.nieuw .mh-title:focus-visible{outline-color:var(--green)}
 /* chips: reeks, eikels, en de knoppen voor veldmodus, dwaalgast en advent */
 html.nieuw .nw-reeks,html.nieuw .eikelbtn,html.nieuw .nw-platen{display:inline-flex; align-items:center; gap:5px; height:34px; padding:0 10px; border-radius:999px; background:var(--leaf); border:2px solid var(--rule); box-shadow:none; color:var(--ink); font:900 .9rem var(--body); font-variant-numeric:tabular-nums}
 html.nieuw .nw-reeks[hidden],html.nieuw .eikelbtn[hidden],html.nieuw .nw-platen[hidden]{display:none}
-/* plaatteller: mini-ring in dezelfde neutrale stijl als de ring in het Vestiarium (gedaan in de kleur van een diergroep die langzaam doorloopt, grijs voor de rest) */
+/* plaatteller: mini-ring in dezelfde neutrale stijl als de ring in het Vestiarium (gedaan in de kleur van een diergroep die langzaam doorloopt, grijs voor de rest; de kleur zet js/uiterlijk.js) */
 html.nieuw .nw-platen{cursor:pointer}
 html.nieuw .nw-platen:focus-visible{outline-color:var(--green)}
-@property --nw-kl{syntax:'<color>'; inherits:true; initial-value:#2e7267}
-@keyframes nw-kleurloop{0%,100%{--nw-kl:var(--g-Z)} 12.5%{--nw-kl:var(--g-R)} 25%{--nw-kl:var(--g-A)} 37.5%{--nw-kl:var(--g-F)} 50%{--nw-kl:var(--g-B)} 62.5%{--nw-kl:var(--g-V)} 75%{--nw-kl:var(--g-L)} 87.5%{--nw-kl:var(--g-K)}}
-html.nieuw .nw-ring{position:relative; flex:none; width:20px; height:20px; display:grid; place-items:center; --nw-kl:var(--green); color:var(--nw-kl); animation:nw-kleurloop 40s linear infinite}
+html.nieuw .nw-ring{position:relative; flex:none; width:20px; height:20px; display:grid; place-items:center; --nw-kl:var(--green); color:var(--nw-kl)}
 html.nieuw.donker .nw-ring{filter:brightness(1.5) saturate(1.1)}
-@media (prefers-reduced-motion:reduce){ html.nieuw .nw-ring{animation:none} }
+@media (prefers-reduced-motion:reduce){ html.nieuw .nw-ring{--nw-kl:var(--green) !important} }
 html.nieuw .nw-ring::before{content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--nw-kl) calc(var(--nw-pct, 0) * 1%), var(--none) 0); -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))}
 html.nieuw .nw-oog{position:relative}
+/* rij 222: vol Vestiarium, dan de kleur van de rand waar je naartoe werkt */
+html.nieuw .nw-platen.rand .nw-ring{--nw-kl:var(--nw-rand) !important}
+html.nieuw.donker .nw-platen.rand .nw-ring{filter:none}
 html.nieuw .nw-reeks.uit .vlam{filter:grayscale(1); opacity:.5}
+/* rij 130: je reeks groeit. Het vlammetje vlamt op, drie vonkjes stijgen op en het nieuwe getal springt erin */
+html.nieuw .nw-reeks{position:relative}
+html.nieuw .nw-reeks .vlam{transform-origin:50% 92%}
+html.nieuw .nw-reeks.groeit{animation:nw-gloed 1.3s ease-out}
+html.nieuw .nw-reeks.groeit .vlam{position:relative; z-index:1; animation:nw-vlam 1.3s cubic-bezier(.3,.8,.4,1)}
+html.nieuw .nw-reeks.groeit b{animation:nw-getal .45s cubic-bezier(.3,1.5,.5,1)}
+html.nieuw .nw-reeks.groeit::after{content:""; position:absolute; left:15px; top:8px; width:4px; height:4px; border-radius:50%; background:var(--gold); opacity:0; pointer-events:none;
+  box-shadow:-7px 4px 0 -.5px var(--vlam), 7px 2px 0 -.5px var(--vlam); animation:nw-vonk .9s .2s ease-out}
+@keyframes nw-vlam{0%{transform:none} 18%{transform:scale(1.25,.8)} 38%{transform:scale(1.75,2.05) rotate(-5deg)} 52%{transform:scale(1.55,1.75) rotate(5deg)} 66%{transform:scale(1.6,1.85) rotate(-3deg)} 82%{transform:scale(1.15,1.2) rotate(2deg)} 100%{transform:none}}
+@keyframes nw-gloed{0%,100%{border-color:var(--rule); box-shadow:0 0 0 0 transparent} 38%,60%{border-color:var(--vlam); box-shadow:0 0 0 4px color-mix(in srgb, var(--vlam) 25%, transparent)}}
+@keyframes nw-getal{from{transform:translateY(8px) scale(.7); opacity:.35} to{transform:none; opacity:1}}
+@keyframes nw-vonk{0%{opacity:0; transform:none} 25%{opacity:1} 100%{opacity:0; transform:translateY(-16px) scale(.5)}}
+/* de punten tellen in de uitslag één voor één op */
+html.nieuw .pttel{display:inline-block; font-variant-numeric:tabular-nums}
+html.nieuw .pttel.tik{animation:nw-tik .15s ease-out}
+@keyframes nw-tik{40%{transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){ html.nieuw .nw-reeks.groeit,html.nieuw .nw-reeks.groeit *,html.nieuw .nw-reeks.groeit::after,html.nieuw .pttel.tik{animation:none} }
 html.nieuw .eikelbtn:hover{background:var(--leaf)}
 html.nieuw .eikelbtn:focus-visible{outline-color:var(--green)}
 html.nieuw .kerstbtn{border:2px solid var(--rule); background:var(--leaf); color:var(--fout-ink); box-shadow:none}
@@ -202,15 +229,18 @@ html.nieuw .kerstbtn .stip{border-color:var(--leaf)}
 html.nieuw .veldpill{border:2px solid var(--rule); background:var(--leaf); color:var(--ink-2)}
 html.nieuw .menubtn{border-color:var(--rule); color:var(--green)}
 html.nieuw .avbtn{background:var(--mint)}
-@media (max-width:420px){ html.nieuw .mh-name{font-size:1.3rem} html.nieuw .mh-title::before{width:28px; height:28px;} html.nieuw .nw-reeks,html.nieuw .eikelbtn,html.nieuw .nw-platen{padding:0 8px} }
+html.nieuw .mh-bar .menubtn.avbtn{flex-basis:48px; width:48px; height:48px}
+@media (max-width:560px){ html.nieuw .mh-bar .mh-name{font-size:1.3rem} html.nieuw .mh-title::before{width:28px; height:28px;} html.nieuw .nw-reeks,html.nieuw .eikelbtn,html.nieuw .nw-platen{padding:0 8px} }
 /* plaatteller op smalle schermen: alleen het aantal (het totaal staat in de aria-label en de title); past het nog niet, dan loopt de kop door naar een tweede regel in plaats van de menuknop uit beeld te duwen */
-@media (max-width:420px){ html.nieuw .nw-tot{display:none} html.nieuw .mh-bar{gap:6px; flex-wrap:wrap; row-gap:6px} html.nieuw .nw-platen{gap:4px} }
+@media (max-width:560px){ html.nieuw .nw-tot{display:none} html.nieuw .mh-bar{gap:6px; flex-wrap:wrap; row-gap:6px} html.nieuw .nw-platen{gap:4px} }
+html.nieuw.nw-kopnaam .mh-bar .mh-name{font-size:1.12rem} html.nieuw.nw-kopnaam .mh-title::before{width:26px; height:26px}
 html.nieuw.nw-kopklein .mh-name{display:none}
 html.nieuw.nw-kopklein .mh-title{gap:0}
 /* nog steeds te smal (bijv. 320 px in december met kerstchip): chips en menuknop wat compacter */
-html.nieuw.nw-kopsmal .mh-bar{gap:4px}
-html.nieuw.nw-kopsmal .nw-reeks,html.nieuw.nw-kopsmal .eikelbtn,html.nieuw.nw-kopsmal .nw-platen{padding:0 6px; font-size:.85rem; gap:4px}
-html.nieuw.nw-kopsmal .menubtn.avbtn{flex-basis:36px; width:36px; height:36px}
+html.nieuw.nw-kopsmal .mh-bar{gap:4px} html.nieuw.nw-kopsmal .mh-title{gap:6px !important} html.nieuw.nw-kopsmal .nw-ring{width:18px; height:18px}
+html.nieuw.nw-kopsmal .nw-reeks,html.nieuw.nw-kopsmal .eikelbtn,html.nieuw.nw-kopsmal .nw-platen{padding:0 5px; font-size:.85rem; gap:4px}
+html.nieuw.nw-kopsmal .mh-bar .menubtn.avbtn{flex-basis:44px; width:44px; height:44px} html.nieuw.nw-kopsmal .mh-bar .avbtn .lvnr{left:-3px}
+html.nieuw.nw-kopsmal .avbtn > .laurier-tak{inset:-18%; width:136%; height:136%}
 
 /* ── dagcasuskaart ── */
 html.nieuw .nw-held{position:relative; overflow:hidden; border-radius:var(--r-l); color:var(--wit); margin:0 0 16px;
@@ -960,7 +990,11 @@ html.nieuw #rankList.nw-podium > li.podium .who{display:block; min-width:0; max-
 html.nieuw #rankList.nw-podium > li.podium .who > span{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
 html.nieuw #rankList.nw-podium > li.podium .who b{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:1rem; line-height:1.25; text-shadow:0 0 4px var(--hv), 0 0 4px var(--hv), 0 0 6px var(--hv)}
 html.nieuw #rankList.nw-podium > li.podium .pts{text-align:center; font-size:1.35rem; line-height:1.15; text-shadow:0 0 4px var(--hv), 0 0 4px var(--hv)} html.nieuw #rankList.nw-podium > li.p1 .pts{font-size:1.7rem}
-html.nieuw #rankList.nw-podium > li.podium .pts.metbeker{padding:0 40px}
+/* rij 323: op het podium vormen bekertje en punten samen één knopje, netjes onder je naam; de hele chip is tikbaar */
+html.nieuw #rankList.nw-podium > li.podium .pts.metbeker{display:inline-flex; align-items:center; gap:5px; height:34px; margin-top:4px; padding:0 12px 0 8px; border:1.5px solid var(--gold-rand); border-radius:999px; background:var(--gold-bg); text-shadow:none}
+html.nieuw #rankList.nw-podium .metbeker .wpknop{position:static; transform:none; width:20px; height:20px; border:0; border-radius:0; background:none}
+html.nieuw #rankList.nw-podium .metbeker .wpknop::after{content:""; position:absolute; inset:-5px; border-radius:999px}
+html.nieuw #rankList.nw-podium .metbeker .wpknop:focus-visible{outline:0} html.nieuw #rankList.nw-podium .metbeker .wpknop:focus-visible::after{outline:2px solid var(--green)}
 html.nieuw #rankList.nw-podium > li.podium.me .who b{color:var(--green)}
 
 /* ── Mijn profiel ── */

@@ -279,13 +279,17 @@ const Profiel = (() => {
 
   /* ---------- saldo naast het menu ---------- */
   let vliegt = false;     // terwijl er eikels naar het saldo vliegen, blijft het getal bovenin op de oude stand
+  /* vanaf 10.000 staat het saldo in de kop afgekort (12.567 → 12,5k), altijd naar beneden afgerond, zodat het nooit te veel belooft.
+     Het hele getal staat in data-saldo (daar rekent de vlucht in kerst.js mee), in het aria-label en in de shop. */
+  const kortSaldo = n => n < 10000 ? String(n) : `${(n < 100000 ? Math.floor(n / 100) / 10 : Math.floor(n / 1000)).toLocaleString("nl-NL")}k`;
+  function zetSaldo(b, n){ b.dataset.saldo = n; b.querySelector("span").textContent = kortSaldo(n); }
   function saldoInKop(){
     if (vliegt) return;
     const w = wallet(), aan = !!(w && p());
-    ["eikelBtn", "slimEikel"].forEach(id => { const b = $(id); if (!b) return; b.hidden = !aan; if (aan) b.querySelector("span").textContent = w.saldo; });
+    ["eikelBtn", "slimEikel"].forEach(id => { const b = $(id); if (!b) return; b.hidden = !aan; if (aan) zetSaldo(b, w.saldo); });
     if (aan) $("eikelBtn").setAttribute("aria-label", `${w.saldo} eikels, naar de shop`);
   }
-  const kopSaldo = n => ["eikelBtn", "slimEikel"].forEach(id => { const b = $(id); if (b && !b.hidden) b.querySelector("span").textContent = n; });
+  const kopSaldo = n => ["eikelBtn", "slimEikel"].forEach(id => { const b = $(id); if (b && !b.hidden) zetSaldo(b, n); });
 
   /* ---------- na een spel: wat leverde het op (update 13) ----------
      Eerst vliegt de XP de ring in (levels.js). Dan vliegen de gewone eikels (dagcasus, nieuwe soort, reeks, veldweek …)
@@ -481,17 +485,22 @@ const Profiel = (() => {
   }
 
   /* ---------- ranglijst en league: avatar en ondertitel bij de namen ---------- */
-  async function versier(list){
-    const lis = [...list.querySelectorAll("li[data-n]")]; if (!lis.length) return;
+  /* haalt de profielen van deze namen op, voor zover nog niet (of te lang geleden) bekend; false = niet gelukt */
+  async function haalProfielen(namen){
     /* update 69: een profiel uit het geheugen is hooguit PROFIEL_VERS oud; daarna opnieuw ophalen, anders bleef het level
        en de ring van de hele sessie staan (Tom zag 16 november level 9 · 93% terwijl hij al level 10 was) */
     const oud = n => { const r = anderen.get(n.toLowerCase()); return !r || !r.t || Date.now() - r.t > PROFIEL_VERS; };
-    const nodig = [...new Set(lis.map(li => li.dataset.n))].filter(oud);
+    const nodig = [...new Set(namen)].filter(oud);
     if (nodig.length) {
       try { (await online.rpc("player_profiles", { p_names: nodig.slice(0, 300) }) || []).forEach(r => anderen.set(r.name.toLowerCase(), Object.assign(r, { t: Date.now() }))); }
-      catch(e){ if (nodig.some(n => !anderen.has(n.toLowerCase()))) return; }
+      catch(e){ if (nodig.some(n => !anderen.has(n.toLowerCase()))) return false; }
       nodig.forEach(n => { if (!anderen.has(n.toLowerCase())) anderen.set(n.toLowerCase(), { name: n, t: Date.now() }); });
     }
+    return true;
+  }
+  async function versier(list){
+    const lis = [...list.querySelectorAll("li[data-n]")]; if (!lis.length) return;
+    if (await haalProfielen(lis.map(li => li.dataset.n)) === false) return;
     const ik = ((online.player() || {}).name || "").toLowerCase();
     list.classList.add("met-av");
     /* update 49: bredere avatarkolom alleen als iemand in deze lijst vleugels draagt */
@@ -1196,7 +1205,7 @@ const Profiel = (() => {
     setTimeout(() => groteMomenten(nieuwBehaald(oud, nu, oudM, nuM), null).catch(() => {}), 1500);
   }
 
-  return { kiesTitel: t => kies("titel", t, null), kiesAvatar: a => kies("avatar", a, null), kiesLijst: l => kies("lijst", l, null), titelZet, bindTitelZet, mijlRij, mijlToast, vliegUit, mijlpalenKlaar: () => mijlBelofte || Promise.resolve(null), render, renderShop, naSpel, toonWinst, versier, saldoInKop, codeTip, start, mijn, inVestiarium, haalAlles, herteken: () => teken(),
+  return { haalProfielen, kiesTitel: t => kies("titel", t, null), kiesAvatar: a => kies("avatar", a, null), kiesLijst: l => kies("lijst", l, null), titelZet, bindTitelZet, mijlRij, mijlToast, vliegUit, mijlpalenKlaar: () => mijlBelofte || Promise.resolve(null), render, renderShop, naSpel, toonWinst, versier, saldoInKop, zetSaldo, codeTip, start, mijn, inVestiarium, haalAlles, herteken: () => teken(),
            /* rij 65 stap 2: wat de Vitrine (js/vitrine.js) nodig heeft */
            vitrine: { data: () => p() ? { pr: lees(K.prest) || [], ml: lees(K.mijl) || [] } : null, beloning, categorie, eikel: EIKEL },
            naNaam(){ codeTip(); haalAlles(); } };
