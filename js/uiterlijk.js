@@ -104,14 +104,15 @@ const Uiterlijk = (() => {
     ring.style.setProperty("--nw-kl", `color-mix(in srgb, var(--g-${GROEPKLEUR[(i + 1) % GROEPKLEUR.length]}) ${deel}%, var(--g-${GROEPKLEUR[i]}))`);
   }
   setInterval(() => { if (document.hidden || stil.matches) return; stap = (stap + 1) % (GROEPKLEUR.length * PER_GROEP); kleurRing(); }, 125);
-  /* past de kop niet op één regel (veel chips op een smalle telefoon, bijv. in december), dan worden eerst de chips compacter en
-     gaat pas daarna het woord ‘Vestigia’ weg (het logo blijft; de knop heeft zijn eigen aria-label). */
+  /* past de kop niet op één regel (veel chips op een smalle telefoon, bijv. in december), dan worden eerst de chips compacter,
+     daarna de naam iets kleiner en gaat pas als laatste het woord ‘Vestigia’ weg (het logo blijft; de knop heeft zijn eigen aria-label). */
   const bar = document.querySelector(".mh-bar");
   function pasKop(){
     if (!bar) return;
-    html.classList.remove("nw-kopsmal", "nw-kopklein");
+    html.classList.remove("nw-kopsmal", "nw-kopnaam", "nw-kopklein");
     if (bar.offsetHeight <= 52) return;
     html.classList.add("nw-kopsmal");            /* eerst: chips en menuknop compacter */
+    if (bar.offsetHeight > 52) html.classList.add("nw-kopnaam");    /* dan: ‘Vestigia’ iets kleiner (1000+ eikels en 100+ dagen op rij) */
     if (bar.offsetHeight > 52) html.classList.add("nw-kopklein");   /* dan pas: ‘Vestigia’ weg, logo blijft */
   }
   if (bar){
