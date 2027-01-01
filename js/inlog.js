@@ -49,10 +49,12 @@ const Inlog = (() => {
     document.head.appendChild(s);
   }).catch(e => { laden = null; throw e; }));              // volgende keer opnieuw proberen
   /* een bewijs is één keer te gebruiken, dus voor elke code een nieuw */
-  async function robot(){
+  async function robot(knop){
     if (!ROBOT) return null;
     await laadRobot();
-    const plek = $("inRobot"); if (!plek) throw robotFout();
+    let plek = $("inRobot");
+    if (!plek && knop && knop.isConnected){ plek = document.createElement("div"); plek.id = "inRobot"; (knop.closest("form, .row2") || knop).after(plek); }      // een ander scherm dat codes vraagt (uitnodigen, rij 190)
+    if (!plek) throw robotFout();
     return new Promise((ok, nee) => {
       let id = null, tijd = null;
       const klaar = (f, x) => { clearTimeout(tijd); try { if (id !== null) window.turnstile.remove(id); } catch(e){} plek.hidden = true; f(x); };
@@ -68,8 +70,8 @@ const Inlog = (() => {
     });
   }
   /* geeft in de testversie de code terug, anders niets */
-  async function stuur(mail){
-    const t = await robot();
+  async function stuur(mail, knop){
+    const t = await robot(knop);
     if (test) return online.rpc("test_code_stuur", { p_mail: mail });
     await auth("otp", Object.assign({ email: mail, create_user: true }, t ? { gotrue_meta_security: { captcha_token: t } } : {}));
     return null;
@@ -127,7 +129,7 @@ const Inlog = (() => {
   /* ---------- het blad: adres, code, klaar ---------- */
   const kop = (titel, caps) => Apparaat.kop(titel, caps || "Inloggen"), toon = html => Apparaat.toon(html), sluit = () => Apparaat.sluit();
   const BEWAAR = "Je laatste spellen konden nog niet worden opgeslagen. Controleer je internet en probeer het zo opnieuw; er is niets veranderd.";
-  const fout = (e, wat) => e && e.message === "bewaar" ? BEWAAR : e && e.uitleg ? e.uitleg : e && e.offline ? "Daar is internet voor nodig." : e && e.status === 429 ? "Er zijn net te veel codes gevraagd. Wacht een paar minuten en probeer het opnieuw."
+  const fout = (e, wat) => e && e.message === "bewaar" ? BEWAAR : e && e.uitleg ? e.uitleg : e && e.offline ? "Daar is internet voor nodig." : e && (e.robot || e.status === 400 && /captcha/i.test(e.message)) ? "We konden niet nagaan of je een mens bent. Probeer het opnieuw. Lukt het weer niet, zet dan je adblocker of VPN even uit." : e && e.status === 429 ? "Er zijn net te veel codes gevraagd. Wacht een paar minuten en probeer het opnieuw."
     : e && e.status === 404 ? "Dat kan nu nog niet. Probeer het later opnieuw." : wat;
   const GELDIG = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
   let bewijs = null;                                     // { pas, tot }: net gecontroleerd, maar er was nog geen account

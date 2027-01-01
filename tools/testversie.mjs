@@ -27,6 +27,8 @@ for (const f of APP_BESTANDEN) fs.cpSync(path.join(ROOT, f), uit(f), { recursive
 const STAMP = fs.readFileSync(uit("sw.js"), "utf8").match(/"vestigia-(\d+)"/)[1];
 fs.writeFileSync(uit("config.js"), `/* TESTVERSIE: praat met de testdatabase, niet met de echte. */
 window.VESTIGIA_CONFIG = { supabaseUrl: "${ADRES}", supabaseKey: "${SLEUTEL}", test: true, inloggen: true, organisatie: true,
+  /* robotcontrole met de openbare testsleutels van Cloudflare: gaat vanzelf goed, tenzij je in het testmenu iets anders koos. Komt er geen mail, dan keurt ook niemand het bewijs */
+  captcha: { klik: "3x00000000000000000000FF", fout: "2x00000000000000000000AB" }[localStorage.getItem("vestigia:robotProef")] || "1x00000000000000000000AA",
   /* rij 188: dezelfde testversie staat op twee adressen, zodat het verhuizen echt te proberen is (zie testversie.yml) */
   verhuizing: { stand: "balk", oud: ["oud.vestigia-test.pages.dev"], terug: "https://oud.vestigia-test.pages.dev/", nieuw: "https://vestigia-test.pages.dev/" } };
 `);

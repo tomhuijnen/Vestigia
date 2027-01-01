@@ -3873,6 +3873,21 @@ const TESTS = [
       t.klopt(/uitnodiging=VLEERMU2ZN/.test(decodeURIComponent(await t.app(() => $("ndWa").href))), "de link mist"); await t.klik("#lpX");
       t.klopt(/s•••@voorbeek\.nl/.test(await t.page.innerText("#orgBody")), "je eigen werkmail staat er niet"); await t.klik("#orgWeg"); await t.zie("#ndWel"); await t.beeld("weg");
   } },
+  /* rij 317: ook de code voor je werkmail gaat pas weg na de robotcontrole */
+  { naam: "uitnodigen-robotcontrole", op: ["telefoon"], speler: false, stappen: async t => {
+      const otp = [], H = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+      await t.page.route(/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: 'window.VESTIGIA_CONFIG = { supabaseUrl: "https://proef.supabase.co", supabaseKey: "sb_publishable_x", inloggen: true, organisatie: true, captcha: "proef" };' }));
+      await t.page.route(/challenges\.cloudflare\.com/, r => r.fulfill({ contentType: "text/javascript", body: 'window.turnstile = { remove(){}, render(el, o){ window.__plek = !!el.closest(".nodig"); setTimeout(() => o.callback("bewijs"), 30); return "w"; } };' }));
+      await t.page.route(/proef\.supabase\.co/, r => { const f = r.request().url().split("/").pop(), a = r.request().postDataJSON() || {}, geef = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: H, body: JSON.stringify(d) });
+        if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: H });
+        if (f === "otp"){ otp.push(a); return geef({}); }
+        if (f === "organisatie_uitnodiging") return geef({ ok: true, soort: "collega", van: "Merel", naam: "Bureau Proef", ranglijst: true });
+        if (f === "register_player2") return geef({ ok: true, id: "11111111-1111-4111-8111-111111111111", name: a.p_name });
+        return geef({ message: "bestaat niet" }, 404); });
+      await t.page.goto(t.page.url().split("?")[0] + "?uitnodiging=abcde-fghjk"); await t.page.waitForSelector("#ndNaam", { timeout: 20000 });
+      await t.page.fill("#ndNaam", "Nieuweling"); await t.klik("#ndMee"); await t.zie("#ndMail"); await t.page.fill("#ndMail", "jan@bureau.nl"); await t.klik("#ndStuur"); await t.zie("#ndCijfers", "het codescherm");
+      t.klopt(otp.length === 1 && otp[0].gotrue_meta_security.captcha_token === "bewijs" && await t.app(() => window.__plek), "code voor de werkmail zonder robotcontrole");
+  } },
   { naam: "uitnodigen-met-server", kern: true, op: ["telefoon"], speler: false, stappen: async t => {
       const log = [], org = { naam: "Bureau Proef", stand: "standaard", schakelaars: { ranglijst: true, duels: true }, rechten: [], openbaar: { aan: false, mag: false } }; let bij = null;
       await t.page.route(/config\.js/, r => r.fulfill({ contentType: "text/javascript", body: 'window.VESTIGIA_CONFIG = { supabaseUrl: "https://proef.supabase.co", supabaseKey: "sb_publishable_x", inloggen: true, organisatie: true };' }));
