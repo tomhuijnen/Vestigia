@@ -664,7 +664,7 @@ function renderResult(){
       : ontdek ? (S.mode === "daily" ? "" : ontdekPlaat(t)) : `<p class="dexnote">${won ? `Plaat <b>nº ${dexNo(t.id)}</b> staat nu in je ${NAAM.vestiarium}.` : `Genoteerd als waargenomen in je ${NAAM.vestiarium} (nº ${dexNo(t.id)}).`} <button class="linklike" id="toDex">Open het ${NAAM.vestiarium}</button></p>`}
     ${won && !ontdek && !(S.mode === "duel" && Duel.demo) && typeof Meester !== "undefined" ? Meester.uitslagBlok(t.id, vers) : ""}
     ${S.mode === "duel" ? "" : `<section class="xpblok" id="xpBlok" aria-label="Ervaringspunten" hidden></section>`}`;
-  if (typeof Vesti !== "undefined") Vesti.uitslag(card, won);   // update 81: juicht bij goed, teleurgesteld bij niet gedetermineerd
+  if (typeof Vesti !== "undefined" && S.mode !== "free") Vesti.uitslag(card, won);   // update 81: juicht bij goed, teleurgesteld bij niet gedetermineerd; niet bij oefenen
 
   /* onderlaag: tabbladen */
   const vw = S.mode === "daily" ? veldweek(S.caseNo - 1) : null;

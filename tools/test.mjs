@@ -133,6 +133,17 @@ function maakHulp(page, info){
   return t;
 }
 
+/* Vesti staat op de uitslag, in de goede houding, zichtbaar en binnen de kaart */
+async function vestiOpUitslag(t, pose){
+  await t.zie(`#resultCard .vu-vesti.vu-${pose} svg`, `Vesti (${pose}) op de uitslag`);
+  const m = await t.app(() => { const k = $("resultCard").getBoundingClientRect(), v = document.querySelector("#resultCard .vu-vesti").getBoundingClientRect();
+    return { binnen: v.left >= k.left && v.right <= k.right + 1 && v.top >= k.top && v.bottom <= k.bottom, breed: v.width, vanaf: v.top - k.top,
+      over: document.documentElement.scrollWidth - innerWidth, n: document.querySelectorAll("#resultCard .vu-vesti").length }; });
+  t.klopt(m.binnen && m.breed >= 80 && m.n === 1, `Vesti staat niet goed in de uitslagkaart: ${JSON.stringify(m)}`);
+  t.klopt(m.vanaf < 400, `Vesti staat te laag om bij de uitslag te zien (${Math.round(m.vanaf)} px onder de bovenrand)`);
+  t.klopt(m.over <= 0, `de pagina is ${m.over} px te breed`);
+}
+
 /* ---------- één test op één apparaat in één thema ---------- */
 async function draai(browser, base, test, apparaat, thema){
   const ctx = await browser.newContext(Object.assign({ colorScheme: thema === "donker" ? "dark" : "light", locale: "nl-NL",
@@ -1585,6 +1596,30 @@ const TESTS = [
       s = await t.stand(); t.klopt(s.status === "won", "de duelcasus is niet goedgerekend");
       await t.zie("#resultWrap", "de uitslag van de duelcasus");
       await t.beeld("duelcasus");
+  } },
+
+  /* Vesti op de uitslag: juicht bij goed, teleurgesteld bij niet gedetermineerd, ook in het duel; niet bij de oefencasus */
+  ...[["goed", "juicht"], ["fout", "teleurgesteld"]].map(([hoe, pose]) => ({ naam: "vesti-uitslag-" + hoe, url: "?vesti=demo", thema: ["licht", "donker"], stappen: async t => {
+      if (hoe === "goed") await t.gok(await t.doel());
+      else for (let i = 0; i < 5; i++) await t.gok(await t.fout(i));
+      await t.wacht(hoe === "goed" ? 4500 : 5000); await t.sluitPopups();
+      await vestiOpUitslag(t, pose);
+      await t.beeld("uitslag");
+  } })),
+  { naam: "vesti-uitslag-duel", url: "?duel=demo&vesti=demo", stappen: async t => {
+      await t.zie("#duelPop", "de pop-up met de uitdaging");
+      await t.page.locator("#duelPop button", { hasText: /Speel nu/i }).first().click(); await t.wacht(600); await t.sluitPopups();
+      await t.gok(await t.doel()); await t.wacht(1500); await t.sluitPopups();
+      await vestiOpUitslag(t, "juicht");
+      await t.beeld("uitslag");
+  } },
+  { naam: "vesti-uitslag-niet-bij-oefenen", url: "?vesti=demo", stappen: async t => {
+      await t.speelkring("oefen"); await t.sluitPopups();
+      await t.app(() => { S = newGame("free", false, "das", 0, 0); render(); });
+      await t.gok(await t.doel()); await t.wacht(1500); await t.sluitPopups();
+      await t.zie("#resultWrap", "de uitslag van de oefencasus");
+      await t.nietZie("#resultCard .vesti-plek", "Vesti bij de oefencasus");
+      await t.beeld("uitslag");
   } },
 
   /* update 29: Vestigia Wrapped 2026. Het voorbeeld gebruikt vaste gegevens (demoData in js/wrapped.js), dus geen database. */

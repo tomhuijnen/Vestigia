@@ -2641,12 +2641,11 @@ html.donker .vesti-wolk{background:#f3eee2; color:#1d2620}
 /* welkom: groot boven de titel */
 .wk-vesti{display:block; width:176px; margin:-6px auto 0}
 /* uitslag: rechts naast ‘Toelichting’ en ‘Nieuwe casus’, voeten op de lijn van de onderste knop */
-.vesti-uitslag{display:flex; align-items:flex-end; gap:8px}
-.vesti-uitslag .vu-links{flex:1; min-width:0; display:grid; gap:10px; justify-items:start}
-.vesti-uitslag .vu-links > *{margin:0}
-.vesti-uitslag .vu-links > .toelbox{justify-self:stretch}
-.vesti-uitslag .vu-vesti{width:96px; flex:none; margin:-14px -6px -4px 0}
-@media (min-width:900px){ .vesti-uitslag .vu-vesti{width:150px; margin:-118px 10px -6px 0} }
+.vesti-uitslag{display:flex; align-items:flex-start; gap:8px}
+.vesti-uitslag .vu-links{flex:1; min-width:0; display:grid; gap:10px}
+.vesti-uitslag .vu-vesti{width:92px; flex:none; margin:-8px -4px -4px 0}
+/* laptop: rechts naast de naam, zodat er geen gat onder de naam valt */
+@media (min-width:900px){ .vesti-uitslag .vu-vesti{width:128px; margin:-82px 8px -6px 0} .account:has(> .vesti-uitslag) h3{padding-right:144px} }
 /* prestatie of mijlpaal: links van de medaille, voeten op de hoogte van de onderkant van de medaille */
 .belbadge.met-vesti{position:relative}
 .belbadge .vb-vesti{position:absolute; width:92px; right:calc(100% + 12px); bottom:2px}

@@ -143,19 +143,17 @@ const Vesti = (() => {
     if (laptop()) bij(sheet, w, { opzij: true, achter: pop });
     else bij(sheet, w, { breed: 112, rechts: 30 });
   }
-  /* Uitslag van een casus: naast ‘Toelichting’ en ‘Nieuwe casus’, in de lege ruimte rechts */
+  /* Uitslag van een casus: direct onder de soortnaam, naast de score (update 322), zodat je hem ziet zodra de uitslag in
+     beeld schuift. De naam zelf houdt de volle breedte. js/spel.js roept dit niet aan bij de oefencasus. */
   function uitslag(card, won){
     if (!aan() || !card) return;
-    const t = card.querySelector(".toelrij"), n = card.querySelector(".oefenverder");
-    const eerste = t || n; if (!eerste) return;
+    const naam = card.querySelector("h3"); if (!naam) return;
     const rij = document.createElement("div"); rij.className = "vesti-uitslag";
     const links = document.createElement("div"); links.className = "vu-links";
-    eerste.parentElement.insertBefore(rij, eerste);
-    rij.appendChild(links);
-    if (t) links.appendChild(t);
-    const box = card.querySelector("#toelBox"); if (box && t) links.appendChild(box);
-    if (n) links.appendChild(n);
-    rij.appendChild(heel(won ? "juicht" : "teleurgesteld", "vu-vesti"));
+    while (naam.nextElementSibling && naam.nextElementSibling.matches(".jammer, .eikelline, p:not([class])")) links.appendChild(naam.nextElementSibling);
+    const pose = won ? "juicht" : "teleurgesteld";
+    rij.append(links, heel(pose, "vu-vesti vu-" + pose));
+    naam.after(rij);
   }
   /* Prestatie of mijlpaal: links van de medaille */
   function prestatie(body){
