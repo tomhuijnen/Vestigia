@@ -71,7 +71,6 @@ const Uiterlijk = (() => {
   platen.onclick = () => { try { showDex(); } catch(e){} };
   $("eikelBtn").after(platen);
   const OOG = `<svg class="nw-oog" aria-hidden="true" viewBox="0 0 22 22" width="11" height="11" fill="currentColor"><ellipse cx="11" cy="14" rx="4.2" ry="3.6"/><ellipse cx="5.5" cy="8.6" rx="1.7" ry="2.2"/><ellipse cx="9" cy="5.6" rx="1.7" ry="2.3"/><ellipse cx="13" cy="5.6" rx="1.7" ry="2.3"/><ellipse cx="16.5" cy="8.6" rx="1.7" ry="2.2"/></svg>`;
-  const STER = `<svg class="nw-oog" viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 3.5l2.3 4.9 5.2.6-3.9 3.6 1.1 5.2L12 15.2l-4.7 2.6 1.1-5.2L4.5 9l5.2-.6z"/></svg>`;
   function tekenPlaten(){
     try {
       const dex = store.get().dex || {};
@@ -80,12 +79,12 @@ const Uiterlijk = (() => {
       platen.style.setProperty("--nw-pct", Math.round(100 * n / Math.max(1, tot)));
       platen.innerHTML = `<span class="nw-ring" aria-hidden="true">${OOG}</span><b>${n}<span class="nw-tot">/${tot}</span></b>`;
       kleurRing();
-      /* rij 222: alles gedetermineerd, dan telt dit knopje je randen. Komen er soorten bij, dan telt het eerst weer de platen. */
+      /* rij 222: alles gedetermineerd, dan telt dit knopje je randen, met het pootje in de randkleur (een ster hoort bij medaillesoorten). Komen er soorten bij, dan telt het eerst weer de platen. */
       const m = n === tot && typeof Meester !== "undefined" ? Meester.doel() : null;
       platen.classList.toggle("rand", !!m);
       if (m){
         platen.style.setProperty("--nw-pct", Math.round(100 * m.aantal / m.van)); platen.style.setProperty("--nw-rand", `var(--m-${m.n})`);
-        platen.innerHTML = `<span class="nw-ring" aria-hidden="true">${STER}</span><b>${m.aantal}<span class="nw-tot">/${tot}</span></b>`;
+        platen.innerHTML = `<span class="nw-ring" aria-hidden="true">${OOG}</span><b>${m.aantal}<span class="nw-tot">/${tot}</span></b>`;
         const tekst = `Alle ${tot} platen gedetermineerd. ${m.aantal} van ${tot} met minstens ${m.naam}`.replace("minstens goud", "goud");
         platen.setAttribute("aria-label", `${tekst}. Naar het ${NAAM.vestiarium}`); platen.title = tekst;
         return;

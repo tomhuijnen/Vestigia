@@ -3317,6 +3317,7 @@ const TESTS = [
       await t.klik('#dexWeerg [data-rand="g"]'); t.klopt((await tel()).length === totaal, "nog een tik zet het filter niet uit");
       const kop = await t.app(() => { renderTiles(); return { rand: $("nwPlaten").classList.contains("rand"), l: $("nwPlaten").getAttribute("aria-label"), d: Meester.doel() }; });
       t.klopt(kop.rand && kop.d.n === "b" && kop.l.includes(`${kop.d.aantal} van ${kop.d.van} met minstens brons`), "de teller in de kop toont de randen niet: " + kop.l);
+      t.klopt(await t.app(() => $("nwPlaten").querySelectorAll(".nw-oog ellipse").length === 5 && !$("nwPlaten").querySelector(".nw-oog path")), "de randenteller hoort het pootje te tonen; de ster hoort bij medaillesoorten");
       const weer = await t.app(() => { const st = store.get(); delete st.dex[DEX[0].id]; store.set(st); renderTiles(); return $("nwPlaten").classList.contains("rand"); });
       t.klopt(!weer, "met een ontbrekende plaat hoort de gewone teller terug te komen");
   } },
