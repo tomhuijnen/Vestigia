@@ -178,6 +178,7 @@ const League = (() => {
           : `<p>De speler die je uitnodigt, krijgt een link met jouw naam erin. Kiest die speler een spelersnaam en determineert hij of zij een eerste casus, dan krijg jij 10 eikels. Speelt die speler daarna op drie verschillende dagen de dagcasus, dan komen er nog 10 bij.</p>`)
         : `<p>De speler die je uitnodigt, krijgt een link naar Vestigia. Kies eerst zelf een spelersnaam, dan staat jouw naam in de link en tellen de uitnodigingen voor jou.</p>`}
       ${cached().length ? `<p class="fine">Wil je iemand in een league? Deel dan de uitnodiging bij die league, onder Leagues in het menu.</p>` : ""}
+      <div class="lpqr">${Apparaat.qr(uitnodiging(null).url, "QR-code met je uitnodigingslink")}<p><b>Zit je naast elkaar?</b>Laat de ander deze code scannen met de camera van de telefoon.</p></div>
       <div class="actions"><a class="btn wa" id="lpWa" href="${esc(waUitnodiging(uitnodiging(null)))}" target="_blank" rel="noopener">${WA_IC}WhatsApp</a><button class="btn line" id="lpDeel">${deelAnders()}</button>${me ? "" : `<button class="btn line" id="lpNaam">Kies een spelersnaam</button>`}<span class="msg" id="lpMsg"></span></div>`;
     box.hidden = false; $("lpWa").focus();
     $("lpX").onclick = () => { box.hidden = true; };

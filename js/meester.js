@@ -62,7 +62,7 @@ const Meester = (() => {
     const a = acc(); if (!a) return null;
     try {
       const r = await online.rpc("meesterschap", { p_id: a.id, p_key: a.key });
-      if (r && typeof r === "object"){ zet(K.cache, r); verversDex(); }
+      if (r && typeof r === "object"){ zet(K.cache, r); verversDex(); if (typeof renderTiles === "function") renderTiles(); }
       return r;
     } catch(e){ return null; }                      // 077 nog niet gedraaid, of geen internet
   }
@@ -78,6 +78,23 @@ const Meester = (() => {
     const t = { b: 0, z: 0, g: 0 };
     for (const s of lijst){ const n = niveau(dagen(s.id)); if (n) t[n]++; }
     return t;
+  }
+  /* rij 221: de rand van een plaat als filter; null = meesterschap telt hier (nog) niet */
+  const RANDNAAM = { 0: "nog geen rand", b: "brons", z: "zilver", g: "goud" };
+  function rand(t){
+    const e = (store.get().dex || {})[t.id];
+    return open(t.g) && e && e.w > 0 ? niveau(dagen(t.id)) || "0" : null;
+  }
+  /* de knoppen in het filterpaneel van het Vestiarium; leeg zolang meesterschap voor geen enkele groep open is */
+  function randKnoppen(){
+    if (!openGroepen().length){ dexRand = ""; return ""; }
+    const n = { 0: 0, b: 0, z: 0, g: 0 }; for (const t of DEX){ const r = dexFilter === "ALL" || t.g === dexFilter ? rand(t) : null; if (r) n[r]++; }
+    return `<div class="randfilter" role="group" aria-label="Filter op rand">${["0", "b", "z", "g"].map(r => `<button type="button" data-rand="${r}" aria-pressed="${dexRand === r}">${r === "0" ? `<span class="mzegel mz-leeg" aria-hidden="true"></span>Geen rand` : zegel(r) + NIV[r][0].toUpperCase() + NIV[r].slice(1)} <b>${n[r]}</b></button>`).join("")}</div>`;
+  }
+  /* rij 222: bij een vol Vestiarium telt de kop je randen: eerst alle platen minstens brons, dan zilver, dan goud */
+  function doel(){
+    const t = tellers(DEX), met = { b: t.b + t.z + t.g, z: t.z + t.g, g: t.g }, n = ["b", "z", "g"].find(k => met[k] < DEX.length) || "g";
+    return { n, naam: NIV[n], aantal: met[n], van: DEX.length };
   }
   function versier(){
     const grid = $("dexGrid"); if (!grid) return;
@@ -361,5 +378,5 @@ const Meester = (() => {
   /* na elk spel de stand van de server ophalen (duels en andere apparaten tellen mee) */
   function naSpel(){ setTimeout(() => haal(), 2500); }
 
-  return { stand, zegel, dagen, niveau, open, vol, haal, naSpel, naTrofeeen, laag2, groepMoment, versier, uitslagBlok };
+  return { stand, zegel, dagen, niveau, open, vol, haal, naSpel, naTrofeeen, laag2, groepMoment, versier, uitslagBlok, rand, RANDNAAM, randKnoppen, doel };
 })();

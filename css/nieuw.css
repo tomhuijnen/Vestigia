@@ -201,6 +201,9 @@ html.nieuw.donker .nw-ring{filter:brightness(1.5) saturate(1.1)}
 @media (prefers-reduced-motion:reduce){ html.nieuw .nw-ring{--nw-kl:var(--green) !important} }
 html.nieuw .nw-ring::before{content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(var(--nw-kl) calc(var(--nw-pct, 0) * 1%), var(--none) 0); -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px)); mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px))}
 html.nieuw .nw-oog{position:relative}
+/* rij 222: vol Vestiarium, dan de kleur van de rand waar je naartoe werkt */
+html.nieuw .nw-platen.rand .nw-ring{--nw-kl:var(--nw-rand) !important}
+html.nieuw.donker .nw-platen.rand .nw-ring{filter:none}
 html.nieuw .nw-reeks.uit .vlam{filter:grayscale(1); opacity:.5}
 /* rij 130: je reeks groeit. Het vlammetje vlamt op, drie vonkjes stijgen op en het nieuwe getal springt erin */
 html.nieuw .nw-reeks{position:relative}

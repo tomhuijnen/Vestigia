@@ -116,6 +116,7 @@ html.donker .intro h2{color:#eadcbc} html.donker .intro p{color:#a8977a}
   display:flex; align-items:center; justify-content:center; font-family:var(--oudsc); font-size:.94rem; letter-spacing:.06em; opacity:.88; text-shadow:0 1px 0 rgba(0,0,0,.55)}
 .rug .titel::before{content:""; position:absolute; inset:-4px 3px; background:rgba(0,0,0,.18); border-radius:2px; z-index:-1}
 .rug svg{position:absolute; left:50%; bottom:4px; transform:translateX(-50%); width:16px; height:14px; fill:var(--goud); opacity:.75}
+.rug svg.dier{width:19px; height:19px; bottom:2px; color:var(--goud2); --av-bg:var(--k2); opacity:.9}
 .rug.gekozen{transform:translateY(-40px) rotate(0) scale(1.04); filter:brightness(1.15); z-index:3}
 .liggend{align-self:flex-end; display:flex; flex-direction:column; gap:1px; margin:0 6px}
 .liggend i{display:block; height:14px; border-radius:2px; background:var(--leer), linear-gradient(90deg,#2f3c2a,#4c5c3e); box-shadow:0 1px 0 rgba(0,0,0,.4), inset 0 0 0 1px rgba(0,0,0,.25)}
@@ -237,6 +238,8 @@ html.donker .leaf .vlak::after{content:""; position:absolute; inset:0; backgroun
 .omslag .voor h3{font-family:var(--oudsc); font-weight:400; font-size:2rem; margin:0 0 4px; letter-spacing:.05em; opacity:.88}
 .omslag .voor p{font-family:var(--oud); font-style:italic; margin:0; opacity:.82}
 .omslag .voor svg{width:56px; height:50px; fill:var(--goud); margin:16px 0; opacity:.8}
+.omslag .voor h3{max-width:calc(100% - 64px); line-height:1.1}   /* ‘Overige ongewervelden’ liep op de telefoon door de lijst */
+.omslag .voor svg.dier{width:min(150px,40%); height:auto; color:var(--goud2); --av-bg:var(--k2); opacity:.9}
 .omslag .achter{transform:rotateY(180deg)}
 /* 7 december (Tom: ‘er verschijnt ineens tekst op de linkerbladzijde net nadat de omslag-animatie klaar is’, daarna:
    ‘pak dat laatste verspringen er bij’): de binnenkant van de kaft was alleen marmer over de hele kaft. Zodra de kaft
@@ -479,7 +482,7 @@ html.donker .kamer{background:#120b06}
 {
 const W = window.parent && window.parent !== window ? window.parent : window;
 /* de gegevens staan als const in de app (geen window-eigenschap); W.Function leest ze uit de globale scope van de app */
-const G = (() => { try { return W.Function("return { SPECIES, LABELS, GROUPS, BIEB_DELEN, BIEB_NIET, BIEB_TEKST, BIEB_STATUS, fotoLink: typeof fotoLink === 'undefined' ? null : fotoLink, Bibliotheek: typeof Bibliotheek === 'undefined' ? null : Bibliotheek }")(); } catch(e){ return {}; } })();
+const G = (() => { try { return W.Function("return { SPECIES, LABELS, GROUPS, BIEB_DELEN, BIEB_NIET, BIEB_TEKST, BIEB_STATUS, AVATARS: typeof AVATARS === 'undefined' ? null : AVATARS, TITEL_DIER: typeof TITEL_DIER === 'undefined' ? null : TITEL_DIER, fotoLink: typeof fotoLink === 'undefined' ? null : fotoLink, Bibliotheek: typeof Bibliotheek === 'undefined' ? null : Bibliotheek }")(); } catch(e){ return {}; } })();
 const SPECIES = G.SPECIES || [], BIEB_DELEN = G.BIEB_DELEN || [], BIEB_NIET = G.BIEB_NIET || [], BIEB_TEKST = G.BIEB_TEKST || {}, BIEB_STATUS = G.BIEB_STATUS || {};
 const LBL = (G.LABELS && G.LABELS.r) || {}, GROUPS = G.GROUPS || {};
 const B = G.Bibliotheek && G.Bibliotheek.brug ? G.Bibliotheek.brug : {
@@ -510,6 +513,24 @@ const ICON = {
   kikker:'<ellipse cx="12" cy="13" rx="8" ry="6"/><circle cx="7" cy="6" r="3"/><circle cx="17" cy="6" r="3"/>'
 };
 
+/* rij 168: op elk boek het dier van de titel in het Vestiarium (TITEL_DIER), in goud op het leer. Het negende boek heeft geen titel
+   en krijgt een eigen rivierkreeft. Zonder app (?demo) blijven de eenvoudige tekens staan. */
+const RIVIERKREEFT = `<path d="M44 30C38 20 28 12 14 9M56 30C62 20 72 12 86 9M47 27C45 20 41 15 36 11M53 27C55 20 59 15 64 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M40 41C33 41 27 39 24 34M60 41C67 41 73 39 76 34" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round"/>
+<path fill="currentColor" d="M26 37C18 36 12 30 13 21C13 17 15 14 18 12C18 17 19 21 22 24C22 20 23 17 26 15C30 20 32 31 26 37ZM74 37C82 36 88 30 87 21C87 17 85 14 82 12C82 17 81 21 78 24C78 20 77 17 74 15C70 20 68 31 74 37Z"/>
+<path d="M40 46L27 45L19 51M40 50L26 52L19 60M41 54L29 59L24 68M60 46L73 45L81 51M60 50L74 52L81 60M59 54L71 59L76 68" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path fill="currentColor" d="M50 23C53 28 60 31 61 39C62 47 60 54 57 57H43C40 54 38 47 39 39C40 31 47 28 50 23Z"/>
+<path d="M42 45C46 49 54 49 58 45M50 49V57" fill="none" stroke="#1f3428" stroke-width="1.5" stroke-linecap="round"/><circle cx="45" cy="34" r="1.9" fill="#1f3428"/><circle cx="55" cy="34" r="1.9" fill="#1f3428"/>
+<path fill="currentColor" d="M42 58.5H58L57.400 63.500H42.600ZM42.800 65H57.200L56.600 70H43.400ZM43.600 71.500H56.400L55.800 76.500H44.200ZM44.400 78H55.600L55 82.500H45Z"/>
+<path fill="currentColor" d="M46.500 84H53.500L54.500 95C52 97 48 97 45.500 95ZM44.500 84C38 84 32 87 30 92C34 96 40 96 43.800 94ZM55.500 84C62 84 68 87 70 92C66 96 60 96 56.200 94Z"/>`;
+function boekTekening(d){
+  const dier = G.TITEL_DIER && G.TITEL_DIER[d.g], t = d.g === "O" ? RIVIERKREEFT : dier && G.AVATARS && G.AVATARS[dier];
+  return t ? `<svg class="dier" viewBox="0 0 100 100" aria-hidden="true">${t.replaceAll("{id}", "bk" + d.g).replaceAll("#a4c1a6", "currentColor")   /* adder: ook goud */
+    .replaceAll('fill="#1f3428" fill-opacity=".86"', 'fill="currentColor" fill-opacity=".5"')   /* vleugels van de bosbeekjuffer */
+    .replace(/stroke="#1f3428" stroke-width="(2\.6|1\.8)"/g, (m, b) => d.g === "K" ? `stroke="currentColor" stroke-width="${b}"` : m)   /* poten van het vliegend hert */
+    .replaceAll("#1f3428", "var(--k2)")}</svg>` : `<svg viewBox="0 0 24 22">${ICON[d.i]}</svg>`;
+}
+
 /* per boek: de soorten uit het spel (met plaatnummer) en de soorten die er niet in zitten */
 const IN_SPEL = SPECIES.filter(s => s.no);
 const DELEN = BIEB_DELEN.map(d => Object.assign({}, d, {
@@ -526,7 +547,7 @@ DELEN.forEach((d,i) => {
   const b = document.createElement("button");
   b.className = "rug"; rugMaat(b, d, i); ruggen.push([b, d, i]);
   b.setAttribute("aria-label", `Deel ${d.rom}: ${d.t}`);
-  b.innerHTML = `<span class="band b1"></span><span class="band b2"></span><span class="deel">${d.rom}</span><span class="titel">${d.kort || d.t}</span><span class="band b4"></span><span class="band b3"></span><svg viewBox="0 0 24 22">${ICON[d.i]}</svg>`;
+  b.innerHTML = `<span class="band b1"></span><span class="band b2"></span><span class="deel">${d.rom}</span><span class="titel">${d.kort || d.t}</span><span class="band b4"></span><span class="band b3"></span>${boekTekening(d)}`;
   b.onclick = () => openBoek(d, b);
   plank.appendChild(b);
 });
@@ -1039,7 +1060,7 @@ const wacht = ms => new Promise(r => { const t = setTimeout(r, rustig ? 0 : ms);
 $("toneel").addEventListener("click", () => { if (opening){ if (sla) sla(); if (skip) skip(); } });
 function tip(aan){ $("tip").classList.toggle("weg", !aan); }
 function maakOmslag(d){
-  $("voor").innerHTML = `<div class="lijst"></div><p>Deel ${d.rom}</p><svg viewBox="0 0 24 22">${ICON[d.i]}</svg><h3>${esc(d.t)}</h3><p>van Nederland</p>`;
+  $("voor").innerHTML = `<div class="lijst"></div><p>Deel ${d.rom}</p>${boekTekening(d)}<h3>${esc(d.t)}</h3><p>van Nederland</p>`;
   const b = $("boek"); b.style.setProperty("--k", d.k); b.style.setProperty("--k2", d.k2);
 }
 /* bugjacht 6 december: wie tijdens het openen terugging naar de kast en een ander boek pakte, had twee openingen tegelijk

@@ -3188,6 +3188,52 @@ const TESTS = [
       const log = await t.app(() => store.get().log.filter(e => e.m === "daily").slice(-1)[0]);
       t.klopt(log && log.b === b, `opgegeven dagcasus hoort zijn eigen begin te houden (log ${log && log.b}, verwacht ${b})`);
   } },
+  /* rijen 129 en 301: bolletje per diergroep, ‘/’ naar het invulveld, en een melding bij een soort die niet meespeelt */
+  { naam: "zoeken-bolletje-toets-niet-in-spel", url: "?uiterlijk=nieuw", stappen: async t => {
+      const typ = v => t.app(v => { $("gInput").value = v; $("gInput").dispatchEvent(new Event("input")); return { tekst: $("gOpts").textContent, n: $("gOpts").querySelectorAll('[role="option"]').length, gekozen: $("gOpts").querySelectorAll('[aria-selected="true"]').length, dots: $("gOpts").querySelectorAll(".gdot").length }; }, v);
+      await t.page.waitForFunction(() => !Wachtrij.ietsOpen()); await t.app(() => document.activeElement.blur()); await t.page.keyboard.press("/");
+      t.klopt(await t.app(() => document.activeElement === $("gInput") && $("gInput").value === ""), "‘/’ springt niet naar het invulveld: " + await t.app(() => JSON.stringify([VIEW, document.activeElement.id, $("gInput").value, Wachtrij.ietsOpen(), [...document.querySelectorAll(".overlay")].filter(e => !e.hidden).map(e => e.id)])));
+      await t.page.keyboard.type("a/b"); t.klopt(await t.app(() => $("gInput").value) === "a/b", "een ‘/’ in het veld zelf valt weg");
+      const uil = await typ("uil"); t.klopt(uil.n > 3 && uil.dots === uil.n, "niet elke soort heeft een bolletje");
+      for (const [v, zin] of [["ringmus", "De ringmus zit niet in het spel."], ["bosvleer", "De bosvleermuis zit niet in het spel."], ["holenduif", "De holenduif zit niet in het spel."], ["Paapje", "Het paapje zit niet in het spel."], ["Brandts vleermuis", "Brandts vleermuis zit niet in het spel."]]){
+        const r = await typ(v); t.klopt(r.tekst.includes(zin), `‘${v}’ geeft ‘${r.tekst.slice(0, 80)}’`); t.klopt(r.gekozen === 0, `bij ‘${v}’ staat er een andere soort geselecteerd`);
+      }
+      t.klopt((await typ("xqzwkj")).tekst === "Geen soort gevonden", "onzin hoort ‘Geen soort gevonden’ te geven");
+      t.klopt(!(await typ("lynx")).tekst.includes("zit niet"), "een dwaalgast hoort een verrassing te blijven");
+      const mis = await t.app(() => KIESBAAR.filter(x => nietInSpel(norm(x.n), true).length).map(x => x.n)); t.klopt(!mis.length, "deze soorten zitten wel in het spel: " + mis);
+      const voor = await t.app(() => S.guesses.length); await typ("ringmus"); await t.app(() => $("gInput").focus()); await t.page.keyboard.press("Enter");
+      t.klopt(await t.app(() => $("msg").textContent === "De ringmus zit niet in het spel." && $("gInput").value === "ringmus") && await t.app(() => S.guesses.length) === voor, "Enter bij ‘ringmus’ kost een poging of zegt niets");
+  } },
+  { naam: "toets-streep-niet-bij-popup", op: ["laptop"], stappen: async t => {
+      await t.app(() => { $("menuHelp") ? 0 : 0; openHelp(); }); await t.page.keyboard.press("/");
+      t.klopt(await t.app(() => document.activeElement !== $("gInput")), "‘/’ springt achter een open venster naar het invulveld");
+  } },
+  { naam: "uitnodigen-qr", thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => { online.player = () => ({ id: "test", key: "x", name: "Merel & Co" }); League.openUitnodigen(); });
+      await t.zie("#leaguePop .apqr", "de QR-code"); t.klopt(await t.app(() => $("leaguePop").querySelector(".apqr").getBoundingClientRect().width >= 120), "de QR-code is te klein om te scannen");
+      t.klopt(await t.app(() => { const q = qrcode(0, "M"); q.addData(appLink({ van: "Merel & Co", league: null })); q.make(); return $("leaguePop").querySelector(".apqr").viewBox.baseVal.width === q.getModuleCount() + 4; }), "de QR-code bevat niet de uitnodigingslink");
+      await t.beeld("qr");
+  } },
+  /* rijen 221 en 222. In ?meester=demo heeft elke soort een vast aantal dagen; hier met een vol Vestiarium */
+  { naam: "vestiarium-filter-rand", url: "?uiterlijk=nieuw&meester=demo&stap=ja", thema: ["licht", "donker"], stappen: async t => {
+      await t.app(() => { const st = store.get(); st.dex = {}; DEX.forEach(x => st.dex[x.id] = { w: 1, seen: 1, ks: [0] }); store.set(st); showDex(); }); await t.wacht(500); await t.sluitPopups(); await t.klik("#nwFilter"); await t.wacht(200);
+      const tel = () => t.app(() => [...document.querySelectorAll("#dexGrid button.plate")].map(p => Meester.rand(BY_ID.get(p.dataset.n))));
+      const totaal = (await tel()).length; let som = 0;
+      for (const r of ["0", "b", "z", "g"]){
+        await t.klik(`#dexWeerg [data-rand="${r}"]`); const l = await tel(), n = await t.app(r => +$("dexWeerg").querySelector(`[data-rand="${r}"] b`).textContent, r);
+        t.klopt(l.length > 0 && l.length === n && l.every(x => x === r), `filter ${r}: ${l.length} platen, teller ${n}`); som += l.length;
+      }
+      await t.beeld("goud"); t.klopt(som === totaal, "de vier filters samen zijn niet alle platen");
+      await t.klik('#dexWeerg [data-rand="g"]'); t.klopt((await tel()).length === totaal, "nog een tik zet het filter niet uit");
+      const kop = await t.app(() => { renderTiles(); return { rand: $("nwPlaten").classList.contains("rand"), l: $("nwPlaten").getAttribute("aria-label"), d: Meester.doel() }; });
+      t.klopt(kop.rand && kop.d.n === "b" && kop.l.includes(`${kop.d.aantal} van ${kop.d.van} met minstens brons`), "de teller in de kop toont de randen niet: " + kop.l);
+      const weer = await t.app(() => { const st = store.get(); delete st.dex[DEX[0].id]; store.set(st); renderTiles(); return $("nwPlaten").classList.contains("rand"); });
+      t.klopt(!weer, "met een ontbrekende plaat hoort de gewone teller terug te komen");
+  } },
+  { naam: "bibliotheek-dier-op-boek", thema: ["licht"], stappen: async t => {
+      await t.app(() => Bibliotheek.open()); const f = t.page.frameLocator(".bieblaag iframe"); await f.locator(".rug").first().waitFor();
+      t.klopt(await f.locator(".rug svg.dier").count() === 9, "niet elk boek heeft een tekening"); await t.beeld("kast");
+  } },
 ];
 
 /* ---------- draaien ---------- */
