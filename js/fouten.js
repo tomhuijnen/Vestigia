@@ -2,7 +2,7 @@
    Gaat er bij een speler iets mis in de code (een fout of een afgewezen belofte), dan komt een korte regel in de tabel
    app_fouten, via de functie meld_fout (supabase-039). Zonder persoonsgegevens: geen spelers-id, naam, code of
    voortgang, alleen de foutmelding, waar in de code, de versie, het scherm en een grove apparaatsoort.
-   Hooguit 5 meldingen per sessie en elke fout maar één keer. Dit bestand staat bovenaan in index.html, zodat ook
+   Hooguit 5 meldingen per sessie en elke fout maar één keer (plus één bewaarde melding over een storing). Dit bestand staat bovenaan in index.html, zodat ook
    fouten tijdens het laden binnenkomen. Het versturen mag nooit zelf een fout of een melding in beeld geven. */
 "use strict";
 (function(){
@@ -42,7 +42,9 @@
       if (!tekst) return;
       bezig = true;
       let body = null; try { body = JSON.parse(tekst); } catch(e){}
-      if (!body || !body.p_bericht || (await post(body)).ok) localStorage.removeItem(WACHT);
+      const r = body && body.p_bericht ? await post(body) : null;
+      /* aangekomen, of blijvend geweigerd (4xx): weg ermee. Bij een storing (5xx) of drukte (429) blijft hij staan. */
+      if (!r || r.ok || (r.status >= 400 && r.status < 500 && r.status !== 429)) localStorage.removeItem(WACHT);
     } catch(e){}
     bezig = false;
   }
@@ -50,7 +52,9 @@
   function bewaar(bericht, plek){
     /* de server noteert wanneer de melding aankomt; daarom gaat de dag van de storing mee in ‘plek’ (dag/maand) */
     const nu = new Date(), dag = nu.getDate() + "/" + (nu.getMonth() + 1);
-    try { if (!localStorage.getItem(WACHT)) localStorage.setItem(WACHT, JSON.stringify(regel(bericht, `${plek} · ${dag}`, ""))); } catch(e){}
+    const body = regel(bericht, `${plek} · ${dag}`, "");
+    try { if (!localStorage.getItem(WACHT)) localStorage.setItem(WACHT, JSON.stringify(body)); }
+    catch(e){ post(body).catch(() => {}); return; }      // opslag vol of dicht: dan maar meteen proberen
     stuurBewaard();
   }
   function stuur(bericht, plek, stapel){

@@ -556,6 +556,7 @@ const online = (() => {
   }
   async function haalVoortgangNu(p){
     laatsteHaal = Date.now();
+    let stap = "player_name";
     try {
       /* koos je op een ander apparaat een naam voor dit gekoppelde account, dan speel je hier nu ook onder die naam */
       const naam = await rpc("player_name", { p_id: p.id, p_key: p.key });
@@ -565,13 +566,15 @@ const online = (() => {
         /* naam gewijzigd op een ander apparaat */
         setPlayer(Object.assign({}, player(), { name: naam })); renderRank(); renderMenu(); if (VIEW === "profiel") prof("naNaam");
       }
+      stap = "get_progress";
       const prog = await haalOp(p.id, p.key);
       if ((account() || {}).id !== p.id) return;
       if (prog) mergeProgressData(prog);
       if (prog){ naSamenvoegen(); syncSoon(); }
     } catch(e){
       /* rij 195: op een ander apparaat je account verwijderd? */
-      await zelfVerwijderd(e, p);
+      if (await zelfVerwijderd(e, p)) return;
+      meldStoring(stap, e);      // rij 334: ook wie alleen opent
     }
   }
   /* na samenvoegen: kop, menu en Vestiarium bijwerken; speelde je de dagcasus al op een ander apparaat,
