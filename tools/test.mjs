@@ -2647,6 +2647,21 @@ const TESTS = [
       await opnieuw(); await sync();
       t.klopt(await t.app(() => store.get().log.some(e => !e.up)), "na een leeg antwoord staat het spel als verstuurd");
       await heel("leeg antwoord");
+
+      /* alleen openen, niet spelen: ook dan één melding */
+      db.leeg = {}; db.stand = {}; await opnieuw(); await sync(); db.meld.length = 0;
+      db.stand = { get_progress: 500 }; await opnieuw();
+      t.klopt(db.meld.length === 1 && db.meld[0].p_bericht === "get_progress 500", "storing bij het openen niet één keer gemeld: " + JSON.stringify(db.meld.map(m => m.p_bericht)));
+
+      /* weigert de server de melding zelf (4xx), dan blijft de app hem niet eindeloos sturen */
+      db.stand = { save_progress: 500, meld_fout: 404 }; await opnieuw(); await sync();
+      t.klopt(!(await wacht()), "een geweigerde melding blijft staan");
+
+      /* volle opslag: dan gaat de melding meteen weg */
+      db.stand = {}; await opnieuw(); db.meld.length = 0; db.stand = { save_progress: 500 };
+      await t.app(() => { const echt = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if (k === "vestigia:foutwacht") throw new DOMException("vol", "QuotaExceededError"); return echt.call(this, k, v); }; });
+      await sync(); t.klopt(db.meld.length === 1, "bij volle opslag geen melding: " + db.meld.length);
+      await heel("volle opslag");
   } },
   { naam: "lange-spelersnaam-past", op: ["telefoon", "laptop"], kern: true, stappen: async t => {
       /* rij 310: 20 tekens zonder spatie, de langste die kan */
