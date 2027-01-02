@@ -4247,7 +4247,7 @@ const SPECIES = [
 { id:"wolf", no:132, g:"Z", n:"Wolf", s:"Canis lupus", r:"BAL", l:150, zz:"ZZ", twin:null,
   h:["BOS","HEI","HALF"], a:["NACHT","SCHEMER"], v:["GEW"], b:["HOL"], w:["ACT"],
   x:"vos",
-  t:"Vossenprenten zijn kleiner (ongeveer 5 cm lang) en lopen vaak in een licht zigzaggend spoor. Deze prenten zijn 8–10 cm lang en liggen in draf vrijwel op één rechte lijn.",
+  t:"Vossenprenten zijn veel kleiner (ongeveer 5 cm lang), maar liggen ook vrijwel op één lijn. Deze prenten zijn 8–10 cm lang, dus let vooral op de grootte.",
   cs:[
     { sl:{ i:4, t:"Een prent van zo'n 10 cm waarbij de twee middelste tenen ver naar voren staan. Hij loopt lange, kaarsrechte sporen." }, bron:"BIJ12, wolf in Nederland; Zodion, soortpagina wolf", wn:[
       "Noord-Veluwe, januari. Een dun laagje sneeuw.",
@@ -5949,6 +5949,7 @@ const SPECIES = [
    én zet in de database een rij in casus_versies (soort, casus_no, versie, vanaf) met het tijdstip waarop het live gaat.
    Zo weten we later welke tekst een speler zag. Gaat mee naar game_results.casus_versie (SQL 083). */
 const CASUS_VERSIE = {
+  "wolf#3": 2,         // aangepast 1 januari 2027, toelichting (SQL 131)
   "aardmuis#3": 4,     // aangepast 1 december (versie 2), 23 december (versie 3, SQL 111) en 27 december 2026 (versie 4)
   "zwarte-wouw#2": 3,  // aangepast 21 en 24 december 2026
   "zwarte-wouw#3": 2,  // aangepast 21 december 2026 (toelichting en weetje)
