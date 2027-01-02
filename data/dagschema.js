@@ -66,7 +66,7 @@ const DAGSCHEMA = [
   "ransuil#1"                       , //  61 · wo 6 jan 2027
   "gewone-baardvleermuis#4"         , //  62 · do 7 jan 2027
   "pimpelmees#1"                    , //  63 · vr 8 jan 2027
-  "vos#3"                           , //  64 · za 9 jan 2027
+  "vos#2"                           , //  64 · za 9 jan 2027
   "gewone-dwergvleermuis#4"         , //  65 · zo 10 jan 2027
   "zwarte-mees#2"                   , //  66 · ma 11 jan 2027
   "hermelijn#3"                     , //  67 · di 12 jan 2027
