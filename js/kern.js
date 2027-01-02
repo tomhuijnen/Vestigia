@@ -266,7 +266,7 @@ const STORE_KEY = "veldcasus:v1", STORE_V = 2;
    bewaren (een antwoord dat nog onderweg was, of het opslaan bij het sluiten), dus er komt ook niets terug. Bewust geen merkje
    voor de volgende keer laden: begon je intussen in een ander tabblad opnieuw, dan zou dat nieuwe account gewist worden. */
 function wisLokaal(houd, zet){
-  const VAN_ONS = /^(vestigia|veldcasus):/, BLIJFT = ["vestigia:thema", "vestigia:uiterlijk"].concat(houd || []);
+  const VAN_ONS = /^(vestigia|veldcasus):/, BLIJFT = ["vestigia:thema", "vestigia:uiterlijk", "vestigia:foutwacht"].concat(houd || []);
   for (const s of ["localStorage", "sessionStorage"]) try {
     const o = globalThis[s];
     for (const k of Object.keys(o)) if (VAN_ONS.test(k) && !BLIJFT.includes(k)) o.removeItem(k);

@@ -2143,6 +2143,86 @@ const TESTS = [
       db.weg = false; db.log.length = 0; await t.app(() => online.syncSoon()); await t.wacht(3000);
       t.klopt(db.prog && db.prog.dexId.das && db.log.indexOf("save_progress begin") > db.log.indexOf("submit_games"), "na de verbinding komt niet eerst het spel en dan de voortgang: " + db.log.join(", "));
   } },
+  /* rij 334: mislukt opslaan door een storing op de server, dan horen we dat later alsnog. Geen internet is geen melding. */
+  { naam: "storing-bij-opslaan-gemeld", kern: true, op: ["telefoon"], stappen: async t => {
+      const P = { id: "11111111-1111-4111-8111-111111111111", key: "a".repeat(64), name: "Speler A" };
+      const db = { stand: {}, leeg: {}, weg: false, meld: [], opgeslagen: 0 };
+      await t.page.route(/supabase\.co\/rest\/v1\/rpc\//, r => {
+        const kop = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" }, geef = (d, status = 200) => r.fulfill({ status, contentType: "application/json", headers: kop, body: JSON.stringify(d) });
+        if (r.request().method() === "OPTIONS") return geef({});
+        if (db.weg) return r.abort("internetdisconnected");
+        const fn = r.request().url().split("/rpc/")[1], a = r.request().postDataJSON() || {};
+        if (db.stand[fn]) return geef({ message: "Key (name)=(Speler A) storing" }, db.stand[fn]);
+        if (fn in db.leeg) return r.fulfill({ status: 200, contentType: "application/json", headers: kop, body: db.leeg[fn] });
+        if (fn === "meld_fout"){ db.meld.push(a); return r.fulfill({ status: 204, headers: kop }); }
+        if (fn === "get_progress") return geef({});
+        if (fn === "save_progress"){ db.opgeslagen++; return r.fulfill({ status: 204, headers: kop }); }
+        if (fn === "submit_games") return geef((a.p_games || []).length);
+        if (fn === "player_name") return geef(P.name);
+        return geef([]);
+      });
+      const wacht = () => t.app(() => localStorage.getItem("vestigia:foutwacht"));
+      const opnieuw = async () => { await t.page.reload({ waitUntil: "load" }); await t.wacht(1500); await t.sluitPopups(); };
+      const sync = async () => { await t.app(() => online.syncSoon()); await t.wacht(1800); };
+      await t.app(P => { localStorage.setItem("vestigia:player", JSON.stringify(P)); localStorage.setItem("vestigia:codeBewaard", "1");
+        const st = store.get(); st.dex = { das: { w: 1, seen: 1, ks: [0] } }; store.set(st); }, P);
+      await opnieuw();
+      const heel = async wanneer => t.klopt(await t.app(() => !!store.get().dex.das && !!online.player()), `${wanneer}: voortgang van dit toestel verdwenen`);
+
+      db.weg = true; await sync(); await sync();
+      t.klopt(!(await wacht()), "geen internet werd als storing bewaard");
+      db.weg = false; await sync(); t.klopt(!db.meld.length, "geen internet gaf een melding");
+
+      for (const [fn, status] of [["save_progress", 500], ["get_progress", 503], ["submit_games", 502]]){
+        await opnieuw(); db.meld.length = 0;
+        if (fn === "submit_games") await t.app(() => { const st = store.get(); st.log = (st.log || []).concat({ t: Date.now(), m: "free", d: null, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }); store.set(st); });
+        db.stand = { [fn]: status, meld_fout: 500 }; await sync(); await sync();
+        const bewaard = await wacht();
+        t.klopt(bewaard && bewaard.includes(`${fn} ${status}`), `${fn} ${status}: de melding is niet op het toestel bewaard (${bewaard})`);
+        await heel(`${fn} ${status}`);
+        await opnieuw(); t.klopt(!!(await wacht()), "de melding is weggegooid terwijl de storing nog duurt");
+        db.stand = {}; await opnieuw(); await sync();
+        t.klopt(db.meld.length === 1 && db.meld[0].p_bericht === `${fn} ${status}` && db.meld[0].p_plek === "syncNu · 20/1", `${fn} ${status}: niet precies één melding achteraf: ${JSON.stringify(db.meld.map(m => m.p_bericht))}`);
+        const alles = JSON.stringify(db.meld[0]);
+        t.klopt(![P.id, P.key, P.name, "das", "dex"].some(x => new RegExp(`\\b${x}\\b`).test(alles)), "er staan gegevens van de speler in de melding: " + alles);
+        t.klopt(!(await wacht()), "de verstuurde melding staat er nog");
+      }
+
+      /* alleen het opslaan stuk: de melding kan meteen weg, en maar één keer per sessie */
+      await opnieuw(); db.meld.length = 0; db.stand = { save_progress: 500 }; await sync(); await sync(); await sync();
+      t.klopt(db.meld.length === 1, "niet één keer per sessie: " + db.meld.length);
+
+      /* een leeg antwoord bij het ophalen: niet opslaan (dat kan de server overschrijven), wel melden */
+      db.stand = {}; await opnieuw(); db.meld.length = 0; db.leeg = { get_progress: "" }; db.opgeslagen = 0; await sync();
+      t.klopt(!db.opgeslagen, "na een leeg antwoord toch opgeslagen");
+      t.klopt(db.meld.length === 1 && db.meld[0].p_bericht === "get_progress leeg antwoord", "leeg antwoord niet gemeld: " + JSON.stringify(db.meld.map(m => m.p_bericht)));
+
+      /* een inlogpagina van openbare wifi is geen storing */
+      db.leeg = {}; await opnieuw(); db.meld.length = 0; db.leeg = { get_progress: "<html>Log in op de wifi</html>" }; db.opgeslagen = 0; await sync();
+      t.klopt(!db.opgeslagen && !db.meld.length && !(await wacht()), "een wifi-inlogpagina werd opgeslagen of gemeld");
+
+      /* een leeg antwoord bij de spellen: ze blijven klaarstaan */
+      db.leeg = { submit_games: "" };
+      await t.app(() => { const st = store.get(); st.log = (st.log || []).concat({ t: Date.now() + 5, m: "free", d: null, s: "das", k: 0, x: false, w: true, p: 1, c: 1 }); store.set(st); });
+      await opnieuw(); await sync();
+      t.klopt(await t.app(() => store.get().log.some(e => !e.up)), "na een leeg antwoord staat het spel als verstuurd");
+      await heel("leeg antwoord");
+
+      /* alleen openen, niet spelen: ook dan één melding */
+      db.leeg = {}; db.stand = {}; await opnieuw(); await sync(); db.meld.length = 0;
+      db.stand = { get_progress: 500 }; await opnieuw();
+      t.klopt(db.meld.length === 1 && db.meld[0].p_bericht === "get_progress 500", "storing bij het openen niet één keer gemeld: " + JSON.stringify(db.meld.map(m => m.p_bericht)));
+
+      /* weigert de server de melding zelf (4xx), dan blijft de app hem niet eindeloos sturen */
+      db.stand = { save_progress: 500, meld_fout: 404 }; await opnieuw(); await sync();
+      t.klopt(!(await wacht()), "een geweigerde melding blijft staan");
+
+      /* volle opslag: dan gaat de melding meteen weg */
+      db.stand = {}; await opnieuw(); db.meld.length = 0; db.stand = { save_progress: 500 };
+      await t.app(() => { const echt = Storage.prototype.setItem; Storage.prototype.setItem = function(k, v){ if (k === "vestigia:foutwacht") throw new DOMException("vol", "QuotaExceededError"); return echt.call(this, k, v); }; });
+      await sync(); t.klopt(db.meld.length === 1, "bij volle opslag geen melding: " + db.meld.length);
+      await heel("volle opslag");
+  } },
   { naam: "lange-spelersnaam-past", op: ["telefoon", "laptop"], kern: true, stappen: async t => {
       /* rij 310: 20 tekens zonder spatie, de langste die kan */
       const NAAM = "WWWWWWWWWWWWWWWWWWWW", P = { id: "11111111-1111-4111-8111-111111111111", key: "a".repeat(64), name: NAAM };
