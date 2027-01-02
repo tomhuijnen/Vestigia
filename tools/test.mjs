@@ -3433,8 +3433,8 @@ const TESTS = [
       await t.zie("#orgKennis"); await t.beeld("overzicht");
       const tekst = await t.app(() => $("orgBody").innerText);
       const kennis = await t.app(() => $("orgKennis").innerText.replace(/\s+/g, " "));
-      t.klopt(/‘Goed’ is: gevonden binnen vijf pogingen/.test(kennis) && /Vleermuizen 8 spelers na 4,1 waarnemingen 49%/.test(kennis) && /Overige zoogdieren 12 spelers na 3,1 waarnemingen/.test(kennis) && /Het meest te winnen bij vleermuizen en vlinders/.test(kennis) && !/ Zoogdieren/.test(kennis), "kennis per soortgroep klopt niet: " + kennis);
-      t.klopt(/Lastigste soortgroep: vleermuizen/.test(tekst) && /alleen de eerste keer dat iemand hem speelt/.test(tekst), "de kaart of de uitleg bij het thema klopt niet");
+      t.klopt(/‘Goed’ is: gevonden binnen vijf pogingen/.test(kennis) && /Vleermuizen 10 van 14 soorten na 4,1 waarnemingen 49%/.test(kennis) && /Overige zoogdieren 31 van 40 soorten na 3,1 waarnemingen/.test(kennis) && /Elke soort telt even zwaar mee/.test(kennis) && /Vissen 3 van 9 soorten/.test(kennis) && /Reptielen 6 van 7.*Vissen 3 van 9/.test(kennis) && /Van vissen is nog niet de helft van de soorten gespeeld/.test(kennis) && /Het meest te winnen bij vleermuizen en vlinders/.test(kennis) && !/ Zoogdieren/.test(kennis), "kennis per soortgroep klopt niet: " + kennis);
+      t.klopt(/Lastigste soortgroep van de laatste acht weken: vleermuizen/.test(tekst) && /alleen de eerste keer dat iemand hem speelt/.test(tekst), "de kaart of de uitleg bij het thema klopt niet");
       t.klopt(/9 van 12/.test(tekst) && /Nog te weinig spelers: libellen, kevers/.test(tekst) && /Onze week in Vestigia, 11 januari t\/m 17 januari/.test(tekst), "overzicht klopt niet: " + tekst.slice(0, 900));
       t.klopt(!/undefined|NaN|null/.test(tekst), "er staat iets leegs in het overzicht");
       await t.app(() => $("orgKennis").scrollIntoView()); await t.beeld("overzicht-kennis"); await t.app(() => $("orgEffect").scrollIntoView()); await t.beeld("overzicht-onder");
@@ -3546,7 +3546,7 @@ const TESTS = [
       await t.app(() => { Org.data().naam = "Stichting Samenwerkende Terreinbeheerders Noordoost-Brabant"; Org.toon(); }); await t.zie("[data-rapport]");
       const paginas = async () => { const b = await t.page.pdf({ preferCSSPageSize: true, printBackground: true }); return (b.toString("latin1").match(/\/Type\s*\/Page[^s]/g) || []).length; };
       await t.klik("[data-rapport]"); t.klopt(await paginas() === 1, "het gewone rapport past niet op één A4"); await t.klik("#rpDicht");
-      await t.app(async () => { await Rapport.open(document.querySelector("[data-rapport]").dataset.rapport, null, r => { r.themas = [0, 1, 0, 1, 0, 1].map(i => Object.assign({}, r.themas[i])); r.groepen = ["ZV", ..."ZRAFBVLK"].map((g, i) => ({ g, spelers: 12, goed: 50 + i })); r.casussen = 12860; return r; }); });
+      await t.app(async () => { await Rapport.open(document.querySelector("[data-rapport]").dataset.rapport, null, r => { r.themas = [0, 1, 0, 1, 0, 1].map(i => Object.assign({}, r.themas[i])); r.groepen = ["ZV", ..."ZRAFBVLK"].map((g, i) => ({ g, spelers: 12, goed: 50 + i, soorten: 40, van: 60 })); r.casussen = 12860; return r; }); });
       t.klopt(/Dit zijn de laatste drie van 6/.test(await t.app(() => document.querySelector(".rp-blad").innerText)), "de oudere thema's worden niet genoemd");
       t.klopt(await paginas() === 1, "een vol rapport past niet op één A4");
       /* de iPhone print 1 px als 1 punt op een vel van ongeveer 558 bij 750 punten; alleen daar verkleint de css het rapport.
@@ -3569,6 +3569,11 @@ const TESTS = [
   { naam: "organisatie-rapport-advies", url: "?org=demo&uiterlijk=nieuw", op: ["telefoon"], stappen: async t => {
       const zin = laag => t.app(async laag => { await Rapport.open("2026-10-05", null, r => { r.groepen = ["ZV", "Z", "B", "V", "L", "K", "R", "A", "F"].map(g => ({ g, spelers: 9, goed: g === laag ? 40 : 80 })); return r; }); const x = document.querySelector(".rp-tip li").textContent; Rapport.sluit(); return x; }, laag);
       for (const [g, hoort] of [["ZV", /^Kies vleermuizen als focusthema/], ["Z", /overige zoogdieren.*zoals marterachtigen of knaagdieren/], ["B", /vogels.*roofvogels, uilen of zangvogels/], ["V", /^Kies vlinders als focusthema/], ["F", /^Kies vissen als focusthema/], ["K", /kevers.*geen focusthema.*oefenen/i]]){ const z = await zin(g); t.klopt(hoort.test(z), `advies bij ${g}: ${z}`); }
+  } },
+  /* van een groep is minder dan de helft van de soorten gespeeld: wel een score, maar nooit sterkst, zwakst of in het advies */
+  { naam: "organisatie-rapport-halve-groep", url: "?org=demo&uiterlijk=nieuw", op: ["telefoon"], stappen: async t => {
+      const x = await t.app(async () => { await Rapport.open("2026-10-05", null, r => { r.groepen = [["F", 10, 4, 9], ["V", 40, 7, 14], ["R", 60, 7, 7], ["A", 80, 16, 16], ["B", 99, 29, 60]].map(([g, goed, soorten, van]) => ({ g, spelers: 9, goed, soorten, van })); return r; }); return document.querySelector(".rp-blad").textContent.replace(/\s+/g, " "); });
+      t.klopt(/Het sterkst in amfibieën\. Het meest te winnen bij vlinders/.test(x) && /Kies vlinders als focusthema/.test(x) && /Vissen10%4 van 9Vogels|Vogels99%29 van 60Vissen10%4 van 9/.test(x) && /elke soort telt even zwaar/.test(x), "een half gespeelde groep telt mee als sterkst of zwakst: " + x);
   } },
   /* een rapport dat vóór de splitsing is vastgelegd, ziet er uit als toen: ‘Zoogdieren’ met de vleermuizen erin */
   { naam: "organisatie-rapport-oud", url: "?org=demo&uiterlijk=nieuw", op: ["telefoon"], stappen: async t => {

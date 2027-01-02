@@ -130,6 +130,8 @@ const Org = (() => {
   const datum = (s, o) => new Intl.DateTimeFormat("nl-NL", Object.assign({ timeZone: "UTC", day: "numeric", month: "long" }, o)).format(new Date(s + "T12:00:00Z"));
   const plusDag = (s, n) => new Date(Date.parse(s + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10);
   const spelers = n => `${n} ${n === 1 ? "speler" : "spelers"}`;
+  /* sterkst, lastigst of ‘meest te winnen’ is een groep pas als minstens de helft van zijn soorten gespeeld is; oudere rapporten hebben geen aantal soorten */
+  const genoeg = g => g.goed !== undefined && (g.van === undefined || g.soorten * 2 >= g.van);
   const sec = (kop, inhoud, id) => `<section class="pfsec"${id ? ` id="${id}"` : ""}><h3>${kop}</h3>${inhoud}</section>`;
 
   const amsDag = t => new Date(t).toLocaleDateString("sv-SE", { timeZone: "Europe/Amsterdam" });
@@ -166,8 +168,8 @@ const Org = (() => {
     if (!c) return `<p class="rankempty">Overzicht laden…</p>`;
     if (c.fout) return `<p class="rankempty">${esc(c.fout)}</p>`;
     const nu = c.weken[c.weken.length - 1] || { actief: 0, leden: c.leden }, max = Math.max(1, ...c.weken.map(w => w.leden));
-    const zicht = c.groepen.filter(g => g.goed !== undefined), weinig = c.groepen.filter(g => g.goed === undefined).map(g => groepNaam(g.g));
-    const laag = zicht.length >= 3 ? zicht.slice(0, 2).map(g => groepNaam(g.g).toLowerCase()) : [];
+    const zicht = c.groepen.filter(g => g.goed !== undefined).sort((a, b) => genoeg(b) - genoeg(a)), weinig = c.groepen.filter(g => g.goed === undefined).map(g => groepNaam(g.g));
+    const telt = zicht.filter(genoeg), laag = telt.length >= 3 ? telt.slice(0, 2).map(g => groepNaam(g.g).toLowerCase()) : [];
     const e = c.effect;
     return sec("Wie speelt er mee?", `
         <div class="orgteller"><b>${nu.actief} van ${nu.leden}</b><span>${nu.leden === 1 ? "speler" : "spelers"} actief deze week</span></div>
@@ -177,9 +179,10 @@ const Org = (() => {
         <p class="fine">Actieve spelers per week. De lichte balk is het aantal leden.</p>`, "orgActief")
       + sec("Kennis per soortgroep", `${zicht.length ? `
         ${laag.length ? `<p>Het meest te winnen bij <b>${laag.join("</b> en <b>")}</b>.</p>` : ""}
-        <p class="fine">‘Goed’ is: gevonden binnen vijf pogingen, ook als daarvoor alle waarnemingen open moesten. Onder elke balk staat na hoeveel waarnemingen dat gemiddeld lukte.</p>
-        <ul class="orggroepen">${zicht.map(g => `<li><span class="og-n">${groepNaam(g.g)}<small>${spelers(g.spelers)}</small></span>
+        <p class="fine">‘Goed’ is: gevonden binnen vijf pogingen, ook als daarvoor alle waarnemingen open moesten. Elke soort telt even zwaar mee. Onder elke balk staat na hoeveel waarnemingen het gemiddeld lukte.</p>
+        <ul class="orggroepen">${zicht.map(g => `<li><span class="og-n">${groepNaam(g.g)}<small>${g.van !== undefined ? `${g.soorten} van ${g.van} ${g.van === 1 ? "soort" : "soorten"}` : spelers(g.spelers)}</small></span>
           <span class="og-mid"><span class="orgbalk" aria-hidden="true"><i style="width:${g.goed}%"></i></span>${g.wn !== undefined ? `<small>na ${getal(g.wn)} waarnemingen</small>` : ""}</span><b>${g.goed}%<span class="sr"> goed</span></b></li>`).join("")}</ul>` : ""}
+        ${telt.length < zicht.length ? `<p class="fine">Van ${zicht.filter(g => !genoeg(g)).map(g => groepNaam(g.g).toLowerCase()).join(" en ")} is nog niet de helft van de soorten gespeeld. De score zegt dan weinig over de hele groep.</p>` : ""}
         ${weinig.length ? `<p class="fine">${zicht.length ? `Nog te weinig spelers: ${weinig.join(", ").toLowerCase()}.` : "Nog te weinig spelers voor cijfers."} Een score verschijnt pas vanaf ${c.drempel} spelers, zodat niemand te herkennen is.</p>` : !zicht.length ? `<p class="fine">Hier verschijnen scores zodra er een hele week gespeeld is.</p>` : ""}
         ${zicht.length ? `<p class="fine">Dagcasus en oefenen, laatste acht weken tot en met ${datum(c.tot)}.</p>` : ""}`, "orgKennis")
       + (e ? sec("Helpt het focusthema?", e.na !== undefined ? `
@@ -196,7 +199,7 @@ const Org = (() => {
     return [`Onze week in Vestigia, ${datum(k.van)} t/m ${datum(plusDag(k.van, 6))}`,
       `${k.actief} van de ${spelers(k.leden)} deden mee.`,
       f && `Focusthema ${f.naam.toLowerCase()}: samen ${f.teller} ${f.teller === 1 ? "casus" : "casussen"} geoefend.`,
-      k.lastig && `Lastigste soortgroep: ${groepNaam(k.lastig.g).toLowerCase()} (${k.lastig.goed}% goed).`,
+      k.lastig && `Lastigste soortgroep van de laatste acht weken: ${groepNaam(k.lastig.g).toLowerCase()} (${k.lastig.goed}% goed).`,
       s && `Soort om over te praten: ${s.n.toLowerCase()}. Waaraan herken je die in het veld?`].filter(Boolean).join("\n");
   }
   function instelBlok(d){
@@ -318,9 +321,9 @@ const Org = (() => {
     const kwartalen = aantal => { const nu = dag(todayIndex()), uit = []; let j = +nu.slice(0, 4), k = Math.floor((+nu.slice(5, 7) - 1) / 3); if (eersteMa(j, k) > nu) k--; while (uit.length < aantal){ k--; if (k < 0){ k += 4; j--; } uit.push(eersteMa(j, k)); } return uit; };
     const nepRapport = van => {
       const act = klein ? [3, 3, 2, 3, 3, 2, 2, 3, 1, 2, 3, 2, 3] : [12, 11, 11, 10, 8, 9, 7, 9, 10, 9, 11, 10, 9], som = act.reduce((x, y) => x + y, 0);
-      return { van, tot: plusDag(van, 90), indeling: 2, leden: n, drempel: 5, gemiddeld: Math.round(som / 13), casussen: klein ? null : 1286, goed: klein ? null : 79, gemaakt: dag(todayIndex()),
+      return { van, tot: plusDag(van, 90), indeling: 3, leden: n, drempel: 5, gemiddeld: Math.round(som / 13), casussen: klein ? null : 1286, goed: klein ? null : 79, gemaakt: dag(todayIndex()),
         weken: act.map((x, i) => ({ van: plusDag(van, 7 * i), actief: x, leden: n })),
-        groepen: klein ? [] : [{ g: "ZV", spelers: 9, goed: 51 }, { g: "V", spelers: 9, goed: 54 }, { g: "Z", spelers: 12, goed: 74 }, { g: "A", spelers: 10, goed: 70 }, { g: "B", spelers: 12, goed: 79 }, { g: "R", spelers: 8, goed: 82 }],
+        groepen: klein ? [] : [{ g: "ZV", spelers: 9, goed: 51, soorten: 12, van: 14 }, { g: "V", spelers: 9, goed: 54, soorten: 11, van: 14 }, { g: "Z", spelers: 12, goed: 74, soorten: 37, van: 40 }, { g: "A", spelers: 10, goed: 70, soorten: 15, van: 16 }, { g: "B", spelers: 12, goed: 79, soorten: 52, van: 60 }, { g: "R", spelers: 8, goed: 82, soorten: 7, van: 7 }],
         themas: klein ? [{ naam: "Vleermuizen", van: plusDag(van, 21), tot: plusDag(van, 34) }] : [{ naam: "Vleermuizen", van: plusDag(van, 21), tot: plusDag(van, 34), teller: 143, voor: 58, na: 71, spelers_voor: 9, spelers_na: 10 }, { naam: "Amfibieën", van: plusDag(van, 56), tot: plusDag(van, 69), teller: 118, voor: 66, na: 73, spelers_voor: 8, spelers_na: 9 }],
         leerwinst: klein ? null : { voor: 54, na: 66, spelers: 9 } };
     };
@@ -345,11 +348,11 @@ const Org = (() => {
       const act = klein ? [2, 3, 3, 2] : [11, 12, 11, 8, 9, 7, 10, 11, 9];
       const leden = nepLeden.leden.length, wel = x => Math.min(x, leden);
       return { leden, drempel: 5, rapporten: Q.get("zonder") === "rapport" ? [] : kwartalen(2), rapport_vanaf: "2027-04-05", tot: dag(ma - 1), weken: act.map((x, i) => ({ van: dag(ma - 7 * (act.length - 1 - i)), actief: wel(x), leden })),
-        groepen: klein ? [{ g: "ZV" }, { g: "Z" }, { g: "B" }, { g: "A" }] : [{ g: "ZV", spelers: 8, goed: 49, wn: 4.1 }, { g: "V", spelers: 8, goed: 52, wn: 3.8 }, { g: "A", spelers: 9, goed: 71, wn: 3 }, { g: "Z", spelers: 12, goed: 72, wn: 3.1 }, { g: "B", spelers: 12, goed: 78, wn: 2.6 }, { g: "R", spelers: 7, goed: 81, wn: 2.4 }, { g: "L" }, { g: "K" }],
-        kaart: { van: dag(ma - 7), actief: wel(klein ? 3 : 11), leden, lastig: klein ? null : { g: "ZV", goed: 46 }, focus: { naam: "Vleermuizen", teller: klein ? 6 : 51 }, soort: daily(todayIndex() - 7).id },
+        groepen: klein ? [{ g: "ZV" }, { g: "Z" }, { g: "B" }, { g: "A" }] : [{ g: "F", spelers: 5, goed: 40, wn: 4.3, soorten: 3, van: 9 }, { g: "ZV", spelers: 8, goed: 49, wn: 4.1, soorten: 10, van: 14 }, { g: "V", spelers: 8, goed: 52, wn: 3.8, soorten: 9, van: 14 }, { g: "A", spelers: 9, goed: 71, wn: 3, soorten: 13, van: 16 }, { g: "Z", spelers: 12, goed: 72, wn: 3.1, soorten: 31, van: 40 }, { g: "B", spelers: 12, goed: 78, wn: 2.6, soorten: 44, van: 60 }, { g: "R", spelers: 7, goed: 81, wn: 2.4, soorten: 6, van: 7 }, { g: "L" }, { g: "K" }],
+        kaart: { van: dag(ma - 7), actief: wel(klein ? 3 : 11), leden, lastig: klein ? null : { g: "ZV", goed: 49 }, focus: { naam: "Vleermuizen", teller: klein ? 6 : 51 }, soort: daily(todayIndex() - 7).id },
         effect: o.focus && !klein ? { naam: o.focus.naam, van: dag(ma - 7), voor: 58, na: 71, spelers_voor: 9, spelers_na: 10 } : o.focus ? { naam: o.focus.naam, van: dag(ma - 7) } : null };
     };
     return nep;
   }
-  return { aanstaan, demo, rpc, groepNaam, zetData, telAanvragen, nodigUit, start, haal, data, aan, openbaar, ranglijst, focus, toon, pas, dagkaart };
+  return { aanstaan, demo, rpc, groepNaam, genoeg, zetData, telAanvragen, nodigUit, start, haal, data, aan, openbaar, ranglijst, focus, toon, pas, dagkaart };
 })();
